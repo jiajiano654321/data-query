@@ -1,0 +1,14 @@
+name: orders
+table_reference: {catalog: '', schema: '', table: t_order_info_2024}
+cached: false
+columns:
+- {name: amt, type: BIGINT, is_calculated: false}
+- {name: total_amt, type: BIGINT, is_calculated: false}
+- {name: discount_amt, type: BIGINT, is_calculated: false}
+- {name: gross_revenue, type: BIGINT, is_calculated: false}
+- {name: tax, type: BIGINT, is_calculated: false}
+- {name: customer_id, type: BIGINT, is_calculated: false}
+- {name: name, type: VARCHAR, is_calculated: false}
+- {name: net_revenue, type: BIGINT, is_calculated: true, expression: 'gross_revenue - tax'}
+properties:
+  full_name: demo_catalog.demo_schema.t_order_info_2024

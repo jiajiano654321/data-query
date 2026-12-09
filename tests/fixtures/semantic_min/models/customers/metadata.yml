@@ -1,0 +1,8 @@
+name: customers
+table_reference: {catalog: '', schema: '', table: dim_customer}
+cached: false
+columns:
+- {name: id, type: BIGINT, is_calculated: false}
+- {name: name, type: VARCHAR, is_calculated: false}
+properties:
+  full_name: demo_catalog.demo_schema.dim_customer

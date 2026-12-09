@@ -1,0 +1,9 @@
+relationships:
+- name: orders_customers
+  models: [orders, customers]
+  join_type: MANY_TO_ONE
+  condition: 'orders.customer_id = customers.id'
+- name: other_customers
+  models: [other, customers]
+  join_type: MANY_TO_ONE
+  condition: 'other.customer_id = customers.id'

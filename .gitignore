@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# 本地真实配置（含凭据，版本库里只保留脱敏模板 config.example.md）
+config.local.md

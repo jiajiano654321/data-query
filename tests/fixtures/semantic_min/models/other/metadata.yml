@@ -1,0 +1,8 @@
+name: other
+table_reference: {catalog: '', schema: '', table: t_other}
+cached: false
+columns:
+- {name: amount, type: BIGINT, is_calculated: false}
+- {name: customer_id, type: BIGINT, is_calculated: false}
+properties:
+  full_name: demo_catalog.demo_schema.t_other

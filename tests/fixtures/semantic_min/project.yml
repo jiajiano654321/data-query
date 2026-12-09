@@ -1,0 +1,6 @@
+schema_version: 5
+name: semantic_min
+version: '0.1.0'
+catalog: demo_catalog
+schema: demo_schema
+data_source: hive

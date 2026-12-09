@@ -1,0 +1,22 @@
+[project]
+name = 'sql-compiler'
+version = '0.1.0'
+requires-python = '>=3.11'
+dependencies = ['PyYAML==6.0.3', 'sqlglot==29.0.1']
+
+[project.optional-dependencies]
+test = ['pytest==9.0.3']
+
+[project.scripts]
+sql-compile = 'sql_compiler.cli:main'
+
+[tool.pytest.ini_options]
+testpaths = ['tests']
+pythonpath = ['.']
+
+[build-system]
+requires = ['setuptools>=61']
+build-backend = 'setuptools.build_meta'
+
+[tool.setuptools]
+packages = ['sql_compiler']

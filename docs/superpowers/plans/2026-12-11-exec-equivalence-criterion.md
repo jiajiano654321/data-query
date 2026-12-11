@@ -600,6 +600,14 @@ def test_non_query_cannot_translate(sql):
 def test_trailing_semicolon_ok():
     duck, _ = translate('SELECT 1;')
     assert duck.strip() == 'SELECT 1'
+
+
+@pytest.mark.parametrize('sql', ['SELECT 1 INTERSECT SELECT 2',
+                                 'SELECT 1 EXCEPT SELECT 2',
+                                 '(SELECT 1)'])
+def test_other_read_only_roots_accepted(sql):
+    duck, _ = translate(sql)
+    assert duck.strip()
 ```
 
 - [ ] **Step 2: 跑测试确认失败**
@@ -637,7 +645,6 @@ NOTE_UDF_ST_DISTANCE = 'udf:st_distance_sphere'
 
 _LITERAL_NL = re.compile(r'\\n')       # 两字符：反斜杠 + n
 _ST_DISTANCE = re.compile(r'st_distance_sphere', re.I)
-_QUERY_ROOTS = (exp.Select, exp.Union)
 
 
 class CannotTranslate(Exception):
@@ -660,14 +667,14 @@ def translate(sql: str) -> tuple[str, list[str]]:
     try:
         asts = sqlglot.parse(cleaned, read='hive', error_level=ErrorLevel.RAISE)
     except Exception as exc:  # noqa: BLE001
-        raise CannotTranslate(f'transpile_error:{type(exc).__name__}') from exc
+        raise CannotTranslate(f'parse_error:{type(exc).__name__}') from exc
 
     if len(asts) != 1:
         raise CannotTranslate(f'statement_count:{len(asts)}')
     root = asts[0]
     if root is None:
         raise CannotTranslate('empty_statement')
-    if not isinstance(root, _QUERY_ROOTS):
+    if not isinstance(root, exp.Query):
         raise CannotTranslate(f'not_a_query:{type(root).__name__}')
 
     duck = root.sql(dialect='duckdb')
@@ -679,7 +686,7 @@ def translate(sql: str) -> tuple[str, list[str]]:
 - [ ] **Step 4: 跑测试确认通过**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_translate.py`
-Expected: PASS（16 passed）
+Expected: PASS（19 passed）
 
 - [ ] **Step 5: 提交**
 
@@ -743,7 +750,7 @@ def test_run_one_translate_error_is_cannot_run():
     con = store.connect(); store.build(con)
     r = judge.run_one(con, 'SELECT FROM WHERE (')
     assert r['status'] == 'cannot_run'
-    assert r['reason'].startswith('transpile_error')
+    assert r['reason'].startswith('parse_error')
 
 
 def test_judge_case_matches_identical_sql():

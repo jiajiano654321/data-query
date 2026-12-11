@@ -71,3 +71,11 @@ def test_non_query_cannot_translate(sql):
 def test_trailing_semicolon_ok():
     duck, _ = translate('SELECT 1;')
     assert duck.strip() == 'SELECT 1'
+
+
+@pytest.mark.parametrize('sql', ['SELECT 1 INTERSECT SELECT 2',
+                                 'SELECT 1 EXCEPT SELECT 2',
+                                 '(SELECT 1)'])
+def test_other_read_only_roots_accepted(sql):
+    duck, _ = translate(sql)
+    assert duck.strip()

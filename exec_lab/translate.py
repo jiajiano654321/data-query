@@ -25,7 +25,6 @@ NOTE_UDF_ST_DISTANCE = 'udf:st_distance_sphere'
 
 _LITERAL_NL = re.compile(r'\\n')       # 两字符：反斜杠 + n
 _ST_DISTANCE = re.compile(r'st_distance_sphere', re.I)
-_QUERY_ROOTS = (exp.Select, exp.Union)
 
 
 class CannotTranslate(Exception):
@@ -48,14 +47,14 @@ def translate(sql: str) -> tuple[str, list[str]]:
     try:
         asts = sqlglot.parse(cleaned, read='hive', error_level=ErrorLevel.RAISE)
     except Exception as exc:  # noqa: BLE001
-        raise CannotTranslate(f'transpile_error:{type(exc).__name__}') from exc
+        raise CannotTranslate(f'parse_error:{type(exc).__name__}') from exc
 
     if len(asts) != 1:
         raise CannotTranslate(f'statement_count:{len(asts)}')
     root = asts[0]
     if root is None:
         raise CannotTranslate('empty_statement')
-    if not isinstance(root, _QUERY_ROOTS):
+    if not isinstance(root, exp.Query):
         raise CannotTranslate(f'not_a_query:{type(root).__name__}')
 
     duck = root.sql(dialect='duckdb')

@@ -542,11 +542,12 @@ def test_three_part_name_preserved():
     assert 'aw_hive.final_szlm.dwd_device_history_track_di' in duck
 
 
-def test_literal_backslash_n_becomes_real_newline():
+def test_literal_backslash_n_is_cleaned_so_it_can_parse():
+    # 两字符 `\n` 直接喂 sqlglot 会 ParseError；translate 先把它换成真换行才解析得出来。
+    # 注意 sqlglot 生成的是单行 SQL，换行在输出里看不到——只能靠 notes 与「不报错」证明。
     duck, notes = translate("SELECT 1\\nFROM t")
-    assert '\\n' not in duck
-    assert '\n' in duck
     assert 'literal_newline' in notes
+    assert '\\n' not in duck
 
 
 def test_st_distance_sphere_carried_through_as_is():

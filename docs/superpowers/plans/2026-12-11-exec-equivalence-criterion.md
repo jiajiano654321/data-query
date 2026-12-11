@@ -155,11 +155,11 @@ git commit -m "feat(exec_lab): 包骨架、config 与 duckdb optional 依赖"
 - Create: `exec_lab/data/final_szlm/dwd_device_app_all.csv`
 
 **数据设计依据（写进 README，此处为准）：** 列定义取自 `semantic_schema/models/` 对应 `metadata.yml`；`dt` 一律 `VARCHAR`（保留 Hive 字符串比较语义，日期格式错即漏纳/误纳）。五类刻意特征：
-1. 重复值：`dwd_device_history_track_di` 里 `d1` 两行；`dwd_szlm_did_ip_di` 里 `aoe`/`bcd` 多行。
-2. 边界日期：`20260731`/`20260806`（S2-01 端点）、`20260801`/`20261030`（S2-03）、`20261001`/`20261030`（S2-10）、`20261023`/`20261029`（S2-28 窗口），及紧邻 `20260730`/`20260807`/`20260915`/`20261031`。
+1. 重复值：`dwd_device_history_track_di` 里 `d1` 两行；`dwd_szlm_did_ip_di` 里 `社区`/`写字楼` 多行。
+2. 边界日期：`20260731`/`20260806`（S2-01 端点）、`20260801`/`20261030`（S2-03）、`20261001`/`20261030`（S2-10）、`20261023`/`20261029`（S2-28 窗口端点，落在 d7/d12 上），及紧邻 `20260730`/`20260807`/`20260915`/`20261031`。
 3. 条件反例：`d3` 是 `country='中国'` 且 `province='北京市'`（非西藏）；`network_type` 覆盖 2G/3G/4G/5G。
 4. 空值与非空：`dim_cell_info` 里 lat/lon 有 `NULL` 与 `0`；`dwd_device_history_track_di` 里 `d5` 的 `country` 为 `NULL`。
-5. JOIN 不成对：`dwd_device_app_all` 有 `d99`（`dim_app_id_info` 无 id=3）；`dim_did_info_kudu` 只覆盖 d1/d2/d3/d7。
+5. JOIN 不成对：`dim_did_info_kudu` 只覆盖 d1/d3/d7 —— S2-10 的合格设备 `d2` **不在其中**，LEFT JOIN 出 `device_vendor=NULL` 的分组、换成 INNER JOIN 即整组丢行；`dwd_device_app_all` 另有 `d99`（`dim_app_id_info` 无 id=3）。
 
 - [ ] **Step 1: 写 `exec_lab/data/schema.sql`**
 
@@ -281,13 +281,13 @@ d12,51.12,71.433,2026-10-29 08:00:00,5,gps,1.1.1.15,111,中国,西藏自治区,�
 `exec_lab/data/final_szlm/dwd_szlm_did_ip_di.csv`：
 ```csv
 did,ip,scene,time_period,active_cnt,update_time,dt
-d1,1.1.1.1,aoe,0-1,10,\N,20260731
-d1,1.1.1.2,aoe,1-2,5,\N,20260806
-d2,1.1.1.3,bcd,0-1,3,\N,20260801
-d2,1.1.1.4,bcd,1-2,7,\N,20260806
-d3,1.1.1.5,aoe,2-3,100,\N,20260730
-d3,1.1.1.6,cde,2-3,2,\N,20260807
-d4,1.1.1.7,aoe,3-4,1,\N,20260803
+d1,1.1.1.1,社区,00:00-05:59,10,\N,20260731
+d1,1.1.1.2,社区,06:00-11:59,5,\N,20260806
+d2,1.1.1.3,写字楼,00:00-05:59,3,\N,20260801
+d2,1.1.1.4,写字楼,06:00-11:59,7,\N,20260806
+d3,1.1.1.5,社区,12:00-17:59,100,\N,20260730
+d3,1.1.1.6,商场,12:00-17:59,2,\N,20260807
+d4,1.1.1.7,社区,18:00-23:59,1,\N,20260803
 ```
 
 `exec_lab/data/final_szlm/dim_cell_info.csv`：
@@ -308,7 +308,6 @@ channel_number,ci,lac,lat,lon,mcc,mnc,nci,network_type,pci,radius,tac,update_tim
 `exec_lab/data/final_szlm/dim_did_info_kudu.csv`：
 ```csv
 did,device_vendor,device_model,device_manufacturer,os,idfa,mac,oaid,google_ads_id,imei1,imei2,imsi1,imsi2,id,update_time,os_version
-d2,华为,P40,\N,Android,\N,\N,\N,\N,\N,\N,\N,\N,\N,\N,\N
 d3,小米,13,\N,Android,\N,\N,\N,\N,\N,\N,\N,\N,\N,\N,\N
 d7,华为,P50,\N,Android,\N,\N,\N,\N,\N,\N,\N,\N,\N,\N,\N
 d1,苹果,15,\N,iOS,\N,\N,\N,\N,\N,\N,\N,\N,\N,\N,\N
@@ -360,7 +359,7 @@ def test_build_loads_all_six_tables():
     store.build(con)
     assert con.execute('SELECT count(*) FROM final_szlm.dwd_device_history_track_di').fetchone()[0] == 15
     assert con.execute('SELECT count(*) FROM final_szlm.dim_cell_info').fetchone()[0] == 10
-    assert con.execute('SELECT count(*) FROM final_szlm.dim_did_info_kudu').fetchone()[0] == 4
+    assert con.execute('SELECT count(*) FROM final_szlm.dim_did_info_kudu').fetchone()[0] == 3
 
 
 def test_null_sentinel_distinguishes_null_from_empty_string():

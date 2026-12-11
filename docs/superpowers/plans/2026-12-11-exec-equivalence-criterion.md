@@ -428,7 +428,6 @@ def connect(db_path: str | None = None) -> duckdb.DuckDBPyConnection:
     con = duckdb.connect(':memory:')
     con.execute(f"ATTACH '{source}' AS {config.CATALOG}")
     con.execute(f"USE {config.CATALOG}")
-    con.execute(f"SET search_path='{config.SCHEMA}'")
     con.create_function('st_distance_sphere', _st_distance_sphere,
                         [duckdb.sqltypes.DOUBLE] * 4, duckdb.sqltypes.DOUBLE)
     return con
@@ -437,6 +436,9 @@ def connect(db_path: str | None = None) -> duckdb.DuckDBPyConnection:
 def build(con: duckdb.DuckDBPyConnection) -> dict:
     """执行 schema.sql，再把 data/final_szlm/*.csv 灌进去；返回每表行数。"""
     con.execute(config.SCHEMA_SQL.read_text(encoding='utf-8'))
+    # schema.sql 建出 final_szlm 之后才 SET search_path：DuckDB 2.0.1 在 SET 当场就校验 schema 存在，
+    # 放在 connect() 里会先于任何 build() 报 CatalogException。
+    con.execute(f"SET search_path='{config.SCHEMA}'")
     counts: dict[str, int] = {}
     for csv in sorted(config.CSV_DIR.glob('*.csv')):
         table = f'{config.SCHEMA}.{csv.stem}'

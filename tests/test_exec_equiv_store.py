@@ -1,5 +1,7 @@
 import math
 
+import pytest
+
 from exec_lab import store
 
 
@@ -36,3 +38,37 @@ def test_st_distance_sphere_udf_is_haversine_meters():
     assert con.execute('SELECT st_distance_sphere(71.0, 51.0, 71.0, 51.0)').fetchone()[0] == 0
     d = con.execute('SELECT st_distance_sphere(71.0, 51.0, 71.0, 52.0)').fetchone()[0]
     assert abs(d - 6371000 * math.radians(1)) < 100
+
+
+def test_build_loads_exactly_the_six_expected_tables():
+    con = store.connect()
+    counts = store.build(con)
+    assert set(counts) == {
+        'final_szlm.dwd_device_history_track_di',
+        'final_szlm.dwd_szlm_did_ip_di',
+        'final_szlm.dim_cell_info',
+        'final_szlm.dim_did_info_kudu',
+        'final_szlm.dim_app_id_info',
+        'final_szlm.dwd_device_app_all',
+    }
+    assert counts['final_szlm.dwd_szlm_did_ip_di'] == 7
+    assert counts['final_szlm.dwd_device_app_all'] == 5
+
+
+def test_build_is_idempotent():
+    con = store.connect()
+    store.build(con)
+    store.build(con)
+    assert con.execute('SELECT count(*) FROM final_szlm.dwd_device_history_track_di').fetchone()[0] == 15
+
+
+def test_build_rejects_a_csv_whose_header_does_not_match(tmp_path, monkeypatch):
+    d = tmp_path / 'final_szlm'
+    d.mkdir()
+    # 列顺序写反（scene 与 did 对调）——按位置插入会静默错列，必须被挡下
+    (d / 'dwd_szlm_did_ip_di.csv').write_text(
+        'ip,scene,did,time_period,active_cnt,update_time,dt\n', encoding='utf-8')
+    monkeypatch.setattr(store.config, 'CSV_DIR', d)
+    con = store.connect()
+    with pytest.raises(ValueError):
+        store.build(con)

@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import csv
 import math
 
 import duckdb
@@ -34,18 +35,32 @@ def connect(db_path: str | None = None) -> duckdb.DuckDBPyConnection:
     return con
 
 
-def build(con: duckdb.DuckDBPyConnection) -> dict:
-    """执行 schema.sql，再把 data/final_szlm/*.csv 灌进去；返回每表行数。
+def _check_header(con: duckdb.DuckDBPyConnection, table: str, path) -> None:
+    """按列名与顺序核对 CSV 表头同建表语句一致。
 
-    `SET search_path` 必须在 schema.sql 建出 schema 之后执行：DuckDB 会校验
-    search_path 指向的 schema 是否存在，否则 connect() 阶段即报 Catalog Error。
+    INSERT ... SELECT * 是按位置绑定的，read_csv 的列名会被忽略；表头错了不会报错，
+    只会静默错列。这里挡在灌数之前，把「补数据时改错列」变成显式失败。
     """
+    with path.open(encoding='utf-8', newline='') as f:
+        header = next(csv.reader(f))
+    columns = [row[0] for row in con.execute(f'DESCRIBE {table}').fetchall()]
+    if header != columns:
+        raise ValueError(
+            f'{path.name} 表头与 {table} 列不一致：\n  csv: {header}\n  db : {columns}')
+
+
+def build(con: duckdb.DuckDBPyConnection) -> dict:
+    """执行 schema.sql，再把 data/final_szlm/*.csv 灌进去；返回每表行数。"""
     con.execute(config.SCHEMA_SQL.read_text(encoding='utf-8'))
+    # schema.sql 建出 final_szlm 之后才 SET search_path：DuckDB 2.0.1 在 SET 当场就校验 schema 存在，
+    # 放在 connect() 里会先于任何 build() 报 CatalogException。
     con.execute(f"SET search_path='{config.SCHEMA}'")
     counts: dict[str, int] = {}
-    for csv in sorted(config.CSV_DIR.glob('*.csv')):
-        table = f'{config.SCHEMA}.{csv.stem}'
-        posix = csv.as_posix()
+    for path in sorted(config.CSV_DIR.glob('*.csv')):
+        table = f'{config.SCHEMA}.{path.stem}'
+        _check_header(con, table, path)
+        con.execute(f'DELETE FROM {table}')
+        posix = path.as_posix()
         con.execute(
             f"INSERT INTO {table} SELECT * FROM read_csv('{posix}', "
             f"header=true, nullstr='{config.NULL_SENTINEL}')")

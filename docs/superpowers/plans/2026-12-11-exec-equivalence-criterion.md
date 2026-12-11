@@ -529,7 +529,12 @@ git commit -m "feat(exec_lab): store 建内存 DuckDB 与 st_distance_sphere UDF
 ```python
 import pytest
 
-from exec_lab.translate import CannotTranslate, translate
+from exec_lab.translate import (
+    NOTE_LITERAL_NEWLINE,
+    NOTE_UDF_ST_DISTANCE,
+    CannotTranslate,
+    translate,
+)
 
 
 def test_backtick_identifier_becomes_double_quoted():
@@ -537,23 +542,31 @@ def test_backtick_identifier_becomes_double_quoted():
     assert '"type"' in duck
 
 
-def test_three_part_name_preserved():
-    duck, _ = translate('SELECT count(*) FROM aw_hive.final_szlm.dwd_device_history_track_di')
+def test_three_part_name_preserved_and_backtick_translated():
+    # 同时钉住“确实翻译过”：identity 实现会挂在这里
+    duck, _ = translate('SELECT `type` FROM aw_hive.final_szlm.dwd_device_history_track_di')
     assert 'aw_hive.final_szlm.dwd_device_history_track_di' in duck
+    assert '"type"' in duck
 
 
 def test_literal_backslash_n_is_cleaned_so_it_can_parse():
     # 两字符 `\n` 直接喂 sqlglot 会 ParseError；translate 先把它换成真换行才解析得出来。
     # 注意 sqlglot 生成的是单行 SQL，换行在输出里看不到——只能靠 notes 与「不报错」证明。
     duck, notes = translate("SELECT 1\\nFROM t")
-    assert 'literal_newline' in notes
+    assert NOTE_LITERAL_NEWLINE in notes
     assert '\\n' not in duck
+
+
+def test_in_literal_backslash_n_still_means_newline():
+    duck, _ = translate("SELECT 'a\\nb'")
+    assert '\\n' not in duck
+    assert '\n' in duck
 
 
 def test_st_distance_sphere_carried_through_as_is():
     duck, notes = translate('SELECT st_distance_sphere(a,b,c,d) FROM t')
     assert 'st_distance_sphere' in duck.lower()
-    assert 'udf:st_distance_sphere' in notes
+    assert NOTE_UDF_ST_DISTANCE in notes
 
 
 def test_empty_sql_cannot_translate():
@@ -564,6 +577,29 @@ def test_empty_sql_cannot_translate():
 def test_garbage_cannot_translate():
     with pytest.raises(CannotTranslate):
         translate('SELECT FROM WHERE (')
+
+
+def test_multi_statement_cannot_translate():
+    with pytest.raises(CannotTranslate):
+        translate('SELECT 1; SELECT 2')
+
+
+@pytest.mark.parametrize('sql', [';', '-- just a comment', '/* just a comment */'])
+def test_empty_statement_cannot_translate(sql):
+    with pytest.raises(CannotTranslate):
+        translate(sql)
+
+
+@pytest.mark.parametrize('sql', ['DROP TABLE t', 'DELETE FROM t',
+                                 'INSERT INTO t VALUES (1)', 'UPDATE t SET a=1'])
+def test_non_query_cannot_translate(sql):
+    with pytest.raises(CannotTranslate):
+        translate(sql)
+
+
+def test_trailing_semicolon_ok():
+    duck, _ = translate('SELECT 1;')
+    assert duck.strip() == 'SELECT 1'
 ```
 
 - [ ] **Step 2: 跑测试确认失败**
@@ -580,52 +616,70 @@ Expected: FAIL — `ModuleNotFoundError: No module named 'exec_lab.translate'`
 - 三段表名：原样保留（DuckDB 用 ATTACH 的 catalog 解析）。
 - 字面 `\n`（两字符反斜杠+n，清单原始缺陷，见 S2-01 broken）：替换成真换行。
 - st_distance_sphere：DuckDB 无此函数，原样透传，由 store 注册的同名 UDF 兜底。
+
+只放行**单条只读查询**：多语句、空语句（`;`、纯注释）与 DDL/DML（DROP/DELETE/INSERT/
+UPDATE/CREATE…）一律抛 CannotTranslate。判据在同一个连接上先跑 gold、再逐档跑生成 SQL，
+放行 DML 会改库、把后续观测悄悄变成假 match/mismatch。
+
+已知粗糙处：`\n`→换行是**全语句文本替换**，不认引号。对字符串字面量里的两字符 `\n`，
+sqlglot 本就按 Hive 语义转成真换行，结果一致；只有 `\\n` 这类才可能被过度替换（本语料无此情况）。
 """
 from __future__ import annotations
 
 import re
 
 import sqlglot
+from sqlglot import exp
 from sqlglot.errors import ErrorLevel
+
+NOTE_LITERAL_NEWLINE = 'literal_newline'
+NOTE_UDF_ST_DISTANCE = 'udf:st_distance_sphere'
 
 _LITERAL_NL = re.compile(r'\\n')       # 两字符：反斜杠 + n
 _ST_DISTANCE = re.compile(r'st_distance_sphere', re.I)
+_QUERY_ROOTS = (exp.Select, exp.Union)
 
 
 class CannotTranslate(Exception):
-    """方言适配失败：空 SQL、语法错误、不是单条查询等。"""
+    """方言适配失败：空 SQL、语法错误、多语句、非只读查询等。"""
 
 
 def translate(sql: str) -> tuple[str, list[str]]:
     """返回 (duckdb_sql, notes)。失败抛 CannotTranslate。"""
-    if not isinstance(sql, str) or not sql.strip():
+    if not isinstance(sql, str):
+        raise CannotTranslate('invalid_type')
+    if not sql.strip():
         raise CannotTranslate('empty_sql')
 
     notes: list[str] = []
     cleaned = sql
     if _LITERAL_NL.search(sql):
         cleaned = _LITERAL_NL.sub('\n', sql)
-        notes.append('literal_newline')
+        notes.append(NOTE_LITERAL_NEWLINE)
 
     try:
-        statements = sqlglot.transpile(cleaned, read='hive', write='duckdb',
-                                       error_level=ErrorLevel.RAISE)
+        asts = sqlglot.parse(cleaned, read='hive', error_level=ErrorLevel.RAISE)
     except Exception as exc:  # noqa: BLE001
         raise CannotTranslate(f'transpile_error:{type(exc).__name__}') from exc
 
-    if len(statements) != 1:
-        raise CannotTranslate(f'statement_count:{len(statements)}')
-    duck = statements[0]
+    if len(asts) != 1:
+        raise CannotTranslate(f'statement_count:{len(asts)}')
+    root = asts[0]
+    if root is None:
+        raise CannotTranslate('empty_statement')
+    if not isinstance(root, _QUERY_ROOTS):
+        raise CannotTranslate(f'not_a_query:{type(root).__name__}')
 
+    duck = root.sql(dialect='duckdb')
     if _ST_DISTANCE.search(duck):
-        notes.append('udf:st_distance_sphere')
+        notes.append(NOTE_UDF_ST_DISTANCE)
     return duck, notes
 ```
 
 - [ ] **Step 4: 跑测试确认通过**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_translate.py`
-Expected: PASS（6 passed）
+Expected: PASS（16 passed）
 
 - [ ] **Step 5: 提交**
 

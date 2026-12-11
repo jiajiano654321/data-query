@@ -1,0 +1,1322 @@
+# 执行等价判据（exec_equiv）Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** 新增一条离线判据：把 gold SQL 与模型最终 SQL 都在 DuckDB 上执行、按钉死口径比较结果，产出 `match` / `mismatch` / `cannot_run` 三档；配套一套人造迷你样本库（故意埋区分特征）与 Hive→DuckDB 翻译层。
+
+**Architecture:** 新建自包含包 `exec_lab/`：`store.py` 从 `data/` 的 `schema.sql` + CSV 建**内存** DuckDB（`ATTACH ':memory:' AS aw_hive` + `USE aw_hive` + `set search_path='final_szlm'`，使一段/两段/三段名都能解析），注册 `st_distance_sphere` UDF；`translate.py` 用仓库已有依赖 `sqlglot` 把 Hive 方言转 DuckDB；`judge.py` 执行 + 按「行多重集 + 位置对齐列」比较；`probes.py` 用 AST 扰动 gold 生成探针，测数据区分度；`cli.py`/`report.py` 出按题组织的报告。判据纯离线，不 import `repair_lab.cli/loop/trace/llm`，不写任何现有产物。
+
+**Tech Stack:** Python 3.11、DuckDB 2.0.1、sqlglot 29.0.1、pytest 9.0.3。
+
+**来源 spec:** [docs/superpowers/specs/2026-12-11-exec-equivalence-criterion-design.md](../specs/2026-12-11-exec-equivalence-criterion-design.md)
+
+**关键口径（不得偏离）：**
+- 三档：`match` / `mismatch` / `cannot_run`，不许只给两档。
+- 比较：列数不等即 `mismatch`；否则每行当值元组、**按位置对齐列**、忽略列名/别名、忽略行序、数值归一（`round(float(v), 9)`）、NULL 用哨兵 → 排序后行**多重集**相等才 `match`。
+- 区分度：探针（`broken_sql` + AST 扰动）任一结果 ≠ gold → 有区分度；全相等 → 怎么写都对；全跑不动 → 无法判定。
+- 隔离：不注入 `trace['grade']`、不改 gold / prompt / 检索、不碰 `sample_lab/` 与真实库。
+
+---
+
+## File Structure
+
+| 文件 | 职责 |
+| --- | --- |
+| `pyproject.toml`（改） | 增 `[project.optional-dependencies] exec = ['duckdb==2.0.1']` |
+| `exec_lab/__init__.py`（新） | 包说明 |
+| `exec_lab/config.py`（新） | 路径与常量（数据目录、首批题号、catalog/schema 名） |
+| `exec_lab/data/schema.sql`（新） | `CREATE SCHEMA` + 6 张表 DDL |
+| `exec_lab/data/final_szlm/*.csv`（新，6 个） | 人造数据 |
+| `exec_lab/store.py`（新） | `connect()` 建内存 DuckDB + UDF；`build()` 灌数 |
+| `exec_lab/translate.py`（新） | `translate()` Hive→DuckDB；`CannotTranslate` |
+| `exec_lab/judge.py`（新） | `run_one()` / `compare()` / `judge_case()` |
+| `exec_lab/probes.py`（新） | `generate_probes()` AST 扰动；`discrimination()` |
+| `exec_lab/report.py`（新） | `build_report()` 生成 markdown |
+| `exec_lab/cli.py`（新） | `build` / `check` 子命令 |
+| `exec_lab/__main__.py`（新） | `from .cli import main; main()` |
+| `exec_lab/README.md`（新） | 数据设计依据、路径、连接方式、复现步骤、局限 |
+| `docs/迭代3执行等价判据说明.md`（新） | 判据说明报告 |
+| `tests/test_exec_equiv_translate.py`（新） | 翻译 |
+| `tests/test_exec_equiv_judge.py`（新） | 口径 |
+| `tests/test_exec_equiv_probes.py`（新） | 探针 + 区分度 |
+| `tests/test_exec_equiv_cases.py`（新） | 端到端 5 题 + 守护断言 |
+
+---
+
+### Task 1: 依赖声明 + 包骨架 + config
+
+**Files:**
+- Modify: `pyproject.toml`
+- Create: `exec_lab/__init__.py`
+- Create: `exec_lab/config.py`
+- Test: `tests/test_exec_equiv_config.py`
+
+- [ ] **Step 1: 写失败测试**
+
+`tests/test_exec_equiv_config.py`：
+```python
+from pathlib import Path
+
+from exec_lab import config
+
+
+def test_scope_is_first_five_cases():
+    assert config.SCOPE == ('S2-01', 'S2-03', 'S2-10', 'S2-25', 'S2-28')
+
+
+def test_data_paths_point_into_package():
+    assert config.SCHEMA_SQL.name == 'schema.sql'
+    assert config.SCHEMA_SQL.is_file()
+    assert config.CSV_DIR.name == 'final_szlm'
+    assert config.CSV_DIR.is_dir()
+
+
+def test_catalog_and_schema_names():
+    assert config.CATALOG == 'aw_hive'
+    assert config.SCHEMA == 'final_szlm'
+    assert config.CONFIGS == ('A', 'B', 'C')
+```
+
+- [ ] **Step 2: 跑测试确认失败**
+
+Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_config.py`
+Expected: FAIL — `ModuleNotFoundError: No module named 'exec_lab'`
+
+- [ ] **Step 3: 写 config 与包说明**
+
+`exec_lab/__init__.py`：
+```python
+"""exec_lab —— 执行等价判据：把 gold SQL 与模型 SQL 都在 DuckDB 上跑一遍比结果。
+
+纯离线、自包含：自带一套人造迷你样本库（data/），只读 case 与盘上 trace 的
+末轮 SQL，不调 LLM、不进 prompt / 磁带 key / trace，不 import repair_lab 的
+cli / loop / trace / llm，也不碰 sample_lab 的真实抽样库。
+"""
+```
+
+`exec_lab/config.py`：
+```python
+"""路径与常量。第一批只做 5 道代表题，扩到 31 题时只补数据、不改代码。"""
+from __future__ import annotations
+
+from pathlib import Path
+
+PKG_DIR = Path(__file__).resolve().parent
+ROOT = PKG_DIR.parent
+
+DATA_DIR = PKG_DIR / 'data'
+SCHEMA_SQL = DATA_DIR / 'schema.sql'
+CSV_DIR = DATA_DIR / 'final_szlm'
+
+CATALOG = 'aw_hive'      # ATTACH ':memory:' AS aw_hive，使三段名 aw_hive.final_szlm.t 可解析
+SCHEMA = 'final_szlm'    # set search_path，使一段名 t 与两段名 final_szlm.t 也可解析
+NULL_SENTINEL = '\\N'    # CSV 里 NULL 的写法（值：反斜杠 + N）；空串仍是空串
+
+SCOPE = ('S2-01', 'S2-03', 'S2-10', 'S2-25', 'S2-28')
+CONFIGS = ('A', 'B', 'C')
+DEFAULT_CASES = ROOT / 'cases' / 's2gs_official.json'
+DEFAULT_OUT = ROOT / 'docs' / '迭代3执行等价判据说明.md'
+```
+
+- [ ] **Step 4: pyproject 增 optional 依赖**
+
+`pyproject.toml` 的 `[project.optional-dependencies]` 改为：
+```toml
+[project.optional-dependencies]
+test = ['pytest==9.0.3']
+exec = ['duckdb==2.0.1']
+```
+
+- [ ] **Step 5: 跑测试确认通过**
+
+Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_config.py`
+Expected: 先因 `schema.sql` 不存在而 FAIL（`test_data_paths_point_into_package`）。Task 2 建好数据后会绿。这一步可先跑 `test_scope_is_first_five_cases` 确认包可导入：
+Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_config.py::test_scope_is_first_five_cases tests/test_exec_equiv_config.py::test_catalog_and_schema_names`
+Expected: PASS
+
+- [ ] **Step 6: 提交**
+
+```bash
+git add pyproject.toml exec_lab/__init__.py exec_lab/config.py tests/test_exec_equiv_config.py
+git commit -m "feat(exec_lab): 包骨架、config 与 duckdb optional 依赖"
+```
+
+---
+
+### Task 2: 人造样本数据（schema.sql + 6 张 CSV）
+
+**Files:**
+- Create: `exec_lab/data/schema.sql`
+- Create: `exec_lab/data/final_szlm/dwd_device_history_track_di.csv`
+- Create: `exec_lab/data/final_szlm/dwd_szlm_did_ip_di.csv`
+- Create: `exec_lab/data/final_szlm/dim_cell_info.csv`
+- Create: `exec_lab/data/final_szlm/dim_did_info_kudu.csv`
+- Create: `exec_lab/data/final_szlm/dim_app_id_info.csv`
+- Create: `exec_lab/data/final_szlm/dwd_device_app_all.csv`
+
+**数据设计依据（写进 README，此处为准）：** 列定义取自 `semantic_schema/models/` 对应 `metadata.yml`；`dt` 一律 `VARCHAR`（保留 Hive 字符串比较语义，日期格式错即漏纳/误纳）。五类刻意特征：
+1. 重复值：`dwd_device_history_track_di` 里 `d1` 两行；`dwd_szlm_did_ip_di` 里 `aoe`/`bcd` 多行。
+2. 边界日期：`20260731`/`20260806`（S2-01 端点）、`20260801`/`20261030`（S2-03）、`20261001`/`20261030`（S2-10）、`20261023`/`20261029`（S2-28 窗口），及紧邻 `20260730`/`20260807`/`20260915`/`20261031`。
+3. 条件反例：`d3` 是 `country='中国'` 且 `province='北京市'`（非西藏）；`network_type` 覆盖 2G/3G/4G/5G。
+4. 空值与非空：`dim_cell_info` 里 lat/lon 有 `NULL` 与 `0`；`dwd_device_history_track_di` 里 `d5` 的 `country` 为 `NULL`。
+5. JOIN 不成对：`dwd_device_app_all` 有 `d99`（`dim_app_id_info` 无 id=3）；`dim_did_info_kudu` 只覆盖 d1/d2/d3/d7。
+
+- [ ] **Step 1: 写 `exec_lab/data/schema.sql`**
+
+```sql
+-- exec_lab 人造迷你样本库：仅建判据用得到的列。
+-- dt 用 VARCHAR 而非 DATE，保留 Hive 字符串比较语义（日期格式错即漏纳/误纳）。
+CREATE SCHEMA IF NOT EXISTS final_szlm;
+
+CREATE TABLE IF NOT EXISTS final_szlm.dwd_device_history_track_di (
+  did VARCHAR,
+  lat DOUBLE,
+  lon DOUBLE,
+  ts TIMESTAMP,
+  accuracy DOUBLE,
+  type VARCHAR,
+  ip VARCHAR,
+  aoi_id BIGINT,
+  country VARCHAR,
+  province VARCHAR,
+  city VARCHAR,
+  dt VARCHAR,
+  ip_accuracy VARCHAR
+);
+
+CREATE TABLE IF NOT EXISTS final_szlm.dwd_szlm_did_ip_di (
+  did VARCHAR,
+  ip VARCHAR,
+  scene VARCHAR,
+  time_period VARCHAR,
+  active_cnt BIGINT,
+  update_time VARCHAR,
+  dt VARCHAR
+);
+
+CREATE TABLE IF NOT EXISTS final_szlm.dim_cell_info (
+  channel_number BIGINT,
+  ci BIGINT,
+  lac BIGINT,
+  lat DOUBLE,
+  lon DOUBLE,
+  mcc VARCHAR,
+  mnc VARCHAR,
+  nci BIGINT,
+  network_type VARCHAR,
+  pci BIGINT,
+  radius BIGINT,
+  tac DOUBLE,
+  update_time VARCHAR
+);
+
+CREATE TABLE IF NOT EXISTS final_szlm.dim_did_info_kudu (
+  did VARCHAR,
+  device_vendor VARCHAR,
+  device_model VARCHAR,
+  device_manufacturer VARCHAR,
+  os VARCHAR,
+  idfa VARCHAR,
+  mac VARCHAR,
+  oaid VARCHAR,
+  google_ads_id BIGINT,
+  imei1 VARCHAR,
+  imei2 VARCHAR,
+  imsi1 VARCHAR,
+  imsi2 VARCHAR,
+  id BIGINT,
+  update_time VARCHAR,
+  os_version VARCHAR
+);
+
+CREATE TABLE IF NOT EXISTS final_szlm.dim_app_id_info (
+  id BIGINT,
+  p_apk VARCHAR,
+  p_name VARCHAR,
+  install_users BIGINT,
+  install_ratio DOUBLE,
+  update_time VARCHAR,
+  show_name VARCHAR,
+  category VARCHAR,
+  sec_category VARCHAR,
+  developer VARCHAR,
+  country VARCHAR,
+  flag VARCHAR,
+  category_update_time VARCHAR,
+  day VARCHAR
+);
+
+CREATE TABLE IF NOT EXISTS final_szlm.dwd_device_app_all (
+  did VARCHAR,
+  id INT,
+  first_install_time BIGINT,
+  last_install_time BIGINT,
+  app_version VARCHAR,
+  update_dt VARCHAR
+);
+```
+
+- [ ] **Step 2: 写 6 个 CSV**（内容逐字节如下；`\N` 表示 NULL，空字段表示空串）
+
+`exec_lab/data/final_szlm/dwd_device_history_track_di.csv`：
+```csv
+did,lat,lon,ts,accuracy,type,ip,aoi_id,country,province,city,dt,ip_accuracy
+d1,51.121,71.434,2026-10-05 08:00:00,5,gps,1.1.1.1,100,中国,西藏自治区,拉萨,20261005,h
+d1,51.1209,71.4339,2026-10-06 09:00:00,5,gps,1.1.1.2,100,中国,西藏自治区,拉萨,20261006,h
+d2,20.0,77.0,2026-10-02 08:00:00,5,gps,1.1.1.3,101,印度,,,20261002,h
+d2,30.0,91.0,2026-10-10 08:00:00,5,gps,1.1.1.4,101,中国,西藏自治区,拉萨,20261010,h
+d3,19.0,72.0,2026-10-01 07:00:00,5,gps,1.1.1.5,102,印度,,,20261001,h
+d3,39.9,116.4,2026-10-20 07:00:00,5,gps,1.1.1.6,102,中国,北京市,北京,20261020,h
+d4,40.0,-74.0,2026-09-15 08:00:00,5,gps,1.1.1.7,103,美国,加州,,20260915,h
+d5,\N,\N,2026-10-05 08:00:00,5,gps,1.1.1.8,104,\N,\N,\N,20261005,h
+d6,25.0,80.0,2026-10-05 08:00:00,5,wifi,1.1.1.9,105,俄罗斯,,,20261005,h
+d7,51.1205,71.4339,2026-10-25 08:00:00,5,gps,1.1.1.10,106,中国,西藏自治区,拉萨,20261025,h
+d8,19.5,73.5,2026-08-01 00:00:00,5,gps,1.1.1.11,107,印度,,,20260801,h
+d9,39.0,117.0,2026-10-30 23:00:00,5,gps,1.1.1.12,108,中国,天津市,天津,20261030,h
+d10,41.0,-73.0,2026-07-31 23:00:00,5,gps,1.1.1.13,109,美国,纽约,,20260731,h
+d11,52.5,13.4,2026-10-31 00:00:00,5,gps,1.1.1.14,110,德国,,,20261031,h
+d12,51.12,71.433,2026-10-28 08:00:00,5,gps,1.1.1.15,111,中国,西藏自治区,拉萨,20261028,h
+```
+
+`exec_lab/data/final_szlm/dwd_szlm_did_ip_di.csv`：
+```csv
+did,ip,scene,time_period,active_cnt,update_time,dt
+d1,1.1.1.1,aoe,0-1,10,\N,20260731
+d1,1.1.1.2,aoe,1-2,5,\N,20260806
+d2,1.1.1.3,bcd,0-1,3,\N,20260801
+d2,1.1.1.4,bcd,1-2,7,\N,20260806
+d3,1.1.1.5,aoe,2-3,100,\N,20260730
+d3,1.1.1.6,cde,2-3,2,\N,20260807
+d4,1.1.1.7,aoe,3-4,1,\N,20260803
+```
+
+`exec_lab/data/final_szlm/dim_cell_info.csv`：
+```csv
+channel_number,ci,lac,lat,lon,mcc,mnc,nci,network_type,pci,radius,tac,update_time
+\N,\N,\N,30.0,120.0,\N,\N,\N,4G,\N,\N,\N,\N
+\N,\N,\N,0.0,120.0,\N,\N,\N,4G,\N,\N,\N,\N
+\N,\N,\N,\N,\N,\N,\N,\N,4G,\N,\N,\N,\N
+\N,\N,\N,31.0,121.0,\N,\N,\N,4G,\N,\N,\N,\N
+\N,\N,\N,\N,\N,\N,\N,\N,3G,\N,\N,\N,\N
+\N,\N,\N,0.0,0.0,\N,\N,\N,3G,\N,\N,\N,\N
+\N,\N,\N,40.0,116.0,\N,\N,\N,5G,\N,\N,\N,\N
+\N,\N,\N,41.0,117.0,\N,\N,\N,5G,\N,\N,\N,\N
+\N,\N,\N,\N,\N,\N,\N,\N,2G,\N,\N,\N,\N
+\N,\N,\N,35.0,110.0,\N,\N,\N,2G,\N,\N,\N,\N
+```
+
+`exec_lab/data/final_szlm/dim_did_info_kudu.csv`：
+```csv
+did,device_vendor,device_model,device_manufacturer,os,idfa,mac,oaid,google_ads_id,imei1,imei2,imsi1,imsi2,id,update_time,os_version
+d2,华为,P40,\N,Android,\N,\N,\N,\N,\N,\N,\N,\N,\N,\N,\N
+d3,小米,13,\N,Android,\N,\N,\N,\N,\N,\N,\N,\N,\N,\N,\N
+d7,华为,P50,\N,Android,\N,\N,\N,\N,\N,\N,\N,\N,\N,\N,\N
+d1,苹果,15,\N,iOS,\N,\N,\N,\N,\N,\N,\N,\N,\N,\N,\N
+```
+
+`exec_lab/data/final_szlm/dim_app_id_info.csv`：
+```csv
+id,p_apk,p_name,install_users,install_ratio,update_time,show_name,category,sec_category,developer,country,flag,category_update_time,day
+1,\N,\N,\N,\N,\N,\N,\N,\N,\N,中国,\N,\N,\N
+2,\N,\N,\N,\N,\N,\N,\N,\N,\N,美国,\N,\N,\N
+```
+
+`exec_lab/data/final_szlm/dwd_device_app_all.csv`：
+```csv
+did,id,first_install_time,last_install_time,app_version,update_dt
+d1,1,\N,\N,\N,\N
+d7,1,\N,\N,\N,\N
+d3,2,\N,\N,\N,\N
+d12,1,\N,\N,\N,\N
+d99,3,\N,\N,\N,\N
+```
+
+- [ ] **Step 3: 提交数据**
+
+```bash
+git add exec_lab/data
+git commit -m "feat(exec_lab): 人造迷你样本库 schema 与 6 张 CSV（埋五类区分特征）"
+```
+
+---
+
+### Task 3: `store.py` —— 建内存 DuckDB + UDF
+
+**Files:**
+- Create: `exec_lab/store.py`
+- Test: `tests/test_exec_equiv_store.py`
+
+- [ ] **Step 1: 写失败测试**
+
+`tests/test_exec_equiv_store.py`：
+```python
+import math
+
+from exec_lab import store
+
+
+def test_build_loads_all_six_tables():
+    con = store.connect()
+    store.build(con)
+    assert con.execute('SELECT count(*) FROM final_szlm.dwd_device_history_track_di').fetchone()[0] == 15
+    assert con.execute('SELECT count(*) FROM final_szlm.dim_cell_info').fetchone()[0] == 10
+    assert con.execute('SELECT count(*) FROM final_szlm.dim_did_info_kudu').fetchone()[0] == 4
+
+
+def test_null_sentinel_distinguishes_null_from_empty_string():
+    con = store.connect()
+    store.build(con)
+    # d5 的 country 是 NULL；d2/d3 印度行的 province 是空串
+    nulls = con.execute("SELECT count(*) FROM final_szlm.dwd_device_history_track_di WHERE country IS NULL").fetchone()[0]
+    empties = con.execute("SELECT count(*) FROM final_szlm.dwd_device_history_track_di WHERE province = ''").fetchone()[0]
+    assert nulls == 1
+    assert empties == 5
+
+
+def test_one_two_three_part_names_all_resolve():
+    con = store.connect()
+    store.build(con)
+    n1 = con.execute('SELECT count(*) FROM dwd_device_history_track_di').fetchone()[0]
+    n2 = con.execute('SELECT count(*) FROM final_szlm.dwd_device_history_track_di').fetchone()[0]
+    n3 = con.execute('SELECT count(*) FROM aw_hive.final_szlm.dwd_device_history_track_di').fetchone()[0]
+    assert n1 == n2 == n3 == 15
+
+
+def test_st_distance_sphere_udf_is_haversine_meters():
+    con = store.connect()
+    # 同一点 → 0；纬度差 1 度 ≈ 111.19 km
+    assert con.execute('SELECT st_distance_sphere(71.0, 51.0, 71.0, 51.0)').fetchone()[0] == 0
+    d = con.execute('SELECT st_distance_sphere(71.0, 51.0, 71.0, 52.0)').fetchone()[0]
+    assert abs(d - 6371000 * math.radians(1)) < 100
+```
+
+- [ ] **Step 2: 跑测试确认失败**
+
+Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_store.py`
+Expected: FAIL — `ModuleNotFoundError: No module named 'exec_lab.store'`
+
+- [ ] **Step 3: 写 `exec_lab/store.py`**
+
+```python
+"""建人工迷你库并灌数：默认内存，用完即弃；不提交任何 .duckdb 文件。
+
+名字解析：`ATTACH ':memory:' AS aw_hive` + `USE aw_hive` + `set search_path='final_szlm'`
+后，一段名 `t`、两段名 `final_szlm.t`、三段名 `aw_hive.final_szlm.t` 都能解析。
+"""
+from __future__ import annotations
+
+import math
+
+import duckdb
+
+from . import config
+
+
+def _st_distance_sphere(lon, lat, x, y):
+    """Hive 内置的球面距离（米）。DuckDB 无此函数，这里用 haversine 等价替代，
+    地球半径取 6371000 m。精度：与 Hive 实现同为球面近似，差异在亚米级。"""
+    if None in (lon, lat, x, y):
+        return None
+    p1, p2 = math.radians(lat), math.radians(y)
+    a = (math.sin((p2 - p1) / 2) ** 2
+         + math.cos(p1) * math.cos(p2) * math.sin(math.radians(x - lon) / 2) ** 2)
+    return 6371000 * 2 * math.asin(math.sqrt(a))
+
+
+def connect(db_path: str | None = None) -> duckdb.DuckDBPyConnection:
+    """建连接。db_path=None → 内存（默认）；给定路径 → ATTACH 该文件（人工排查用）。"""
+    source = db_path if db_path else ':memory:'
+    con = duckdb.connect(':memory:')
+    con.execute(f"ATTACH '{source}' AS {config.CATALOG}")
+    con.execute(f"USE {config.CATALOG}")
+    con.execute(f"SET search_path='{config.SCHEMA}'")
+    con.create_function('st_distance_sphere', _st_distance_sphere,
+                        [duckdb.sqltypes.DOUBLE] * 4, duckdb.sqltypes.DOUBLE)
+    return con
+
+
+def build(con: duckdb.DuckDBPyConnection) -> dict:
+    """执行 schema.sql，再把 data/final_szlm/*.csv 灌进去；返回每表行数。"""
+    con.execute(config.SCHEMA_SQL.read_text(encoding='utf-8'))
+    counts: dict[str, int] = {}
+    for csv in sorted(config.CSV_DIR.glob('*.csv')):
+        table = f'{config.SCHEMA}.{csv.stem}'
+        posix = csv.as_posix()
+        con.execute(
+            f"INSERT INTO {table} SELECT * FROM read_csv('{posix}', "
+            f"header=true, nullstr='{config.NULL_SENTINEL}')")
+        counts[table] = con.execute(f'SELECT count(*) FROM {table}').fetchone()[0]
+    return counts
+```
+
+- [ ] **Step 4: 跑测试确认通过**
+
+Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_store.py`
+Expected: PASS（4 passed）
+
+- [ ] **Step 5: 提交**
+
+```bash
+git add exec_lab/store.py tests/test_exec_equiv_store.py
+git commit -m "feat(exec_lab): store 建内存 DuckDB 与 st_distance_sphere UDF"
+```
+
+---
+
+### Task 4: `translate.py` —— Hive → DuckDB
+
+**Files:**
+- Create: `exec_lab/translate.py`
+- Test: `tests/test_exec_equiv_translate.py`
+
+- [ ] **Step 1: 写失败测试**
+
+`tests/test_exec_equiv_translate.py`：
+```python
+import pytest
+
+from exec_lab.translate import CannotTranslate, translate
+
+
+def test_backtick_identifier_becomes_double_quoted():
+    duck, _ = translate("SELECT `type` FROM t WHERE `type`='gps'")
+    assert '"type"' in duck
+
+
+def test_three_part_name_preserved():
+    duck, _ = translate('SELECT count(*) FROM aw_hive.final_szlm.dwd_device_history_track_di')
+    assert 'aw_hive.final_szlm.dwd_device_history_track_di' in duck
+
+
+def test_literal_backslash_n_becomes_real_newline():
+    duck, notes = translate("SELECT 1\\nFROM t")
+    assert '\\n' not in duck
+    assert '\n' in duck
+    assert 'literal_newline' in notes
+
+
+def test_st_distance_sphere_carried_through_as_is():
+    duck, notes = translate('SELECT st_distance_sphere(a,b,c,d) FROM t')
+    assert 'st_distance_sphere' in duck.lower()
+    assert 'udf:st_distance_sphere' in notes
+
+
+def test_empty_sql_cannot_translate():
+    with pytest.raises(CannotTranslate):
+        translate('   ')
+
+
+def test_garbage_cannot_translate():
+    with pytest.raises(CannotTranslate):
+        translate('SELECT FROM WHERE (')
+```
+
+- [ ] **Step 2: 跑测试确认失败**
+
+Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_translate.py`
+Expected: FAIL — `ModuleNotFoundError: No module named 'exec_lab.translate'`
+
+- [ ] **Step 3: 写 `exec_lab/translate.py`**
+
+```python
+"""Hive → DuckDB 的语法适配。只改语法、不改语义；拿不准就抛 CannotTranslate。
+
+- 反引号标识符：sqlglot 自动转双引号。
+- 三段表名：原样保留（DuckDB 用 ATTACH 的 catalog 解析）。
+- 字面 `\n`（两字符反斜杠+n，清单原始缺陷，见 S2-01 broken）：替换成真换行。
+- st_distance_sphere：DuckDB 无此函数，原样透传，由 store 注册的同名 UDF 兜底。
+"""
+from __future__ import annotations
+
+import re
+
+import sqlglot
+from sqlglot.errors import ErrorLevel
+
+_LITERAL_NL = re.compile(r'\\n')       # 两字符：反斜杠 + n
+_ST_DISTANCE = re.compile(r'st_distance_sphere', re.I)
+
+
+class CannotTranslate(Exception):
+    """方言适配失败：空 SQL、语法错误、不是单条查询等。"""
+
+
+def translate(sql: str) -> tuple[str, list[str]]:
+    """返回 (duckdb_sql, notes)。失败抛 CannotTranslate。"""
+    if not isinstance(sql, str) or not sql.strip():
+        raise CannotTranslate('empty_sql')
+
+    notes: list[str] = []
+    cleaned = sql
+    if _LITERAL_NL.search(sql):
+        cleaned = _LITERAL_NL.sub('\n', sql)
+        notes.append('literal_newline')
+
+    try:
+        statements = sqlglot.transpile(cleaned, read='hive', write='duckdb',
+                                       error_level=ErrorLevel.RAISE)
+    except Exception as exc:  # noqa: BLE001
+        raise CannotTranslate(f'transpile_error:{type(exc).__name__}') from exc
+
+    if len(statements) != 1:
+        raise CannotTranslate(f'statement_count:{len(statements)}')
+    duck = statements[0]
+
+    if _ST_DISTANCE.search(duck):
+        notes.append('udf:st_distance_sphere')
+    return duck, notes
+```
+
+- [ ] **Step 4: 跑测试确认通过**
+
+Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_translate.py`
+Expected: PASS（6 passed）
+
+- [ ] **Step 5: 提交**
+
+```bash
+git add exec_lab/translate.py tests/test_exec_equiv_translate.py
+git commit -m "feat(exec_lab): Hive→DuckDB 翻译层"
+```
+
+---
+
+### Task 5: `judge.py` —— 执行与比较口径
+
+**Files:**
+- Create: `exec_lab/judge.py`
+- Test: `tests/test_exec_equiv_judge.py`
+
+- [ ] **Step 1: 写失败测试**
+
+`tests/test_exec_equiv_judge.py`：
+```python
+from exec_lab import judge
+
+
+def test_row_multiset_ignores_row_order():
+    v = judge.compare([(1,), (2,), (1,)], 1, [(2,), (1,), (1,)], 1)
+    assert v['status'] == 'match'
+
+
+def test_duplicate_rows_matter():
+    v = judge.compare([(1,), (1,)], 1, [(1,)], 1)
+    assert v['status'] == 'mismatch'
+
+
+def test_column_count_mismatch():
+    v = judge.compare([(1, 2)], 2, [(1,)], 1)
+    assert v['status'] == 'mismatch'
+    assert v['reason'].startswith('column_count')
+
+
+def test_numeric_types_unified_and_tolerance():
+    import decimal
+    v = judge.compare([(4,)], 1, [(decimal.Decimal('4.0'),)], 1)
+    assert v['status'] == 'match'
+
+
+def test_null_is_a_sentinel_not_equal_to_empty_string():
+    v = judge.compare([(None,)], 1, [('',)], 1)
+    assert v['status'] == 'mismatch'
+
+
+def test_run_one_exec_error_is_cannot_run():
+    from exec_lab import store
+    con = store.connect(); store.build(con)
+    r = judge.run_one(con, 'SELECT no_such_col FROM dwd_device_history_track_di')
+    assert r['status'] == 'cannot_run'
+    assert r['reason'].startswith('exec_error')
+
+
+def test_run_one_translate_error_is_cannot_run():
+    from exec_lab import store
+    con = store.connect(); store.build(con)
+    r = judge.run_one(con, 'SELECT FROM WHERE (')
+    assert r['status'] == 'cannot_run'
+    assert r['reason'].startswith('transpile_error')
+
+
+def test_judge_case_matches_identical_sql():
+    from exec_lab import store
+    con = store.connect(); store.build(con)
+    sql = "SELECT COUNT(DISTINCT country) FROM dwd_device_history_track_di WHERE country IS NOT NULL AND dt BETWEEN '20260801' AND '20261030'"
+    r = judge.judge_case(con, sql, sql)
+    assert r['status'] == 'match'
+    assert r['rows'] == 1
+```
+
+- [ ] **Step 2: 跑测试确认失败**
+
+Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_judge.py`
+Expected: FAIL — `ModuleNotFoundError: No module named 'exec_lab.judge'`
+
+- [ ] **Step 3: 写 `exec_lab/judge.py`**
+
+```python
+"""执行两条 SQL 并按钉死口径比结果。
+
+口径：列数不等即 mismatch；否则每行当值元组、按位置对齐列、忽略列名/别名、
+忽略行序、数值归一（round(float,9)）、NULL 用哨兵 → 行多重集相等才 match。
+"""
+from __future__ import annotations
+
+import datetime
+import decimal
+from collections import Counter
+
+from .translate import CannotTranslate, translate
+
+
+def _canon_cell(value):
+    if value is None:
+        return ('null',)
+    if isinstance(value, bool):
+        return ('bool', value)
+    if isinstance(value, (int, float, decimal.Decimal)):
+        return ('num', round(float(value), 9))
+    if isinstance(value, (datetime.date, datetime.datetime)):
+        return ('str', value.isoformat())
+    if isinstance(value, bytes):
+        return ('bytes', value)
+    return ('str', str(value))
+
+
+def _canon_rows(rows) -> Counter:
+    return Counter(tuple(_canon_cell(c) for c in row) for row in rows)
+
+
+def compare(gold_rows, gold_cols, model_rows, model_cols) -> dict:
+    """两条已取出的结果做口径比较，返回 status/reason/rows/cols。"""
+    if gold_cols != model_cols:
+        return {'status': 'mismatch',
+                'reason': f'column_count:{gold_cols}!={model_cols}',
+                'rows': len(gold_rows), 'cols': gold_cols}
+    gold, model = _canon_rows(gold_rows), _canon_rows(model_rows)
+    if gold == model:
+        return {'status': 'match', 'reason': 'rows_equal',
+                'rows': len(gold_rows), 'cols': gold_cols}
+    missing = sum((gold - model).values())
+    extra = sum((model - gold).values())
+    return {'status': 'mismatch',
+            'reason': f'rowset_diff:missing={missing},extra={extra}',
+            'rows': len(gold_rows), 'cols': gold_cols,
+            'golden_rows': sum(gold.values()), 'model_rows': sum(model.values())}
+
+
+def run_one(con, sql: str) -> dict:
+    """翻译 + 执行一条 SQL。翻译/执行失败一律 cannot_run，不伪造结果。"""
+    try:
+        duck, notes = translate(sql)
+    except CannotTranslate as exc:
+        return {'status': 'cannot_run', 'reason': str(exc)}
+    try:
+        cur = con.execute(duck)
+        rows = cur.fetchall()
+        ncol = len(cur.description or ())
+    except Exception as exc:  # noqa: BLE001
+        return {'status': 'cannot_run',
+                'reason': f'exec_error:{type(exc).__name__}:{str(exc)[:120]}'}
+    return {'status': 'ran', 'rows': rows, 'cols': ncol, 'duck_sql': duck, 'notes': notes}
+
+
+def judge_case(con, golden_sql: str, final_sql: str) -> dict:
+    """一题一条观测的裁决：match / mismatch / cannot_run。"""
+    gold = run_one(con, golden_sql)
+    model = run_one(con, final_sql)
+    if gold['status'] != 'ran' or model['status'] != 'ran':
+        failed = 'golden' if gold['status'] != 'ran' else 'final'
+        reason = (gold if gold['status'] != 'ran' else model)['reason']
+        return {'status': 'cannot_run', 'reason': f'{failed}:{reason}',
+                'golden_status': gold['status'], 'final_status': model['status']}
+    verdict = compare(gold['rows'], gold['cols'], model['rows'], model['cols'])
+    return {**verdict, 'golden_status': 'ran', 'final_status': 'ran'}
+```
+
+- [ ] **Step 4: 跑测试确认通过**
+
+Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_judge.py`
+Expected: PASS（8 passed）
+
+- [ ] **Step 5: 提交**
+
+```bash
+git add exec_lab/judge.py tests/test_exec_equiv_judge.py
+git commit -m "feat(exec_lab): 执行与行多重集比较口径"
+```
+
+---
+
+### Task 6: `probes.py` —— 区分度探针
+
+**Files:**
+- Create: `exec_lab/probes.py`
+- Test: `tests/test_exec_equiv_probes.py`
+
+- [ ] **Step 1: 写失败测试**
+
+`tests/test_exec_equiv_probes.py`：
+```python
+from exec_lab import probes
+
+
+S1 = "SELECT scene, SUM(active_cnt) FROM dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY scene"
+S3 = "SELECT COUNT(DISTINCT country) FROM dwd_device_history_track_di WHERE country IS NOT NULL AND dt BETWEEN '20260801' AND '20261030'"
+S10 = "SELECT t.did FROM dwd_device_history_track_di t LEFT JOIN dim_did_info_kudu d ON t.did = d.did"
+
+
+def _names(sql):
+    return {name for name, _ in probes.generate_probes(sql)}
+
+
+def test_date_shift_generates_two_probes():
+    names = _names(S1)
+    assert 'date_plus1' in names and 'date_minus1' in names
+
+
+def test_count_distinct_drop():
+    out = dict(probes.generate_probes(S3))
+    assert 'count_distinct_drop' in out
+    assert 'DISTINCT' not in out['count_distinct_drop']
+
+
+def test_where_conjunct_drop():
+    out = dict(probes.generate_probes(S3))
+    assert 'where_drop_0' in out
+
+
+def test_join_swap():
+    out = dict(probes.generate_probes(S10))
+    assert 'join_swap' in out
+    assert 'LEFT JOIN' not in out['join_swap']
+
+
+def test_discrimination_detects_planted_feature():
+    from exec_lab import store
+    con = store.connect(); store.build(con)
+    # S2-03：COUNT(*) 里 country 有重复、且 COUNT(DISTINCT) 不同 → 有区分度
+    d = probes.discrimination(con, S3, broken_sql=None)
+    assert d['discriminating'] is True
+    assert 'count_distinct_drop' in d['probes_hit']
+
+
+def test_discrimination_reports_nondiscriminating_case():
+    from exec_lab import store
+    con = store.connect(); store.build(con)
+    # 一条恒真的查询：任何扰动都不改结果 → 怎么写都对
+    sql = 'SELECT 1'
+    d = probes.discrimination(con, sql, broken_sql=None)
+    assert d['discriminating'] is False
+    assert d['probes_ran'] == 0  # 无法生成任何可跑探针 → 无法判定
+    assert d['category'] == 'undetermined'
+```
+
+- [ ] **Step 2: 跑测试确认失败**
+
+Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_probes.py`
+Expected: FAIL — `ModuleNotFoundError: No module named 'exec_lab.probes'`
+
+- [ ] **Step 3: 写 `exec_lab/probes.py`**
+
+```python
+"""区分度探针：对 gold 做保语义的小扰动，看结果是否变化。
+
+有区分度 = 至少一个探针（含 case 的 broken_sql）跑出的结果 ≠ gold；
+怎么写都对 = 没有一个探针改结果，但至少一个探针能跑；
+无法判定 = 一个探针都跑不动。
+"""
+from __future__ import annotations
+
+import datetime
+import re
+
+import sqlglot
+from sqlglot import exp
+
+from .judge import compare, run_one
+
+_DIGITS8 = re.compile(r'^\d{8}$')
+
+
+def _shift_dates(sql: str, days: int):
+    try:
+        ast = sqlglot.parse_one(sql, read='hive')
+    except Exception:  # noqa: BLE001
+        return None
+    hit = False
+    for lit in ast.find_all(exp.Literal):
+        value = lit.this
+        if lit.is_string and isinstance(value, str) and _DIGITS8.match(value):
+            d = datetime.datetime.strptime(value, '%Y%m%d') + datetime.timedelta(days=days)
+            lit.replace(exp.Literal.string(d.strftime('%Y%m%d')))
+            hit = True
+    return ast.sql(dialect='hive') if hit else None
+
+
+def _drop_count_distinct(sql: str):
+    try:
+        ast = sqlglot.parse_one(sql, read='hive')
+    except Exception:  # noqa: BLE001
+        return None
+    hit = False
+    for count in ast.find_all(exp.Count):
+        if isinstance(count.this, exp.Distinct) and count.this.expressions:
+            count.set('this', count.this.expressions[0].copy())
+            hit = True
+    return ast.sql(dialect='hive') if hit else None
+
+
+def _drop_where_conjuncts(sql: str):
+    try:
+        ast = sqlglot.parse_one(sql, read='hive')
+    except Exception:  # noqa: BLE001
+        return []
+    where = list(ast.find_all(exp.Where))
+    if not where:
+        return []
+    parts: list = []
+
+    def flat(node):
+        if isinstance(node, exp.And):
+            flat(node.this)
+            flat(node.expression)
+        else:
+            parts.append(node)
+
+    flat(where[0].this)
+    if len(parts) < 2:
+        return []
+    out = []
+    for idx in range(len(parts)):
+        keep = [p for i, p in enumerate(parts) if i != idx]
+        merged = keep[0]
+        for p in keep[1:]:
+            merged = exp.And(this=merged, expression=p)
+        clone = sqlglot.parse_one(sql, read='hive')
+        target = list(clone.find_all(exp.Where))[0]
+        target.set('this', merged.copy())
+        out.append((f'where_drop_{idx}', clone.sql(dialect='hive')))
+    return out
+
+
+def _swap_join(sql: str):
+    try:
+        ast = sqlglot.parse_one(sql, read='hive')
+    except Exception:  # noqa: BLE001
+        return None
+    hit = False
+    for join in ast.find_all(exp.Join):
+        side = join.args.get('side')
+        if side == 'LEFT':
+            join.set('side', None)
+            hit = True
+        elif side is None:
+            join.set('side', 'LEFT')
+            hit = True
+    return ast.sql(dialect='hive') if hit else None
+
+
+def generate_probes(sql: str) -> list[tuple[str, str]]:
+    """生成 (探针名, 探针 SQL) 列表；生成不了的跳过。不抛异常。"""
+    out: list[tuple[str, str]] = []
+    if _shift := _shift_dates(sql, 1):
+        out.append(('date_plus1', _shift))
+    if _shift := _shift_dates(sql, -1):
+        out.append(('date_minus1', _shift))
+    if _distinct := _drop_count_distinct(sql):
+        out.append(('count_distinct_drop', _distinct))
+    out.extend(_drop_where_conjuncts(sql))
+    if _join := _swap_join(sql):
+        out.append(('join_swap', _join))
+    return out
+
+
+def discrimination(con, golden_sql: str, broken_sql: str | None = None) -> dict:
+    """跑探针，判定题目数据的区分度。"""
+    gold = run_one(con, golden_sql)
+    if gold['status'] != 'ran':
+        return {'discriminating': False, 'category': 'golden_cannot_run',
+                'probes_hit': [], 'probes_ran': 0, 'probes_cannot': [],
+                'golden_reason': gold['reason']}
+
+    probes = []
+    if broken_sql:
+        probes.append(('broken', broken_sql))
+    probes.extend(generate_probes(golden_sql))
+
+    hits, ran, cannot = [], 0, []
+    for name, psql in probes:
+        result = run_one(con, psql)
+        if result['status'] != 'ran':
+            cannot.append([name, result['reason']])
+            continue
+        ran += 1
+        if compare(gold['rows'], gold['cols'], result['rows'], result['cols'])['status'] == 'mismatch':
+            hits.append(name)
+
+    if hits:
+        category = 'discriminating'
+    elif ran > 0:
+        category = 'nondiscriminating'
+    else:
+        category = 'undetermined'
+    return {'discriminating': bool(hits), 'category': category,
+            'probes_hit': hits, 'probes_ran': ran, 'probes_cannot': cannot}
+```
+
+- [ ] **Step 4: 跑测试确认通过**
+
+Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_probes.py`
+Expected: PASS（7 passed）
+
+- [ ] **Step 5: 提交**
+
+```bash
+git add exec_lab/probes.py tests/test_exec_equiv_probes.py
+git commit -m "feat(exec_lab): 区分度探针与判定"
+```
+
+---
+
+### Task 7: `report.py` + `cli.py` + `__main__.py` —— 端到端
+
+**Files:**
+- Create: `exec_lab/report.py`
+- Create: `exec_lab/cli.py`
+- Create: `exec_lab/__main__.py`
+- Test: `tests/test_exec_equiv_cases.py`
+
+- [ ] **Step 1: 写失败测试**
+
+`tests/test_exec_equiv_cases.py`：
+```python
+import json
+from pathlib import Path
+
+from exec_lab import cli
+
+
+CASES = Path('cases/s2gs_official.json')
+
+
+def test_check_without_runs_produces_golden_and_discrimination():
+    result = cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-03',))
+    case = result['cases'][0]
+    assert case['case_id'] == 'S2-03'
+    assert case['golden']['status'] == 'ran'
+    assert case['discrimination']['discriminating'] is True
+
+
+def test_check_marks_cannot_run_for_unmodeled_column():
+    result = cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-03',),
+                           _inject_final={'S2-03': 'SELECT no_col FROM dwd_device_history_track_di'})
+    case = result['cases'][0]
+    assert case['observations'][0]['exec_equiv']['status'] == 'cannot_run'
+
+
+def test_report_mentions_three_tiers_and_counts():
+    result = cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-01', 'S2-03'))
+    text = cli.render(result)
+    assert 'match' in text and 'mismatch' in text and 'cannot_run' in text
+    assert '有区分度' in text
+
+
+def test_guard_existing_artifacts_unchanged(tmp_path):
+    before = Path('cases/s2gs_official.json').read_bytes()
+    cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-01',))
+    cli.render(cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-01',)))
+    assert Path('cases/s2gs_official.json').read_bytes() == before
+```
+
+- [ ] **Step 2: 跑测试确认失败**
+
+Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_cases.py`
+Expected: FAIL — `ModuleNotFoundError: No module named 'exec_lab.cli'`
+
+- [ ] **Step 3: 写 `exec_lab/report.py`**
+
+```python
+"""把 run_check 的结果渲染成按题组织的 markdown 说明。"""
+from __future__ import annotations
+
+_TIER = {'match': 'match', 'mismatch': 'mismatch', 'cannot_run': 'cannot_run'}
+_DISC = {'discriminating': '有区分度', 'nondiscriminating': '怎么写都对',
+         'undetermined': '无法判定', 'golden_cannot_run': 'gold 跑不动'}
+
+
+def _pct(part, whole):
+    return 'n/a' if not whole else f'{part / whole * 100:.1f}%'
+
+
+def build_report(result: dict) -> str:
+    cases = result['cases']
+    summary = result['summary']
+    lines = [
+        '# 执行等价判据说明（exec_equiv）',
+        '',
+        f'> 题数：{len(cases)}（首批范围：{", ".join(result["scope"])}）；'
+        f'run：{result.get("run_id") or "（未给 run，仅 gold + 区分度）"}',
+        '> 纯离线：跑 DuckDB 不调 LLM，不进 prompt / 磁带 key / trace；'
+        '不改 gold / prompt / 检索，不覆盖 t3.judge() 与 key_elements。',
+        '',
+        '## 1. 口径',
+        '',
+        '| 项 | 裁定 |',
+        '| --- | --- |',
+        '| 三档 | `match` / `mismatch` / `cannot_run` |',
+        '| 比什么 | 列数不等即 mismatch；否则行多重集 + 位置对齐列，忽略列名/别名、忽略行序、'
+        '数值归一（round(float,9)）、NULL 用哨兵 |',
+        '| 区分度 | 探针（broken_sql + AST 扰动）任一结果 ≠ gold → 有区分度；'
+        '全相等 → 怎么写都对；全跑不动 → 无法判定 |',
+        '',
+        '## 2. 逐题结果',
+        '',
+        '| 题 | gold | 观测（config: exec_equiv） | 区分度 | 命中探针 |',
+        '| --- | --- | --- | --- | --- |',
+    ]
+    for case in cases:
+        obs = '；'.join(f'{o["config"]}:{o["exec_equiv"]["status"]}'
+                        for o in case['observations']) or '—'
+        disc = case['discrimination']
+        lines.append(
+            f'| `{case["case_id"]}` | {case["golden"]["status"]} | {obs} | '
+            f'{_DISC.get(disc["category"], disc["category"])} | '
+            f'{", ".join(disc["probes_hit"]) or "—"} |')
+    lines += [
+        '',
+        '## 3. 计数',
+        '',
+        f'- 三档：match {summary["match"]} / mismatch {summary["mismatch"]} / '
+        f'cannot_run {summary["cannot_run"]}（共 {summary["observations"]} 观测）',
+        f'- 数据有区分度 {summary["discriminating"]} 题；'
+        f'怎么写都对 {summary["nondiscriminating"]} 题；'
+        f'无法判定 {summary["undetermined"]} 题',
+        '',
+        '## 4. 「写法不同、结果一致」的实例',
+        '',
+        result.get('example_md') or '（未给 run，或本轮没有命中样例；见 §2）',
+        '',
+        '## 5. 边界',
+        '',
+        '- 解决「写法不同但结果同」的假阴性；解决不了 gold 本身选错表/写错逻辑'
+        '（gold 与模型都错时仍会 match）。',
+        '- 样本是人造的，不等于生产库真实分布；据此的等价率只在«这套数据上»成立。',
+        '- 不替代人工校验，只把「跑一下看看」自动化；人工盯 mismatch 与 cannot_run。',
+        '',
+    ]
+    return '\n'.join(lines)
+```
+
+- [ ] **Step 4: 写 `exec_lab/cli.py`**
+
+```python
+"""命令行：build 建库自检；check 对若干题跑判据并出报告。"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from . import config, judge, probes, store
+from .report import build_report
+
+
+def _load_json(path):
+    return json.loads(Path(path).read_bytes())
+
+
+def _final_sql_from_run(run_dir: Path, config_name: str, case_id: str):
+    path = run_dir / config_name / f'{case_id}.json'
+    if not path.is_file():
+        return None
+    return _load_json(path)['rounds'][-1]['sql']
+
+
+def run_check(cases_path, runs, scope=None, _inject_final=None, db_path=None) -> dict:
+    cases = {c['id']: c for c in _load_json(cases_path)}
+    scope = tuple(scope) if scope else config.SCOPE
+    run_list = [Path(r) for r in runs]
+    run_id = _load_json(run_list[0] / 'manifest.json')['run_id'] if run_list else None
+
+    con = store.connect(db_path)
+    store.build(con)
+
+    out_cases, observations = [], []
+    example = None
+    for cid in scope:
+        case = cases.get(cid)
+        if case is None:
+            continue
+        golden = judge.run_one(con, case['fixed_sql'])
+        obs = []
+        for cfg in config.CONFIGS:
+            final_sql = None
+            if _inject_final is not None:
+                final_sql = _inject_final.get(cid)
+            elif run_list:
+                final_sql = _final_sql_from_run(run_list[0], cfg, cid)
+            if final_sql is None:
+                continue
+            verdict = judge.judge_case(con, case['fixed_sql'], final_sql)
+            obs.append({'config': cfg, 'final_sql': final_sql, 'exec_equiv': verdict})
+            observations.append(verdict['status'])
+            if (verdict['status'] == 'match' and example is None
+                    and final_sql.strip() != case['fixed_sql'].strip()):
+                example = {'case_id': cid, 'final_sql': final_sql,
+                           'golden_sql': case['fixed_sql'], 'verdict': verdict}
+        disc = probes.discrimination(con, case['fixed_sql'], case.get('broken_sql'))
+        out_cases.append({'case_id': cid, 'golden': golden, 'observations': obs,
+                          'discrimination': disc})
+
+    disc_cats = [c['discrimination']['category'] for c in out_cases]
+    summary = {
+        'observations': len(observations),
+        'match': observations.count('match'),
+        'mismatch': observations.count('mismatch'),
+        'cannot_run': observations.count('cannot_run'),
+        'discriminating': disc_cats.count('discriminating'),
+        'nondiscriminating': disc_cats.count('nondiscriminating'),
+        'undetermined': sum(c in ('undetermined', 'golden_cannot_run') for c in disc_cats),
+    }
+    result = {'run_id': run_id, 'scope': list(scope), 'cases': out_cases, 'summary': summary}
+    if example:
+        result['example_md'] = (
+            f'题目 `{example["case_id"]}`：gold 与模型最终 SQL 写法不同，执行结果一致。\n\n'
+            f'gold：\n```sql\n{example["golden_sql"].strip()}\n```\n'
+            f'模型：\n```sql\n{example["final_sql"].strip()}\n```\n'
+            f'裁决：`{example["verdict"]["status"]}`（{example["verdict"]["reason"]}）')
+    return result
+
+
+def render(result: dict) -> str:
+    return build_report(result)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description='执行等价判据（exec_lab）')
+    sub = parser.add_subparsers(dest='cmd', required=True)
+
+    sub.add_parser('build', help='建内存库并打印每表行数')
+
+    check = sub.add_parser('check', help='对若干题跑判据并出报告')
+    check.add_argument('--cases', default=str(config.DEFAULT_CASES))
+    check.add_argument('--run', action='append', default=[], help='run 目录，可重复')
+    check.add_argument('--scope', nargs='*', default=None, help='题号，默认首批 5 题')
+    check.add_argument('--db', default=None, help='可选：落一个临时 duckdb 文件')
+    check.add_argument('--out', default=None)
+
+    args = parser.parse_args(argv)
+    if args.cmd == 'build':
+        con = store.connect()
+        for table, count in store.build(con).items():
+            print(table, count)
+        return 0
+
+    result = run_check(args.cases, args.run, scope=args.scope, db_path=args.db)
+    text = render(result)
+    if args.out:
+        Path(args.out).write_bytes(text.encode('utf-8'))
+        print('WROTE', args.out)
+    else:
+        print(text)
+    for key in ('observations', 'match', 'mismatch', 'cannot_run',
+                'discriminating', 'nondiscriminating', 'undetermined'):
+        print(key, result['summary'][key])
+    return 0
+```
+
+`exec_lab/__main__.py`：
+```python
+from .cli import main
+
+if __name__ == '__main__':
+    raise SystemExit(main())
+```
+
+- [ ] **Step 5: 跑测试确认通过**
+
+Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_cases.py`
+Expected: PASS（4 passed）
+
+- [ ] **Step 6: 手动跑通首批 5 题（内存库 + 一条真实 run 只读）**
+
+Run:
+```bash
+.venv/Scripts/python.exe -m exec_lab check \
+  --cases cases/s2gs_official.json \
+  --run traces/official-2026-12-10-fair-names \
+  --scope S2-01 S2-03 S2-10 S2-25 S2-28 \
+  --out /e/tmp/exec_check.md
+```
+Expected: 打印 7 个计数；`/e/tmp/exec_check.md` 里 §2 逐题表齐全。若某题模型 SQL 用了未建模的列 → 该观测 `cannot_run`，如实记录。
+
+- [ ] **Step 7: 提交**
+
+```bash
+git add exec_lab/report.py exec_lab/cli.py exec_lab/__main__.py tests/test_exec_equiv_cases.py
+git commit -m "feat(exec_lab): CLI 与按题报告，端到端跑通首批 5 题"
+```
+
+---
+
+### Task 8: 文档 + 报告 + 全套回归
+
+**Files:**
+- Create: `exec_lab/README.md`
+- Create: `docs/迭代3执行等价判据说明.md`
+
+- [ ] **Step 1: 写 `exec_lab/README.md`**
+
+内容须含：定位与边界（独立新增、不覆盖现有判据、不注入 trace）；依赖与安装（`pip install -e .[exec]`）；数据设计依据（6 表各几行、五类特征埋在哪、为什么）；连接方式（`ATTACH ':memory:' AS aw_hive` + `USE` + `search_path`，一段/两段/三段名都解析；`dt` 为 VARCHAR 的理由）；`st_distance_sphere` 用例程替代的精度说明（球面近似、R=6371000）；复现命令（§Task7 Step6 那条）；局限（人造≠生产分布；只用于两条 SQL 同库对拍；判据解决假阴性、不解决 gold 本身错误）。写法比照 `sample_lab/README.md` 的表格 + 分节。
+
+- [ ] **Step 2: 生成报告**
+
+Run:
+```bash
+.venv/Scripts/python.exe -m exec_lab check \
+  --cases cases/s2gs_official.json \
+  --run traces/official-2026-12-10-fair-names \
+  --scope S2-01 S2-03 S2-10 S2-25 S2-28 \
+  --out docs/迭代3执行等价判据说明.md
+```
+Expected: 生成报告。人工核对 §3 计数与 §4 实例；若 §4 为空（没命中「写法不同但结果一致」），换 `--run traces/official-2026-12-10-fair-rich` 再跑，直到命中最少一题并把该题两条 SQL 与结果贴进 §4。
+
+- [ ] **Step 3: 全套回归**
+
+Run: `.venv/Scripts/python.exe -m pytest -q`
+Expected: 全绿（含既有 `test_semantic_equivalence.py` / `test_key_elements.py` / `test_t3_diagnosis.py` 等，未受影响）。
+
+- [ ] **Step 4: 守护断言：现有产物逐字节未改**
+
+Run:
+```bash
+git status --short cases/s2gs_official.json traces/ prompts/ retrieval/ semantic_schema/ sql_compiler/
+```
+Expected: 除了本轮新加的 `exec_lab/`、`docs/迭代3执行等价判据说明.md`、`tests/test_exec_equiv_*`、`pyproject.toml` 之外，**无改动**。`cases/s2gs_official.json` 必须不出现。
+
+- [ ] **Step 5: 提交**
+
+```bash
+git add exec_lab/README.md "docs/迭代3执行等价判据说明.md"
+git commit -m "docs(exec_lab): 数据设计说明与执行等价判据报告"
+```
+
+---
+
+## Self-Review
+
+**Spec coverage：**
+- §3 组件 → Task 1–7 逐文件覆盖。
+- §4 人造数据五类特征 → Task 2 数据 + 各表设计依据；`test_exec_equiv_store.py` 断言 NULL/空串/三表名解析。
+- §5 翻译层（反引号/三段名/字面 `\n`/`st_distance_sphere`）→ Task 4 六个测试。
+- §6 三档口径 → Task 5 `compare`/`judge_case` 八测试。
+- §7 区分度 → Task 6 七测试。
+- §8 产物/报告/测试/依赖 → Task 7/8 + pyproject。
+- §9 分步（先 5 题）→ `config.SCOPE` 固定 5 题；扩 31 题只改 `--scope`。
+- §11 边界如实说 → 报告 §5 固定文字。
+
+**Placeholder scan：** 无 TBD/TODO；每个代码步含完整代码。
+
+**Type consistency：** `run_one` 返回 `{status,rows,cols,...}`；`compare(gold_rows, gold_cols, model_rows, model_cols)` 到处一致；`judge_case(con, golden_sql, final_sql)`；`probes.discrimination(con, golden_sql, broken_sql=None)` 返回 `{discriminating,category,probes_hit,probes_ran,probes_cannot}`；报告读 `case['discrimination']['category']` 与 `summary[...]` 键名与 `cli.run_check` 一致。
+
+**已知取舍（写进报告）：** CSV 用 `\N` 表 NULL、空串表空串——否则 `country IS NOT NULL` 会翻。翻译层的字面 `\n→换行` 是全局替换，对含反斜杠字符串字面量的 SQL 可能过度替换；本语料无此情况，已在 `translate.py` 注明。

@@ -1,0 +1,11 @@
+channel_number,ci,lac,lat,lon,mcc,mnc,nci,network_type,pci,radius,tac,update_time
+\N,\N,\N,30.0,120.0,\N,\N,\N,4G,\N,\N,\N,\N
+\N,\N,\N,0.0,120.0,\N,\N,\N,4G,\N,\N,\N,\N
+\N,\N,\N,\N,\N,\N,\N,\N,4G,\N,\N,\N,\N
+\N,\N,\N,31.0,121.0,\N,\N,\N,4G,\N,\N,\N,\N
+\N,\N,\N,\N,\N,\N,\N,\N,3G,\N,\N,\N,\N
+\N,\N,\N,0.0,0.0,\N,\N,\N,3G,\N,\N,\N,\N
+\N,\N,\N,40.0,116.0,\N,\N,\N,5G,\N,\N,\N,\N
+\N,\N,\N,41.0,117.0,\N,\N,\N,5G,\N,\N,\N,\N
+\N,\N,\N,\N,\N,\N,\N,\N,2G,\N,\N,\N,\N
+\N,\N,\N,35.0,110.0,\N,\N,\N,2G,\N,\N,\N,\N

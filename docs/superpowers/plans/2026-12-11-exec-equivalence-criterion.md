@@ -351,6 +351,8 @@ git commit -m "feat(exec_lab): 人造迷你样本库 schema 与 6 张 CSV（埋�
 ```python
 import math
 
+import pytest
+
 from exec_lab import store
 
 
@@ -387,6 +389,40 @@ def test_st_distance_sphere_udf_is_haversine_meters():
     assert con.execute('SELECT st_distance_sphere(71.0, 51.0, 71.0, 51.0)').fetchone()[0] == 0
     d = con.execute('SELECT st_distance_sphere(71.0, 51.0, 71.0, 52.0)').fetchone()[0]
     assert abs(d - 6371000 * math.radians(1)) < 100
+
+
+def test_build_loads_exactly_the_six_expected_tables():
+    con = store.connect()
+    counts = store.build(con)
+    assert set(counts) == {
+        'final_szlm.dwd_device_history_track_di',
+        'final_szlm.dwd_szlm_did_ip_di',
+        'final_szlm.dim_cell_info',
+        'final_szlm.dim_did_info_kudu',
+        'final_szlm.dim_app_id_info',
+        'final_szlm.dwd_device_app_all',
+    }
+    assert counts['final_szlm.dwd_szlm_did_ip_di'] == 7
+    assert counts['final_szlm.dwd_device_app_all'] == 5
+
+
+def test_build_is_idempotent():
+    con = store.connect()
+    store.build(con)
+    store.build(con)
+    assert con.execute('SELECT count(*) FROM final_szlm.dwd_device_history_track_di').fetchone()[0] == 15
+
+
+def test_build_rejects_a_csv_whose_header_does_not_match(tmp_path, monkeypatch):
+    d = tmp_path / 'final_szlm'
+    d.mkdir()
+    # 列顺序写反（scene 与 did 对调）——按位置插入会静默错列，必须被挡下
+    (d / 'dwd_szlm_did_ip_di.csv').write_text(
+        'ip,scene,did,time_period,active_cnt,update_time,dt\n', encoding='utf-8')
+    monkeypatch.setattr(store.config, 'CSV_DIR', d)
+    con = store.connect()
+    with pytest.raises(ValueError):
+        store.build(con)
 ```
 
 - [ ] **Step 2: 跑测试确认失败**
@@ -404,6 +440,7 @@ Expected: FAIL — `ModuleNotFoundError: No module named 'exec_lab.store'`
 """
 from __future__ import annotations
 
+import csv
 import math
 
 import duckdb
@@ -420,6 +457,20 @@ def _st_distance_sphere(lon, lat, x, y):
     a = (math.sin((p2 - p1) / 2) ** 2
          + math.cos(p1) * math.cos(p2) * math.sin(math.radians(x - lon) / 2) ** 2)
     return 6371000 * 2 * math.asin(math.sqrt(a))
+
+
+def _check_header(con: duckdb.DuckDBPyConnection, table: str, path) -> None:
+    """按列名与顺序核对 CSV 表头同建表语句一致。
+
+    INSERT ... SELECT * 是按位置绑定的，read_csv 的列名会被忽略；表头错了不会报错，
+    只会静默错列。这里挡在灌数之前，把「补数据时改错列」变成显式失败。
+    """
+    with path.open(encoding='utf-8', newline='') as f:
+        header = next(csv.reader(f))
+    columns = [row[0] for row in con.execute(f'DESCRIBE {table}').fetchall()]
+    if header != columns:
+        raise ValueError(
+            f'{path.name} 表头与 {table} 列不一致：\n  csv: {header}\n  db : {columns}')
 
 
 def connect(db_path: str | None = None) -> duckdb.DuckDBPyConnection:
@@ -440,9 +491,11 @@ def build(con: duckdb.DuckDBPyConnection) -> dict:
     # 放在 connect() 里会先于任何 build() 报 CatalogException。
     con.execute(f"SET search_path='{config.SCHEMA}'")
     counts: dict[str, int] = {}
-    for csv in sorted(config.CSV_DIR.glob('*.csv')):
-        table = f'{config.SCHEMA}.{csv.stem}'
-        posix = csv.as_posix()
+    for path in sorted(config.CSV_DIR.glob('*.csv')):
+        table = f'{config.SCHEMA}.{path.stem}'
+        _check_header(con, table, path)
+        con.execute(f'DELETE FROM {table}')
+        posix = path.as_posix()
         con.execute(
             f"INSERT INTO {table} SELECT * FROM read_csv('{posix}', "
             f"header=true, nullstr='{config.NULL_SENTINEL}')")
@@ -453,7 +506,7 @@ def build(con: duckdb.DuckDBPyConnection) -> dict:
 - [ ] **Step 4: 跑测试确认通过**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_store.py`
-Expected: PASS（4 passed）
+Expected: PASS（7 passed）
 
 - [ ] **Step 5: 提交**
 

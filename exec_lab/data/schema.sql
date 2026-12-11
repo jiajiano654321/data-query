@@ -1,4 +1,4 @@
--- exec_lab 人造迷你样本库：仅建判据用得到的列。
+-- exec_lab 人造迷你样本库：为每张表建全量列，配一份最小合成数据集。
 -- dt 用 VARCHAR 而非 DATE，保留 Hive 字符串比较语义（日期格式错即漏纳/误纳）。
 CREATE SCHEMA IF NOT EXISTS final_szlm;
 

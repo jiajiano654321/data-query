@@ -652,16 +652,18 @@ git commit -m "feat(es2): 三组数字现场重算与指标报告"
 def test_review_workbook_is_fact_only_and_collapses_identical_arms(tmp_path):
     from openpyxl import load_workbook
     from repair_lab.es2_review import HEADERS, build_workbook
-    cases = [{'id': 'E2-01', 'q': 'Q1', 'question': '题干', 'fixed_sql': 'SELECT 1 FROM t1'},
-             {'id': 'E2-02', 'q': 'Q2', 'question': '题干2', 'fixed_sql': 'SELECT 1 FROM t1'}]
-    traces = {
-        'A': [_trace('E2-01', 'A', True, True, ['t1'], 'SELECT 1 FROM t1'),
-              _trace('E2-02', 'A', False, False, ['t9'], 'SELECT 1 FROM t9')],
-        'B': [_trace('E2-01', 'B', True, True, ['t1'], 'SELECT 1 FROM t1'),
-              _trace('E2-02', 'B', False, False, ['t9'], 'SELECT 1 FROM t9')],
-        'C': [_trace('E2-01', 'C', True, True, ['t1'], 'SELECT 1 FROM t1'),
-              _trace('E2-02', 'C', False, False, ['t9'], 'SELECT 1 FROM t9')],
-    }
+    cases = [{'id': 'E2-01', 'q': 'Q1', 'question': '题干', 'models': ['t1'],
+              'fixed_sql': 'SELECT 1 FROM t1'},
+             {'id': 'E2-02', 'q': 'Q2', 'question': '题干2', 'models': ['t1'],
+              'fixed_sql': 'SELECT 1 FROM t1'}]
+
+    def arm(cfg):
+        return {t['case_id']: t for t in [
+            _trace('E2-01', cfg, True, True, ['t1'], 'SELECT 1 FROM t1'),
+            _trace('E2-02', cfg, False, False, ['t9'], 'SELECT 1 FROM t9'),
+        ]}
+
+    traces = {cfg: arm(cfg) for cfg in ('A', 'B', 'C')}
     out = tmp_path / 'review.xlsx'
     build_workbook(cases, traces, out, run_id='test-run', manifest={})
     wb = load_workbook(out)

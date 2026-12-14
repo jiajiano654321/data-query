@@ -104,3 +104,32 @@ def test_exempt_questions_stay_in_denominator():
     m = compute(cases, traces, exempt_q={'Q20'})['C']
     assert m['n'] == 1 and m['final_ok'] == 0 and m['strict'] == 1
     assert m['exempt'] == {'final_ok': 0, 'strict': 1, 'loose': 1, 'n': 1}
+
+
+def test_review_workbook_is_fact_only_and_collapses_identical_arms(tmp_path):
+    from openpyxl import load_workbook
+    from repair_lab.es2_review import HEADERS, build_workbook
+    cases = [{'id': 'E2-01', 'q': 'Q1', 'question': '题干', 'models': ['t1'],
+              'fixed_sql': 'SELECT 1 FROM t1'},
+             {'id': 'E2-02', 'q': 'Q2', 'question': '题干2', 'models': ['t1'],
+              'fixed_sql': 'SELECT 1 FROM t1'}]
+
+    def arm(cfg):
+        return {t['case_id']: t for t in [
+            _trace('E2-01', cfg, True, True, ['t1'], 'SELECT 1 FROM t1'),
+            _trace('E2-02', cfg, False, False, ['t9'], 'SELECT 1 FROM t9'),
+        ]}
+
+    traces = {cfg: arm(cfg) for cfg in ('A', 'B', 'C')}
+    out = tmp_path / 'review.xlsx'
+    build_workbook(cases, traces, out, run_id='test-run', manifest={})
+    wb = load_workbook(out)
+    ws = wb['对照表']
+    assert [c.value for c in ws[1]] == HEADERS
+    assert ws.max_row == 1 + len(cases)
+    assert ws.cell(2, 1).value == 'E2-01' and ws.cell(2, 2).value == 'Q1'
+    assert ws.cell(2, 5).value == 'SELECT 1 FROM t1'
+    assert ws.cell(2, 6).value == '同首轮'
+    assert ws.cell(2, 11).value in (None, '')   # 人工判断列留白
+    assert 'gold' in (ws.cell(3, 10).value or '').lower() or '无差异' in (ws.cell(3, 10).value or '')
+    assert '说明' in wb.sheetnames

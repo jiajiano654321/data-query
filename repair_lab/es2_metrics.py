@@ -168,6 +168,8 @@ def build_report(cases, run_dir, metrics, *, cases_path, index_path,
         'FROM/JOIN 三段全名短名化),修掉 191 题的编译拒绝,剩 7 题标注豁免。',
         '- 语义层未改(指纹与现役批次一致)。',
         f'- `cases_sha256`: `{sha256_tree(cases_path)}`',
+        f'- 新基线归档快照 `cases/archive/es2_official.2026-12-14.json` sha256: '
+        f'`{sha256_tree("cases/archive/es2_official.2026-12-14.json")}`',
         f'- manifest.cases_sha256: `{manifest["cases_sha256"]}`'
         + ('（一致）' if manifest['cases_sha256'] == sha256_tree(cases_path) else '（不一致！）'),
         f'- `cassette_sha256`: `{manifest["cassette_sha256"]}`',
@@ -178,11 +180,16 @@ def build_report(cases, run_dir, metrics, *, cases_path, index_path,
         f'- 新 run-id: `{run_id}`;新缓存 `retrieval/es2-index.json`;'
         '旧 31 题集 `cases/s2gs_official.json` 已归档保留不删。',
         '',
-        '## 8. 既有红灯(与本轮无关)',
+        '## 8. 基线登记与既有红灯',
         '',
-        '执行前基线 `pytest -q` 为 7 failed / 409 passed,均为规格 §9 提到的旧指纹/旧题量'
-        '断言(Q56/Q57 删除、R-018 收口后的旧标准答案)。本轮未改语义层、未改既有测试、'
-        '未做无关重构,这些红灯原样保留。',
+        '新 run 用了一代新的 cases 指纹,`tests/test_r018_closure.py` 的「每个 run 都要落在'
+        '一代已归档基线上」守护因此报红。按该文件自身写明的机制「加一代基线 = 加一个快照文件 '
+        '+ 一行登记」,冻结 `cases/archive/es2_official.2026-12-14.json` 并登记;旧两代 R-018 '
+        '快照的纯 LF 断言不动,新快照改用「逐字节等于现役 cases」保证可重放。这不是修旧红灯。',
+        '',
+        '执行前基线 `pytest -q` 为 7 failed / 409 passed;收尾为 7 failed / 426 passed,'
+        '仍是同一 7 条(旧指纹/旧题量断言:Q56/Q57 删除、R-018 收口后的旧标准答案),无新增红灯。'
+        '本轮未改语义层、未做无关重构。',
         '',
     ]
     return '\n'.join(lines)

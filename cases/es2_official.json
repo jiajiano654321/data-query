@@ -1,0 +1,2014 @@
+[
+  {
+    "id": "E2-01",
+    "q": "Q1",
+    "question": "查询2026年8月1日至2026年10月30日的轨迹表覆盖国家数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT country) AS country_cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030';"
+  },
+  {
+    "id": "E2-02",
+    "q": "Q2",
+    "question": "查询2026年10月1日至2026年10月30日的轨迹表在西藏的轨迹点数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM dwd_device_history_track_di\nWHERE country='中国' AND province='西藏自治区'\n  AND dt BETWEEN '20261001' AND '20261030';",
+    "expected_physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE country='中国' AND province='西藏自治区'\n  AND dt BETWEEN '20261001' AND '20261030';"
+  },
+  {
+    "id": "E2-03",
+    "q": "Q3",
+    "question": "查询2026年10月1日至2026年10月30日的轨迹表在印度的轨迹点数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM dwd_device_history_track_di\nWHERE country='印度'\n  AND dt BETWEEN '20261001' AND '20261030';",
+    "expected_physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE country='印度'\n  AND dt BETWEEN '20261001' AND '20261030';"
+  },
+  {
+    "id": "E2-04",
+    "q": "Q4",
+    "question": "查询2026年10月1日至2026年10月30日的到过西藏的去重设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di\nWHERE country='中国' AND province='西藏自治区'\n  AND dt BETWEEN '20261001' AND '20261030';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE country='中国' AND province='西藏自治区'\n  AND dt BETWEEN '20261001' AND '20261030';"
+  },
+  {
+    "id": "E2-05",
+    "q": "Q5",
+    "question": "查询2026年10月1日至2026年10月30日的到过印度的去重设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di\nWHERE country='印度'\n  AND dt BETWEEN '20261001' AND '20261030';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE country='印度'\n  AND dt BETWEEN '20261001' AND '20261030';"
+  },
+  {
+    "id": "E2-06",
+    "q": "Q6",
+    "question": "查询2026年9月1日至2026年10月30日的印度→西藏 的设备数（期间首次印度时间早于首次西藏时间）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t;",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t;"
+  },
+  {
+    "id": "E2-07",
+    "q": "Q7",
+    "question": "查询2026年9月1日至2026年10月30日的西藏到印度 的设备数（期间首次西藏时间早于首次印度时间）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_xz < t_in\n) t;",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_xz < t_in\n) t;"
+  },
+  {
+    "id": "E2-08",
+    "q": "Q8",
+    "question": "查询2026年9月1日至2026年10月30日的西藏和印度都到过（往返）的设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         COUNT(DISTINCT CASE WHEN country='印度' THEN 1 END) AS has_in,\n         COUNT(DISTINCT CASE WHEN country='中国' AND province='西藏自治区' THEN 1 END) AS has_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING has_in=1 AND has_xz=1\n) t;",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         COUNT(DISTINCT CASE WHEN country='印度' THEN 1 END) AS has_in,\n         COUNT(DISTINCT CASE WHEN country='中国' AND province='西藏自治区' THEN 1 END) AS has_xz\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING has_in=1 AND has_xz=1\n) t;"
+  },
+  {
+    "id": "E2-09",
+    "q": "Q9",
+    "question": "查询2026年10月1日至2026年10月30日到过印度或西藏的设备中 \"国外设备\"数（期间到过境外=除中国外任一国家）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\n  AND did IN (\n  SELECT did FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did)\nAND country != '中国';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\n  AND did IN (\n  SELECT did FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did)\nAND country != '中国';"
+  },
+  {
+    "id": "E2-10",
+    "q": "Q10",
+    "question": "查询2026年10月1日至2026年10月30日到过印度或西藏的设备中\"国内设备\"数（期间未出境）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         COUNT(DISTINCT CASE WHEN country != '中国' THEN 1 END) AS abroad\n  FROM dwd_device_history_track_di\n  WHERE dt BETWEEN '20261001' AND '20261030'\n    AND did IN (\n    SELECT did FROM dwd_device_history_track_di\n    WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n      AND dt BETWEEN '20261001' AND '20261030'\n    GROUP BY did)\n  GROUP BY did\n  HAVING abroad = 0\n) t;",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         COUNT(DISTINCT CASE WHEN country != '中国' THEN 1 END) AS abroad\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE dt BETWEEN '20261001' AND '20261030'\n    AND did IN (\n    SELECT did FROM aw_hive.final_szlm.dwd_device_history_track_di\n    WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n      AND dt BETWEEN '20261001' AND '20261030'\n    GROUP BY did)\n  GROUP BY did\n  HAVING abroad = 0\n) t;"
+  },
+  {
+    "id": "E2-11",
+    "q": "Q11",
+    "question": "查询2026年10月1日至2026年10月30日的印度→西藏 设备的厂商分布",
+    "models": [
+      "dim_did_info_kudu",
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_kudu d ON t.did = d.did\nGROUP BY d.device_vendor ORDER BY dev_cnt DESC;",
+    "expected_physical_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did HAVING t_in < t_xz\n) t\nLEFT JOIN aw_hive.final_szlm.dim_did_info_kudu d ON t.did = d.did\nGROUP BY d.device_vendor ORDER BY dev_cnt DESC;"
+  },
+  {
+    "id": "E2-12",
+    "q": "Q12",
+    "question": "印度 ZF（政府机关）类 AOI 点位数",
+    "models": [
+      "dwd_aoi_info"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM dwd_aoi_info\nWHERE country='印度' AND industry = '政府';",
+    "expected_physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dwd_aoi_info\nWHERE country='印度' AND industry = '政府';"
+  },
+  {
+    "id": "E2-13",
+    "q": "Q13",
+    "question": "印度 JY（军事基地）类 AOI 点位数",
+    "models": [
+      "dwd_aoi_info"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM dwd_aoi_info\nWHERE country='印度' AND industry = '军事';",
+    "expected_physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dwd_aoi_info\nWHERE country='印度' AND industry = '军事';"
+  },
+  {
+    "id": "E2-14",
+    "q": "Q14",
+    "question": "印度 AOI 的 classname 分布",
+    "models": [
+      "dwd_aoi_info"
+    ],
+    "fixed_sql": "SELECT classname, COUNT(*) AS cnt FROM dwd_aoi_info\nWHERE country='印度' GROUP BY classname ORDER BY cnt DESC;",
+    "expected_physical_sql": "SELECT classname, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_aoi_info\nWHERE country='印度' GROUP BY classname ORDER BY cnt DESC;"
+  },
+  {
+    "id": "E2-15",
+    "q": "Q15",
+    "question": "查询2026年10月1日至2026年10月30日到过印度军事或政府aoi的设备数",
+    "models": [
+      "dwd_aoi_info",
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT t.did)\nFROM dwd_device_history_track_di t\nINNER JOIN dwd_aoi_info a ON t.aoi_id = a.id\nWHERE a.country='印度' AND (a.industry = '政府' OR a.industry = '军事')\n  AND t.dt BETWEEN '20261001' AND '20261030';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT t.did)\nFROM aw_hive.final_szlm.dwd_device_history_track_di t\nINNER JOIN aw_hive.final_szlm.dwd_aoi_info a ON t.aoi_id = a.id\nWHERE a.country='印度' AND (a.industry = '政府' OR a.industry = '军事')\n  AND t.dt BETWEEN '20261001' AND '20261030';"
+  },
+  {
+    "id": "E2-16",
+    "q": "Q16",
+    "question": "查询2026年10月1日至2026年10月30日到访最多的印度军事或政府AOI top20",
+    "models": [
+      "dwd_aoi_info",
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT a.name_cn, a.name, COUNT(DISTINCT t.did) AS dev_cnt\nFROM dwd_device_history_track_di t\nINNER JOIN dwd_aoi_info a ON t.aoi_id = a.id\nWHERE a.country='印度' AND (a.industry = '政府' OR a.industry = '军事')\n  AND t.dt BETWEEN '20261001' AND '20261030'\nGROUP BY a.name_cn, a.name ORDER BY dev_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT a.name_cn, a.name, COUNT(DISTINCT t.did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di t\nINNER JOIN aw_hive.final_szlm.dwd_aoi_info a ON t.aoi_id = a.id\nWHERE a.country='印度' AND (a.industry = '政府' OR a.industry = '军事')\n  AND t.dt BETWEEN '20261001' AND '20261030'\nGROUP BY a.name_cn, a.name ORDER BY dev_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-17",
+    "q": "Q17",
+    "question": "查询2026年10月1日至2026年10月30日的西藏各市到访设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT city, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_device_history_track_di\nWHERE country='中国' AND province='西藏自治区'\n  AND dt BETWEEN '20261001' AND '20261030'\nGROUP BY city ORDER BY dev_cnt DESC;",
+    "expected_physical_sql": "SELECT city, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE country='中国' AND province='西藏自治区'\n  AND dt BETWEEN '20261001' AND '20261030'\nGROUP BY city ORDER BY dev_cnt DESC;"
+  },
+  {
+    "id": "E2-18",
+    "q": "Q18",
+    "question": "查询2026年5月（mt=202605，该表现有最新分区）西藏职住格网 top20（按工作设备数）",
+    "models": [
+      "dws_cell_work_residence_mi"
+    ],
+    "fixed_sql": "SELECT w.cell_18, w.work_device_cnt, w.residence_device_cnt, w.mt\nFROM dws_cell_work_residence_mi w\nWHERE w.mt = '202605'\nORDER BY w.work_device_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT w.cell_18, w.work_device_cnt, w.residence_device_cnt, w.mt\nFROM aw_hive.final_szlm.dws_cell_work_residence_mi w\nWHERE w.mt = '202605'\nORDER BY w.work_device_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-19",
+    "q": "Q19",
+    "question": "查询2026年10月1日至2026年10月30日的轨迹量按天分布",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT dt, COUNT(*) AS trace_cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY dt ORDER BY dt;",
+    "expected_physical_sql": "SELECT dt, COUNT(*) AS trace_cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY dt ORDER BY dt;"
+  },
+  {
+    "id": "E2-20",
+    "q": "Q20",
+    "question": "查询2026年9月1日至2026年10月30日的活跃设备量按周分布（Android/iOS DAA 双端）",
+    "models": [
+      "dwd_ios_daa_bhv_hi",
+      "ods_android_daa_1h"
+    ],
+    "fixed_sql": "SELECT CONCAT(CAST(YEAR(STR_TO_DATE(day, '%Y%m%d')) AS STRING), '-W',\n              CAST(WEEK(STR_TO_DATE(day, '%Y%m%d')) AS STRING)) AS wk,\n       COUNT(DISTINCT did) AS dev_cnt\nFROM (\n  SELECT did, day FROM ods_android_daa_1h\n  WHERE day BETWEEN '20260901' AND '20261030'\n  UNION ALL\n  SELECT did, day FROM dwd_ios_daa_bhv_hi\n  WHERE day BETWEEN '20260901' AND '20261030'\n) u\nGROUP BY wk ORDER BY wk;",
+    "expected_physical_sql": "SELECT CONCAT(CAST(YEAR(STR_TO_DATE(day, '%Y%m%d')) AS STRING), '-W',\n              CAST(WEEK(STR_TO_DATE(day, '%Y%m%d')) AS STRING)) AS wk,\n       COUNT(DISTINCT did) AS dev_cnt\nFROM (\n  SELECT did, day FROM aw_hive.final_szlm.ods_android_daa_1h\n  WHERE day BETWEEN '20260901' AND '20261030'\n  UNION ALL\n  SELECT did, day FROM aw_hive.final_szlm.dwd_ios_daa_bhv_hi\n  WHERE day BETWEEN '20260901' AND '20261030'\n) u\nGROUP BY wk ORDER BY wk;"
+  },
+  {
+    "id": "E2-21",
+    "q": "Q21",
+    "question": "查询2026年8月1日至2026年10月30日的覆盖国家数（含中国）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT country) AS cnt\nFROM dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT country) AS cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030';"
+  },
+  {
+    "id": "E2-22",
+    "q": "Q22",
+    "question": "查询2026年8月1日至2026年10月30日的境外覆盖国家及轨迹量（倒序）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT country, COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_device_history_track_di\nWHERE country IS NOT NULL AND country != '中国'\n  AND dt BETWEEN '20260801' AND '20261030'\nGROUP BY country ORDER BY trace_cnt DESC;",
+    "expected_physical_sql": "SELECT country, COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE country IS NOT NULL AND country != '中国'\n  AND dt BETWEEN '20260801' AND '20261030'\nGROUP BY country ORDER BY trace_cnt DESC;"
+  },
+  {
+    "id": "E2-23",
+    "q": "Q23",
+    "question": "查询2026年8月1日至2026年10月30日的中国覆盖省份数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT province) AS cnt\nFROM dwd_device_history_track_di\nWHERE country='中国' AND province IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT province) AS cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE country='中国' AND province IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030';"
+  },
+  {
+    "id": "E2-24",
+    "q": "Q24",
+    "question": "查询2026年8月1日至2026年10月30日的覆盖城市总数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT CONCAT(country, '_', IFNULL(province,''), '_', IFNULL(city,''))) AS cnt\nFROM dwd_device_history_track_di\nWHERE city IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT CONCAT(country, '_', IFNULL(province,''), '_', IFNULL(city,''))) AS cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE city IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030';"
+  },
+  {
+    "id": "E2-25",
+    "q": "Q25",
+    "question": "查询2026年10月1日至2026年10月30日的日均活跃设备数（Android/iOS DAA 双端去重）",
+    "models": [
+      "dwd_ios_daa_bhv_hi",
+      "ods_android_daa_1h"
+    ],
+    "fixed_sql": "SELECT SUM(dev_cnt) / 30 AS daily_avg FROM (\n  SELECT day, COUNT(DISTINCT did) AS dev_cnt FROM (\n    SELECT did, day FROM ods_android_daa_1h\n    WHERE day BETWEEN '20261001' AND '20261030'\n    UNION ALL\n    SELECT did, day FROM dwd_ios_daa_bhv_hi\n    WHERE day BETWEEN '20261001' AND '20261030'\n  ) u GROUP BY day\n) t;",
+    "expected_physical_sql": "SELECT SUM(dev_cnt) / 30 AS daily_avg FROM (\n  SELECT day, COUNT(DISTINCT did) AS dev_cnt FROM (\n    SELECT did, day FROM aw_hive.final_szlm.ods_android_daa_1h\n    WHERE day BETWEEN '20261001' AND '20261030'\n    UNION ALL\n    SELECT did, day FROM aw_hive.final_szlm.dwd_ios_daa_bhv_hi\n    WHERE day BETWEEN '20261001' AND '20261030'\n  ) u GROUP BY day\n) t;"
+  },
+  {
+    "id": "E2-26",
+    "q": "Q26",
+    "question": "查询轨迹表数据沉淀起点（最早/最晚日期，全表元信息，例外不受窗口限制）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT MIN(dt) AS min_dt, MAX(dt) AS max_dt\nFROM dwd_device_history_track_di;",
+    "expected_physical_sql": "SELECT MIN(dt) AS min_dt, MAX(dt) AS max_dt\nFROM aw_hive.final_szlm.dwd_device_history_track_di;"
+  },
+  {
+    "id": "E2-27",
+    "q": "Q27",
+    "question": "查询2026年10月17日至2026年10月30日的每日轨迹量与设备量（评估更新频率）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT dt, COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261017' AND '20261030'\nGROUP BY dt ORDER BY dt;",
+    "expected_physical_sql": "SELECT dt, COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20261017' AND '20261030'\nGROUP BY dt ORDER BY dt;"
+  },
+  {
+    "id": "E2-28",
+    "q": "Q28",
+    "question": "基站维表中 2G/3G/4G/5G 各制式的基站分别有多少个？其中有多少比例的基站有经纬度坐标（可用于定位）？",
+    "models": [
+      "dim_cell_info"
+    ],
+    "fixed_sql": "SELECT\n      network_type,\n      COUNT(*) AS cell_cnt,\n      ROUND(SUM(CASE WHEN lat IS NOT NULL AND lat != 0\n                      AND lon IS NOT NULL AND lon != 0\n                THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS has_coord_pct\n  FROM dim_cell_info\n  GROUP BY network_type\n  ORDER BY cell_cnt DESC;",
+    "expected_physical_sql": "SELECT\n      network_type,\n      COUNT(*) AS cell_cnt,\n      ROUND(SUM(CASE WHEN lat IS NOT NULL AND lat != 0\n                      AND lon IS NOT NULL AND lon != 0\n                THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS has_coord_pct\n  FROM final_szlm.dim_cell_info\n  GROUP BY network_type\n  ORDER BY cell_cnt DESC;"
+  },
+  {
+    "id": "E2-29",
+    "q": "Q29",
+    "question": "有安装用户量数据的 App 数",
+    "models": [
+      "dim_app_id_info"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM dim_app_id_info WHERE install_users > 0;",
+    "expected_physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dim_app_id_info WHERE install_users > 0;"
+  },
+  {
+    "id": "E2-30",
+    "q": "Q30",
+    "question": "设备指纹库总量（did 去重）",
+    "models": [
+      "dim_did_info_kudu"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM dim_did_info_kudu;",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dim_did_info_kudu;"
+  },
+  {
+    "id": "E2-31",
+    "q": "Q31",
+    "question": "设备库 os 分布",
+    "models": [
+      "dim_did_info_kudu"
+    ],
+    "fixed_sql": "SELECT os, COUNT(*) AS cnt\nFROM dim_did_info_kudu GROUP BY os ORDER BY cnt DESC;",
+    "expected_physical_sql": "SELECT os, COUNT(*) AS cnt\nFROM aw_hive.final_szlm.dim_did_info_kudu GROUP BY os ORDER BY cnt DESC;"
+  },
+  {
+    "id": "E2-32",
+    "q": "Q32",
+    "question": "查询2026年9月1日至2026年10月30日的活跃设备数按周分布（Android/iOS DAA 双端）",
+    "models": [
+      "dwd_ios_daa_bhv_hi",
+      "ods_android_daa_1h"
+    ],
+    "fixed_sql": "SELECT CONCAT(CAST(YEAR(STR_TO_DATE(day, '%Y%m%d')) AS STRING), '-W',\n              CAST(WEEK(STR_TO_DATE(day, '%Y%m%d')) AS STRING)) AS wk,\n       COUNT(DISTINCT did) AS dev_cnt\nFROM (\n  SELECT did, day FROM ods_android_daa_1h\n  WHERE day BETWEEN '20260901' AND '20261030'\n  UNION ALL\n  SELECT did, day FROM dwd_ios_daa_bhv_hi\n  WHERE day BETWEEN '20260901' AND '20261030'\n) u\nGROUP BY wk ORDER BY wk;",
+    "expected_physical_sql": "SELECT CONCAT(CAST(YEAR(STR_TO_DATE(day, '%Y%m%d')) AS STRING), '-W',\n              CAST(WEEK(STR_TO_DATE(day, '%Y%m%d')) AS STRING)) AS wk,\n       COUNT(DISTINCT did) AS dev_cnt\nFROM (\n  SELECT did, day FROM aw_hive.final_szlm.ods_android_daa_1h\n  WHERE day BETWEEN '20260901' AND '20261030'\n  UNION ALL\n  SELECT did, day FROM aw_hive.final_szlm.dwd_ios_daa_bhv_hi\n  WHERE day BETWEEN '20260901' AND '20261030'\n) u\nGROUP BY wk ORDER BY wk;"
+  },
+  {
+    "id": "E2-33",
+    "q": "Q33",
+    "question": "查询2026年10月1日至2026年10月30日的活跃设备 os 分布（Android/iOS DAA 双端）",
+    "models": [
+      "dwd_ios_daa_bhv_hi",
+      "ods_android_daa_1h"
+    ],
+    "fixed_sql": "SELECT 'android' AS os, COUNT(DISTINCT did) AS dev_cnt\nFROM ods_android_daa_1h\nWHERE day BETWEEN '20261001' AND '20261030'\nUNION ALL\nSELECT 'ios' AS os, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_ios_daa_bhv_hi\nWHERE day BETWEEN '20261001' AND '20261030';",
+    "expected_physical_sql": "SELECT 'android' AS os, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.ods_android_daa_1h\nWHERE day BETWEEN '20261001' AND '20261030'\nUNION ALL\nSELECT 'ios' AS os, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_ios_daa_bhv_hi\nWHERE day BETWEEN '20261001' AND '20261030';"
+  },
+  {
+    "id": "E2-34",
+    "q": "Q34",
+    "question": "安装维语输入法的去重设备数",
+    "models": [
+      "dim_app_id_info",
+      "dwd_device_app_all"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_app_all a\nINNER JOIN dim_app_id_info i ON a.id = i.id\nWHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT a.did)\nFROM aw_hive.final_szlm.dwd_device_app_all a\nINNER JOIN aw_hive.final_szlm.dim_app_id_info i ON a.id = i.id\nWHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur';"
+  },
+  {
+    "id": "E2-35",
+    "q": "Q35",
+    "question": "维语输入法设备名单（导出用），维语APP包括'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'",
+    "models": [
+      "dim_app_id_info",
+      "dwd_device_app_all"
+    ],
+    "fixed_sql": "SELECT DISTINCT a.did\nFROM dwd_device_app_all a\nINNER JOIN dim_app_id_info i ON a.id = i.id\nWHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur';",
+    "expected_physical_sql": "SELECT DISTINCT a.did\nFROM aw_hive.final_szlm.dwd_device_app_all a\nINNER JOIN aw_hive.final_szlm.dim_app_id_info i ON a.id = i.id\nWHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur';"
+  },
+  {
+    "id": "E2-36",
+    "q": "Q36",
+    "question": "查询2026年9月1日至2026年10月30日的常驻新疆设备数（期间活动轨迹≥10次在新疆）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did FROM dwd_device_history_track_di\n  WHERE country='中国' AND province = '新疆维吾尔自治区'\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did HAVING COUNT(*) >= 10\n) t;",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT did FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE country='中国' AND province = '新疆维吾尔自治区'\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did HAVING COUNT(*) >= 10\n) t;"
+  },
+  {
+    "id": "E2-37",
+    "q": "Q37",
+    "question": "查询2026年9月1日至2026年10月30日到过新疆设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di\nWHERE country='中国' AND province = '新疆维吾尔自治区'\nAND dt BETWEEN '20260901' AND '20261030'",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM  aw_hive.final_szlm.dwd_device_history_track_di\nWHERE country='中国' AND province = '新疆维吾尔自治区'\nAND dt BETWEEN '20260901' AND '20261030'"
+  },
+  {
+    "id": "E2-38",
+    "q": "Q38",
+    "question": "查询2026年9月1日至2026年10月30日的TOP5 出疆目的地（出疆后首次到达省份）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT province, COUNT(DISTINCT did) AS dev_cnt FROM (\n  SELECT did, province,\n         LAG(province) OVER (PARTITION BY did ORDER BY ts) AS prev_p\n  FROM dwd_device_history_track_di\n  WHERE dt BETWEEN '20260901' AND '20261030'\n) x\nWHERE province != '新疆维吾尔自治区' AND prev_p = '新疆维吾尔自治区'\nGROUP BY province ORDER BY dev_cnt DESC LIMIT 5;",
+    "expected_physical_sql": "SELECT province, COUNT(DISTINCT did) AS dev_cnt FROM (\n  SELECT did, province,\n         LAG(province) OVER (PARTITION BY did ORDER BY ts) AS prev_p\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE dt BETWEEN '20260901' AND '20261030'\n) x\nWHERE province != '新疆维吾尔自治区' AND prev_p = '新疆维吾尔自治区'\nGROUP BY province ORDER BY dev_cnt DESC LIMIT 5;"
+  },
+  {
+    "id": "E2-39",
+    "q": "Q39",
+    "question": "查询2026年9月1日至2026年10月30日的出疆设备数按周分布",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT CONCAT(CAST(YEAR(STR_TO_DATE(dt, '%Y%m%d')) AS STRING), '-W',\n              CAST(WEEK(STR_TO_DATE(dt, '%Y%m%d')) AS STRING)) AS wk,\n       COUNT(DISTINCT did) AS dev_cnt FROM (\n  SELECT dt, did, province,\n         LAG(province) OVER (PARTITION BY did ORDER BY ts) AS prev_p\n  FROM dwd_device_history_track_di\n  WHERE dt BETWEEN '20260901' AND '20261030'\n) x\nWHERE province != '新疆维吾尔自治区' AND prev_p = '新疆维吾尔自治区'\nGROUP BY wk ORDER BY wk;",
+    "expected_physical_sql": "SELECT CONCAT(CAST(YEAR(STR_TO_DATE(dt, '%Y%m%d')) AS STRING), '-W',\n              CAST(WEEK(STR_TO_DATE(dt, '%Y%m%d')) AS STRING)) AS wk,\n       COUNT(DISTINCT did) AS dev_cnt FROM (\n  SELECT dt, did, province,\n         LAG(province) OVER (PARTITION BY did ORDER BY ts) AS prev_p\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE dt BETWEEN '20260901' AND '20261030'\n) x\nWHERE province != '新疆维吾尔自治区' AND prev_p = '新疆维吾尔自治区'\nGROUP BY wk ORDER BY wk;"
+  },
+  {
+    "id": "E2-40",
+    "q": "Q40",
+    "question": "查询2026年9月1日至2026年10月30日的入疆设备数（非新疆设备入疆≥1次）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM (\n  SELECT did, province,\n         LAG(province) OVER (PARTITION BY did ORDER BY ts) AS prev_p\n  FROM dwd_device_history_track_di\n  WHERE dt BETWEEN '20260901' AND '20261030'\n) x\nWHERE province = '新疆维吾尔自治区' AND prev_p IS NOT NULL AND prev_p != '新疆维吾尔自治区';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM (\n  SELECT did, province,\n         LAG(province) OVER (PARTITION BY did ORDER BY ts) AS prev_p\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE dt BETWEEN '20260901' AND '20261030'\n) x\nWHERE province = '新疆维吾尔自治区' AND prev_p IS NOT NULL AND prev_p != '新疆维吾尔自治区';"
+  },
+  {
+    "id": "E2-41",
+    "q": "Q41",
+    "question": "查询2026年9月1日至2026年10月30日的TOP5 入疆来源（入疆前最后所在省份）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT prev_p AS src_province, COUNT(DISTINCT did) AS dev_cnt FROM (\n  SELECT did, province,\n         LAG(province) OVER (PARTITION BY did ORDER BY ts) AS prev_p\n  FROM dwd_device_history_track_di\n  WHERE dt BETWEEN '20260901' AND '20261030'\n) x\nWHERE province = '新疆维吾尔自治区' AND prev_p IS NOT NULL AND prev_p != '新疆维吾尔自治区'\nGROUP BY prev_p ORDER BY dev_cnt DESC LIMIT 5;",
+    "expected_physical_sql": "SELECT prev_p AS src_province, COUNT(DISTINCT did) AS dev_cnt FROM (\n  SELECT did, province,\n         LAG(province) OVER (PARTITION BY did ORDER BY ts) AS prev_p\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE dt BETWEEN '20260901' AND '20261030'\n) x\nWHERE province = '新疆维吾尔自治区' AND prev_p IS NOT NULL AND prev_p != '新疆维吾尔自治区'\nGROUP BY prev_p ORDER BY dev_cnt DESC LIMIT 5;"
+  },
+  {
+    "id": "E2-42",
+    "q": "Q42",
+    "question": "查询2026年9月1日至2026年10月30日的新疆省内轨迹量按周",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT CONCAT(CAST(YEAR(STR_TO_DATE(dt, '%Y%m%d')) AS STRING), '-W',\n              CAST(WEEK(STR_TO_DATE(dt, '%Y%m%d')) AS STRING)) AS wk,\n       COUNT(*) AS trace_cnt\nFROM dwd_device_history_track_di\nWHERE country='中国' AND province = '新疆维吾尔自治区' AND dt BETWEEN '20260901' AND '20261030'\nGROUP BY wk ORDER BY wk;",
+    "expected_physical_sql": "SELECT CONCAT(CAST(YEAR(STR_TO_DATE(dt, '%Y%m%d')) AS STRING), '-W',\n              CAST(WEEK(STR_TO_DATE(dt, '%Y%m%d')) AS STRING)) AS wk,\n       COUNT(*) AS trace_cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE country='中国' AND province = '新疆维吾尔自治区' AND dt BETWEEN '20260901' AND '20261030'\nGROUP BY wk ORDER BY wk;"
+  },
+  {
+    "id": "E2-43",
+    "q": "Q43",
+    "question": "查询2026年9月1日至2026年10月30日的新疆各地市轨迹量与设备量",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT city, COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_device_history_track_di\nWHERE country='中国' AND province = '新疆维吾尔自治区' AND dt BETWEEN '20260901' AND '20261030'\nGROUP BY city ORDER BY trace_cnt DESC;",
+    "expected_physical_sql": "SELECT city, COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE country='中国' AND province = '新疆维吾尔自治区' AND dt BETWEEN '20260901' AND '20261030'\nGROUP BY city ORDER BY trace_cnt DESC;"
+  },
+  {
+    "id": "E2-44",
+    "q": "Q44",
+    "question": "查询2026年9月1日至2026年10月30日的出疆目的地省份全量分布",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT province, COUNT(DISTINCT did) AS dev_cnt FROM (\n  SELECT did, province,\n         LAG(province) OVER (PARTITION BY did ORDER BY ts) AS prev_p\n  FROM dwd_device_history_track_di\n  WHERE dt BETWEEN '20260901' AND '20261030'\n) x\nWHERE province != '新疆维吾尔自治区' AND prev_p = '新疆维吾尔自治区'\nGROUP BY province ORDER BY dev_cnt DESC;",
+    "expected_physical_sql": "SELECT province, COUNT(DISTINCT did) AS dev_cnt FROM (\n  SELECT did, province,\n         LAG(province) OVER (PARTITION BY did ORDER BY ts) AS prev_p\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE dt BETWEEN '20260901' AND '20261030'\n) x\nWHERE province != '新疆维吾尔自治区' AND prev_p = '新疆维吾尔自治区'\nGROUP BY province ORDER BY dev_cnt DESC;"
+  },
+  {
+    "id": "E2-45",
+    "q": "Q45",
+    "question": "查询2026年9月1日至2026年9月30日的入疆来源省份分布",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT prev_p AS src_province, COUNT(DISTINCT did) AS dev_cnt FROM (\n  SELECT did, province,\n         LAG(province) OVER (PARTITION BY did ORDER BY ts) AS prev_p\n  FROM dwd_device_history_track_di\n  WHERE dt BETWEEN '20260901' AND '20260930'\n) x\nWHERE province = '新疆维吾尔自治区' AND prev_p IS NOT NULL AND prev_p != '新疆维吾尔自治区'\nGROUP BY prev_p ORDER BY dev_cnt DESC;",
+    "expected_physical_sql": "SELECT prev_p AS src_province, COUNT(DISTINCT did) AS dev_cnt FROM (\n  SELECT did, province,\n         LAG(province) OVER (PARTITION BY did ORDER BY ts) AS prev_p\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE dt BETWEEN '20260901' AND '20260930'\n) x\nWHERE province = '新疆维吾尔自治区' AND prev_p IS NOT NULL AND prev_p != '新疆维吾尔自治区'\nGROUP BY prev_p ORDER BY dev_cnt DESC;"
+  },
+  {
+    "id": "E2-46",
+    "q": "Q46",
+    "question": "查询2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位 1km 内去重设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261029' AND '20261029';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261029' AND '20261029';"
+  },
+  {
+    "id": "E2-47",
+    "q": "Q47",
+    "question": "查询2026年10月23日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位 1km 内设备中有中国轨迹的数量",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT t.did) FROM dwd_device_history_track_di t\nWHERE t.`type`='gps' and t.country='中国' AND t.dt BETWEEN '20261023' AND '20261029'\n  AND t.did IN (\n    SELECT DISTINCT did FROM dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029');",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT t.did) FROM aw_hive.final_szlm.dwd_device_history_track_di t\nWHERE t.`type`='gps' and t.country='中国' AND t.dt BETWEEN '20261023' AND '20261029'\n  AND t.did IN (\n    SELECT DISTINCT did FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029');"
+  },
+  {
+    "id": "E2-48",
+    "q": "Q48",
+    "question": "查询2026年10月23日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位 1km 内设备中用过中国 App 的数量",
+    "models": [
+      "dim_app_id_info",
+      "dwd_device_app_all",
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_app_all a\nINNER JOIN dim_app_id_info i ON a.id = i.id\nWHERE i.country='中国'\n  AND a.did IN (\n    SELECT DISTINCT did FROM dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029');",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT a.did)\nFROM aw_hive.final_szlm.dwd_device_app_all a\nINNER JOIN aw_hive.final_szlm.dim_app_id_info i ON a.id = i.id\nWHERE i.country='中国'\n  AND a.did IN (\n    SELECT DISTINCT did FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029');"
+  },
+  {
+    "id": "E2-49",
+    "q": "Q49",
+    "question": "查询2026年10月23日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位 1km 内设备中既有中国轨迹又用中国 App 的数量",
+    "models": [
+      "dim_app_id_info",
+      "dwd_device_app_all",
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT c.did) FROM (\n  SELECT DISTINCT t.did FROM dwd_device_history_track_di t\nWHERE `type`='gps' and t.country='中国' AND t.dt BETWEEN '20261023' AND '20261029'\n    AND t.did IN (\n      SELECT DISTINCT did FROM dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')\n) c\nINNER JOIN (\n  SELECT DISTINCT a.did FROM dwd_device_app_all a\n  INNER JOIN dim_app_id_info i ON a.id = i.id\n  WHERE i.country='中国'\n) b ON c.did = b.did;",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT c.did) FROM (\n  SELECT DISTINCT t.did FROM aw_hive.final_szlm.dwd_device_history_track_di t\nWHERE `type`='gps' and t.country='中国' AND t.dt BETWEEN '20261023' AND '20261029'\n    AND t.did IN (\n      SELECT DISTINCT did FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')\n) c\nINNER JOIN (\n  SELECT DISTINCT a.did FROM aw_hive.final_szlm.dwd_device_app_all a\n  INNER JOIN aw_hive.final_szlm.dim_app_id_info i ON a.id = i.id\n  WHERE i.country='中国'\n) b ON c.did = b.did;"
+  },
+  {
+    "id": "E2-50",
+    "q": "Q50",
+    "question": "查询2026年9月1日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位1km 内停留跨度>30天的设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did, DATEDIFF(MAX(dt), MIN(dt)) AS span\n  FROM dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20260901' AND '20261029'\n  GROUP BY did HAVING span > 30\n) t;",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT did, DATEDIFF(MAX(dt), MIN(dt)) AS span\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20260901' AND '20261029'\n  GROUP BY did HAVING span > 30\n) t;"
+  },
+  {
+    "id": "E2-51",
+    "q": "Q51",
+    "question": "查询2026年9月30日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位1km 内停留跨度>10天的设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did, DATEDIFF(MAX(dt), MIN(dt)) AS span\n  FROM dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20260930' AND '20261029'\n  GROUP BY did HAVING span > 10\n) t;",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT did, DATEDIFF(MAX(dt), MIN(dt)) AS span\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20260930' AND '20261029'\n  GROUP BY did HAVING span > 10\n) t;"
+  },
+  {
+    "id": "E2-52",
+    "q": "Q52",
+    "question": "查询2026年10月1日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位1km 内到访设备的平均出现天数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT AVG(day_cnt) FROM (\n  SELECT did, COUNT(DISTINCT dt) AS day_cnt\n  FROM dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261001' AND '20261029'\n  GROUP BY did\n) t;",
+    "expected_physical_sql": "SELECT AVG(day_cnt) FROM (\n  SELECT did, COUNT(DISTINCT dt) AS day_cnt\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261001' AND '20261029'\n  GROUP BY did\n) t;"
+  },
+  {
+    "id": "E2-53",
+    "q": "Q53",
+    "question": "查询2026年9月1日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位1km 内到访设备数按周趋势",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT CONCAT(CAST(YEAR(STR_TO_DATE(CAST(dt AS STRING), '%Y%m%d')) AS STRING), '-W',\n              CAST(WEEK(STR_TO_DATE(CAST(dt AS STRING), '%Y%m%d')) AS STRING)) AS wk,\n       COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_device_history_track_di\nWHERE `type`='gps' and dt BETWEEN '20260901' AND '20261029'\n  AND ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000\nGROUP BY wk ORDER BY wk;",
+    "expected_physical_sql": "SELECT CONCAT(CAST(YEAR(STR_TO_DATE(CAST(dt AS STRING), '%Y%m%d')) AS STRING), '-W',\n              CAST(WEEK(STR_TO_DATE(CAST(dt AS STRING), '%Y%m%d')) AS STRING)) AS wk,\n       COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE `type`='gps' and dt BETWEEN '20260901' AND '20261029'\n  AND ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000\nGROUP BY wk ORDER BY wk;"
+  },
+  {
+    "id": "E2-54",
+    "q": "Q54",
+    "question": "查询2026年10月23日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位1km 内到访的小时段分布",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT SUBSTR(ts, 12, 2) AS hh, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029'\nGROUP BY hh ORDER BY hh;",
+    "expected_physical_sql": "SELECT SUBSTR(ts, 12, 2) AS hh, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029'\nGROUP BY hh ORDER BY hh;"
+  },
+  {
+    "id": "E2-55",
+    "q": "Q55",
+    "question": "查询2026年10月23日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位1km 内到访轨迹的国家分布",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT country, COUNT(*) AS cnt FROM dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029'\nGROUP BY country ORDER BY cnt DESC;",
+    "expected_physical_sql": "SELECT country, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029'\nGROUP BY country ORDER BY cnt DESC;"
+  },
+  {
+    "id": "E2-56",
+    "q": "Q58",
+    "question": "查询2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位1km 内到访轨迹 type（mobile/wifi）分布",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT type, COUNT(*) AS cnt FROM dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261029' AND '20261029'\nGROUP BY type ORDER BY cnt DESC;",
+    "expected_physical_sql": "SELECT type, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE `type`='gps' and ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261029' AND '20261029'\nGROUP BY type ORDER BY cnt DESC;"
+  },
+  {
+    "id": "E2-57",
+    "q": "Q59",
+    "question": "设备维表中 Android 和 iOS 设备各有多少台？占比多少？",
+    "models": [
+      "dim_did_info_kudu"
+    ],
+    "fixed_sql": "SELECT\n      os,\n      COUNT(DISTINCT id) AS dev_cnt,\n      ROUND(COUNT(DISTINCT id) / SUM(COUNT(DISTINCT id)) OVER () * 100, 2) AS pct\n  FROM dim_did_info_kudu\n  GROUP BY os;",
+    "expected_physical_sql": "SELECT\n      os,\n      COUNT(DISTINCT id) AS dev_cnt,\n      ROUND(COUNT(DISTINCT id) / SUM(COUNT(DISTINCT id)) OVER () * 100, 2) AS pct\n  FROM final_szlm.dim_did_info_kudu\n  GROUP BY os;"
+  },
+  {
+    "id": "E2-58",
+    "q": "Q60",
+    "question": "安装小红书的去重设备数",
+    "models": [
+      "dim_app_id_info",
+      "dwd_device_app_all"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_app_all a\nINNER JOIN dim_app_id_info i ON a.id = i.id\nWHERE i.p_apk = 'com.xingin.matrix';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT a.did)\nFROM aw_hive.final_szlm.dwd_device_app_all a\nINNER JOIN aw_hive.final_szlm.dim_app_id_info i ON a.id = i.id\nWHERE i.p_apk = 'com.xingin.matrix';"
+  },
+  {
+    "id": "E2-59",
+    "q": "Q61",
+    "question": "查询2026年10月1日至2026年10月30日的常驻广州设备数（期间轨迹频次最高的城市=广州）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did, city,\n         ROW_NUMBER() OVER (PARTITION BY did ORDER BY c DESC) AS rn\n  FROM (\n    SELECT did, city, COUNT(*) AS c\n    FROM dwd_device_history_track_di\n    WHERE country='中国' AND dt BETWEEN '20261001' AND '20261030'\n    GROUP BY did, city\n  ) x\n) y WHERE rn = 1 AND city = '广州市';",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT did, city,\n         ROW_NUMBER() OVER (PARTITION BY did ORDER BY c DESC) AS rn\n  FROM (\n    SELECT did, city, COUNT(*) AS c\n    FROM aw_hive.final_szlm.dwd_device_history_track_di\n    WHERE country='中国' AND dt BETWEEN '20261001' AND '20261030'\n    GROUP BY did, city\n  ) x\n) y WHERE rn = 1 AND city = '广州市';"
+  },
+  {
+    "id": "E2-60",
+    "q": "Q62",
+    "question": "查询2026年10月1日至2026年10月30日的常驻北京设备数 （以轨迹最多算常驻）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did, city,\n         ROW_NUMBER() OVER (PARTITION BY did ORDER BY c DESC) AS rn\n  FROM (\n    SELECT did, city, COUNT(*) AS c\n    FROM dwd_device_history_track_di\n    WHERE country='中国' AND dt BETWEEN '20261001' AND '20261030'\n    GROUP BY did, city\n  ) x\n) y WHERE rn = 1 AND city = '北京市';",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT did, city,\n         ROW_NUMBER() OVER (PARTITION BY did ORDER BY c DESC) AS rn\n  FROM (\n    SELECT did, city, COUNT(*) AS c\n    FROM aw_hive.final_szlm.dwd_device_history_track_di\n    WHERE country='中国' AND dt BETWEEN '20261001' AND '20261030'\n    GROUP BY did, city\n  ) x\n) y WHERE rn = 1 AND city = '北京市';"
+  },
+  {
+    "id": "E2-61",
+    "q": "Q63",
+    "question": "查询2026年10月1日至2026年10月30日的常驻广州 且安装了社交类 App 设备数 （以轨迹最多算常驻）",
+    "models": [
+      "dim_app_id_info",
+      "dwd_device_app_all",
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_app_all a\nINNER JOIN dim_app_id_info i ON a.id = i.id\nWHERE (i.category LIKE '%社交%' OR i.sec_category LIKE '%社交%')\n  AND a.did IN (\n    SELECT did FROM (\n      SELECT did, city,\n             ROW_NUMBER() OVER (PARTITION BY did ORDER BY c DESC) AS rn\n      FROM (\n        SELECT did, city, COUNT(*) AS c\n        FROM dwd_device_history_track_di\n        WHERE country='中国' AND dt BETWEEN '20261001' AND '20261030'\n        GROUP BY did, city\n      ) x\n    ) y WHERE rn = 1 AND city = '广州市');",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT a.did)\nFROM aw_hive.final_szlm.dwd_device_app_all a\nINNER JOIN aw_hive.final_szlm.dim_app_id_info i ON a.id = i.id\nWHERE (i.category LIKE '%社交%' OR i.sec_category LIKE '%社交%')\n  AND a.did IN (\n    SELECT did FROM (\n      SELECT did, city,\n             ROW_NUMBER() OVER (PARTITION BY did ORDER BY c DESC) AS rn\n      FROM (\n        SELECT did, city, COUNT(*) AS c\n        FROM aw_hive.final_szlm.dwd_device_history_track_di\n        WHERE country='中国' AND dt BETWEEN '20261001' AND '20261030'\n        GROUP BY did, city\n      ) x\n    ) y WHERE rn = 1 AND city = '广州市');"
+  },
+  {
+    "id": "E2-62",
+    "q": "Q64",
+    "question": "查询2026年10月1日至2026年10月7日的常驻北京 且安装 社交类 App 设备数",
+    "models": [
+      "dim_app_id_info",
+      "dwd_device_app_all",
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_app_all a\nINNER JOIN dim_app_id_info i ON a.id = i.id\nWHERE (i.category LIKE '%社交%' OR i.sec_category LIKE '%社交%')\n  AND a.did IN (\n    SELECT did FROM (\n      SELECT did, city,\n             ROW_NUMBER() OVER (PARTITION BY did ORDER BY c DESC) AS rn\n      FROM (\n        SELECT did, city, COUNT(*) AS c\n        FROM dwd_device_history_track_di\n        WHERE country='中国' AND dt BETWEEN '20261001' AND '20261007'\n        GROUP BY did, city\n      ) x\n    ) y WHERE rn = 1 AND city = '北京市');",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT a.did)\nFROM aw_hive.final_szlm.dwd_device_app_all a\nINNER JOIN aw_hive.final_szlm.dim_app_id_info i ON a.id = i.id\nWHERE (i.category LIKE '%社交%' OR i.sec_category LIKE '%社交%')\n  AND a.did IN (\n    SELECT did FROM (\n      SELECT did, city,\n             ROW_NUMBER() OVER (PARTITION BY did ORDER BY c DESC) AS rn\n      FROM (\n        SELECT did, city, COUNT(*) AS c\n        FROM aw_hive.final_szlm.dwd_device_history_track_di\n        WHERE country='中国' AND dt BETWEEN '20261001' AND '20261007'\n        GROUP BY did, city\n      ) x\n    ) y WHERE rn = 1 AND city = '北京市');"
+  },
+  {
+    "id": "E2-63",
+    "q": "Q65",
+    "question": "设备库 OAID 覆盖量（非空去重）",
+    "models": [
+      "dim_did_info_kudu"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT oaid) FROM dim_did_info_kudu\nWHERE oaid IS NOT NULL AND oaid != '';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT oaid) FROM aw_hive.final_szlm.dim_did_info_kudu\nWHERE oaid IS NOT NULL AND oaid != '';"
+  },
+  {
+    "id": "E2-64",
+    "q": "Q66",
+    "question": "设备库 IDFA 覆盖量（非空去重）",
+    "models": [
+      "dim_did_info_kudu"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT idfa) FROM dim_did_info_kudu\nWHERE idfa IS NOT NULL AND idfa != '';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT idfa) FROM aw_hive.final_szlm.dim_did_info_kudu\nWHERE idfa IS NOT NULL AND idfa != '';"
+  },
+  {
+    "id": "E2-65",
+    "q": "Q67",
+    "question": "小写 MD5 后的 OAID 去重数（交付口径预检）",
+    "models": [
+      "dim_did_info_kudu"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT LOWER(MD5(oaid))) FROM dim_did_info_kudu\nWHERE oaid IS NOT NULL AND oaid != '';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT LOWER(MD5(oaid))) FROM aw_hive.final_szlm.dim_did_info_kudu\nWHERE oaid IS NOT NULL AND oaid != '';"
+  },
+  {
+    "id": "E2-66",
+    "q": "Q68",
+    "question": "查询2026年10月1日至2026年10月30日的广州社交 App 设备的 OAID-MD5 样本导出（300万上限）",
+    "models": [
+      "dim_app_id_info",
+      "dim_did_info_kudu",
+      "dwd_device_app_all",
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT DISTINCT LOWER(MD5(d.oaid)) AS oaid_md5\nFROM dwd_device_app_all a\nINNER JOIN dim_app_id_info i ON a.id = i.id\nINNER JOIN dim_did_info_kudu d ON a.did = d.did\nWHERE (i.category LIKE '%社交%' OR i.sec_category LIKE '%社交%')\n  AND d.oaid IS NOT NULL AND d.oaid != ''\n  AND a.did IN (\n    SELECT did FROM (\n      SELECT did, city,\n             ROW_NUMBER() OVER (PARTITION BY did ORDER BY c DESC) AS rn\n      FROM (\n        SELECT did, city, COUNT(*) AS c\n        FROM dwd_device_history_track_di\n        WHERE country='中国' AND dt BETWEEN '20261001' AND '20261030'\n        GROUP BY did, city\n      ) x\n    ) y WHERE rn = 1 AND city = '广州市')\nLIMIT 3000000;",
+    "expected_physical_sql": "SELECT DISTINCT LOWER(MD5(d.oaid)) AS oaid_md5\nFROM aw_hive.final_szlm.dwd_device_app_all a\nINNER JOIN aw_hive.final_szlm.dim_app_id_info i ON a.id = i.id\nINNER JOIN aw_hive.final_szlm.dim_did_info_kudu d ON a.did = d.did\nWHERE (i.category LIKE '%社交%' OR i.sec_category LIKE '%社交%')\n  AND d.oaid IS NOT NULL AND d.oaid != ''\n  AND a.did IN (\n    SELECT did FROM (\n      SELECT did, city,\n             ROW_NUMBER() OVER (PARTITION BY did ORDER BY c DESC) AS rn\n      FROM (\n        SELECT did, city, COUNT(*) AS c\n        FROM aw_hive.final_szlm.dwd_device_history_track_di\n        WHERE country='中国' AND dt BETWEEN '20261001' AND '20261030'\n        GROUP BY did, city\n      ) x\n    ) y WHERE rn = 1 AND city = '广州市')\nLIMIT 3000000;"
+  },
+  {
+    "id": "E2-67",
+    "q": "Q69",
+    "question": "维语输入法设备集合规模，维族APP包括badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur",
+    "models": [
+      "dim_app_id_info",
+      "dwd_device_app_all"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_app_all a\nINNER JOIN dim_app_id_info i ON a.id = i.id\nWHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT a.did)\nFROM aw_hive.final_szlm.dwd_device_app_all a\nINNER JOIN aw_hive.final_szlm.dim_app_id_info i ON a.id = i.id\nWHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur';"
+  },
+  {
+    "id": "E2-68",
+    "q": "Q70",
+    "question": "查询2026年9月1日至2026年10月30日的国内设备集合规模（期间未出境）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did FROM dwd_device_history_track_di\n  WHERE dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING COUNT(DISTINCT CASE WHEN country != '中国' THEN 1 END) = 0\n) t;",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT did FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING COUNT(DISTINCT CASE WHEN country != '中国' THEN 1 END) = 0\n) t;"
+  },
+  {
+    "id": "E2-69",
+    "q": "Q71",
+    "question": "查询2026年9月1日至2026年10月30日到过安卡拉（ 32.85172, 39.85943）100米内安装维语APP设备数，维族APP包括badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur",
+    "models": [
+      "dim_app_id_info",
+      "dwd_device_app_all",
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT t.did)\nFROM dwd_device_history_track_di t\nINNER JOIN (\n  SELECT DISTINCT a.did FROM dwd_device_app_all a\n  INNER JOIN dim_app_id_info i ON a.id = i.id\n  WHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'\n) a1 ON t.did = a1.did\nWHERE t.dt BETWEEN '20260901' AND '20261030'\n  AND ST_DISTANCE_SPHERE(t.lon, t.lat, 32.85172, 39.85943) <= 100;",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT t.did)\nFROM aw_hive.final_szlm.dwd_device_history_track_di t\nINNER JOIN (\n  SELECT DISTINCT a.did FROM aw_hive.final_szlm.dwd_device_app_all a\n  INNER JOIN aw_hive.final_szlm.dim_app_id_info i ON a.id = i.id\n  WHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'\n) a1 ON t.did = a1.did\nWHERE t.dt BETWEEN '20260901' AND '20261030'\n  AND ST_DISTANCE_SPHERE(t.lon, t.lat, 32.85172, 39.85943) <= 100;"
+  },
+  {
+    "id": "E2-70",
+    "q": "Q72",
+    "question": "查询2026年9月1日至2026年10月30日到过安卡拉（ 32.85172, 39.85943）100米内安装维语APP设备有效驻留次数（设备-日次数）",
+    "models": [
+      "dim_app_id_info",
+      "dwd_device_app_all",
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT DISTINCT t.did, t.dt FROM dwd_device_history_track_di t\n  INNER JOIN (\n    SELECT DISTINCT a.did FROM dwd_device_app_all a\n    INNER JOIN dim_app_id_info i ON a.id = i.id\n    WHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'\n  ) a1 ON t.did = a1.did\n  WHERE t.dt BETWEEN '20260901' AND '20261030'\n    AND ST_DISTANCE_SPHERE(t.lon, t.lat, 32.85172, 39.85943) <= 100\n) x;",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT DISTINCT t.did, t.dt FROM aw_hive.final_szlm.dwd_device_history_track_di t\n  INNER JOIN (\n    SELECT DISTINCT a.did FROM aw_hive.final_szlm.dwd_device_app_all a\n    INNER JOIN aw_hive.final_szlm.dim_app_id_info i ON a.id = i.id\n    WHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'\n  ) a1 ON t.did = a1.did\n  WHERE t.dt BETWEEN '20260901' AND '20261030'\n    AND ST_DISTANCE_SPHERE(t.lon, t.lat, 32.85172, 39.85943) <= 100\n) x;"
+  },
+  {
+    "id": "E2-71",
+    "q": "Q73",
+    "question": "查询2026年9月1日至2026年10月30日的安卡拉2 （32.66699, 39.90644）100米围栏内 安装维族APP设备数，维族APP包括badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur",
+    "models": [
+      "dim_app_id_info",
+      "dwd_device_app_all",
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT t.did)\nFROM dwd_device_history_track_di t\nINNER JOIN (\n  SELECT DISTINCT a.did FROM dwd_device_app_all a\n  INNER JOIN dim_app_id_info i ON a.id = i.id\n  WHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'\n) a1 ON t.did = a1.did\nWHERE t.dt BETWEEN '20260901' AND '20261030'\n  AND ST_DISTANCE_SPHERE(t.lon, t.lat, 32.66699, 39.90644) <= 100;",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT t.did)\nFROM aw_hive.final_szlm.dwd_device_history_track_di t\nINNER JOIN (\n  SELECT DISTINCT a.did FROM aw_hive.final_szlm.dwd_device_app_all a\n  INNER JOIN aw_hive.final_szlm.dim_app_id_info i ON a.id = i.id\n  WHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'\n) a1 ON t.did = a1.did\nWHERE t.dt BETWEEN '20260901' AND '20261030'\n  AND ST_DISTANCE_SPHERE(t.lon, t.lat, 32.66699, 39.90644) <= 100;"
+  },
+  {
+    "id": "E2-72",
+    "q": "Q74",
+    "question": "查询2026年9月1日至2026年10月30日的伊德利卜（35.77665, 35.53148） 84 师驻地 500m 内到访设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di\nWHERE dt BETWEEN '20260901' AND '20261030'\n  AND ST_DISTANCE_SPHERE(lon, lat, 35.77665, 35.53148) <= 500;",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20260901' AND '20261030'\n  AND ST_DISTANCE_SPHERE(lon, lat, 35.77665, 35.53148) <= 500;"
+  },
+  {
+    "id": "E2-73",
+    "q": "Q75",
+    "question": "查询2026年9月1日至2026年10月30日期间窝点（35.77665, 35.53148）500m到访设备总数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di\nWHERE dt BETWEEN '20260901' AND '20261030'\n  AND ST_DISTANCE_SPHERE(lon, lat, 35.77665, 35.53148) <= 500;",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20260901' AND '20261030'\n  AND ST_DISTANCE_SPHERE(lon, lat, 35.77665, 35.53148) <= 500;"
+  },
+  {
+    "id": "E2-74",
+    "q": "Q76",
+    "question": "查询2026年9月1日至2026年10月30日的窝点(35.77665, 35.53148) 500m内到访 且安装维族APP设备数，维族APP包括badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur",
+    "models": [
+      "dim_app_id_info",
+      "dwd_device_app_all",
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT t.did)\nFROM dwd_device_history_track_di t\nINNER JOIN (\n  SELECT DISTINCT a.did FROM dwd_device_app_all a\n  INNER JOIN dim_app_id_info i ON a.id = i.id\n  WHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'\n) a1 ON t.did = a1.did\nWHERE t.dt BETWEEN '20260901' AND '20261030'\n  AND ST_DISTANCE_SPHERE(t.lon, t.lat, 35.77665, 35.53148) <= 500;",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT t.did)\nFROM aw_hive.final_szlm.dwd_device_history_track_di t\nINNER JOIN (\n  SELECT DISTINCT a.did FROM aw_hive.final_szlm.dwd_device_app_all a\n  INNER JOIN aw_hive.final_szlm.dim_app_id_info i ON a.id = i.id\n  WHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'\n) a1 ON t.did = a1.did\nWHERE t.dt BETWEEN '20260901' AND '20261030'\n  AND ST_DISTANCE_SPHERE(t.lon, t.lat, 35.77665, 35.53148) <= 500;"
+  },
+  {
+    "id": "E2-75",
+    "q": "Q77",
+    "question": "查询2026年9月1日至2026年10月30日的窝点(35.77665, 35.53148) 500m内设备活跃天数占比（设备粒度）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT did, COUNT(DISTINCT dt) AS active_days,\n       COUNT(DISTINCT dt) / 60 AS day_ratio\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20260901' AND '20261030'\n  AND ST_DISTANCE_SPHERE(lon, lat, 35.77665, 35.53148) <= 500\nGROUP BY did ORDER BY active_days DESC;",
+    "expected_physical_sql": "SELECT did, COUNT(DISTINCT dt) AS active_days,\n       COUNT(DISTINCT dt) / 60 AS day_ratio\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20260901' AND '20261030'\n  AND ST_DISTANCE_SPHERE(lon, lat, 35.77665, 35.53148) <= 500\nGROUP BY did ORDER BY active_days DESC;"
+  },
+  {
+    "id": "E2-76",
+    "q": "Q78",
+    "question": "查询2026年9月1日至2026年10月30日的窝点(35.77665, 35.53148) 500m内按周去重设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT CONCAT(CAST(YEAR(STR_TO_DATE(dt, '%Y%m%d')) AS STRING), '-W',\n              CAST(WEEK(STR_TO_DATE(dt, '%Y%m%d')) AS STRING)) AS wk,\n       COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20260901' AND '20261030'\n  AND ST_DISTANCE_SPHERE(lon, lat, 35.77665, 35.53148) <= 500\nGROUP BY wk ORDER BY wk;",
+    "expected_physical_sql": "SELECT CONCAT(CAST(YEAR(STR_TO_DATE(dt, '%Y%m%d')) AS STRING), '-W',\n              CAST(WEEK(STR_TO_DATE(dt, '%Y%m%d')) AS STRING)) AS wk,\n       COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20260901' AND '20261030'\n  AND ST_DISTANCE_SPHERE(lon, lat, 35.77665, 35.53148) <= 500\nGROUP BY wk ORDER BY wk;"
+  },
+  {
+    "id": "E2-77",
+    "q": "Q79",
+    "question": "查询2026年9月1日至2026年10月30日的窝点(35.77665, 35.53148) 500m 内日均活跃设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT SUM(dev_cnt) / 60 AS daily_avg FROM (\n  SELECT dt, COUNT(DISTINCT did) AS dev_cnt\n  FROM dwd_device_history_track_di\n  WHERE dt BETWEEN '20260901' AND '20261030'\n    AND ST_DISTANCE_SPHERE(lon, lat, 35.77665, 35.53148) <= 500\n  GROUP BY dt\n) t;",
+    "expected_physical_sql": "SELECT SUM(dev_cnt) / 60 AS daily_avg FROM (\n  SELECT dt, COUNT(DISTINCT did) AS dev_cnt\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE dt BETWEEN '20260901' AND '20261030'\n    AND ST_DISTANCE_SPHERE(lon, lat, 35.77665, 35.53148) <= 500\n  GROUP BY dt\n) t;"
+  },
+  {
+    "id": "E2-78",
+    "q": "Q80",
+    "question": "查询2026年9月1日至2026年10月30日的窝点(35.77665, 35.53148)到访的 24 小时段分布（全量轨迹表）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT SUBSTR(CAST(ts AS STRING), 12, 2) AS hh, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20260901' AND '20261030'\n  AND ST_DISTANCE_SPHERE(lon, lat, 35.77665, 35.53148) <= 500\nGROUP BY hh ORDER BY hh;",
+    "expected_physical_sql": "SELECT SUBSTR(CAST(ts AS STRING), 12, 2) AS hh, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20260901' AND '20261030'\n  AND ST_DISTANCE_SPHERE(lon, lat, 35.77665, 35.53148) <= 500\nGROUP BY hh ORDER BY hh;"
+  },
+  {
+    "id": "E2-79",
+    "q": "Q81",
+    "question": "查询2026年9月1日至2026年10月30日到过安卡拉1 (32.85172, 39.85943) 100m内,安卡拉2 (32.66699, 39.90644)200m内两处机构去重后总设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT t.did) FROM dwd_device_history_track_di t\nWHERE t.dt BETWEEN '20260901' AND '20261030'\n  AND (\n    ST_DISTANCE_SPHERE(t.lon, t.lat, 32.85172, 39.85943) <= 100\n    OR\n    ST_DISTANCE_SPHERE(t.lon, t.lat, 32.66699, 39.90644) <= 100\n  );",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT t.did) FROM aw_hive.final_szlm.dwd_device_history_track_di t\nWHERE t.dt BETWEEN '20260901' AND '20261030'\n  AND (\n    ST_DISTANCE_SPHERE(t.lon, t.lat, 32.85172, 39.85943) <= 100\n    OR\n    ST_DISTANCE_SPHERE(t.lon, t.lat, 32.66699, 39.90644) <= 100\n  );"
+  },
+  {
+    "id": "E2-80",
+    "q": "Q82",
+    "question": "查询2026年10月22日风险IP归属地 country 分布 top20",
+    "models": [
+      "dwd_risk_ip_geo_all_v3"
+    ],
+    "fixed_sql": "SELECT country, COUNT(*) AS cnt FROM dwd_risk_ip_geo_all_v3\nWHERE dt = '20261022'\nGROUP BY country ORDER BY cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT country, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_risk_ip_geo_all_v3\nWHERE dt = '20261022'\nGROUP BY country ORDER BY cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-81",
+    "q": "Q83",
+    "question": "查询2026年10月22日风险IP归属地中国省份分布",
+    "models": [
+      "dwd_risk_ip_geo_all_v3"
+    ],
+    "fixed_sql": "SELECT province, COUNT(*) AS cnt FROM dwd_risk_ip_geo_all_v3\nWHERE dt = '20261022' AND country='中国' GROUP BY province ORDER BY cnt DESC;",
+    "expected_physical_sql": "SELECT province, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_risk_ip_geo_all_v3\nWHERE dt = '20261022' AND country='中国' GROUP BY province ORDER BY cnt DESC;"
+  },
+  {
+    "id": "E2-82",
+    "q": "Q84",
+    "question": "查询2026年10月22日风险IP归属地 isp top20",
+    "models": [
+      "dwd_risk_ip_geo_all_v3"
+    ],
+    "fixed_sql": "SELECT isp, COUNT(*) AS cnt FROM dwd_risk_ip_geo_all_v3\nWHERE dt = '20261022'\nGROUP BY isp ORDER BY cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT isp, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_risk_ip_geo_all_v3\nWHERE dt = '20261022'\nGROUP BY isp ORDER BY cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-83",
+    "q": "Q85",
+    "question": "2026-10-11 单日上报gps轨迹点最多的前 10 台设备，各上报了多少个 GPS 点？",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT\n      did,\n      COUNT(*) AS track_cnt\n  FROM dwd_device_history_track_di\n  WHERE dt = '20261011' and type = 'gps'\n    AND did IS NOT NULL AND did != ''\n    AND lat IS NOT NULL AND lat != 0\n  GROUP BY did\n  ORDER BY track_cnt DESC\n  LIMIT 10;",
+    "expected_physical_sql": "SELECT\n      did,\n      COUNT(*) AS track_cnt\n  FROM final_szlm.dwd_device_history_track_di\n  WHERE dt = '20261011' and type = 'gps'\n    AND did IS NOT NULL AND did != ''\n    AND lat IS NOT NULL AND lat != 0\n  GROUP BY did\n  ORDER BY track_cnt DESC\n  LIMIT 10;"
+  },
+  {
+    "id": "E2-84",
+    "q": "Q86",
+    "question": "查询2026年10月1日至2026年10月30日期间轨迹表中wifi轨迹中国省份分布 top20",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT province, COUNT(*) AS cnt FROM dwd_device_history_track_di\nWHERE country='中国' AND dt BETWEEN '20261001' AND '20261030' and type='wifi'\nGROUP BY province ORDER BY cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT province, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE country='中国' AND dt BETWEEN '20261001' AND '20261030' and type='wifi'\nGROUP BY province ORDER BY cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-85",
+    "q": "Q87",
+    "question": "查询2026年10月24日至2026年10月30日的每日轨迹量",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT dt, COUNT(*) AS cnt FROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261024' AND '20261030'\nGROUP BY dt ORDER BY dt;",
+    "expected_physical_sql": "SELECT dt, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20261024' AND '20261030'\nGROUP BY dt ORDER BY dt;"
+  },
+  {
+    "id": "E2-86",
+    "q": "Q88",
+    "question": "查询2026年10月1日至2026年10月30日的轨迹 type 分布",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT type, COUNT(*) AS cnt FROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY type ORDER BY cnt DESC;",
+    "expected_physical_sql": "SELECT type, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY type ORDER BY cnt DESC;"
+  },
+  {
+    "id": "E2-87",
+    "q": "Q89",
+    "question": "查询2026年10月1日至2026年10月30日的轨迹 aoi_id 命中率（非空占比）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT SUM(CASE WHEN aoi_id IS NOT NULL THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS aoi_hit_ratio\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030';",
+    "expected_physical_sql": "SELECT SUM(CASE WHEN aoi_id IS NOT NULL THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS aoi_hit_ratio\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030';"
+  },
+  {
+    "id": "E2-88",
+    "q": "Q90",
+    "question": "查询2026年10月1日至2026年10月30日的轨迹表 accuracy 分布（分桶）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT CASE WHEN accuracy <= 50 THEN 'a_<=50m'\n            WHEN accuracy <= 200 THEN 'b_50-200m'\n            WHEN accuracy <= 1000 THEN 'c_200-1000m'\n            ELSE 'd_>1000m' END AS bucket, COUNT(*) AS cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY bucket ORDER BY bucket;",
+    "expected_physical_sql": "SELECT CASE WHEN accuracy <= 50 THEN 'a_<=50m'\n            WHEN accuracy <= 200 THEN 'b_50-200m'\n            WHEN accuracy <= 1000 THEN 'c_200-1000m'\n            ELSE 'd_>1000m' END AS bucket, COUNT(*) AS cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY bucket ORDER BY bucket;"
+  },
+  {
+    "id": "E2-89",
+    "q": "Q91",
+    "question": "查询2026年9月1日至2026年10月30日的印度轨迹量按周趋势",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT CONCAT(CAST(YEAR(STR_TO_DATE(dt, '%Y%m%d')) AS STRING), '-W',\n              CAST(WEEK(STR_TO_DATE(dt, '%Y%m%d')) AS STRING)) AS wk,\n       COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_device_history_track_di\nWHERE country='印度' AND dt BETWEEN '20260901' AND '20261030'\nGROUP BY wk ORDER BY wk;",
+    "expected_physical_sql": "SELECT CONCAT(CAST(YEAR(STR_TO_DATE(dt, '%Y%m%d')) AS STRING), '-W',\n              CAST(WEEK(STR_TO_DATE(dt, '%Y%m%d')) AS STRING)) AS wk,\n       COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE country='印度' AND dt BETWEEN '20260901' AND '20261030'\nGROUP BY wk ORDER BY wk;"
+  },
+  {
+    "id": "E2-90",
+    "q": "Q92",
+    "question": "查询2026年10月24日至2026年10月30日的单设备轨迹量 top20（疑似异常高频）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT did, COUNT(*) AS cnt FROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261024' AND '20261030'\nGROUP BY did ORDER BY cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT did, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20261024' AND '20261030'\nGROUP BY did ORDER BY cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-91",
+    "q": "Q93",
+    "question": "查询2026年10月1日至2026年10月30日的轨迹表 ip 字段非空率",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT SUM(CASE WHEN ip IS NOT NULL AND ip != '' THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS ip_fill_ratio\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030';",
+    "expected_physical_sql": "SELECT SUM(CASE WHEN ip IS NOT NULL AND ip != '' THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS ip_fill_ratio\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030';"
+  },
+  {
+    "id": "E2-92",
+    "q": "Q94",
+    "question": "查询2026年10月1日至2026年10月29日的轨迹行数与去重设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_device_history_track_di\nWHERE `type`='gps' and dt BETWEEN '20261001' AND '20261029';",
+    "expected_physical_sql": "SELECT COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE `type`='gps' and dt BETWEEN '20261001' AND '20261029';"
+  },
+  {
+    "id": "E2-93",
+    "q": "Q95",
+    "question": "查询2026年10月29日当日有APP安装行为的去重设备数",
+    "models": [
+      "dwd_device_install_uninstall_list"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_install_uninstall_list\nWHERE day = '20261029' AND install_list != '';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_install_uninstall_list\nWHERE day = '20261029' AND install_list != '';"
+  },
+  {
+    "id": "E2-94",
+    "q": "Q96",
+    "question": "查询2026年10月29日当日APP安装总次数（install_list 逗号计数）",
+    "models": [
+      "dwd_device_install_uninstall_list"
+    ],
+    "fixed_sql": "SELECT SUM(LENGTH(install_list) - LENGTH(REPLACE(install_list, ',', '')) + 1) AS install_cnt\nFROM dwd_device_install_uninstall_list\nWHERE day = '20261029' AND install_list != '';",
+    "expected_physical_sql": "SELECT SUM(LENGTH(install_list) - LENGTH(REPLACE(install_list, ',', '')) + 1) AS install_cnt\nFROM aw_hive.final_szlm.dwd_device_install_uninstall_list\nWHERE day = '20261029' AND install_list != '';"
+  },
+  {
+    "id": "E2-95",
+    "q": "Q97",
+    "question": "查询2026年10月23日至2026年10月29日连续7天都有安装行为的设备数",
+    "models": [
+      "dwd_device_install_uninstall_list"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did FROM dwd_device_install_uninstall_list\n  WHERE day BETWEEN '20261023' AND '20261029' AND install_list != ''\n  GROUP BY did HAVING COUNT(DISTINCT day) = 7\n) t;",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT did FROM aw_hive.final_szlm.dwd_device_install_uninstall_list\n  WHERE day BETWEEN '20261023' AND '20261029' AND install_list != ''\n  GROUP BY did HAVING COUNT(DISTINCT day) = 7\n) t;"
+  },
+  {
+    "id": "E2-96",
+    "q": "Q98",
+    "question": "查询2026年10月23日至2026年10月29日安装次数 top20 设备",
+    "models": [
+      "dwd_device_install_uninstall_list"
+    ],
+    "fixed_sql": "SELECT did, SUM(LENGTH(install_list) - LENGTH(REPLACE(install_list, ',', '')) + 1) AS install_cnt\nFROM dwd_device_install_uninstall_list\nWHERE day BETWEEN '20261023' AND '20261029' AND install_list != ''\nGROUP BY did ORDER BY install_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT did, SUM(LENGTH(install_list) - LENGTH(REPLACE(install_list, ',', '')) + 1) AS install_cnt\nFROM aw_hive.final_szlm.dwd_device_install_uninstall_list\nWHERE day BETWEEN '20261023' AND '20261029' AND install_list != ''\nGROUP BY did ORDER BY install_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-97",
+    "q": "Q99",
+    "question": "查询2026年10月29日当日既安装又卸载APP的设备数",
+    "models": [
+      "dwd_device_install_uninstall_list"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_install_uninstall_list\nWHERE day = '20261029' AND install_list != '' AND uninstall_list != '';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_install_uninstall_list\nWHERE day = '20261029' AND install_list != '' AND uninstall_list != '';"
+  },
+  {
+    "id": "E2-98",
+    "q": "Q100",
+    "question": "查询2026年10月23日至2026年10月29日的每日卸载设备数",
+    "models": [
+      "dwd_device_install_uninstall_list"
+    ],
+    "fixed_sql": "SELECT day, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_device_install_uninstall_list\nWHERE day BETWEEN '20261023' AND '20261029' AND uninstall_list != ''\nGROUP BY day ORDER BY day;",
+    "expected_physical_sql": "SELECT day, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_device_install_uninstall_list\nWHERE day BETWEEN '20261023' AND '20261029' AND uninstall_list != ''\nGROUP BY day ORDER BY day;"
+  },
+  {
+    "id": "E2-99",
+    "q": "Q101",
+    "question": "查询2026年10月23日至2026年10月29日的每日安装卸载净增量（安装次数-卸载次数）",
+    "models": [
+      "dwd_device_install_uninstall_list"
+    ],
+    "fixed_sql": "SELECT day,\n  SUM(LENGTH(install_list) - LENGTH(REPLACE(install_list, ',', '')) + 1)\n  - SUM(LENGTH(uninstall_list) - LENGTH(REPLACE(uninstall_list, ',', '')) + 1) AS net_cnt\nFROM dwd_device_install_uninstall_list\nWHERE day BETWEEN '20261023' AND '20261029'\nGROUP BY day ORDER BY day;",
+    "expected_physical_sql": "SELECT day,\n  SUM(LENGTH(install_list) - LENGTH(REPLACE(install_list, ',', '')) + 1)\n  - SUM(LENGTH(uninstall_list) - LENGTH(REPLACE(uninstall_list, ',', '')) + 1) AS net_cnt\nFROM aw_hive.final_szlm.dwd_device_install_uninstall_list\nWHERE day BETWEEN '20261023' AND '20261029'\nGROUP BY day ORDER BY day;"
+  },
+  {
+    "id": "E2-100",
+    "q": "Q102",
+    "question": "2026-10-11 有 IPv6 上报的设备中，各厂商（机型 DNA）设备数 Top5 是哪些？",
+    "models": [
+      "dwd_ipv6_report_di"
+    ],
+    "fixed_sql": "SELECT\n      manufacturer_dna,\n      COUNT(DISTINCT did) AS dev_cnt\n  FROM dwd_ipv6_report_di\n  WHERE dt = '20261011'\n    AND did IS NOT NULL AND did != ''\n    AND manufacturer_dna IS NOT NULL AND manufacturer_dna != ''\n  GROUP BY manufacturer_dna\n  ORDER BY dev_cnt DESC\n  LIMIT 5;",
+    "expected_physical_sql": "SELECT\n      manufacturer_dna,\n      COUNT(DISTINCT did) AS dev_cnt\n  FROM final_szlm.dwd_ipv6_report_di\n  WHERE dt = '20261011'\n    AND did IS NOT NULL AND did != ''\n    AND manufacturer_dna IS NOT NULL AND manufacturer_dna != ''\n  GROUP BY manufacturer_dna\n  ORDER BY dev_cnt DESC\n  LIMIT 5;"
+  },
+  {
+    "id": "E2-101",
+    "q": "Q103",
+    "question": "查询2026年9月安装APP数 top20 设备",
+    "models": [
+      "dws_did_install_app_mi"
+    ],
+    "fixed_sql": "SELECT did, COUNT(*) AS app_cnt FROM dws_did_install_app_mi\nWHERE mt = '202609' GROUP BY did ORDER BY app_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT did, COUNT(*) AS app_cnt FROM aw_hive.final_szlm.dws_did_install_app_mi\nWHERE mt = '202609' GROUP BY did ORDER BY app_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-102",
+    "q": "Q104",
+    "question": "查询2026年9月被安装最多的APP top20",
+    "models": [
+      "dws_did_install_app_mi"
+    ],
+    "fixed_sql": "SELECT app_name, COUNT(DISTINCT did) AS dev_cnt FROM dws_did_install_app_mi\nWHERE mt = '202609' GROUP BY app_name ORDER BY dev_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT app_name, COUNT(DISTINCT did) AS dev_cnt FROM aw_hive.final_szlm.dws_did_install_app_mi\nWHERE mt = '202609' GROUP BY app_name ORDER BY dev_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-103",
+    "q": "Q105",
+    "question": "查询2026年9月只安装过1个APP的去重设备数",
+    "models": [
+      "dws_did_install_app_mi"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did FROM dws_did_install_app_mi WHERE mt = '202609'\n  GROUP BY did HAVING COUNT(*) = 1\n) t;",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT did FROM aw_hive.final_szlm.dws_did_install_app_mi WHERE mt = '202609'\n  GROUP BY did HAVING COUNT(*) = 1\n) t;"
+  },
+  {
+    "id": "E2-104",
+    "q": "Q106",
+    "question": "查询2026年9月相对2026年8月每设备安装APP数的环比增长率分布（按设备粒度）",
+    "models": [
+      "dws_did_install_app_mi"
+    ],
+    "fixed_sql": "SELECT CASE WHEN g.cnt8 = 0 THEN 'new'\n            ELSE CONCAT(TRUNCATE((c.cnt9 - g.cnt8) / g.cnt8 * 100, 0), '%') END AS growth,\n       COUNT(*) AS dev_cnt\nFROM (SELECT did, COUNT(*) AS cnt9 FROM dws_did_install_app_mi WHERE mt = '202609' GROUP BY did) c\nLEFT JOIN (SELECT did, COUNT(*) AS cnt8 FROM dws_did_install_app_mi WHERE mt = '202608' GROUP BY did) g\n  ON c.did = g.did\nGROUP BY growth ORDER BY dev_cnt DESC;",
+    "expected_physical_sql": "SELECT CASE WHEN g.cnt8 = 0 THEN 'new'\n            ELSE CONCAT(TRUNCATE((c.cnt9 - g.cnt8) / g.cnt8 * 100, 0), '%') END AS growth,\n       COUNT(*) AS dev_cnt\nFROM (SELECT did, COUNT(*) AS cnt9 FROM aw_hive.final_szlm.dws_did_install_app_mi WHERE mt = '202609' GROUP BY did) c\nLEFT JOIN (SELECT did, COUNT(*) AS cnt8 FROM aw_hive.final_szlm.dws_did_install_app_mi WHERE mt = '202608' GROUP BY did) g\n  ON c.did = g.did\nGROUP BY growth ORDER BY dev_cnt DESC;"
+  },
+  {
+    "id": "E2-105",
+    "q": "Q107",
+    "question": "查询2026年8月与2026年9月都安装过APP的设备数（两月交集）",
+    "models": [
+      "dws_did_install_app_mi"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT a.did) FROM dws_did_install_app_mi a\nINNER JOIN dws_did_install_app_mi b ON a.did = b.did\nWHERE a.mt = '202608' AND b.mt = '202609';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT a.did) FROM aw_hive.final_szlm.dws_did_install_app_mi a\nINNER JOIN aw_hive.final_szlm.dws_did_install_app_mi b ON a.did = b.did\nWHERE a.mt = '202608' AND b.mt = '202609';"
+  },
+  {
+    "id": "E2-106",
+    "q": "Q108",
+    "question": "查询2026年9月每设备仅新增安装APP数（dws_did_only_install_app_mi）的五分位均值",
+    "models": [
+      "dws_did_only_install_app_mi"
+    ],
+    "fixed_sql": "SELECT bucket, AVG(app_cnt) AS avg_cnt FROM (\n  SELECT did, app_cnt, NTILE(5) OVER (ORDER BY app_cnt) AS bucket\n  FROM (SELECT did, COUNT(*) AS app_cnt FROM dws_did_only_install_app_mi WHERE mt = '202609' GROUP BY did) t\n) u GROUP BY bucket ORDER BY bucket;",
+    "expected_physical_sql": "SELECT bucket, AVG(app_cnt) AS avg_cnt FROM (\n  SELECT did, app_cnt, NTILE(5) OVER (ORDER BY app_cnt) AS bucket\n  FROM (SELECT did, COUNT(*) AS app_cnt FROM aw_hive.final_szlm.dws_did_only_install_app_mi WHERE mt = '202609' GROUP BY did) t\n) u GROUP BY bucket ORDER BY bucket;"
+  },
+  {
+    "id": "E2-107",
+    "q": "Q109",
+    "question": "查询2026年5月每设备偏好APP类别数的 p50/p90/p99 分位数",
+    "models": [
+      "dws_szlm_open_category_did_mi"
+    ],
+    "fixed_sql": "SELECT percentile_approx(cnt, 0.5) AS p50, percentile_approx(cnt, 0.9) AS p90, percentile_approx(cnt, 0.99) AS p99\nFROM (SELECT did, COUNT(DISTINCT category) AS cnt FROM dws_szlm_open_category_did_mi WHERE mt = '202605' GROUP BY did) t;",
+    "expected_physical_sql": "SELECT percentile_approx(cnt, 0.5) AS p50, percentile_approx(cnt, 0.9) AS p90, percentile_approx(cnt, 0.99) AS p99\nFROM (SELECT did, COUNT(DISTINCT category) AS cnt FROM aw_hive.final_szlm.dws_szlm_open_category_did_mi WHERE mt = '202605' GROUP BY did) t;"
+  },
+  {
+    "id": "E2-108",
+    "q": "Q110",
+    "question": "查询2026年5月偏好APP类别覆盖设备数 top10",
+    "models": [
+      "dws_szlm_open_category_did_mi"
+    ],
+    "fixed_sql": "SELECT category, COUNT(DISTINCT did) AS dev_cnt FROM dws_szlm_open_category_did_mi\nWHERE mt = '202605' GROUP BY category ORDER BY dev_cnt DESC LIMIT 10;",
+    "expected_physical_sql": "SELECT category, COUNT(DISTINCT did) AS dev_cnt FROM aw_hive.final_szlm.dws_szlm_open_category_did_mi\nWHERE mt = '202605' GROUP BY category ORDER BY dev_cnt DESC LIMIT 10;"
+  },
+  {
+    "id": "E2-109",
+    "q": "Q111",
+    "question": "查询2026年5月偏好类别数不少于5类的设备占比",
+    "models": [
+      "dws_szlm_open_category_did_mi"
+    ],
+    "fixed_sql": "SELECT SUM(CASE WHEN cnt >= 5 THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS ratio\nFROM (SELECT did, COUNT(DISTINCT category) AS cnt FROM dws_szlm_open_category_did_mi WHERE mt = '202605' GROUP BY did) t;",
+    "expected_physical_sql": "SELECT SUM(CASE WHEN cnt >= 5 THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS ratio\nFROM (SELECT did, COUNT(DISTINCT category) AS cnt FROM aw_hive.final_szlm.dws_szlm_open_category_did_mi WHERE mt = '202605' GROUP BY did) t;"
+  },
+  {
+    "id": "E2-110",
+    "q": "Q112",
+    "question": "查询APP分类维表中收录APP数最多的开发者 top10",
+    "models": [
+      "dim_app_category"
+    ],
+    "fixed_sql": "SELECT developer, COUNT(*) AS app_cnt FROM dim_app_category\nWHERE developer IS NOT NULL AND developer != ''\nGROUP BY developer ORDER BY app_cnt DESC LIMIT 10;",
+    "expected_physical_sql": "SELECT developer, COUNT(*) AS app_cnt FROM aw_hive.final_szlm.dim_app_category\nWHERE developer IS NOT NULL AND developer != ''\nGROUP BY developer ORDER BY app_cnt DESC LIMIT 10;"
+  },
+  {
+    "id": "E2-111",
+    "q": "Q113",
+    "question": "查询2026年10月23日至2026年10月29日的每日WIFI连接设备数趋势",
+    "models": [
+      "dwd_did_wifi_conn_di"
+    ],
+    "fixed_sql": "SELECT dt, COUNT(DISTINCT did) AS dev_cnt, SUM(conn_cnt) AS conn_total\nFROM dwd_did_wifi_conn_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY dt ORDER BY dt;",
+    "expected_physical_sql": "SELECT dt, COUNT(DISTINCT did) AS dev_cnt, SUM(conn_cnt) AS conn_total\nFROM aw_hive.final_szlm.dwd_did_wifi_conn_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY dt ORDER BY dt;"
+  },
+  {
+    "id": "E2-112",
+    "q": "Q114",
+    "question": "查询2026年10月23日至2026年10月29日的WIFI连接类型 conn_type 分布",
+    "models": [
+      "dwd_did_wifi_conn_di"
+    ],
+    "fixed_sql": "SELECT conn_type, COUNT(DISTINCT did) AS dev_cnt, SUM(conn_cnt) AS conn_total\nFROM dwd_did_wifi_conn_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY conn_type ORDER BY conn_total DESC;",
+    "expected_physical_sql": "SELECT conn_type, COUNT(DISTINCT did) AS dev_cnt, SUM(conn_cnt) AS conn_total\nFROM aw_hive.final_szlm.dwd_did_wifi_conn_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY conn_type ORDER BY conn_total DESC;"
+  },
+  {
+    "id": "E2-113",
+    "q": "Q115",
+    "question": "查询2026年10月23日至2026年10月29日连接WIFI个数 top20 设备",
+    "models": [
+      "dwd_did_wifi_conn_di"
+    ],
+    "fixed_sql": "SELECT did, COUNT(DISTINCT bssid) AS wifi_cnt\nFROM dwd_did_wifi_conn_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND bssid IS NOT NULL AND bssid != ''\nGROUP BY did ORDER BY wifi_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT did, COUNT(DISTINCT bssid) AS wifi_cnt\nFROM aw_hive.final_szlm.dwd_did_wifi_conn_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND bssid IS NOT NULL AND bssid != ''\nGROUP BY did ORDER BY wifi_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-114",
+    "q": "Q116",
+    "question": "查询2026年10月23日至2026年10月29日被最多设备连接的 bssid top20",
+    "models": [
+      "dwd_did_wifi_conn_di"
+    ],
+    "fixed_sql": "SELECT bssid, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_did_wifi_conn_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND bssid IS NOT NULL AND bssid != ''\nGROUP BY bssid ORDER BY dev_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT bssid, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_did_wifi_conn_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND bssid IS NOT NULL AND bssid != ''\nGROUP BY bssid ORDER BY dev_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-115",
+    "q": "Q117",
+    "question": "查询2026年10月23日至2026年10月29日连接不少于5个不同 bssid 的设备占比",
+    "models": [
+      "dwd_did_wifi_conn_di"
+    ],
+    "fixed_sql": "SELECT SUM(CASE WHEN wifi_cnt >= 5 THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS ratio\nFROM (\n  SELECT did, COUNT(DISTINCT bssid) AS wifi_cnt FROM dwd_did_wifi_conn_di\n  WHERE dt BETWEEN '20261023' AND '20261029' AND bssid IS NOT NULL AND bssid != ''\n  GROUP BY did\n) t;",
+    "expected_physical_sql": "SELECT SUM(CASE WHEN wifi_cnt >= 5 THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS ratio\nFROM (\n  SELECT did, COUNT(DISTINCT bssid) AS wifi_cnt FROM aw_hive.final_szlm.dwd_did_wifi_conn_di\n  WHERE dt BETWEEN '20261023' AND '20261029' AND bssid IS NOT NULL AND bssid != ''\n  GROUP BY did\n) t;"
+  },
+  {
+    "id": "E2-116",
+    "q": "Q118",
+    "question": "查询2026年9月每设备WIFI连接天数（conn_day_cnt）的分桶分布(分桶为：1,2-5,6-15,16+)",
+    "models": [
+      "dws_did_wifi_conn_mi"
+    ],
+    "fixed_sql": "SELECT CASE WHEN conn_day_cnt <= 1 THEN '1'\n              WHEN conn_day_cnt <= 5 THEN '2-5'\n              WHEN conn_day_cnt <= 15 THEN '6-15'\n              ELSE '16+' END AS bucket,\n       COUNT(DISTINCT did) AS dev_cnt\nFROM dws_did_wifi_conn_mi\nWHERE mt = '202609'\nGROUP BY bucket ORDER BY bucket;",
+    "expected_physical_sql": "SELECT CASE WHEN conn_day_cnt <= 1 THEN '1'\n              WHEN conn_day_cnt <= 5 THEN '2-5'\n              WHEN conn_day_cnt <= 15 THEN '6-15'\n              ELSE '16+' END AS bucket,\n       COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dws_did_wifi_conn_mi\nWHERE mt = '202609'\nGROUP BY bucket ORDER BY bucket;"
+  },
+  {
+    "id": "E2-117",
+    "q": "Q119",
+    "question": "查询2026年9月相对2026年8月同一 ssid 连接设备数的环比变化 top10（增量）",
+    "models": [
+      "dws_did_wifi_conn_mi"
+    ],
+    "fixed_sql": "SELECT a.ssid, a.dev9, COALESCE(b.dev8, 0) AS dev8, a.dev9 - COALESCE(b.dev8, 0) AS incr\nFROM (SELECT ssid, COUNT(DISTINCT did) AS dev9 FROM dws_did_wifi_conn_mi WHERE mt = '202609' GROUP BY ssid) a\nLEFT JOIN (SELECT ssid, COUNT(DISTINCT did) AS dev8 FROM dws_did_wifi_conn_mi WHERE mt = '202608' GROUP BY ssid) b\n  ON a.ssid = b.ssid\nORDER BY incr DESC LIMIT 10;",
+    "expected_physical_sql": "SELECT a.ssid, a.dev9, COALESCE(b.dev8, 0) AS dev8, a.dev9 - COALESCE(b.dev8, 0) AS incr\nFROM (SELECT ssid, COUNT(DISTINCT did) AS dev9 FROM aw_hive.final_szlm.dws_did_wifi_conn_mi WHERE mt = '202609' GROUP BY ssid) a\nLEFT JOIN (SELECT ssid, COUNT(DISTINCT did) AS dev8 FROM aw_hive.final_szlm.dws_did_wifi_conn_mi WHERE mt = '202608' GROUP BY ssid) b\n  ON a.ssid = b.ssid\nORDER BY incr DESC LIMIT 10;"
+  },
+  {
+    "id": "E2-118",
+    "q": "Q120",
+    "question": "查询2026年10月23日至2026年10月29日的每日WIFI轨迹量与去重设备数",
+    "models": [
+      "dwd_trace_wifi_di"
+    ],
+    "fixed_sql": "SELECT dt, COUNT(*) AS trace_cnt, COUNT(DISTINCT deviceifa) AS dev_cnt\nFROM dwd_trace_wifi_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY dt ORDER BY dt;",
+    "expected_physical_sql": "SELECT dt, COUNT(*) AS trace_cnt, COUNT(DISTINCT deviceifa) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_trace_wifi_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY dt ORDER BY dt;"
+  },
+  {
+    "id": "E2-119",
+    "q": "Q121",
+    "question": "查询2026年10月23日至2026年10月29日的WIFI轨迹 networktype 分布",
+    "models": [
+      "dwd_trace_wifi_di"
+    ],
+    "fixed_sql": "SELECT networktype, COUNT(*) AS cnt FROM dwd_trace_wifi_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY networktype ORDER BY cnt DESC;",
+    "expected_physical_sql": "SELECT networktype, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_trace_wifi_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY networktype ORDER BY cnt DESC;"
+  },
+  {
+    "id": "E2-120",
+    "q": "Q122",
+    "question": "查询2026年10月23日至2026年10月29日的WIFI轨迹 24 小时分布",
+    "models": [
+      "dwd_trace_wifi_di"
+    ],
+    "fixed_sql": "SELECT SUBSTR(crawl_time, 12, 2) AS hh, COUNT(DISTINCT deviceifa) AS dev_cnt, COUNT(*) AS trace_cnt\nFROM dwd_trace_wifi_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY hh ORDER BY hh;",
+    "expected_physical_sql": "SELECT SUBSTR(crawl_time, 12, 2) AS hh, COUNT(DISTINCT deviceifa) AS dev_cnt, COUNT(*) AS trace_cnt\nFROM aw_hive.final_szlm.dwd_trace_wifi_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY hh ORDER BY hh;"
+  },
+  {
+    "id": "E2-121",
+    "q": "Q123",
+    "question": "查询2026年10月23日至2026年10月29日的WIFI轨迹中去重 ssid 总数",
+    "models": [
+      "dwd_trace_wifi_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT ssid) AS ssid_cnt FROM dwd_trace_wifi_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND ssid IS NOT NULL AND ssid != '';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT ssid) AS ssid_cnt FROM aw_hive.final_szlm.dwd_trace_wifi_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND ssid IS NOT NULL AND ssid != '';"
+  },
+  {
+    "id": "E2-122",
+    "q": "Q124",
+    "question": "查询WIFI热点地理位置映射表中出现天数不少于100天的AP数量",
+    "models": [
+      "dim_ap_location_in_geohash"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM dim_ap_location_in_geohash\nWHERE appear_days >= 100;",
+    "expected_physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dim_ap_location_in_geohash\nWHERE appear_days >= 100;"
+  },
+  {
+    "id": "E2-123",
+    "q": "Q125",
+    "question": "查询2026年10月29日风险IP评分表的去重IP数与平均总分",
+    "models": [
+      "dwd_ip_risk_score_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT ip) AS ip_cnt, AVG(total_risk_score) AS avg_score\nFROM dwd_ip_risk_score_di\nWHERE dt = '20261029';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT ip) AS ip_cnt, AVG(total_risk_score) AS avg_score\nFROM aw_hive.final_szlm.dwd_ip_risk_score_di\nWHERE dt = '20261029';"
+  },
+  {
+    "id": "E2-124",
+    "q": "Q126",
+    "question": "查询2026年10月29日风险IP评分表中设备数不少于10的IP按风险设备占比 top20",
+    "models": [
+      "dwd_ip_risk_score_di"
+    ],
+    "fixed_sql": "SELECT ip, device_cnt, risk_device_ratio FROM dwd_ip_risk_score_di\nWHERE dt = '20261029' AND device_cnt >= 10\nORDER BY risk_device_ratio DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT ip, device_cnt, risk_device_ratio FROM aw_hive.final_szlm.dwd_ip_risk_score_di\nWHERE dt = '20261029' AND device_cnt >= 10\nORDER BY risk_device_ratio DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-125",
+    "q": "Q127",
+    "question": "设备维表中厂商 Top5",
+    "models": [
+      "dim_did_info_kudu"
+    ],
+    "fixed_sql": "SELECT device_vendor, COUNT(DISTINCT id) AS dev_cnt\n  FROM dim_did_info_kudu\n  WHERE device_vendor IS NOT NULL AND device_vendor != ''\n  GROUP BY device_vendor ORDER BY dev_cnt DESC LIMIT 5;",
+    "expected_physical_sql": "SELECT device_vendor, COUNT(DISTINCT id) AS dev_cnt\n  FROM final_szlm.dim_did_info_kudu\n  WHERE device_vendor IS NOT NULL AND device_vendor != ''\n  GROUP BY device_vendor ORDER BY dev_cnt DESC LIMIT 5;"
+  },
+  {
+    "id": "E2-126",
+    "q": "Q128",
+    "question": "查询2026年10月29日风险IP评分表按 scene 分组的IP数、平均分与最高分",
+    "models": [
+      "dwd_ip_risk_score_di"
+    ],
+    "fixed_sql": "SELECT scene, COUNT(DISTINCT ip) AS ip_cnt, AVG(total_risk_score) AS avg_score, MAX(total_risk_score) AS max_score\nFROM dwd_ip_risk_score_di\nWHERE dt = '20261029'\nGROUP BY scene ORDER BY ip_cnt DESC;",
+    "expected_physical_sql": "SELECT scene, COUNT(DISTINCT ip) AS ip_cnt, AVG(total_risk_score) AS avg_score, MAX(total_risk_score) AS max_score\nFROM aw_hive.final_szlm.dwd_ip_risk_score_di\nWHERE dt = '20261029'\nGROUP BY scene ORDER BY ip_cnt DESC;"
+  },
+  {
+    "id": "E2-127",
+    "q": "Q129",
+    "question": "查询2026年10月29日总分与严重度分的关联分桶（每10分一桶的平均严重度分）",
+    "models": [
+      "dwd_ip_risk_score_di"
+    ],
+    "fixed_sql": "SELECT TRUNCATE(total_risk_score / 10, 0) * 10 AS score_bucket,\n       COUNT(*) AS ip_cnt, AVG(risk_severity_score) AS avg_severity\nFROM dwd_ip_risk_score_di\nWHERE dt = '20261029'\nGROUP BY score_bucket ORDER BY score_bucket;",
+    "expected_physical_sql": "SELECT TRUNCATE(total_risk_score / 10, 0) * 10 AS score_bucket,\n       COUNT(*) AS ip_cnt, AVG(risk_severity_score) AS avg_severity\nFROM aw_hive.final_szlm.dwd_ip_risk_score_di\nWHERE dt = '20261029'\nGROUP BY score_bucket ORDER BY score_bucket;"
+  },
+  {
+    "id": "E2-128",
+    "q": "Q130",
+    "question": "查询2026年10月23日至2026年10月29日连续7天都被评分命中的IP数",
+    "models": [
+      "dwd_ip_risk_score_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT ip FROM dwd_ip_risk_score_di\n  WHERE dt BETWEEN '20261023' AND '20261029'\n  GROUP BY ip HAVING COUNT(DISTINCT dt) = 7\n) t;",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT ip FROM aw_hive.final_szlm.dwd_ip_risk_score_di\n  WHERE dt BETWEEN '20261023' AND '20261029'\n  GROUP BY ip HAVING COUNT(DISTINCT dt) = 7\n) t;"
+  },
+  {
+    "id": "E2-129",
+    "q": "Q131",
+    "question": "查询2026年10月29日风险IP基础评分表中 risk_tags 含 vpn 的IP数",
+    "models": [
+      "dwd_ip_device_base_score_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT ip) FROM dwd_ip_device_base_score_di\nWHERE dt = '20261029' AND risk_tags LIKE '%vpn%';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT ip) FROM aw_hive.final_szlm.dwd_ip_device_base_score_di\nWHERE dt = '20261029' AND risk_tags LIKE '%vpn%';"
+  },
+  {
+    "id": "E2-130",
+    "q": "Q132",
+    "question": "中国(MCC=460)基站占比",
+    "models": [
+      "dim_cell_info"
+    ],
+    "fixed_sql": "SELECT SUM(CASE WHEN mcc = '460' THEN 1 ELSE 0 END) AS cn_cnt,\n         COUNT(*) AS total_cnt,\n         ROUND(SUM(CASE WHEN mcc = '460' THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS cn_pct\n  FROM dim_cell_info\n  WHERE mcc IS NOT NULL AND mcc != '';",
+    "expected_physical_sql": "SELECT SUM(CASE WHEN mcc = '460' THEN 1 ELSE 0 END) AS cn_cnt,\n         COUNT(*) AS total_cnt,\n         ROUND(SUM(CASE WHEN mcc = '460' THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS cn_pct\n  FROM aw_hive.final_szlm.dim_cell_info\n  WHERE mcc IS NOT NULL AND mcc != '';"
+  },
+  {
+    "id": "E2-131",
+    "q": "Q133",
+    "question": "查询2026年10月29日IP衰减评分表中衰减分的分桶分布与连续命中分均值（分桶为：（0,10],(10,30],(30,60],60+）",
+    "models": [
+      "dwd_ip_decay_score_di"
+    ],
+    "fixed_sql": "SELECT CASE WHEN fading_score <= 10 THEN '<10'\n              WHEN fading_score <= 30 THEN '10-30'\n              WHEN fading_score <= 60 THEN '30-60'\n              ELSE '60+' END AS bucket,\n       COUNT(*) AS ip_cnt, AVG(consecutive_hit_score) AS avg_consecutive\nFROM dwd_ip_decay_score_di\nWHERE dt = '20261029'\nGROUP BY bucket ORDER BY bucket;",
+    "expected_physical_sql": "SELECT CASE WHEN fading_score <= 10 THEN '<10'\n              WHEN fading_score <= 30 THEN '10-30'\n              WHEN fading_score <= 60 THEN '30-60'\n              ELSE '60+' END AS bucket,\n       COUNT(*) AS ip_cnt, AVG(consecutive_hit_score) AS avg_consecutive\nFROM aw_hive.final_szlm.dwd_ip_decay_score_di\nWHERE dt = '20261029'\nGROUP BY bucket ORDER BY bucket;"
+  },
+  {
+    "id": "E2-132",
+    "q": "Q134",
+    "question": "查询2026年10月29日IP设备风险评分表中 device_risk_score 的 p50/p90/p99",
+    "models": [
+      "dwd_ip_risk_device_score_di"
+    ],
+    "fixed_sql": "SELECT percentile_approx(device_risk_score, 0.5) AS p50,\n       percentile_approx(device_risk_score, 0.9) AS p90,\n       percentile_approx(device_risk_score, 0.99) AS p99\nFROM dwd_ip_risk_device_score_di WHERE dt = '20261029';",
+    "expected_physical_sql": "SELECT percentile_approx(device_risk_score, 0.5) AS p50,\n       percentile_approx(device_risk_score, 0.9) AS p90,\n       percentile_approx(device_risk_score, 0.99) AS p99\nFROM aw_hive.final_szlm.dwd_ip_risk_device_score_di WHERE dt = '20261029';"
+  },
+  {
+    "id": "E2-133",
+    "q": "Q135",
+    "question": "查询2026年10月29日IP设备风险评分表按 cap_type 分组的IP数与平均分",
+    "models": [
+      "dwd_ip_risk_device_score_di"
+    ],
+    "fixed_sql": "SELECT cap_type, COUNT(DISTINCT ip) AS ip_cnt, AVG(device_risk_score) AS avg_score\nFROM dwd_ip_risk_device_score_di\nWHERE dt = '20261029'\nGROUP BY cap_type ORDER BY ip_cnt DESC;",
+    "expected_physical_sql": "SELECT cap_type, COUNT(DISTINCT ip) AS ip_cnt, AVG(device_risk_score) AS avg_score\nFROM aw_hive.final_szlm.dwd_ip_risk_device_score_di\nWHERE dt = '20261029'\nGROUP BY cap_type ORDER BY ip_cnt DESC;"
+  },
+  {
+    "id": "E2-134",
+    "q": "Q136",
+    "question": "查询2026年10月29日同时出现在基础评分表与设备风险评分表中的IP数（交集）",
+    "models": [
+      "dwd_ip_device_base_score_di",
+      "dwd_ip_risk_device_score_di"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT a.ip) FROM dwd_ip_device_base_score_di a\nINNER JOIN dwd_ip_risk_device_score_di b ON a.ip = b.ip\nWHERE a.dt = '20261029' AND b.dt = '20261029';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT a.ip) FROM aw_hive.final_szlm.dwd_ip_device_base_score_di a\nINNER JOIN aw_hive.final_szlm.dwd_ip_risk_device_score_di b ON a.ip = b.ip\nWHERE a.dt = '20261029' AND b.dt = '20261029';"
+  },
+  {
+    "id": "E2-135",
+    "q": "Q137",
+    "question": "查询2026年5月格网职住表工作设备数 top20 格网",
+    "models": [
+      "dws_cell_work_residence_mi"
+    ],
+    "fixed_sql": "SELECT cell_18, work_device_cnt, residence_device_cnt\nFROM dws_cell_work_residence_mi\nWHERE mt = '202605'\nORDER BY work_device_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT cell_18, work_device_cnt, residence_device_cnt\nFROM aw_hive.final_szlm.dws_cell_work_residence_mi\nWHERE mt = '202605'\nORDER BY work_device_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-136",
+    "q": "Q138",
+    "question": "查询2026年5月工作与居住设备数差值绝对值最大的格网 top20",
+    "models": [
+      "dws_cell_work_residence_mi"
+    ],
+    "fixed_sql": "SELECT cell_18, work_device_cnt, residence_device_cnt,\n       ABS(work_device_cnt - residence_device_cnt) AS diff_cnt\nFROM dws_cell_work_residence_mi\nWHERE mt = '202605'\nORDER BY diff_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT cell_18, work_device_cnt, residence_device_cnt,\n       ABS(work_device_cnt - residence_device_cnt) AS diff_cnt\nFROM aw_hive.final_szlm.dws_cell_work_residence_mi\nWHERE mt = '202605'\nORDER BY diff_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-137",
+    "q": "Q139",
+    "question": "2026年10月11日轨迹表每小时 GPS 点量分布",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT HOUR(ts) AS hour, COUNT(*) AS point_cnt\n  FROM dwd_device_history_track_di\n  WHERE dt = '20261011' AND ts IS NOT NULL\n  GROUP BY HOUR(ts) ORDER BY hour;",
+    "expected_physical_sql": "SELECT HOUR(ts) AS hour, COUNT(*) AS point_cnt\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE dt = '20261011' AND ts IS NOT NULL\n  GROUP BY HOUR(ts) ORDER BY hour;"
+  },
+  {
+    "id": "E2-138",
+    "q": "Q140",
+    "question": "查询2026年6月IP段职住表中工作设备数 top20 IP段",
+    "models": [
+      "dws_ip_seg_work_residence_mi"
+    ],
+    "fixed_sql": "SELECT minip, maxip, work_device_cnt, residence_device_cnt\nFROM dws_ip_seg_work_residence_mi\nWHERE mt = '202606'\nORDER BY work_device_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT minip, maxip, work_device_cnt, residence_device_cnt\nFROM aw_hive.final_szlm.dws_ip_seg_work_residence_mi\nWHERE mt = '202606'\nORDER BY work_device_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-139",
+    "q": "Q141",
+    "question": "查询设备职住聚类表中 label 分布与去重簇数",
+    "models": [
+      "dws_device_work_residence_mi"
+    ],
+    "fixed_sql": "SELECT label, COUNT(DISTINCT cluster_id) AS cluster_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM dws_device_work_residence_mi\nGROUP BY label ORDER BY dev_cnt DESC;",
+    "expected_physical_sql": "SELECT label, COUNT(DISTINCT cluster_id) AS cluster_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dws_device_work_residence_mi\nGROUP BY label ORDER BY dev_cnt DESC;"
+  },
+  {
+    "id": "E2-140",
+    "q": "Q142",
+    "question": "查询设备职住聚类表中置信度不低于0.8且点数最多的簇 top10",
+    "models": [
+      "dws_device_work_residence_mi"
+    ],
+    "fixed_sql": "SELECT cluster_id, COUNT(DISTINCT did) AS dev_cnt, MAX(point_count) AS max_points, AVG(confidence) AS avg_conf\nFROM dws_device_work_residence_mi\nWHERE confidence >= 0.8\nGROUP BY cluster_id ORDER BY dev_cnt DESC LIMIT 10;",
+    "expected_physical_sql": "SELECT cluster_id, COUNT(DISTINCT did) AS dev_cnt, MAX(point_count) AS max_points, AVG(confidence) AS avg_conf\nFROM aw_hive.final_szlm.dws_device_work_residence_mi\nWHERE confidence >= 0.8\nGROUP BY cluster_id ORDER BY dev_cnt DESC LIMIT 10;"
+  },
+  {
+    "id": "E2-141",
+    "q": "Q143",
+    "question": "查询2026年6月设备到访AOI类别表中覆盖设备数 top20 类别",
+    "models": [
+      "dws_did_aoi_type_mi"
+    ],
+    "fixed_sql": "SELECT aoi_classname, COUNT(DISTINCT did) AS dev_cnt, SUM(trace_cnt) AS trace_total\nFROM dws_did_aoi_type_mi\nWHERE mt = '202606'\nGROUP BY aoi_classname ORDER BY dev_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT aoi_classname, COUNT(DISTINCT did) AS dev_cnt, SUM(trace_cnt) AS trace_total\nFROM aw_hive.final_szlm.dws_did_aoi_type_mi\nWHERE mt = '202606'\nGROUP BY aoi_classname ORDER BY dev_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-142",
+    "q": "Q144",
+    "question": "2026年10月11号 Android API Level 分布 Top5（android_api）",
+    "models": [
+      "ods_android_daa_1h"
+    ],
+    "fixed_sql": "SELECT android_api, COUNT(DISTINCT did) AS dev_cnt\n  FROM ods_android_daa_1h\n  WHERE day = '20261011' AND android_api IS NOT NULL AND android_api != ''\n    AND did != '' AND did != '000000000000000000000000000000000000'\n  GROUP BY android_api ORDER BY dev_cnt DESC LIMIT 5;",
+    "expected_physical_sql": "SELECT android_api, COUNT(DISTINCT did) AS dev_cnt\n  FROM final_szlm.ods_android_daa_1h\n  WHERE day = '20261011' AND android_api IS NOT NULL AND android_api != ''\n    AND did != '' AND did != '000000000000000000000000000000000000'\n  GROUP BY android_api ORDER BY dev_cnt DESC LIMIT 5;"
+  },
+  {
+    "id": "E2-143",
+    "q": "Q145",
+    "question": "查询2026年6月每设备到访AOI类别数的 p50/p90 与最大值",
+    "models": [
+      "dws_did_aoi_type_mi"
+    ],
+    "fixed_sql": "SELECT percentile_approx(cnt, 0.5) AS p50, percentile_approx(cnt, 0.9) AS p90, MAX(cnt) AS max_cnt\nFROM (SELECT did, COUNT(DISTINCT aoi_classname) AS cnt FROM dws_did_aoi_type_mi WHERE mt = '202606' GROUP BY did) t;",
+    "expected_physical_sql": "SELECT percentile_approx(cnt, 0.5) AS p50, percentile_approx(cnt, 0.9) AS p90, MAX(cnt) AS max_cnt\nFROM (SELECT did, COUNT(DISTINCT aoi_classname) AS cnt FROM aw_hive.final_szlm.dws_did_aoi_type_mi WHERE mt = '202606' GROUP BY did) t;"
+  },
+  {
+    "id": "E2-144",
+    "q": "Q146",
+    "question": "查询2026年5月行业偏好表按到访量加权的行业 top20",
+    "models": [
+      "dws_device_industry_pref_mi"
+    ],
+    "fixed_sql": "SELECT industry_pref, COUNT(DISTINCT did) AS dev_cnt, SUM(visit_cnt) AS visit_total\nFROM dws_device_industry_pref_mi\nWHERE mt = '202605'\nGROUP BY industry_pref ORDER BY visit_total DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT industry_pref, COUNT(DISTINCT did) AS dev_cnt, SUM(visit_cnt) AS visit_total\nFROM aw_hive.final_szlm.dws_device_industry_pref_mi\nWHERE mt = '202605'\nGROUP BY industry_pref ORDER BY visit_total DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-145",
+    "q": "Q147",
+    "question": "查询2026年5月每设备到访量第一的行业（ROW_NUMBER）及其设备数分布",
+    "models": [
+      "dws_device_industry_pref_mi"
+    ],
+    "fixed_sql": "SELECT top_industry, COUNT(DISTINCT did) AS dev_cnt FROM (\n  SELECT did, industry_pref AS top_industry,\n         ROW_NUMBER() OVER (PARTITION BY did ORDER BY visit_cnt DESC) AS rk\n  FROM dws_device_industry_pref_mi WHERE mt = '202605'\n) t WHERE rk = 1 GROUP BY top_industry ORDER BY dev_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT top_industry, COUNT(DISTINCT did) AS dev_cnt FROM (\n  SELECT did, industry_pref AS top_industry,\n         ROW_NUMBER() OVER (PARTITION BY did ORDER BY visit_cnt DESC) AS rk\n  FROM aw_hive.final_szlm.dws_device_industry_pref_mi WHERE mt = '202605'\n) t WHERE rk = 1 GROUP BY top_industry ORDER BY dev_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-146",
+    "q": "Q148",
+    "question": "查询2026年5月同时有APP类别偏好与行业偏好的设备数（两表交集）",
+    "models": [
+      "dws_device_industry_pref_mi",
+      "dws_szlm_open_category_did_mi"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT a.did) FROM dws_szlm_open_category_did_mi a\nINNER JOIN dws_device_industry_pref_mi b ON a.did = b.did\nWHERE a.mt = '202605' AND b.mt = '202605';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT a.did) FROM aw_hive.final_szlm.dws_szlm_open_category_did_mi a\nINNER JOIN aw_hive.final_szlm.dws_device_industry_pref_mi b ON a.did = b.did\nWHERE a.mt = '202605' AND b.mt = '202605';"
+  },
+  {
+    "id": "E2-147",
+    "q": "Q149",
+    "question": "查询2026年5月1日行业轨迹表中需求行业覆盖设备数 top20",
+    "models": [
+      "dwd_industr_label"
+    ],
+    "fixed_sql": "SELECT demand_industry, COUNT(DISTINCT did) AS dev_cnt, SUM(cnt) AS trace_total\nFROM dwd_industr_label\nWHERE dt = '20260501'\nGROUP BY demand_industry ORDER BY trace_total DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT demand_industry, COUNT(DISTINCT did) AS dev_cnt, SUM(cnt) AS trace_total\nFROM aw_hive.final_szlm.dwd_industr_label\nWHERE dt = '20260501'\nGROUP BY demand_industry ORDER BY trace_total DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-148",
+    "q": "Q150",
+    "question": "查询2026年6月1日至2026年6月3日各时段（time_period）的轨迹量分布",
+    "models": [
+      "dwd_szlm_did_cell18_di"
+    ],
+    "fixed_sql": "SELECT time_period, SUM(trace_cnt) AS trace_total, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_szlm_did_cell18_di\nWHERE dt BETWEEN '20260601' AND '20260603'\nGROUP BY time_period ORDER BY trace_total DESC;",
+    "expected_physical_sql": "SELECT time_period, SUM(trace_cnt) AS trace_total, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_szlm_did_cell18_di\nWHERE dt BETWEEN '20260601' AND '20260603'\nGROUP BY time_period ORDER BY trace_total DESC;"
+  },
+  {
+    "id": "E2-149",
+    "q": "Q151",
+    "question": "查询2026年6月每设备月轨迹量的 p50/p90/p99",
+    "models": [
+      "dws_szlm_did_cell18_mi"
+    ],
+    "fixed_sql": "SELECT percentile_approx(trace_cnt, 0.5) AS p50, percentile_approx(trace_cnt, 0.9) AS p90,\n       percentile_approx(trace_cnt, 0.99) AS p99\nFROM (SELECT did, SUM(trace_cnt) AS trace_cnt FROM dws_szlm_did_cell18_mi WHERE mt = '202606' GROUP BY did) t;",
+    "expected_physical_sql": "SELECT percentile_approx(trace_cnt, 0.5) AS p50, percentile_approx(trace_cnt, 0.9) AS p90,\n       percentile_approx(trace_cnt, 0.99) AS p99\nFROM (SELECT did, SUM(trace_cnt) AS trace_cnt FROM aw_hive.final_szlm.dws_szlm_did_cell18_mi WHERE mt = '202606' GROUP BY did) t;"
+  },
+  {
+    "id": "E2-150",
+    "q": "Q152",
+    "question": "查询2025年10月23日至2025年10月29日的境外轨迹每日轨迹量与去重设备数",
+    "models": [
+      "dwd_overseas_trace_di"
+    ],
+    "fixed_sql": "SELECT dt, COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_overseas_trace_di\nWHERE dt BETWEEN '20251023' AND '20251029'\nGROUP BY dt ORDER BY dt;",
+    "expected_physical_sql": "SELECT dt, COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_overseas_trace_di\nWHERE dt BETWEEN '20251023' AND '20251029'\nGROUP BY dt ORDER BY dt;"
+  },
+  {
+    "id": "E2-151",
+    "q": "Q153",
+    "question": "查询2025年10月23日至2025年10月29日的境外轨迹国家分布 top20",
+    "models": [
+      "dwd_overseas_trace_di"
+    ],
+    "fixed_sql": "SELECT country, COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_overseas_trace_di\nWHERE dt BETWEEN '20251023' AND '20251029'\nGROUP BY country ORDER BY trace_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT country, COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_overseas_trace_di\nWHERE dt BETWEEN '20251023' AND '20251029'\nGROUP BY country ORDER BY trace_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-152",
+    "q": "Q154",
+    "question": "查询2025年10月23日至2025年10月29日到访不少于2个国家的境外设备数",
+    "models": [
+      "dwd_overseas_trace_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did FROM dwd_overseas_trace_di\n  WHERE dt BETWEEN '20251023' AND '20251029'\n  GROUP BY did HAVING COUNT(DISTINCT country) >= 2\n) t;",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT did FROM aw_hive.final_szlm.dwd_overseas_trace_di\n  WHERE dt BETWEEN '20251023' AND '20251029'\n  GROUP BY did HAVING COUNT(DISTINCT country) >= 2\n) t;"
+  },
+  {
+    "id": "E2-153",
+    "q": "Q155",
+    "question": "查询2025年10月23日至2025年10月29日的境外轨迹 24 小时分布",
+    "models": [
+      "dwd_overseas_trace_di"
+    ],
+    "fixed_sql": "SELECT SUBSTR(crawl_time, 12, 2) AS hh, COUNT(DISTINCT did) AS dev_cnt, COUNT(*) AS trace_cnt\nFROM dwd_overseas_trace_di\nWHERE dt BETWEEN '20251023' AND '20251029'\nGROUP BY hh ORDER BY hh;",
+    "expected_physical_sql": "SELECT SUBSTR(crawl_time, 12, 2) AS hh, COUNT(DISTINCT did) AS dev_cnt, COUNT(*) AS trace_cnt\nFROM aw_hive.final_szlm.dwd_overseas_trace_di\nWHERE dt BETWEEN '20251023' AND '20251029'\nGROUP BY hh ORDER BY hh;"
+  },
+  {
+    "id": "E2-154",
+    "q": "Q156",
+    "question": "查询2025年10月29日境外设备的驻留会话数（相邻轨迹点间隔超30分钟切新会话，单设备日均会话数）",
+    "models": [
+      "dwd_overseas_trace_di"
+    ],
+    "fixed_sql": "SELECT AVG(sess_cnt) AS avg_sessions FROM (\n  SELECT did, dt, SUM(CASE WHEN gap_sec IS NULL OR gap_sec > 1800 THEN 1 ELSE 0 END) AS sess_cnt\n  FROM (\n    SELECT did, dt, crawl_time,\n           TIMESTAMPDIFF(SECOND, CAST(LAG(crawl_time) OVER (PARTITION BY did, dt ORDER BY crawl_time) AS DATETIME), CAST(crawl_time AS DATETIME)) AS gap_sec\n    FROM dwd_overseas_trace_di\n    WHERE dt = '20251029'\n  ) t\n  GROUP BY did, dt\n) u;",
+    "expected_physical_sql": "SELECT AVG(sess_cnt) AS avg_sessions FROM (\n  SELECT did, dt, SUM(CASE WHEN gap_sec IS NULL OR gap_sec > 1800 THEN 1 ELSE 0 END) AS sess_cnt\n  FROM (\n    SELECT did, dt, crawl_time,\n           TIMESTAMPDIFF(SECOND, CAST(LAG(crawl_time) OVER (PARTITION BY did, dt ORDER BY crawl_time) AS DATETIME), CAST(crawl_time AS DATETIME)) AS gap_sec\n    FROM aw_hive.final_szlm.dwd_overseas_trace_di\n    WHERE dt = '20251029'\n  ) t\n  GROUP BY did, dt\n) u;"
+  },
+  {
+    "id": "E2-155",
+    "q": "Q157",
+    "question": "2026年10月1日 wifi轨迹点数分位数 P50/P95/P99（设备粒度）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT ROUND(percentile_approx(pt_cnt, 0.5), 0) AS p50,\n         ROUND(percentile_approx(pt_cnt, 0.95), 0) AS p95,\n         ROUND(percentile_approx(pt_cnt, 0.99), 0) AS p99\n  FROM (SELECT did, COUNT(*) AS pt_cnt\n        FROM dwd_device_history_track_di \n        WHERE dt = '20261011' AND did IS NOT NULL AND did != '' and type ='wifi'\n        GROUP BY did) t;",
+    "expected_physical_sql": "SELECT ROUND(percentile_approx(pt_cnt, 0.5), 0) AS p50,\n         ROUND(percentile_approx(pt_cnt, 0.95), 0) AS p95,\n         ROUND(percentile_approx(pt_cnt, 0.99), 0) AS p99\n  FROM (SELECT did, COUNT(*) AS pt_cnt\n        FROM aw_hive.final_szlm.dwd_device_history_track_di \n        WHERE dt = '20261011' AND did IS NOT NULL AND did != '' and type ='wifi'\n        GROUP BY did) t;"
+  },
+  {
+    "id": "E2-156",
+    "q": "Q158",
+    "question": "查询2025年10月23日至2025年10月29日境外轨迹 type 分布",
+    "models": [
+      "dwd_overseas_trace_di"
+    ],
+    "fixed_sql": "SELECT type, COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_overseas_trace_di\nWHERE dt BETWEEN '20251023' AND '20251029'\nGROUP BY type ORDER BY trace_cnt DESC;",
+    "expected_physical_sql": "SELECT type, COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_overseas_trace_di\nWHERE dt BETWEEN '20251023' AND '20251029'\nGROUP BY type ORDER BY trace_cnt DESC;"
+  },
+  {
+    "id": "E2-157",
+    "q": "Q159",
+    "question": "查询2025年10月23日至2025年10月29日境外设备伴随对 top20（伴随次数）",
+    "models": [
+      "dwd_overseas_device_accompany_di"
+    ],
+    "fixed_sql": "SELECT did, accompany_did, COUNT(*) AS pair_cnt\nFROM dwd_overseas_device_accompany_di\nWHERE dt BETWEEN '20251023' AND '20251029'\nGROUP BY did, accompany_did ORDER BY pair_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT did, accompany_did, COUNT(*) AS pair_cnt\nFROM aw_hive.final_szlm.dwd_overseas_device_accompany_di\nWHERE dt BETWEEN '20251023' AND '20251029'\nGROUP BY did, accompany_did ORDER BY pair_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-158",
+    "q": "Q160",
+    "question": "查询2025年10月23日至2025年10月29日伴随记录中双方IP一致的占比",
+    "models": [
+      "dwd_overseas_device_accompany_di"
+    ],
+    "fixed_sql": "SELECT SUM(CASE WHEN ip = accompany_ip THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS same_ip_ratio\nFROM dwd_overseas_device_accompany_di\nWHERE dt BETWEEN '20251023' AND '20251029';",
+    "expected_physical_sql": "SELECT SUM(CASE WHEN ip = accompany_ip THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS same_ip_ratio\nFROM aw_hive.final_szlm.dwd_overseas_device_accompany_di\nWHERE dt BETWEEN '20251023' AND '20251029';"
+  },
+  {
+    "id": "E2-159",
+    "q": "Q161",
+    "question": "查询2025年10月23日至2025年10月29日伴随记录时间差（time_diff）的分桶分布,分桶规则为:（0,1min],（1,10],(10,60],60+",
+    "models": [
+      "dwd_overseas_device_accompany_di"
+    ],
+    "fixed_sql": "SELECT CASE WHEN time_diff <= 60 THEN '<=1min'\n              WHEN time_diff <= 600 THEN '1-10min'\n              WHEN time_diff <= 3600 THEN '10-60min'\n              ELSE '>60min' END AS bucket,\n       COUNT(*) AS cnt\nFROM dwd_overseas_device_accompany_di\nWHERE dt BETWEEN '20251023' AND '20251029'\nGROUP BY bucket ORDER BY bucket;",
+    "expected_physical_sql": "SELECT CASE WHEN time_diff <= 60 THEN '<=1min'\n              WHEN time_diff <= 600 THEN '1-10min'\n              WHEN time_diff <= 3600 THEN '10-60min'\n              ELSE '>60min' END AS bucket,\n       COUNT(*) AS cnt\nFROM aw_hive.final_szlm.dwd_overseas_device_accompany_di\nWHERE dt BETWEEN '20251023' AND '20251029'\nGROUP BY bucket ORDER BY bucket;"
+  },
+  {
+    "id": "E2-160",
+    "q": "Q162",
+    "question": "查询2025年10月23日至2025年10月29日伴随对象数最多的设备 top10",
+    "models": [
+      "dwd_overseas_device_accompany_di"
+    ],
+    "fixed_sql": "SELECT did, COUNT(DISTINCT accompany_did) AS mate_cnt\nFROM dwd_overseas_device_accompany_di\nWHERE dt BETWEEN '20251023' AND '20251029'\nGROUP BY did ORDER BY mate_cnt DESC LIMIT 10;",
+    "expected_physical_sql": "SELECT did, COUNT(DISTINCT accompany_did) AS mate_cnt\nFROM aw_hive.final_szlm.dwd_overseas_device_accompany_di\nWHERE dt BETWEEN '20251023' AND '20251029'\nGROUP BY did ORDER BY mate_cnt DESC LIMIT 10;"
+  },
+  {
+    "id": "E2-161",
+    "q": "Q163",
+    "question": "查询2026年10月5号到2026年10月11号每天轨迹数量和设备量，轨迹包括gps和wifi",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT dt, COUNT(*) AS point_cnt, COUNT(DISTINCT did) AS dev_cnt\n  FROM dwd_device_history_track_di\n  WHERE dt >= '20261005' AND dt <= '20261011'\n    AND did IS NOT NULL AND did != ''\n  GROUP BY dt ORDER BY dt;",
+    "expected_physical_sql": "SELECT dt, COUNT(*) AS point_cnt, COUNT(DISTINCT did) AS dev_cnt\n  FROM final_szlm.dwd_device_history_track_di\n  WHERE dt >= '20261005' AND dt <= '20261011'\n    AND did IS NOT NULL AND did != ''\n  GROUP BY dt ORDER BY dt;"
+  },
+  {
+    "id": "E2-162",
+    "q": "Q164",
+    "question": "查询2026年10月23日至2026年10月29日的24小时活跃设备曲线（分时活跃明细）",
+    "models": [
+      "dwd_szlm_did_hour_di"
+    ],
+    "fixed_sql": "SELECT hour_time, SUM(all_cnt) AS active_cnt\nFROM dwd_szlm_did_hour_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY hour_time ORDER BY hour_time;",
+    "expected_physical_sql": "SELECT hour_time, SUM(all_cnt) AS active_cnt\nFROM aw_hive.final_szlm.dwd_szlm_did_hour_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY hour_time ORDER BY hour_time;"
+  },
+  {
+    "id": "E2-163",
+    "q": "Q165",
+    "question": "查询2026年10月23日至2026年10月29日按 day_type 分组的活跃量对比",
+    "models": [
+      "dwd_szlm_did_hour_di"
+    ],
+    "fixed_sql": "SELECT day_type, SUM(all_cnt) AS total_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_szlm_did_hour_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY day_type ORDER BY total_cnt DESC;",
+    "expected_physical_sql": "SELECT day_type, SUM(all_cnt) AS total_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_szlm_did_hour_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY day_type ORDER BY total_cnt DESC;"
+  },
+  {
+    "id": "E2-164",
+    "q": "Q166",
+    "question": "三大运营商基站占比",
+    "models": [
+      "dim_cell_info"
+    ],
+    "fixed_sql": "SELECT CASE WHEN mnc = '00' THEN '中国移动'\n              WHEN mnc = '01' THEN '中国联通'\n              WHEN mnc = '11' THEN '中国电信'\n              ELSE '其他' END AS carrier,\n         COUNT(*) AS cell_cnt\n  FROM dim_cell_info\n  WHERE mcc = '460'\n  GROUP BY CASE WHEN mnc = '00' THEN '中国移动'\n                WHEN mnc = '01' THEN '中国联通'\n                WHEN mnc = '11' THEN '中国电信'\n                ELSE '其他' END\n  ORDER BY cell_cnt DESC;",
+    "expected_physical_sql": "SELECT CASE WHEN mnc = '00' THEN '中国移动'\n              WHEN mnc = '01' THEN '中国联通'\n              WHEN mnc = '11' THEN '中国电信'\n              ELSE '其他' END AS carrier,\n         COUNT(*) AS cell_cnt\n  FROM aw_hive.final_szlm.dim_cell_info\n  WHERE mcc = '460'\n  GROUP BY CASE WHEN mnc = '00' THEN '中国移动'\n                WHEN mnc = '01' THEN '中国联通'\n                WHEN mnc = '11' THEN '中国电信'\n                ELSE '其他' END\n  ORDER BY cell_cnt DESC;"
+  },
+  {
+    "id": "E2-165",
+    "q": "Q167",
+    "question": "基站总量与覆盖国家数",
+    "models": [
+      "dim_cell_info"
+    ],
+    "fixed_sql": "SELECT COUNT(*) AS cell_total, COUNT(DISTINCT mcc) AS country_cnt\n  FROM dim_cell_info;",
+    "expected_physical_sql": "SELECT COUNT(*) AS cell_total, COUNT(DISTINCT mcc) AS country_cnt\n  FROM final_szlm.dim_cell_info;"
+  },
+  {
+    "id": "E2-166",
+    "q": "Q168",
+    "question": "查询2026年10月23日至2026年10月29日每设备上报小时数的分布",
+    "models": [
+      "dws_did_report_hour"
+    ],
+    "fixed_sql": "SELECT AVG(hour_cnt) AS avg_hours, MAX(hour_cnt) AS max_hours FROM (\n  SELECT did, COUNT(DISTINCT hour) AS hour_cnt FROM dws_did_report_hour\n  WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY did\n) t;",
+    "expected_physical_sql": "SELECT AVG(hour_cnt) AS avg_hours, MAX(hour_cnt) AS max_hours FROM (\n  SELECT did, COUNT(DISTINCT hour) AS hour_cnt FROM aw_hive.final_szlm.dws_did_report_hour\n  WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY did\n) t;"
+  },
+  {
+    "id": "E2-167",
+    "q": "Q169",
+    "question": "查询2026年10月23日至2026年10月29日中国各省份活跃设备数 top10",
+    "models": [
+      "dwd_szlm_statis_province_di"
+    ],
+    "fixed_sql": "SELECT province, SUM(all_cnt) AS active_cnt, SUM(all_did_cnt) AS did_cnt\nFROM dwd_szlm_statis_province_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND country = '中国'\nGROUP BY province ORDER BY did_cnt DESC LIMIT 10;",
+    "expected_physical_sql": "SELECT province, SUM(all_cnt) AS active_cnt, SUM(all_did_cnt) AS did_cnt\nFROM aw_hive.final_szlm.dwd_szlm_statis_province_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND country = '中国'\nGROUP BY province ORDER BY did_cnt DESC LIMIT 10;"
+  },
+  {
+    "id": "E2-168",
+    "q": "Q170",
+    "question": "查询2026年10月23日至2026年10月29日中国各省份 Android 与 iOS 活跃占比交叉表",
+    "models": [
+      "dwd_szlm_statis_province_di"
+    ],
+    "fixed_sql": "SELECT province,\n       SUM(android_daa_cnt) AS android_cnt, SUM(ios_daa_cnt) AS ios_cnt,\n       SUM(android_daa_cnt) * 1.0 / NULLIF(SUM(android_daa_cnt) + SUM(ios_daa_cnt), 0) AS android_ratio\nFROM dwd_szlm_statis_province_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND country = '中国'\nGROUP BY province ORDER BY android_cnt DESC LIMIT 10;",
+    "expected_physical_sql": "SELECT province,\n       SUM(android_daa_cnt) AS android_cnt, SUM(ios_daa_cnt) AS ios_cnt,\n       SUM(android_daa_cnt) * 1.0 / NULLIF(SUM(android_daa_cnt) + SUM(ios_daa_cnt), 0) AS android_ratio\nFROM aw_hive.final_szlm.dwd_szlm_statis_province_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND country = '中国'\nGROUP BY province ORDER BY android_cnt DESC LIMIT 10;"
+  },
+  {
+    "id": "E2-169",
+    "q": "Q171",
+    "question": "单日仅 1 个 GPS 点的设备占比",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT ROUND(SUM(CASE WHEN pt_cnt = 1 THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS single_pt_pct\n  FROM (SELECT did, COUNT(*) AS pt_cnt\n        FROM dwd_device_history_track_di\n        WHERE dt = '20261011' AND did IS NOT NULL AND did != ''\n          AND lat IS NOT NULL AND lat != 0 and type = 'gps'\n        GROUP BY did) t;",
+    "expected_physical_sql": "SELECT ROUND(SUM(CASE WHEN pt_cnt = 1 THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS single_pt_pct\n  FROM (SELECT did, COUNT(*) AS pt_cnt\n        FROM aw_hive.final_szlm.dwd_device_history_track_di\n        WHERE dt = '20261011' AND did IS NOT NULL AND did != ''\n          AND lat IS NOT NULL AND lat != 0 and type = 'gps'\n        GROUP BY did) t;"
+  },
+  {
+    "id": "E2-170",
+    "q": "Q172",
+    "question": "查询2026年10月23日至2026年10月29日除中国外 Android+iOS 活跃量 top10 国家",
+    "models": [
+      "dwd_szlm_statis_country_di"
+    ],
+    "fixed_sql": "SELECT country, SUM(android_daa_cnt + ios_daa_cnt) AS daa_total\nFROM dwd_szlm_statis_country_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND country != '中国'\nGROUP BY country ORDER BY daa_total DESC LIMIT 10;",
+    "expected_physical_sql": "SELECT country, SUM(android_daa_cnt + ios_daa_cnt) AS daa_total\nFROM aw_hive.final_szlm.dwd_szlm_statis_country_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND country != '中国'\nGROUP BY country ORDER BY daa_total DESC LIMIT 10;"
+  },
+  {
+    "id": "E2-171",
+    "q": "Q173",
+    "question": "查询2026年10月23日至2026年10月29日各场景（scene）设备数 top20",
+    "models": [
+      "dwd_szlm_statis_scene_di"
+    ],
+    "fixed_sql": "SELECT scene, SUM(all_did_cnt) AS did_cnt, SUM(ip_cnt) AS ip_total\nFROM dwd_szlm_statis_scene_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY scene ORDER BY did_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT scene, SUM(all_did_cnt) AS did_cnt, SUM(ip_cnt) AS ip_total\nFROM aw_hive.final_szlm.dwd_szlm_statis_scene_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY scene ORDER BY did_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-172",
+    "q": "Q174",
+    "question": "查询2026年10月23日至10月29日相对10月16日至10月22日各场景设备数环比增长率 top10",
+    "models": [
+      "dwd_szlm_statis_scene_di"
+    ],
+    "fixed_sql": "SELECT a.scene, a.d2, b.d1, TRUNCATE((a.d2 - b.d1) / b.d1 * 100, 1) AS growth_pct\nFROM (SELECT scene, SUM(all_did_cnt) AS d2 FROM dwd_szlm_statis_scene_di\n      WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY scene) a\nINNER JOIN (SELECT scene, SUM(all_did_cnt) AS d1 FROM dwd_szlm_statis_scene_di\n      WHERE dt BETWEEN '20261016' AND '20261022' GROUP BY scene) b ON a.scene = b.scene\nWHERE b.d1 > 0\nORDER BY growth_pct DESC LIMIT 10;",
+    "expected_physical_sql": "SELECT a.scene, a.d2, b.d1, TRUNCATE((a.d2 - b.d1) / b.d1 * 100, 1) AS growth_pct\nFROM (SELECT scene, SUM(all_did_cnt) AS d2 FROM aw_hive.final_szlm.dwd_szlm_statis_scene_di\n      WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY scene) a\nINNER JOIN (SELECT scene, SUM(all_did_cnt) AS d1 FROM aw_hive.final_szlm.dwd_szlm_statis_scene_di\n      WHERE dt BETWEEN '20261016' AND '20261022' GROUP BY scene) b ON a.scene = b.scene\nWHERE b.d1 > 0\nORDER BY growth_pct DESC LIMIT 10;"
+  },
+  {
+    "id": "E2-173",
+    "q": "Q175",
+    "question": "查询2026年10月28日APP类别×场景交叉的设备数 top20",
+    "models": [
+      "dwd_szlm_statis_category_scene_di"
+    ],
+    "fixed_sql": "SELECT category, scene, all_did_cnt FROM dwd_szlm_statis_category_scene_di\nWHERE dt = '20261028'\nORDER BY all_did_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT category, scene, all_did_cnt FROM aw_hive.final_szlm.dwd_szlm_statis_category_scene_di\nWHERE dt = '20261028'\nORDER BY all_did_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-174",
+    "q": "Q176",
+    "question": "查询2026年10月23日至2026年10月29日的每日总量趋势与7日移动平均",
+    "models": [
+      "dwd_szlm_statis_di"
+    ],
+    "fixed_sql": "SELECT dt, all_cnt,\n       AVG(all_cnt) OVER (ORDER BY dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS ma7\nFROM (\n  SELECT dt, SUM(all_cnt) AS all_cnt FROM dwd_szlm_statis_di\n  WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY dt\n) t ORDER BY dt;",
+    "expected_physical_sql": "SELECT dt, all_cnt,\n       AVG(all_cnt) OVER (ORDER BY dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS ma7\nFROM (\n  SELECT dt, SUM(all_cnt) AS all_cnt FROM aw_hive.final_szlm.dwd_szlm_statis_di\n  WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY dt\n) t ORDER BY dt;"
+  },
+  {
+    "id": "E2-175",
+    "q": "Q177",
+    "question": "查询2026年10月23日至2026年10月29日的每日 OAID 覆盖率趋势",
+    "models": [
+      "dwd_szlm_statis_di"
+    ],
+    "fixed_sql": "SELECT dt, oaid_did_cnt * 1.0 / NULLIF(all_did_cnt, 0) AS oaid_ratio\nFROM (SELECT dt, SUM(oaid_did_cnt) AS oaid_did_cnt, SUM(all_did_cnt) AS all_did_cnt\n      FROM dwd_szlm_statis_di WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY dt) t\nORDER BY dt;",
+    "expected_physical_sql": "SELECT dt, oaid_did_cnt * 1.0 / NULLIF(all_did_cnt, 0) AS oaid_ratio\nFROM (SELECT dt, SUM(oaid_did_cnt) AS oaid_did_cnt, SUM(all_did_cnt) AS all_did_cnt\n      FROM aw_hive.final_szlm.dwd_szlm_statis_di WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY dt) t\nORDER BY dt;"
+  },
+  {
+    "id": "E2-176",
+    "q": "Q178",
+    "question": "查询2026年6月1日至2026年6月4日各场景×时段的设备IP活跃量 top20",
+    "models": [
+      "dwd_szlm_did_ip_di"
+    ],
+    "fixed_sql": "SELECT scene, time_period, SUM(active_cnt) AS active_total\nFROM dwd_szlm_did_ip_di\nWHERE dt BETWEEN '20260601' AND '20260604'\nGROUP BY scene, time_period ORDER BY active_total DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT scene, time_period, SUM(active_cnt) AS active_total\nFROM aw_hive.final_szlm.dwd_szlm_did_ip_di\nWHERE dt BETWEEN '20260601' AND '20260604'\nGROUP BY scene, time_period ORDER BY active_total DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-177",
+    "q": "Q179",
+    "question": "查询2026年6月1日至2026年6月4日单设备关联IP数 top20",
+    "models": [
+      "dwd_szlm_did_ip_di"
+    ],
+    "fixed_sql": "SELECT did, COUNT(DISTINCT ip) AS ip_cnt\nFROM dwd_szlm_did_ip_di\nWHERE dt BETWEEN '20260601' AND '20260604'\nGROUP BY did ORDER BY ip_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT did, COUNT(DISTINCT ip) AS ip_cnt\nFROM aw_hive.final_szlm.dwd_szlm_did_ip_di\nWHERE dt BETWEEN '20260601' AND '20260604'\nGROUP BY did ORDER BY ip_cnt DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-178",
+    "q": "Q180",
+    "question": "查询2026年6月每设备关联IP段数的 p50/p90/p99",
+    "models": [
+      "dws_szlm_did_ip_block_mi"
+    ],
+    "fixed_sql": "SELECT percentile_approx(seg_cnt, 0.5) AS p50, percentile_approx(seg_cnt, 0.9) AS p90,\n       percentile_approx(seg_cnt, 0.99) AS p99\nFROM (SELECT did, COUNT(*) AS seg_cnt FROM dws_szlm_did_ip_block_mi WHERE mt = '202606' GROUP BY did) t;",
+    "expected_physical_sql": "SELECT percentile_approx(seg_cnt, 0.5) AS p50, percentile_approx(seg_cnt, 0.9) AS p90,\n       percentile_approx(seg_cnt, 0.99) AS p99\nFROM (SELECT did, COUNT(*) AS seg_cnt FROM aw_hive.final_szlm.dws_szlm_did_ip_block_mi WHERE mt = '202606' GROUP BY did) t;"
+  },
+  {
+    "id": "E2-179",
+    "q": "Q181",
+    "question": "查询2026年6月覆盖设备数最多的IP段（num_ip3）top20",
+    "models": [
+      "ads_szlm_ip_block_mi"
+    ],
+    "fixed_sql": "SELECT num_ip3, did_cnt FROM ads_szlm_ip_block_mi WHERE mt = '202606' ORDER BY did_cnt DESC LIMIT 20",
+    "expected_physical_sql": "SELECT num_ip3, did_cnt FROM aw_hive.final_szlm.ads_szlm_ip_block_mi WHERE mt = '202606' ORDER BY did_cnt DESC LIMIT 20"
+  },
+  {
+    "id": "E2-180",
+    "q": "Q182",
+    "question": "查询2026年10月5日至2026年10月11日各城市等级设备数分布",
+    "models": [
+      "dwd_szlm_all_city_level_did_di"
+    ],
+    "fixed_sql": "SELECT city_level, COUNT(DISTINCT did) AS dev_cnt, SUM(trace_cnt) AS trace_total\nFROM dwd_szlm_all_city_level_did_di\nWHERE dt BETWEEN '20261005' AND '20261011'\nGROUP BY city_level ORDER BY dev_cnt DESC;",
+    "expected_physical_sql": "SELECT city_level, COUNT(DISTINCT did) AS dev_cnt, SUM(trace_cnt) AS trace_total\nFROM aw_hive.final_szlm.dwd_szlm_all_city_level_did_di\nWHERE dt BETWEEN '20261005' AND '20261011'\nGROUP BY city_level ORDER BY dev_cnt DESC;"
+  },
+  {
+    "id": "E2-181",
+    "q": "Q183",
+    "question": "查询2026年10月5日至2026年10月11日的安卓设备小米品牌的上报设备数",
+    "models": [
+      "ods_android_daa_1h"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT did) AS xiaomi_did_cnt\n  FROM ods_android_daa_1h\n  WHERE day >= '20261005' AND day < '20261012'\n    AND did IS NOT NULL AND did != ''\n    AND did != '000000000000000000000000000000000000'\n    AND upper(brand_dna) IN ('XIAOMI', 'REDMI');",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) AS xiaomi_did_cnt\n  FROM final_szlm.ods_android_daa_1h\n  WHERE day >= '20261005' AND day < '20261012'\n    AND did IS NOT NULL AND did != ''\n    AND did != '000000000000000000000000000000000000'\n    AND upper(brand_dna) IN ('XIAOMI', 'REDMI');"
+  },
+  {
+    "id": "E2-182",
+    "q": "Q184",
+    "question": "2026年10月1日 iOS 打开行为明细表中 IDFA 缺失率",
+    "models": [
+      "dwd_ios_daa_bhv_hi"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT did) AS total_dev,\n         COUNT(DISTINCT CASE WHEN idfa1 IS NOT NULL AND idfa1 != '' THEN did END) AS has_idfa,\n         ROUND((1 - COUNT(DISTINCT CASE WHEN idfa1 IS NOT NULL AND idfa1 != '' THEN did END)\n               / COUNT(DISTINCT did)) * 100, 2) AS idfa_missing_pct\n  FROM dwd_ios_daa_bhv_hi\n  WHERE day = '20261001' AND did IS NOT NULL AND did != '';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) AS total_dev,\n         COUNT(DISTINCT CASE WHEN idfa1 IS NOT NULL AND idfa1 != '' THEN did END) AS has_idfa,\n         ROUND((1 - COUNT(DISTINCT CASE WHEN idfa1 IS NOT NULL AND idfa1 != '' THEN did END)\n               / COUNT(DISTINCT did)) * 100, 2) AS idfa_missing_pct\n  FROM aw_hive.final_szlm.dwd_ios_daa_bhv_hi\n  WHERE day = '20261001' AND did IS NOT NULL AND did != '';"
+  },
+  {
+    "id": "E2-183",
+    "q": "Q185",
+    "question": "查询2026-10-11，每台设备按“上报间隔超过 30 分钟切断”划分会话，输出全场平均会话时长（分钟）、P95 会话时长，以及最长单次会话的设备id",
+    "models": [
+      "ods_android_daa_1h"
+    ],
+    "fixed_sql": "SELECT\n      ROUND(AVG(sess_minutes), 1)                          AS avg_session_min,\n      ROUND(percentile_approx(sess_minutes, 0.95), 1)      AS p95_session_min,\n      MAX_BY(did, sess_minutes)                            AS longest_session_did,\n      ROUND(MAX(sess_minutes), 1)                          AS longest_session_min\n  FROM (\n      SELECT did, session_id,\n             (MAX(unix_timestamp(ts)) - MIN(unix_timestamp(ts))) / 60 AS sess_minutes\n      FROM (\n          SELECT did, ts,\n                 SUM(CASE\n                         WHEN prev_ts IS NULL\n                           OR unix_timestamp(ts) - unix_timestamp(prev_ts) > 1800\n                         THEN 1 ELSE 0 END) AS session_id\n          FROM (\n              SELECT DISTINCT did, ts,\n                     LAG(ts) OVER (PARTITION BY did ORDER BY ts) AS prev_ts\n              FROM ods_android_daa_1h\n              WHERE day = '20261011'\n                AND did IS NOT NULL AND did != ''\n                AND did != '000000000000000000000000000000000000'\n                AND ts IS NOT NULL\n          ) g\n      ) s\n      GROUP BY did, session_id\n  ) sess;",
+    "expected_physical_sql": "SELECT\n      ROUND(AVG(sess_minutes), 1)                          AS avg_session_min,\n      ROUND(percentile_approx(sess_minutes, 0.95), 1)      AS p95_session_min,\n      MAX_BY(did, sess_minutes)                            AS longest_session_did,\n      ROUND(MAX(sess_minutes), 1)                          AS longest_session_min\n  FROM (\n      SELECT did, session_id,\n             (MAX(unix_timestamp(ts)) - MIN(unix_timestamp(ts))) / 60 AS sess_minutes\n      FROM (\n          SELECT did, ts,\n                 SUM(CASE\n                         WHEN prev_ts IS NULL\n                           OR unix_timestamp(ts) - unix_timestamp(prev_ts) > 1800\n                         THEN 1 ELSE 0 END) AS session_id\n          FROM (\n              SELECT DISTINCT did, ts,\n                     LAG(ts) OVER (PARTITION BY did ORDER BY ts) AS prev_ts\n              FROM final_szlm.ods_android_daa_1h\n              WHERE day = '20261011'\n                AND did IS NOT NULL AND did != ''\n                AND did != '000000000000000000000000000000000000'\n                AND ts IS NOT NULL\n          ) g\n      ) s\n      GROUP BY did, session_id\n  ) sess;"
+  },
+  {
+    "id": "E2-184",
+    "q": "Q186",
+    "question": "查询多源设备标识映射维表中同时具备 OAID 与 IDFA 的设备数",
+    "models": [
+      "dim_did_mapping"
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM dim_did_mapping\nWHERE oaid IS NOT NULL AND oaid != '' AND idfa IS NOT NULL AND idfa != '';",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dim_did_mapping\nWHERE oaid IS NOT NULL AND oaid != '' AND idfa IS NOT NULL AND idfa != '';"
+  },
+  {
+    "id": "E2-185",
+    "q": "Q187",
+    "question": "2026-10-11，安卓daa表按出口 IP 的 /24 网段聚合，设备数最多的前 10 个网段是哪些？",
+    "models": [
+      "ods_android_daa_1h"
+    ],
+    "fixed_sql": "SELECT\n      FLOOR(CAST(inet_aton(client_ip) AS BIGINT) / 256) * 256 AS net_24,\n      COUNT(DISTINCT did) AS dev_cnt\n  FROM ods_android_daa_1h\n  WHERE day = '20261011'\n    AND did IS NOT NULL AND did != ''\n    AND did != '000000000000000000000000000000000000'\n    AND client_ip IS NOT NULL AND client_ip != ''\n  GROUP BY FLOOR(CAST(inet_aton(client_ip) AS BIGINT) / 256) * 256\n  ORDER BY dev_cnt DESC\n  LIMIT 10;",
+    "expected_physical_sql": "SELECT\n      FLOOR(CAST(inet_aton(client_ip) AS BIGINT) / 256) * 256 AS net_24,\n      COUNT(DISTINCT did) AS dev_cnt\n  FROM final_szlm.ods_android_daa_1h\n  WHERE day = '20261011'\n    AND did IS NOT NULL AND did != ''\n    AND did != '000000000000000000000000000000000000'\n    AND client_ip IS NOT NULL AND client_ip != ''\n  GROUP BY FLOOR(CAST(inet_aton(client_ip) AS BIGINT) / 256) * 256\n  ORDER BY dev_cnt DESC\n  LIMIT 10;"
+  },
+  {
+    "id": "E2-186",
+    "q": "Q188",
+    "question": "2026-10-11 上报的安卓设备中，品牌分布前 5 是哪些？各占多少台？",
+    "models": [
+      "ods_android_daa_1h"
+    ],
+    "fixed_sql": "SELECT\n      brand_dna,\n      COUNT(DISTINCT did) AS dev_cnt\n  FROM ods_android_daa_1h\n  WHERE day = '20261011'\n    AND did IS NOT NULL AND did != ''\n    AND did != '000000000000000000000000000000000000'\n    AND brand_dna IS NOT NULL AND brand_dna != ''\n  GROUP BY brand_dna\n  ORDER BY dev_cnt DESC\n  LIMIT 5;",
+    "expected_physical_sql": "SELECT\n      brand_dna,\n      COUNT(DISTINCT did) AS dev_cnt\n  FROM final_szlm.ods_android_daa_1h\n  WHERE day = '20261011'\n    AND did IS NOT NULL AND did != ''\n    AND did != '000000000000000000000000000000000000'\n    AND brand_dna IS NOT NULL AND brand_dna != ''\n  GROUP BY brand_dna\n  ORDER BY dev_cnt DESC\n  LIMIT 5;"
+  },
+  {
+    "id": "E2-187",
+    "q": "Q189",
+    "question": "查询2026年10月23日至2026年10月29日的每日标签覆盖设备数",
+    "models": [
+      "dwd_did_label_di"
+    ],
+    "fixed_sql": "SELECT dt, COUNT(DISTINCT did) AS dev_cnt, COUNT(DISTINCT label_id) AS label_cnt\nFROM dwd_did_label_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY dt ORDER BY dt;",
+    "expected_physical_sql": "SELECT dt, COUNT(DISTINCT did) AS dev_cnt, COUNT(DISTINCT label_id) AS label_cnt\nFROM aw_hive.final_szlm.dwd_did_label_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY dt ORDER BY dt;"
+  },
+  {
+    "id": "E2-188",
+    "q": "Q190",
+    "question": "查询2026年7月31日至2026年8月6日gps轨迹的network_type分类对应的设备数",
+    "models": [
+      "dwd_device_network_record_di"
+    ],
+    "fixed_sql": "SELECT network_type, COUNT(DISTINCT did) AS dev_cnt, COUNT(*) AS rec_cnt\nFROM dwd_device_network_record_di\nWHERE dt BETWEEN '20260731' AND '20260806' and network_type = 'gps'\nGROUP BY network_type ORDER BY rec_cnt DESC;",
+    "expected_physical_sql": "SELECT network_type, COUNT(DISTINCT did) AS dev_cnt, COUNT(*) AS rec_cnt\nFROM aw_hive.final_szlm.dwd_device_network_record_di\nWHERE dt BETWEEN '20260731' AND '20260806' and network_type = 'gps'\nGROUP BY network_type ORDER BY rec_cnt DESC;"
+  },
+  {
+    "id": "E2-189",
+    "q": "Q191",
+    "question": "查询2026年7月31日至2026年8月6日连接WIFI数最多的设备 top20",
+    "models": [
+      "dwd_did_wifi_conn_di"
+    ],
+    "fixed_sql": "SELECT did, COUNT(DISTINCT ssid,bssid) AS wifi_cnt FROM dwd_did_wifi_conn_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY did ORDER BY wifi_cnt DESC LIMIT 20",
+    "expected_physical_sql": "SELECT did, COUNT(DISTINCT ssid,bssid) AS wifi_cnt FROM aw_hive.final_szlm.dwd_did_wifi_conn_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY did ORDER BY wifi_cnt DESC LIMIT 20"
+  },
+  {
+    "id": "E2-190",
+    "q": "Q192",
+    "question": "查询2026年7月31日至2026年8月6日的 IP 场景（scene）分布 top10",
+    "models": [
+      "dwd_szlm_did_ip_di"
+    ],
+    "fixed_sql": "SELECT scene, SUM(active_cnt) AS total_active_cnt\nFROM dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY scene ORDER BY total_active_cnt DESC LIMIT 10",
+    "expected_physical_sql": "SELECT scene, SUM(active_cnt) AS total_active_cnt\\nFROM aw_hive.final_szlm.dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY scene ORDER BY total_active_cnt DESC LIMIT 10"
+  },
+  {
+    "id": "E2-191",
+    "q": "Q193",
+    "question": "查询基站MCC 国家码分布 top10",
+    "models": [
+      "dim_cell_info"
+    ],
+    "fixed_sql": "SELECT mcc, COUNT(*) AS cnt FROM dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10",
+    "expected_physical_sql": "SELECT mcc, COUNT(*) AS cnt FROM aw_hive.final_szlm.dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10"
+  },
+  {
+    "id": "E2-192",
+    "q": "Q194",
+    "question": "查询2026年10月1日至2026年10月29日连续活跃不少于5天的设备数（连续区间判定）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did, grp, COUNT(*) AS days\n  FROM (\n    SELECT did, dt, CAST(dt AS INT) - ROW_NUMBER() OVER (PARTITION BY did ORDER BY dt) AS grp\n    FROM (SELECT DISTINCT did, dt FROM dwd_device_history_track_di\n          WHERE dt BETWEEN '20261001' AND '20261029') t\n  ) u GROUP BY did, grp HAVING COUNT(*) >= 5\n) v;",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT did, grp, COUNT(*) AS days\n  FROM (\n    SELECT did, dt, CAST(dt AS INT) - ROW_NUMBER() OVER (PARTITION BY did ORDER BY dt) AS grp\n    FROM (SELECT DISTINCT did, dt FROM aw_hive.final_szlm.dwd_device_history_track_di\n          WHERE dt BETWEEN '20261001' AND '20261029') t\n  ) u GROUP BY did, grp HAVING COUNT(*) >= 5\n) v;"
+  },
+  {
+    "id": "E2-193",
+    "q": "Q195",
+    "question": "查询2026年10月29日单设备相邻轨迹点时间间隔的 p50/p90（秒）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT percentile_approx(gap_sec, 0.5) AS p50, percentile_approx(gap_sec, 0.9) AS p90 FROM (\n  SELECT TIMESTAMPDIFF(SECOND, CAST(LAG(ts) OVER (PARTITION BY did ORDER BY ts) AS DATETIME), CAST(ts AS DATETIME)) AS gap_sec\n  FROM dwd_device_history_track_di\n  WHERE dt = '20261029'\n) t WHERE gap_sec IS NOT NULL AND gap_sec >= 0;",
+    "expected_physical_sql": "SELECT percentile_approx(gap_sec, 0.5) AS p50, percentile_approx(gap_sec, 0.9) AS p90 FROM (\n  SELECT TIMESTAMPDIFF(SECOND, CAST(LAG(ts) OVER (PARTITION BY did ORDER BY ts) AS DATETIME), CAST(ts AS DATETIME)) AS gap_sec\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE dt = '20261029'\n) t WHERE gap_sec IS NOT NULL AND gap_sec >= 0;"
+  },
+  {
+    "id": "E2-194",
+    "q": "Q196",
+    "question": "查询2026年10月23日至2026年10月29日每设备日均轨迹量的 p50/p90/p99",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT percentile_approx(daily_cnt, 0.5) AS p50, percentile_approx(daily_cnt, 0.9) AS p90,\n       percentile_approx(daily_cnt, 0.99) AS p99\nFROM (\n  SELECT did, dt, COUNT(*) AS daily_cnt FROM dwd_device_history_track_di\n  WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY did, dt\n) t;",
+    "expected_physical_sql": "SELECT percentile_approx(daily_cnt, 0.5) AS p50, percentile_approx(daily_cnt, 0.9) AS p90,\n       percentile_approx(daily_cnt, 0.99) AS p99\nFROM (\n  SELECT did, dt, COUNT(*) AS daily_cnt FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY did, dt\n) t;"
+  },
+  {
+    "id": "E2-195",
+    "q": "Q197",
+    "question": "查询2026年10月23日至2026年10月29日的每日轨迹量与3日移动平均",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT dt, trace_cnt,\n       AVG(trace_cnt) OVER (ORDER BY dt ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS ma3\nFROM (\n  SELECT dt, COUNT(*) AS trace_cnt FROM dwd_device_history_track_di\n  WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY dt\n) t ORDER BY dt;",
+    "expected_physical_sql": "SELECT dt, trace_cnt,\n       AVG(trace_cnt) OVER (ORDER BY dt ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS ma3\nFROM (\n  SELECT dt, COUNT(*) AS trace_cnt FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY dt\n) t ORDER BY dt;"
+  },
+  {
+    "id": "E2-196",
+    "q": "Q198",
+    "question": "查询2026年10月1日至2026年10月29日轨迹表单设备首末出现时间跨度 top20 设备",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT did, MIN(dt) AS first_dt, MAX(dt) AS last_dt, DATEDIFF(MAX(dt), MIN(dt)) AS span_days\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261029'\nGROUP BY did ORDER BY span_days DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT did, MIN(dt) AS first_dt, MAX(dt) AS last_dt, DATEDIFF(MAX(dt), MIN(dt)) AS span_days\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261029'\nGROUP BY did ORDER BY span_days DESC LIMIT 20;"
+  },
+  {
+    "id": "E2-197",
+    "q": "Q199",
+    "question": "查询2026年10月23日至2026年10月29日的每日高误差（accuracy>100）GPS轨迹占比",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT dt, SUM(CASE WHEN accuracy > 100 THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS low_acc_ratio\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261023' AND '20261029' and  type = 'gps'\nGROUP BY dt ORDER BY dt;",
+    "expected_physical_sql": "SELECT dt, SUM(CASE WHEN accuracy > 100 THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS low_acc_ratio\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20261023' AND '20261029' and  type = 'gps'\nGROUP BY dt ORDER BY dt;"
+  },
+  {
+    "id": "E2-198",
+    "q": "Q200",
+    "question": "查询2026年10月23日至2026年10月29日中国的城市轨迹量 top20",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "fixed_sql": "SELECT city, COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND country = '中国'\nGROUP BY city ORDER BY trace_cnt DESC LIMIT 20;",
+    "expected_physical_sql": "SELECT city, COUNT(*) AS trace_cnt, COUNT(DISTINCT did) AS dev_cnt\nFROM aw_hive.final_szlm.dwd_device_history_track_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND country = '中国'\nGROUP BY city ORDER BY trace_cnt DESC LIMIT 20;"
+  }
+]

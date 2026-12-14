@@ -58,3 +58,49 @@ def test_compile_check_reports_only_boundary_rejections(layer):
     assert all((r['phase'], r['error']) in allowed for r in rejects)
     assert {r['q'] for r in rejects} == {'Q20', 'Q25', 'Q32', 'Q33', 'Q107', 'Q156', 'Q195'}
     assert all(set(r) >= {'q', 'id', 'phase', 'error', 'hints'} for r in rejects)
+
+
+def _trace(case_id, config, first_ok, final_ok, tables, sql=None, llm=True):
+    """合成 trace,字段与 loop.py:262-287 一致(只留本模块要读的)。"""
+    return {
+        'case_id': case_id, 'config': config, 'final_ok': final_ok, 'rounds_used': 1,
+        'rounds': [
+            {'round': 1, 'sql': sql or f'SELECT 1 FROM {tables[0]}',
+             'llm': {'response': 'select 1'} if llm else None,
+             'compile': {'ok': first_ok}},
+            {'round': 2, 'sql': sql or f'SELECT 1 FROM {tables[0]}',
+             'llm': {'response': 'select 1'} if llm else None,
+             'compile': {'ok': final_ok}},
+        ],
+    }
+
+
+def test_compute_reports_three_groups_and_broken_cases():
+    from repair_lab.es2_metrics import compute
+    cases = [
+        {'id': 'E2-01', 'q': 'Q1', 'question': 'a', 'models': ['t1'], 'fixed_sql': 'SELECT 1 FROM t1'},
+        {'id': 'E2-02', 'q': 'Q2', 'question': 'b', 'models': ['t1'], 'fixed_sql': 'SELECT 1 FROM t1'},
+        {'id': 'E2-03', 'q': 'Q3', 'question': 'c', 'models': ['t2'], 'fixed_sql': 'SELECT 1 FROM t2'},
+    ]
+    arm = [
+        _trace('E2-01', 'A', True, True, ['t1'], 'SELECT 1 FROM t1'),
+        _trace('E2-02', 'A', True, False, ['t9'], 'SELECT 1 FROM t9'),
+        _trace('E2-03', 'A', False, True, ['t1', 't2'], 'SELECT 1 FROM t1 JOIN t2 ON 1=1'),
+    ]
+    traces = {'A': {t['case_id']: t for t in arm}}
+    m = compute(cases, traces)['A']
+    assert m['n'] == 3
+    assert m['first_ok'] == 2 and m['final_ok'] == 2 and m['net'] == 0
+    assert m['broken'] == ['E2-02']
+    assert m['strict'] == 1 and m['loose'] == 2
+    assert m['first_identical'] is None  # 单档无从比对
+
+
+def test_exempt_questions_stay_in_denominator():
+    from repair_lab.es2_metrics import compute
+    cases = [{'id': 'E2-01', 'q': 'Q20', 'question': 'a', 'models': ['t1'],
+              'fixed_sql': 'SELECT 1 FROM t1 UNION ALL SELECT 1 FROM t1'}]
+    traces = {'C': {'E2-01': _trace('E2-01', 'C', False, False, ['t1'], 'SELECT 1 FROM t1')}}
+    m = compute(cases, traces, exempt_q={'Q20'})['C']
+    assert m['n'] == 1 and m['final_ok'] == 0 and m['strict'] == 1
+    assert m['exempt'] == {'final_ok': 0, 'strict': 1, 'loose': 1, 'n': 1}

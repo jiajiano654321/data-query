@@ -1316,6 +1316,12 @@ def test_report_lists_no_cannot_run_when_clean():
     assert '（本轮无 cannot_run；gold、观测与探针全部跑通。）' in text
 
 
+def test_report_no_run_fallback_names_only_gold_and_probes():
+    text = cli.render(cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-01',)))
+    assert '（本轮无 cannot_run；未给 run，仅 gold 与探针已跑。）' in text
+    assert '条目数不等于 §3 的观测计数' in text
+
+
 def test_report_is_gbk_encodable():
     text = cli.render(cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-01',)))
     text.encode('gbk')
@@ -1374,10 +1380,10 @@ def _example_lines(result: dict) -> list[str]:
     gold, model = rows.get('gold') or [], rows.get('model') or []
     gold_total, model_total = rows.get('gold_total', len(gold)), rows.get('model_total', len(model))
     lines = [result['example_md'], '',
-             f'两边结果（行按 repr 排序后展示，最多 {cap} 行）：',
+             f'两边结果（原始值 repr、按 repr 排序后展示，最多 {cap} 行；判定口径见下行）：',
              '口径：比的是行多重集，忽略行序与列名/别名；按位置对齐列、数值归一、NULL 用哨兵。']
     if gold == model and not rows.get('gold_error') and not rows.get('model_error'):
-        lines.append(f'- 两边结果一致（共 {gold_total} 行，展示 {len(gold)} 行）：')
+        lines.append(f'- 两边展示值一致（共 {gold_total} 行，展示 {len(gold)} 行）：')
         lines += [f'  - `{_safe(r)}`' for r in gold] or ['  - （无行）']
     else:
         for label, items, total, err in (('gold', gold, gold_total, rows.get('gold_error')),
@@ -1405,7 +1411,11 @@ def _cannot_run_lines(result: dict) -> list[str]:
                 lines.append(f'- `{cid}` / `{obs["config"]}`：{_safe(verdict.get("reason", ""))}')
         for name, reason in case['discrimination'].get('probes_cannot', []):
             lines.append(f'- `{cid}` / 探针 `{name}`：{_safe(reason)}')
-    return lines or ['（本轮无 cannot_run；gold、观测与探针全部跑通。）']
+    if lines:
+        return lines
+    if any(c['observations'] for c in result['cases']):
+        return ['（本轮无 cannot_run；gold、观测与探针全部跑通。）']
+    return ['（本轮无 cannot_run；未给 run，仅 gold 与探针已跑。）']
 
 
 def build_report(result: dict) -> str:
@@ -1466,6 +1476,8 @@ def build_report(result: dict) -> str:
         '- 不替代人工校验，只把「跑一下看看」自动化；人工盯 mismatch 与 cannot_run。',
         '',
         '## 6. cannot_run 清单与原因',
+        '',
+        '本节列出 gold、各配置观测与区分度探针的跑不动原因；条目数不等于 §3 的观测计数。',
         '',
     ]
     lines += _cannot_run_lines(result)
@@ -1634,7 +1646,7 @@ if __name__ == '__main__':
 - [ ] **Step 5: 跑测试确认通过**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_cases.py`
-Expected: PASS（15 passed）
+Expected: PASS（16 passed）
 
 - [ ] **Step 6: 手动跑通首批 5 题（内存库 + 一条真实 run 只读）**
 
@@ -1731,3 +1743,5 @@ git commit -m "docs(exec_lab): 数据设计说明与执行等价判据报告"
 4. `--run` 不再宣称可重复：多个 run 直接报错；`--scope` 未知题号 fail-fast，不再静默跳过却在表头冒充范围。
 5. 逐题 trace 工件不可读时降级为 `cannot_run` + `artifact_unreadable:...` 观测并计入 §6，不再让单个坏工件中止整轮报告。
 6. `test_report_mentions_three_tiers_and_counts` 不再靠 §1 静态行假阳性通过，改断言 §2 逐题行与 §3 精确计数行；删掉未用的 `_TIER`/`_pct`；测试从 4 补到 15。
+
+**修订（2026-12-14，Task 8 收口前小修）：** 按 Task 7 复评的 Minor 建议补三处措辞（上方 Task 7 代码块已同步，测试从 15 到 16）：§4 标注展示的是原始值 repr、判定按行多重集归一口径，标题改「两边展示值一致」；§6 标题下注明条目数不等于 §3 观测计数；无 run 时「本轮无 cannot_run」不再声称观测全部跑通。均为措辞与可读性，未改三档口径、计数与隔离约束。

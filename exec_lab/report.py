@@ -19,10 +19,10 @@ def _example_lines(result: dict) -> list[str]:
     gold, model = rows.get('gold') or [], rows.get('model') or []
     gold_total, model_total = rows.get('gold_total', len(gold)), rows.get('model_total', len(model))
     lines = [result['example_md'], '',
-             f'两边结果（行按 repr 排序后展示，最多 {cap} 行）：',
+             f'两边结果（原始值 repr、按 repr 排序后展示，最多 {cap} 行；判定口径见下行）：',
              '口径：比的是行多重集，忽略行序与列名/别名；按位置对齐列、数值归一、NULL 用哨兵。']
     if gold == model and not rows.get('gold_error') and not rows.get('model_error'):
-        lines.append(f'- 两边结果一致（共 {gold_total} 行，展示 {len(gold)} 行）：')
+        lines.append(f'- 两边展示值一致（共 {gold_total} 行，展示 {len(gold)} 行）：')
         lines += [f'  - `{_safe(r)}`' for r in gold] or ['  - （无行）']
     else:
         for label, items, total, err in (('gold', gold, gold_total, rows.get('gold_error')),
@@ -50,7 +50,11 @@ def _cannot_run_lines(result: dict) -> list[str]:
                 lines.append(f'- `{cid}` / `{obs["config"]}`：{_safe(verdict.get("reason", ""))}')
         for name, reason in case['discrimination'].get('probes_cannot', []):
             lines.append(f'- `{cid}` / 探针 `{name}`：{_safe(reason)}')
-    return lines or ['（本轮无 cannot_run；gold、观测与探针全部跑通。）']
+    if lines:
+        return lines
+    if any(c['observations'] for c in result['cases']):
+        return ['（本轮无 cannot_run；gold、观测与探针全部跑通。）']
+    return ['（本轮无 cannot_run；未给 run，仅 gold 与探针已跑。）']
 
 
 def build_report(result: dict) -> str:
@@ -111,6 +115,8 @@ def build_report(result: dict) -> str:
         '- 不替代人工校验，只把「跑一下看看」自动化；人工盯 mismatch 与 cannot_run。',
         '',
         '## 6. cannot_run 清单与原因',
+        '',
+        '本节列出 gold、各配置观测与区分度探针的跑不动原因；条目数不等于 §3 的观测计数。',
         '',
     ]
     lines += _cannot_run_lines(result)

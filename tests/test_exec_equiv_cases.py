@@ -137,6 +137,12 @@ def test_report_lists_no_cannot_run_when_clean():
     assert '（本轮无 cannot_run；gold、观测与探针全部跑通。）' in text
 
 
+def test_report_no_run_fallback_names_only_gold_and_probes():
+    text = cli.render(cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-01',)))
+    assert '（本轮无 cannot_run；未给 run，仅 gold 与探针已跑。）' in text
+    assert '条目数不等于 §3 的观测计数' in text
+
+
 def test_report_is_gbk_encodable():
     text = cli.render(cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-01',)))
     text.encode('gbk')

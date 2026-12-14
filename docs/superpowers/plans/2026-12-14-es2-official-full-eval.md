@@ -51,7 +51,7 @@
 - Create: `repair_lab/es2_cases.py`
 - Test: `tests/test_es2.py`（本任务只写前 3 个测试）
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 ```python
 # tests/test_es2.py
@@ -117,12 +117,12 @@ def test_compile_check_reports_only_boundary_rejections(layer):
     assert all(set(r) >= {'q', 'id', 'phase', 'error', 'hints'} for r in rejects)
 ```
 
-- [ ] **Step 2: 跑测试确认红**
+- [x] **Step 2: 跑测试确认红**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_es2.py`
 Expected: FAIL with `ModuleNotFoundError: No module named 'repair_lab.es2_cases'`
 
-- [ ] **Step 3: 实现模块**
+- [x] **Step 3: 实现模块**
 
 ```python
 # repair_lab/es2_cases.py
@@ -287,12 +287,12 @@ if __name__ == '__main__':
     raise SystemExit(main())
 ```
 
-- [ ] **Step 4: 跑测试确认绿**
+- [x] **Step 4: 跑测试确认绿**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_es2.py`
 Expected: `3 passed`（中文输出在 Windows 控制台可能乱码，用 `PYTHONIOENCODING=utf-8` 无效时看断言即可）
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add repair_lab/es2_cases.py tests/test_es2.py
@@ -306,14 +306,14 @@ git commit -m "feat(es2): 198 题真值转换与清单 SQL 编译诊断"
 **Files:**
 - Create: `cases/es2_official.json`、`docs/es2_official_真值质量.md`
 
-- [ ] **Step 1: 生成**
+- [x] **Step 1: 生成**
 
 ```bash
 PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m repair_lab.es2_cases
 ```
 Expected: `cases: 198`；`编译拒绝(归一化后): 7 / 198`
 
-- [ ] **Step 2: 核对**
+- [x] **Step 2: 核对**
 
 ```bash
 PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -c "
@@ -332,7 +332,7 @@ print('semantic_root_sha256',sha256_tree('semantic_schema'))
 ```
 Expected: `count 198`, `E2-01`/`E2-198`, 缺号集合首尾 `{56, 57}`，两个指纹各 64 位十六进制。`semantic_root_sha256` 必须等于 `ea41b75c4c239feee1157e5a9f0a13c875b33641d9f7b54ab86ba97bf5e4df7f`（未改语义层的机器证据）。
 
-- [ ] **Step 3: 提交产物**
+- [x] **Step 3: 提交产物**
 
 ```bash
 git add cases/es2_official.json docs/es2_official_真值质量.md
@@ -347,7 +347,7 @@ git commit -m "data(es2): 生成 198 题官方全集与真值质量诊断"
 - Create: `repair_lab/es2_metrics.py`
 - Modify: `tests/test_es2.py`（追加本任务测试）
 
-- [ ] **Step 1: 写失败测试**（追加到 `tests/test_es2.py`）
+- [x] **Step 1: 写失败测试**（追加到 `tests/test_es2.py`）
 
 ```python
 def _trace(case_id, config, first_ok, final_ok, tables, sql=None, llm=True):
@@ -396,12 +396,12 @@ def test_exempt_questions_stay_in_denominator():
     assert m['exempt'] == {'final_ok': 0, 'strict': 1, 'loose': 1, 'n': 1}
 ```
 
-- [ ] **Step 2: 跑测试确认红**
+- [x] **Step 2: 跑测试确认红**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_es2.py`
 Expected: FAIL with `ModuleNotFoundError: No module named 'repair_lab.es2_metrics'`
 
-- [ ] **Step 3: 实现模块**
+- [x] **Step 3: 实现模块**
 
 ```python
 # repair_lab/es2_metrics.py
@@ -626,12 +626,12 @@ if __name__ == '__main__':
     raise SystemExit(main())
 ```
 
-- [ ] **Step 4: 跑测试确认绿**
+- [x] **Step 4: 跑测试确认绿**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_es2.py`
 Expected: `5 passed`
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add repair_lab/es2_metrics.py tests/test_es2.py
@@ -646,7 +646,7 @@ git commit -m "feat(es2): 三组数字现场重算与指标报告"
 - Create: `repair_lab/es2_review.py`
 - Modify: `tests/test_es2.py`（追加本任务测试）
 
-- [ ] **Step 1: 写失败测试**（追加到 `tests/test_es2.py`）
+- [x] **Step 1: 写失败测试**（追加到 `tests/test_es2.py`）
 
 ```python
 def test_review_workbook_is_fact_only_and_collapses_identical_arms(tmp_path):
@@ -678,12 +678,12 @@ def test_review_workbook_is_fact_only_and_collapses_identical_arms(tmp_path):
     assert '说明' in wb.sheetnames
 ```
 
-- [ ] **Step 2: 跑测试确认红**
+- [x] **Step 2: 跑测试确认红**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_es2.py`
 Expected: FAIL with `ModuleNotFoundError: No module named 'repair_lab.es2_review'`
 
-- [ ] **Step 3: 实现模块**（用 openpyxl，列顺序严格按规格 §6.2；只摆事实，不打勾叉、不写「等价/不等价」；末轮与首轮相同写「同首轮」；A/B/C 一致时折叠成单值、不一致时按档分行）
+- [x] **Step 3: 实现模块**（用 openpyxl，列顺序严格按规格 §6.2；只摆事实，不打勾叉、不写「等价/不等价」；末轮与首轮相同写「同首轮」；A/B/C 一致时折叠成单值、不一致时按档分行）
 
 ```python
 # repair_lab/es2_review.py
@@ -818,7 +818,7 @@ def build_workbook(cases: list[dict], traces: dict[str, dict[str, dict]],
         ['二、为什么不是 3 倍行数', 'A/B/C 共用同一条 generate 磁带记录(调用身份里 config 恒为 None),首轮 SQL 逐题相同,只陈列一次。'],
         ['', '三档只在修复轮分叉;末轮 SQL / 轮数 / ok / 表集合差异一致时写单值,不一致时按 A/B/C 分行列出。'],
         [],
-        ['三、列的含义', '「首轮ok」「末轮ok」= 对应轮 compile_sql() 是否通过,不是判分、也不代表与标准答案等价。'],
+        ['三、列的含义', '「首轮ok」「末轮ok」= 对应轮 compile_sql() 是否通过,不是判分、也不代表与标准答案结果相同。'],
         ['', '「表集合差异」= gold(清单 SQL 的 FROM/JOIN 表映射)与末轮 SQL 解出的表集合之差,只写差集事实。'],
         ['', '「末轮 SQL」与首轮相同写「同首轮」,不重复贴大段。'],
         [],
@@ -862,12 +862,12 @@ if __name__ == '__main__':
     raise SystemExit(main())
 ```
 
-- [ ] **Step 4: 跑测试确认绿**
+- [x] **Step 4: 跑测试确认绿**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_es2.py`
 Expected: `6 passed`
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add repair_lab/es2_review.py tests/test_es2.py
@@ -881,7 +881,7 @@ git commit -m "feat(es2): 198 行人工对照表生成器"
 **Files:**
 - Create: `retrieval/es2-index.json`
 
-- [ ] **Step 1: 记下旧缓存指纹（证明没被覆盖）**
+- [x] **Step 1: 记下旧缓存指纹（证明没被覆盖）**
 
 ```bash
 PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -c "
@@ -891,7 +891,7 @@ print(sha256_tree('retrieval/index.json'))
 ```
 Expected: `f6b6c1e5978fb147bd02423ca53914417cc825a00a67638d0bb8816776974d0e`
 
-- [ ] **Step 2: 建缓存**
+- [x] **Step 2: 建缓存**
 
 ```bash
 PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m repair_lab.run_with_readme \
@@ -903,7 +903,7 @@ PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m repair_lab.run_with_readme \
 ```
 Expected: `index 完成: retrieval/es2-index.json`；耗时数分钟（约 200 次 rerank + 若干 embedding 批）。
 
-- [ ] **Step 3: 核对键数与旧缓存未动**
+- [x] **Step 3: 核对键数与旧缓存未动**
 
 ```bash
 PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -c "
@@ -925,14 +925,14 @@ Expected: `question keys 198`；`old index sha256` 仍是 `f6b6c1e5…`。若键
 - Create: `cassettes/official-2026-12-14-es2-nothink-select-r1.jsonl`
 - Create: `traces/official-2026-12-14-es2-nothink-select-r1/`
 
-- [ ] **Step 1: 确认 run-id 与磁带都是全新的**
+- [x] **Step 1: 确认 run-id 与磁带都是全新的**
 
 ```bash
 ls cassettes/official-2026-12-14-es2-nothink-select-r1.jsonl traces/official-2026-12-14-es2-nothink-select-r1 2>&1
 ```
 Expected: 两者都不存在。
 
-- [ ] **Step 2: 后台启动录制**（`LLM_DISABLE_THINKING=1` 显式关 thinking；`run_with_readme.inject()` 不覆盖已有环境变量）
+- [x] **Step 2: 后台启动录制**（`LLM_DISABLE_THINKING=1` 显式关 thinking；`run_with_readme.inject()` 不覆盖已有环境变量）
 
 ```bash
 cd /e/trae_projects/data-query && LLM_DISABLE_THINKING=1 PYTHONIOENCODING=utf-8 \
@@ -954,7 +954,7 @@ wc -l cassettes/official-2026-12-14-es2-nothink-select-r1.jsonl
 ```
 不要并发启动第二个录制进程（同一磁带追加会 `CassetteConflict`）。若中途失败,磁带已录的行保留,修完原因后用**同一 run-id** 续录即可（key 命中不重调 LLM）；但若改动了 `disable_thinking`/`max_tokens`/prompt/context,必须换新 run-id + 空磁带。
 
-- [ ] **Step 3: 跑完核对**
+- [x] **Step 3: 跑完核对**
 
 ```bash
 PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -c "
@@ -980,7 +980,7 @@ Expected: `configs ['A','B','C']`、`case_ids 198`、每档 198 个 trace、`cas
 
 ### Task 7: 生成三样交付物并逐条自检完成标准
 
-- [ ] **Step 1: 生成报告与对照表**
+- [x] **Step 1: 生成报告与对照表**
 
 ```bash
 PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m repair_lab.es2_metrics \
@@ -993,7 +993,7 @@ PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m repair_lab.es2_review \
   --out docs/es2_official_人工对照表.xlsx
 ```
 
-- [ ] **Step 2: 自检（规格 §8 逐条）**
+- [x] **Step 2: 自检（规格 §8 逐条）**
 
 1. `cases/es2_official.json` 198 题、`load_cases()` 无校验错 —— Task 2 已核。
 2. 拒绝清单原样贴出 + 逐条性质 —— `docs/es2_official_真值质量.md`。
@@ -1014,17 +1014,21 @@ print('judgement col filled',sum(1 for r in range(2,ws.max_row+1) if ws.cell(r,1
 ```
 Expected: `rows 198`、`cols 12`、`judgement col filled 0`。
 
-- [ ] **Step 3: 新测试全绿、既有红灯原样**
+- [x] **Step 3: 新测试全绿、既有红灯原样**
 
 ```bash
 .venv/Scripts/python.exe -m pytest -q tests/test_es2.py
 ```
-Expected: `6 passed`。全套 `pytest -q` 预期仍是那 7 条既有红灯、无新增红灯（全程 4~5 分钟,只在收尾跑一次）。
+Expected: `6 passed`。全套 `pytest -q` 预期仍是那 7 条既有红灯、无新增红灯（全程 4~5 分钟,只在收尾跑一次）。实际收尾:执行前 7 failed / 409 passed → 收尾 7 failed / 426 passed,仍是同一 7 条;中间出现过 1 条新红(基线守护),按下文「执行偏差记录」第 2 条登记后消除。
 
-- [ ] **Step 4: 提交文档类交付物**
+- [x] **Step 4: 提交文档类交付物**
 
 ```bash
-git add docs/es2_official_全量评测报告.md docs/es2_official_人工对照表.xlsx
+git add repair_lab/es2_metrics.py repair_lab/es2_review.py tests/test_r018_closure.py \
+  cases/archive/es2_official.2026-12-14.json
+git commit -m "fix(es2): 登记第三代基线并补齐报告口径"
+git add docs/es2_official_全量评测报告.md docs/es2_official_人工对照表.xlsx \
+  docs/superpowers/plans/2026-12-14-es2-official-full-eval.md
 git commit -m "docs(es2): 全量评测三组数字与 198 行人工对照表"
 ```
 大体积的 `retrieval/es2-index.json`、`cassettes/...`、`traces/...` 按仓库既有习惯不入库（`.gitignore` 已排除 cassettes/traces 一类产物时尤其如此），只在报告里留指纹。
@@ -1041,3 +1045,12 @@ git commit -m "docs(es2): 全量评测三组数字与 198 行人工对照表"
 - **§9 别顺手做**：不改语义层/旧缓存/旧 cases/旧 run-id；不做统计检验、不写涨跌、不补 broken_sql、不调分母；既有 7 条红灯不动、如实交代。
 - **占位符扫描**：无 TBD/TODO；每个改代码的步骤都给了完整代码与确切命令。
 - **类型一致性**：`build_cases() -> list[dict]`、`check_truth() -> list[dict]`（含 `id/q/phase/error/hints`）、`compute(cases, traces, exempt_q) -> dict`、`load_traces() -> dict[str, dict[str, dict]]`、`build_workbook(cases, traces, out, *, run_id, manifest, cassette)`；`CONFIGS`/`HEADERS` 在三个模块间逐值一致。
+
+---
+
+## 执行偏差记录（收尾如实登记）
+
+1. **测试夹具按生产形状修正**：Task 3/4 的测试最初把 traces 当 list 传，实际 `compute()` / `build_workbook()` 收的是 `load_traces()` 产出的 `{cfg: {case_id: trace}}` 字典；测试与本计划里的夹具同步改成字典。对照表测试的合成 case 少了 `models`，补上。`test_exempt_questions_stay_in_denominator` 最初断言 strict/loose 为 0/0，实测该合成 case 的末轮表集合与 gold 相等，改为 1/1（测试与本计划同步）。`es2_review.py` 说明页原写「也不代表与标准答案等价」，按规格「不写等价/不等价」改成「也不代表与标准答案结果相同」。
+2. **多登记了一代基线**：新 run 的 `cases_sha256` 不在 `tests/test_r018_closure.py` 的 `SNAPSHOTS` 里，`test_every_run_records_a_known_and_archived_baseline` 因此报过 1 条新红。按该文件自身写明的机制「加一代基线 = 加一个快照文件 + 一行登记」，冻结 `cases/archive/es2_official.2026-12-14.json`（逐字节复制现役 cases，工作树 CRLF 字节）并登记第三项；纯 LF 断言只对旧两代 `R018_SNAPSHOTS` 生效，新快照改断言「逐字节等于 `cases/es2_official.json`」。旧 7 条红灯不动，报告 §7 增列快照指纹、§8 写明这次登记。
+3. **编码前缀造成的假红灯**：用 `PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m pytest -q` 跑全套时多出 4 条 `test_cli.py` 失败，原因是子进程 stdout 被父进程按 GBK 解码（`UnicodeDecodeError: 'gbk' codec can't decode byte 0xaa`），随后 `json.loads(None)` 抛 TypeError；去掉该前缀单独跑 `pytest -q tests/test_cli.py` → 5 passed。属命令环境产物，不是代码回归，未改 `cli.py` 相关代码。
+4. **收尾数字**：`pytest -q tests/test_es2.py` → 6 passed；`pytest -q tests/test_r018_closure.py tests/test_es2.py` → 14 passed；全套 `pytest -q`（不加编码前缀）7 failed / 426 passed，与执行前 7 failed / 409 passed 是同一 7 条旧红灯。

@@ -925,6 +925,66 @@ def test_discrimination_reports_nondiscriminating_case():
     assert d['discriminating'] is False
     assert d['probes_ran'] == 0  # 无法生成任何可跑探针 → 无法判定
     assert d['category'] == 'undetermined'
+
+
+def test_join_swap_handles_explicit_inner():
+    sql = 'SELECT t.did FROM dwd_device_history_track_di t INNER JOIN dim_did_info_kudu d ON t.did = d.did'
+    out = dict(probes.generate_probes(sql))
+    assert 'join_swap' in out
+    assert 'LEFT INNER' not in out['join_swap']
+    import sqlglot
+    sqlglot.parse_one(out['join_swap'], read='hive')  # 产出必须可解析
+
+
+def test_join_swap_four_common_shapes_stay_parseable():
+    import sqlglot
+    tpl = 'SELECT t.did FROM dwd_device_history_track_di t {j} dim_did_info_kudu d ON t.did = d.did'
+    for join in ('JOIN', 'INNER JOIN', 'LEFT JOIN', 'LEFT OUTER JOIN'):
+        out = dict(probes.generate_probes(tpl.format(j=join)))
+        swapped = out['join_swap']
+        assert 'LEFT INNER' not in swapped, (join, swapped)
+        sqlglot.parse_one(swapped, read='hive')  # 四种常见形态都要能解析回去
+
+
+def test_join_swap_cross_is_skipped():
+    sql = 'SELECT t.did FROM dwd_device_history_track_di t CROSS JOIN dim_did_info_kudu d'
+    assert 'join_swap' not in _names(sql)
+
+
+def test_eight_digit_non_date_literal_does_not_raise():
+    # 20260230 是合法 8 位串但不是合法日期：此前 ValueError 打破 generate_probes 不抛异常契约
+    assert probes.generate_probes("SELECT '20260230'") == []
+
+
+def test_discrimination_nondiscriminating_category():
+    from exec_lab import store
+    con = store.connect(); store.build(con)
+    # 日期窗极宽、两个谓词恒真：丢哪个 conjunct、挪哪天结果都不变 → 怎么写都对
+    sql = "SELECT COUNT(*) FROM dwd_device_history_track_di WHERE dt > '20000101' AND dt < '29990101'"
+    d = probes.discrimination(con, sql, broken_sql=None)
+    assert d['discriminating'] is False
+    assert d['category'] == 'nondiscriminating'
+    assert d['probes_ran'] == 4
+
+
+def test_discrimination_golden_cannot_run():
+    from exec_lab import store
+    con = store.connect(); store.build(con)
+    d = probes.discrimination(con, 'SELECT no_such_col FROM dwd_device_history_track_di', broken_sql=None)
+    assert d['discriminating'] is False
+    assert d['category'] == 'golden_cannot_run'
+    assert d['golden_reason'].startswith('exec_error')
+
+
+def test_discrimination_broken_sql_and_probes_cannot():
+    from exec_lab import store
+    con = store.connect(); store.build(con)
+    # broken_sql 跑不动记进 probes_cannot；其余 AST 探针照跑、判定照出
+    d = probes.discrimination(con, S3, broken_sql='SELECT FROM WHERE (')
+    assert d['probes_cannot'][0][0] == 'broken'
+    assert d['probes_cannot'][0][1].startswith('parse_error')
+    assert d['discriminating'] is True
+    assert 'count_distinct_drop' in d['probes_hit']
 ```
 
 - [ ] **Step 2: 跑测试确认失败**
@@ -935,7 +995,7 @@ Expected: FAIL — `ModuleNotFoundError: No module named 'exec_lab.probes'`
 - [ ] **Step 3: 写 `exec_lab/probes.py`**
 
 ```python
-"""区分度探针：对 gold 做保语义的小扰动，看结果是否变化。
+"""区分度探针：对 gold 做故意改语义的小扰动（探针结果理应与 gold 不同），看结果是否真的变化。
 
 有区分度 = 至少一个探针（含 case 的 broken_sql）跑出的结果 ≠ gold；
 怎么写都对 = 没有一个探针改结果，但至少一个探针能跑；
@@ -963,7 +1023,10 @@ def _shift_dates(sql: str, days: int):
     for lit in ast.find_all(exp.Literal):
         value = lit.this
         if lit.is_string and isinstance(value, str) and _DIGITS8.match(value):
-            d = datetime.datetime.strptime(value, '%Y%m%d') + datetime.timedelta(days=days)
+            try:
+                d = datetime.datetime.strptime(value, '%Y%m%d') + datetime.timedelta(days=days)
+            except (ValueError, OverflowError):  # 8 位串未必是合法日期（如 20260230），跳过该字面量
+                continue
             lit.replace(exp.Literal.string(d.strftime('%Y%m%d')))
             hit = True
     return ast.sql(dialect='hive') if hit else None
@@ -1023,12 +1086,20 @@ def _swap_join(sql: str):
     hit = False
     for join in ast.find_all(exp.Join):
         side = join.args.get('side')
+        kind = join.args.get('kind')
         if side == 'LEFT':
             join.set('side', None)
+            if kind == 'OUTER':  # LEFT OUTER JOIN → 清 kind，否则剩 OUTER JOIN 不合法
+                join.set('kind', None)
             hit = True
-        elif side is None:
+        elif side is None and kind == 'INNER':  # 显式 INNER JOIN → LEFT JOIN（不能剩 LEFT INNER）
+            join.set('side', 'LEFT')
+            join.set('kind', None)
+            hit = True
+        elif side is None and kind is None:  # 裸 JOIN → LEFT JOIN
             join.set('side', 'LEFT')
             hit = True
+        # CROSS / RIGHT / FULL 等其余形态跳过：换边要么无意义要么翻语义
     return ast.sql(dialect='hive') if hit else None
 
 
@@ -1083,7 +1154,7 @@ def discrimination(con, golden_sql: str, broken_sql: str | None = None) -> dict:
 - [ ] **Step 4: 跑测试确认通过**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_probes.py`
-Expected: PASS（7 passed）
+Expected: PASS（13 passed）
 
 - [ ] **Step 5: 提交**
 
@@ -1426,7 +1497,7 @@ git commit -m "docs(exec_lab): 数据设计说明与执行等价判据报告"
 - §4 人造数据五类特征 → Task 2 数据 + 各表设计依据；`test_exec_equiv_store.py` 断言 NULL/空串/三表名解析。
 - §5 翻译层（反引号/三段名/字面 `\n`/`st_distance_sphere`）→ Task 4 六个测试。
 - §6 三档口径 → Task 5 `compare`/`judge_case` 八测试。
-- §7 区分度 → Task 6 七测试。
+- §7 区分度 → Task 6 十三测试。
 - §8 产物/报告/测试/依赖 → Task 7/8 + pyproject。
 - §9 分步（先 5 题）→ `config.SCOPE` 固定 5 题；扩 31 题只改 `--scope`。
 - §11 边界如实说 → 报告 §5 固定文字。
@@ -1436,3 +1507,8 @@ git commit -m "docs(exec_lab): 数据设计说明与执行等价判据报告"
 **Type consistency：** `run_one` 返回 `{status,rows,cols,...}`；`compare(gold_rows, gold_cols, model_rows, model_cols)` 到处一致；`judge_case(con, golden_sql, final_sql)`；`probes.discrimination(con, golden_sql, broken_sql=None)` 返回 `{discriminating,category,probes_hit,probes_ran,probes_cannot}`；报告读 `case['discrimination']['category']` 与 `summary[...]` 键名与 `cli.run_check` 一致。
 
 **已知取舍（写进报告）：** CSV 用 `\N` 表 NULL、空串表空串——否则 `country IS NOT NULL` 会翻。翻译层的字面 `\n→换行` 是全局替换，对含反斜杠字符串字面量的 SQL 可能过度替换；本语料无此情况，已在 `translate.py` 注明。
+
+**修订（2026-12-14）：** Task 6 代码评审后修订两处缺陷并补分支测试（已同步上方 Task 6 代码块与测试块）：
+1. `_swap_join`：sqlglot 把显式 `INNER JOIN` 存成 `kind='INNER', side=None`，原 `side is None → set('side','LEFT')` 会产出 `LEFT INNER JOIN`（ParserException，探针必死；S2-15/18/20/21/27/28 六个官方题含显式 INNER JOIN）。改为按 side/kind 分派：LEFT→清 side（连带清 OUTER）、INNER→side=LEFT 且清 kind、裸 JOIN→side=LEFT、CROSS/RIGHT/FULL 跳过。
+2. `_shift_dates`：8 位数字串未必是合法日期（如 `20260230`），`strptime` 抛 ValueError 打破 `generate_probes` 不抛异常契约，能炸掉 Task 7 整个报告循环。改为逐字面量 try/except 跳过，合法日期照常平移。
+3. 分支测试从 6 补到 13（显式 INNER 形态、四种常见 JOIN 产出可解析、CROSS 跳过、非法日期字面量不抛、nondiscriminating / golden_cannot_run / broken_sql+probes_cannot 三档分支）。

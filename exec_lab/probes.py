@@ -1,4 +1,4 @@
-"""区分度探针：对 gold 做保语义的小扰动，看结果是否变化。
+"""区分度探针：对 gold 做故意改语义的小扰动（探针结果理应与 gold 不同），看结果是否真的变化。
 
 有区分度 = 至少一个探针（含 case 的 broken_sql）跑出的结果 ≠ gold；
 怎么写都对 = 没有一个探针改结果，但至少一个探针能跑；
@@ -26,7 +26,10 @@ def _shift_dates(sql: str, days: int):
     for lit in ast.find_all(exp.Literal):
         value = lit.this
         if lit.is_string and isinstance(value, str) and _DIGITS8.match(value):
-            d = datetime.datetime.strptime(value, '%Y%m%d') + datetime.timedelta(days=days)
+            try:
+                d = datetime.datetime.strptime(value, '%Y%m%d') + datetime.timedelta(days=days)
+            except (ValueError, OverflowError):  # 8 位串未必是合法日期（如 20260230），跳过该字面量
+                continue
             lit.replace(exp.Literal.string(d.strftime('%Y%m%d')))
             hit = True
     return ast.sql(dialect='hive') if hit else None
@@ -86,12 +89,20 @@ def _swap_join(sql: str):
     hit = False
     for join in ast.find_all(exp.Join):
         side = join.args.get('side')
+        kind = join.args.get('kind')
         if side == 'LEFT':
             join.set('side', None)
+            if kind == 'OUTER':  # LEFT OUTER JOIN → 清 kind，否则剩 OUTER JOIN 不合法
+                join.set('kind', None)
             hit = True
-        elif side is None:
+        elif side is None and kind == 'INNER':  # 显式 INNER JOIN → LEFT JOIN（不能剩 LEFT INNER）
+            join.set('side', 'LEFT')
+            join.set('kind', None)
+            hit = True
+        elif side is None and kind is None:  # 裸 JOIN → LEFT JOIN
             join.set('side', 'LEFT')
             hit = True
+        # CROSS / RIGHT / FULL 等其余形态跳过：换边要么无意义要么翻语义
     return ast.sql(dialect='hive') if hit else None
 
 

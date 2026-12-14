@@ -1,0 +1,60 @@
+import json
+from pathlib import Path
+
+import pytest
+from sql_compiler import Options, load_layer
+
+from repair_lab.cases import load_cases
+from repair_lab.es2_cases import build_cases, check_truth, normalize_sql
+from repair_lab.recall import parse_question_sql_list
+
+ROOT = Path(__file__).resolve().parents[1]
+QUESTIONS = ROOT / '200道问题SQL清单-修订.md'
+SEMANTIC = ROOT / 'semantic_schema'
+
+
+@pytest.fixture(scope='module')
+def layer():
+    return load_layer(str(SEMANTIC), dialect='hive').layer
+
+
+def test_normalize_sql_shortens_three_part_names_and_fixes_literal_newline():
+    raw = ("SELECT scene, SUM(active_cnt) AS c\\nFROM aw_hive.final_szlm.dwd_szlm_did_ip_di "
+           "JOIN aw_hive.final_szlm.dim_cell_info d ON 1=1")
+    out = normalize_sql(raw)
+    assert '\\n' not in out and '\n' in out
+    assert 'FROM dwd_szlm_did_ip_di' in out
+    assert 'JOIN dim_cell_info' in out
+    assert 'aw_hive' not in out
+
+
+def test_build_cases_shape_matches_load_cases(tmp_path, layer):
+    cases = build_cases(QUESTIONS, layer)
+    gold = {item['id']: item for item in parse_question_sql_list(QUESTIONS, layer)}
+    assert len(cases) == len(gold) >= 190
+    assert [c['id'] for c in cases] == [f'E2-{i:02d}' for i in range(1, len(cases) + 1)]
+    assert {c['q'] for c in cases} == set(gold)
+    forbidden = {'broken_sql', 'feedback_json', 'repair_zone', 'hint_targets', 'invariants',
+                 'trap', 'distractor', 'grade', 'round_count', 'group', 'difficulty',
+                 'layer', 'role'}
+    for c in cases:
+        assert not (forbidden & set(c))
+        assert c['question'] == gold[c['q']]['question']
+        assert c['models'] == list(gold[c['q']]['gold'])
+        assert c['fixed_sql'] == normalize_sql(gold[c['q']]['sql'])
+        assert c['expected_physical_sql'] == gold[c['q']]['sql']
+    path = tmp_path / 'cases.json'
+    path.write_text(json.dumps(cases, ensure_ascii=False, indent=2), encoding='utf-8')
+    assert len(load_cases(path)) == len(cases)
+
+
+def test_compile_check_reports_only_boundary_rejections(layer):
+    cases = build_cases(QUESTIONS, layer)
+    rejects = check_truth(cases, layer, Options(dialect='hive', emit='catalog'))
+    allowed = {('parse', 'unsupported_syntax'),
+               ('validation', 'unsupported_syntax'),
+               ('validation', 'column_not_found')}
+    assert len(rejects) < len(cases) / 10
+    assert all((r['phase'], r['error']) in allowed for r in rejects)
+    assert {r['q'] for r in rejects} == {'Q20', 'Q25', 'Q32', 'Q33', 'Q107', 'Q156', 'Q195'}
+    assert all(set(r) >= {'q', 'id', 'phase', 'error', 'hints'} for r in rejects)

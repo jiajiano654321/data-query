@@ -1180,10 +1180,13 @@ git commit -m "feat(exec_lab): 区分度探针与判定"
 import json
 from pathlib import Path
 
+import pytest
+
 from exec_lab import cli
 
 
 CASES = Path('cases/s2gs_official.json')
+RUN = Path('traces/official-2026-12-10-fair-names')
 
 
 def test_check_without_runs_produces_golden_and_discrimination():
@@ -1206,6 +1209,15 @@ def test_report_mentions_three_tiers_and_counts():
     text = cli.render(result)
     assert 'match' in text and 'mismatch' in text and 'cannot_run' in text
     assert '有区分度' in text
+    # 不能只靠 §1 的静态口径行：断言 §2 逐题行与 §3 的精确计数行
+    rows = [line for line in text.splitlines() if line.startswith('| `S2-')]
+    assert len(rows) == 2
+    assert rows[0].startswith('| `S2-01` | ran | — | 有区分度 |')
+    assert rows[1].startswith('| `S2-03` | ran | — | 有区分度 |')
+    assert '## 3. 计数' in text
+    s = result['summary']
+    assert (f'- 三档：match {s["match"]} / mismatch {s["mismatch"]} / '
+            f'cannot_run {s["cannot_run"]}（共 {s["observations"]} 观测）') in text
 
 
 def test_guard_existing_artifacts_unchanged(tmp_path):
@@ -1213,6 +1225,124 @@ def test_guard_existing_artifacts_unchanged(tmp_path):
     cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-01',))
     cli.render(cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-01',)))
     assert Path('cases/s2gs_official.json').read_bytes() == before
+
+
+def _synthetic_result(verdicts, category='nondiscriminating', probes_cannot=()):
+    return {
+        'run_id': None, 'scope': ['X'], 'cases': [{
+            'case_id': 'X', 'golden': {'status': 'ran'},
+            'observations': [{'config': cfg, 'final_sql': '', 'exec_equiv': v}
+                             for cfg, v in verdicts],
+            'discrimination': {'category': category, 'probes_hit': [],
+                               'probes_cannot': list(probes_cannot)},
+        }],
+        'summary': {'observations': len(verdicts),
+                    'match': sum(v['status'] == 'match' for _, v in verdicts),
+                    'mismatch': sum(v['status'] == 'mismatch' for _, v in verdicts),
+                    'cannot_run': sum(v['status'] == 'cannot_run' for _, v in verdicts),
+                    'discriminating': 0, 'nondiscriminating': 1, 'undetermined': 0},
+    }
+
+
+def test_report_counts_reflect_synthetic_result():
+    result = _synthetic_result([
+        ('A', {'status': 'match', 'reason': 'rows_equal'}),
+        ('B', {'status': 'mismatch', 'reason': 'column_count:3!=4'}),
+    ])
+    text = cli.render(result)
+    assert '| `X` | ran | A:match；B:mismatch | 怎么写都对 | — |' in text
+    assert '- 三档：match 1 / mismatch 1 / cannot_run 0（共 2 观测）' in text
+    assert '- 数据有区分度 0 题；怎么写都对 1 题；无法判定 0 题' in text
+
+
+def test_example_rows_show_both_sides():
+    sql = ("SELECT COUNT(DISTINCT country) AS other_name FROM dwd_device_history_track_di "
+           "WHERE country IS NOT NULL AND dt BETWEEN '20260801' AND '20261030'")
+    result = cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-03',),
+                           _inject_final={'S2-03': sql})
+    rows = result['example_rows']
+    assert rows['cap'] == 10
+    assert rows['gold'] == rows['model'] == ['(4,)']
+    section = cli.render(result).split('## 4. ')[1].split('## 5. ')[0]
+    assert 'country_cnt' in section and 'other_name' in section
+    assert '`(4,)`' in section
+    assert '行多重集' in section and '忽略行序' in section
+    assert '截断说明' in section
+
+
+def test_example_rows_truncation_note():
+    sql = ("SELECT COUNT(DISTINCT country) AS other_name FROM dwd_device_history_track_di "
+           "WHERE country IS NOT NULL AND dt BETWEEN '20260801' AND '20261030'")
+    result = cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-03',),
+                           _inject_final={'S2-03': sql})
+    rows = result['example_rows']
+    rows['gold'] = rows['model'] = [f'({i},)' for i in range(10)]
+    rows['gold_total'] = rows['model_total'] = 15
+    section = cli.render(result).split('## 4. ')[1].split('## 5. ')[0]
+    assert '（已截断）' in section
+    assert 'gold 10/15' in section and '模型 10/15' in section
+
+
+def test_report_example_fallback_is_truthful_with_run():
+    result = cli.run_check(cases_path=str(CASES), runs=[str(RUN)], scope=('S2-01',))
+    text = cli.render(result)
+    assert '（本轮没有命中样例；见 §2）' in text
+    assert '未给 run，或本轮没有命中样例' not in text
+
+
+def test_report_lists_cannot_run_reasons():
+    result = cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-01',),
+                           _inject_final={'S2-01': 'SELECT no_col FROM dwd_device_history_track_di'})
+    text = cli.render(result)
+    assert '## 6. cannot_run 清单与原因' in text
+    assert '- `S2-01` / `A`：' in text
+    assert 'no_col' in text
+    assert '\nLINE 1:' not in text
+
+
+def test_report_escapes_cannot_run_reasons():
+    result = _synthetic_result(
+        [('A', {'status': 'cannot_run', 'reason': 'exec_error:X:line1\nLINE 2: a|b`c'})],
+        probes_cannot=[('broken', 'bad\nwith|pipe')])
+    text = cli.render(result)
+    assert '## 6. cannot_run 清单与原因' in text
+    assert "- `X` / `A`：exec_error:X:line1 LINE 2: a\\|b'c" in text
+    assert '- `X` / 探针 `broken`：bad with\\|pipe' in text
+    assert '\nLINE 2' not in text and '\nwith|pipe' not in text
+
+
+def test_report_lists_no_cannot_run_when_clean():
+    text = cli.render(_synthetic_result([('A', {'status': 'match', 'reason': 'rows_equal'})]))
+    assert '（本轮无 cannot_run；gold、观测与探针全部跑通。）' in text
+
+
+def test_report_is_gbk_encodable():
+    text = cli.render(cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-01',)))
+    text.encode('gbk')
+    assert '«' not in text and '»' not in text
+
+
+def test_check_rejects_multiple_runs():
+    with pytest.raises(ValueError, match='只支持一个 --run；当前给了 2 个'):
+        cli.run_check(cases_path=str(CASES), runs=[str(RUN), str(RUN)], scope=('S2-01',))
+
+
+def test_check_rejects_unknown_scope():
+    with pytest.raises(ValueError, match='未知题号：NO-SUCH-CASE'):
+        cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-01', 'NO-SUCH-CASE'))
+
+
+def test_check_degrades_on_bad_artifact(tmp_path):
+    (tmp_path / 'manifest.json').write_text(json.dumps({'run_id': 'fake-run'}), encoding='utf-8')
+    (tmp_path / 'A').mkdir()
+    (tmp_path / 'A' / 'S2-01.json').write_text(json.dumps({'rounds': []}), encoding='utf-8')
+    result = cli.run_check(cases_path=str(CASES), runs=[str(tmp_path)], scope=('S2-01',))
+    verdict = result['cases'][0]['observations'][0]['exec_equiv']
+    assert verdict['status'] == 'cannot_run'
+    assert verdict['reason'].startswith('artifact_unreadable:IndexError')
+    assert result['summary']['observations'] == 1
+    assert result['summary']['cannot_run'] == 1
+    assert 'artifact_unreadable' in cli.render(result)
 ```
 
 - [ ] **Step 2: 跑测试确认失败**
@@ -1226,13 +1356,56 @@ Expected: FAIL — `ModuleNotFoundError: No module named 'exec_lab.cli'`
 """把 run_check 的结果渲染成按题组织的 markdown 说明。"""
 from __future__ import annotations
 
-_TIER = {'match': 'match', 'mismatch': 'mismatch', 'cannot_run': 'cannot_run'}
 _DISC = {'discriminating': '有区分度', 'nondiscriminating': '怎么写都对',
          'undetermined': '无法判定', 'golden_cannot_run': 'gold 跑不动'}
 
 
-def _pct(part, whole):
-    return 'n/a' if not whole else f'{part / whole * 100:.1f}%'
+def _safe(value) -> str:
+    """把可能含换行 / `|` / 反引号的原因压成一行 markdown 安全文本。"""
+    return ' '.join(str(value).split()).replace('`', "'").replace('|', '\\|')
+
+
+def _example_lines(result: dict) -> list[str]:
+    if not result.get('example_md'):
+        return ['（本轮没有命中样例；见 §2）' if result.get('run_id')
+                else '（未给 run，仅 gold + 区分度；见 §2）']
+    rows = result.get('example_rows') or {}
+    cap = rows.get('cap', 10)
+    gold, model = rows.get('gold') or [], rows.get('model') or []
+    gold_total, model_total = rows.get('gold_total', len(gold)), rows.get('model_total', len(model))
+    lines = [result['example_md'], '',
+             f'两边结果（行按 repr 排序后展示，最多 {cap} 行）：',
+             '口径：比的是行多重集，忽略行序与列名/别名；按位置对齐列、数值归一、NULL 用哨兵。']
+    if gold == model and not rows.get('gold_error') and not rows.get('model_error'):
+        lines.append(f'- 两边结果一致（共 {gold_total} 行，展示 {len(gold)} 行）：')
+        lines += [f'  - `{_safe(r)}`' for r in gold] or ['  - （无行）']
+    else:
+        for label, items, total, err in (('gold', gold, gold_total, rows.get('gold_error')),
+                                         ('模型', model, model_total, rows.get('model_error'))):
+            lines.append(f'- {label}（共 {total} 行，展示 {len(items)} 行）：')
+            lines += [f'  - `{_safe(r)}`' for r in items] or ['  - （无行）']
+            if err:
+                lines.append(f'  - 结果读取失败：{_safe(err)}')
+    truncated = gold_total > len(gold) or model_total > len(model)
+    lines.append(f'- 截断说明：上限 {cap} 行/侧；gold {len(gold)}/{gold_total}、'
+                 f'模型 {len(model)}/{model_total}'
+                 + ('（已截断）' if truncated else '（未截断）'))
+    return lines
+
+
+def _cannot_run_lines(result: dict) -> list[str]:
+    lines = []
+    for case in result['cases']:
+        cid = case['case_id']
+        if case['golden']['status'] == 'cannot_run':
+            lines.append(f'- `{cid}` / gold：{_safe(case["golden"].get("reason", ""))}')
+        for obs in case['observations']:
+            verdict = obs['exec_equiv']
+            if verdict['status'] == 'cannot_run':
+                lines.append(f'- `{cid}` / `{obs["config"]}`：{_safe(verdict.get("reason", ""))}')
+        for name, reason in case['discrimination'].get('probes_cannot', []):
+            lines.append(f'- `{cid}` / 探针 `{name}`：{_safe(reason)}')
+    return lines or ['（本轮无 cannot_run；gold、观测与探针全部跑通。）']
 
 
 def build_report(result: dict) -> str:
@@ -1281,16 +1454,22 @@ def build_report(result: dict) -> str:
         '',
         '## 4. 「写法不同、结果一致」的实例',
         '',
-        result.get('example_md') or '（未给 run，或本轮没有命中样例；见 §2）',
+    ]
+    lines += _example_lines(result)
+    lines += [
         '',
         '## 5. 边界',
         '',
         '- 解决「写法不同但结果同」的假阴性；解决不了 gold 本身选错表/写错逻辑'
         '（gold 与模型都错时仍会 match）。',
-        '- 样本是人造的，不等于生产库真实分布；据此的等价率只在«这套数据上»成立。',
+        '- 样本是人造的，不等于生产库真实分布；据此的等价率只在「这套数据上」成立。',
         '- 不替代人工校验，只把「跑一下看看」自动化；人工盯 mismatch 与 cannot_run。',
         '',
+        '## 6. cannot_run 清单与原因',
+        '',
     ]
+    lines += _cannot_run_lines(result)
+    lines += ['']
     return '\n'.join(lines)
 ```
 
@@ -1308,6 +1487,9 @@ from . import config, judge, probes, store
 from .report import build_report
 
 
+EXAMPLE_CAP = 10
+
+
 def _load_json(path):
     return json.loads(Path(path).read_bytes())
 
@@ -1319,10 +1501,25 @@ def _final_sql_from_run(run_dir: Path, config_name: str, case_id: str):
     return _load_json(path)['rounds'][-1]['sql']
 
 
+def _rows_for_example(con, sql: str, cap: int = EXAMPLE_CAP):
+    """取一侧结果，按 repr 排序后截到 cap 行；markdown 不友好字符就地压平。"""
+    out = judge.run_one(con, sql)
+    if out['status'] != 'ran':
+        return [], 0, out['reason']
+    rows = sorted(str(tuple(r)) for r in out['rows'])
+    safe = [' '.join(r.split()).replace('`', "'") for r in rows]
+    return safe[:cap], len(safe), None
+
+
 def run_check(cases_path, runs, scope=None, _inject_final=None, db_path=None) -> dict:
     cases = {c['id']: c for c in _load_json(cases_path)}
     scope = tuple(scope) if scope else config.SCOPE
+    unknown = [cid for cid in scope if cid not in cases]
+    if unknown:
+        raise ValueError(f'--scope 含未知题号：{", ".join(unknown)}')
     run_list = [Path(r) for r in runs]
+    if len(run_list) > 1:
+        raise ValueError(f'只支持一个 --run；当前给了 {len(run_list)} 个')
     run_id = _load_json(run_list[0] / 'manifest.json')['run_id'] if run_list else None
 
     con = store.connect(db_path)
@@ -1331,17 +1528,26 @@ def run_check(cases_path, runs, scope=None, _inject_final=None, db_path=None) ->
     out_cases, observations = [], []
     example = None
     for cid in scope:
-        case = cases.get(cid)
-        if case is None:
-            continue
+        case = cases[cid]
         golden = judge.run_one(con, case['fixed_sql'])
         obs = []
         for cfg in config.CONFIGS:
             final_sql = None
+            artifact_error = None
             if _inject_final is not None:
                 final_sql = _inject_final.get(cid)
             elif run_list:
-                final_sql = _final_sql_from_run(run_list[0], cfg, cid)
+                try:
+                    final_sql = _final_sql_from_run(run_list[0], cfg, cid)
+                except Exception as exc:  # noqa: BLE001
+                    artifact_error = exc
+            if artifact_error is not None:
+                verdict = {'status': 'cannot_run',
+                           'reason': f'artifact_unreadable:{type(artifact_error).__name__}:'
+                                     f'{str(artifact_error)[:120]}'}
+                obs.append({'config': cfg, 'final_sql': None, 'exec_equiv': verdict})
+                observations.append(verdict['status'])
+                continue
             if final_sql is None:
                 continue
             verdict = judge.judge_case(con, case['fixed_sql'], final_sql)
@@ -1372,6 +1578,11 @@ def run_check(cases_path, runs, scope=None, _inject_final=None, db_path=None) ->
             f'gold：\n```sql\n{example["golden_sql"].strip()}\n```\n'
             f'模型：\n```sql\n{example["final_sql"].strip()}\n```\n'
             f'裁决：`{example["verdict"]["status"]}`（{example["verdict"]["reason"]}）')
+        gold_rows, gold_total, gold_error = _rows_for_example(con, example['golden_sql'])
+        model_rows, model_total, model_error = _rows_for_example(con, example['final_sql'])
+        result['example_rows'] = {'cap': EXAMPLE_CAP, 'gold': gold_rows, 'model': model_rows,
+                                 'gold_total': gold_total, 'model_total': model_total,
+                                 'gold_error': gold_error, 'model_error': model_error}
     return result
 
 
@@ -1387,7 +1598,7 @@ def main(argv=None) -> int:
 
     check = sub.add_parser('check', help='对若干题跑判据并出报告')
     check.add_argument('--cases', default=str(config.DEFAULT_CASES))
-    check.add_argument('--run', action='append', default=[], help='run 目录，可重复')
+    check.add_argument('--run', action='append', default=[], help='run 目录（只支持一个）')
     check.add_argument('--scope', nargs='*', default=None, help='题号，默认首批 5 题')
     check.add_argument('--db', default=None, help='可选：落一个临时 duckdb 文件')
     check.add_argument('--out', default=None)
@@ -1423,7 +1634,7 @@ if __name__ == '__main__':
 - [ ] **Step 5: 跑测试确认通过**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_cases.py`
-Expected: PASS（4 passed）
+Expected: PASS（15 passed）
 
 - [ ] **Step 6: 手动跑通首批 5 题（内存库 + 一条真实 run 只读）**
 
@@ -1500,7 +1711,7 @@ git commit -m "docs(exec_lab): 数据设计说明与执行等价判据报告"
 - §7 区分度 → Task 6 十三测试。
 - §8 产物/报告/测试/依赖 → Task 7/8 + pyproject。
 - §9 分步（先 5 题）→ `config.SCOPE` 固定 5 题；扩 31 题只改 `--scope`。
-- §11 边界如实说 → 报告 §5 固定文字。
+- §11 边界如实说 → 报告 §5 边界 + §6 `cannot_run` 清单与原因。
 
 **Placeholder scan：** 无 TBD/TODO；每个代码步含完整代码。
 
@@ -1512,3 +1723,11 @@ git commit -m "docs(exec_lab): 数据设计说明与执行等价判据报告"
 1. `_swap_join`：sqlglot 把显式 `INNER JOIN` 存成 `kind='INNER', side=None`，原 `side is None → set('side','LEFT')` 会产出 `LEFT INNER JOIN`（ParserException，探针必死；S2-15/18/20/21/27/28 六个官方题含显式 INNER JOIN）。改为按 side/kind 分派：LEFT→清 side（连带清 OUTER）、INNER→side=LEFT 且清 kind、裸 JOIN→side=LEFT、CROSS/RIGHT/FULL 跳过。
 2. `_shift_dates`：8 位数字串未必是合法日期（如 `20260230`），`strptime` 抛 ValueError 打破 `generate_probes` 不抛异常契约，能炸掉 Task 7 整个报告循环。改为逐字面量 try/except 跳过，合法日期照常平移。
 3. 分支测试从 6 补到 13（显式 INNER 形态、四种常见 JOIN 产出可解析、CROSS 跳过、非法日期字面量不抛、nondiscriminating / golden_cannot_run / broken_sql+probes_cannot 三档分支）。
+
+**修订（2026-12-14，Task 7 代码评审后）：** 逐字实现的代码不变口径，但补 spec §8 要求的如实报能力与本机 Windows 缺陷（上方 Task 7 代码块已同步）：
+1. §4 实例补「两边结果」：`run_check` 为命中样例额外取两侧 `run_one` 结果，按 repr 排序、截断 10 行，`report._example_lines` 渲染并声明行多重集口径；有 run 却没命中样例时不再说「未给 run」。
+2. 新增 §6 `cannot_run` 清单与原因：逐题列 gold / 各配置观测 / 探针跑不动的原因，`_safe` 压平换行与 `|`、反引号，避免破格。
+3. `«»` 改「」：U+00AB/U+00BB 在 GBK 控制台下会让默认 stdout 打印抛 `UnicodeEncodeError`；加 gbk 可编码回归测试。
+4. `--run` 不再宣称可重复：多个 run 直接报错；`--scope` 未知题号 fail-fast，不再静默跳过却在表头冒充范围。
+5. 逐题 trace 工件不可读时降级为 `cannot_run` + `artifact_unreadable:...` 观测并计入 §6，不再让单个坏工件中止整轮报告。
+6. `test_report_mentions_three_tiers_and_counts` 不再靠 §1 静态行假阳性通过，改断言 §2 逐题行与 §3 精确计数行；删掉未用的 `_TIER`/`_pct`；测试从 4 补到 15。

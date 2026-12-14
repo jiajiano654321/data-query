@@ -1,13 +1,56 @@
 """把 run_check 的结果渲染成按题组织的 markdown 说明。"""
 from __future__ import annotations
 
-_TIER = {'match': 'match', 'mismatch': 'mismatch', 'cannot_run': 'cannot_run'}
 _DISC = {'discriminating': '有区分度', 'nondiscriminating': '怎么写都对',
          'undetermined': '无法判定', 'golden_cannot_run': 'gold 跑不动'}
 
 
-def _pct(part, whole):
-    return 'n/a' if not whole else f'{part / whole * 100:.1f}%'
+def _safe(value) -> str:
+    """把可能含换行 / `|` / 反引号的原因压成一行 markdown 安全文本。"""
+    return ' '.join(str(value).split()).replace('`', "'").replace('|', '\\|')
+
+
+def _example_lines(result: dict) -> list[str]:
+    if not result.get('example_md'):
+        return ['（本轮没有命中样例；见 §2）' if result.get('run_id')
+                else '（未给 run，仅 gold + 区分度；见 §2）']
+    rows = result.get('example_rows') or {}
+    cap = rows.get('cap', 10)
+    gold, model = rows.get('gold') or [], rows.get('model') or []
+    gold_total, model_total = rows.get('gold_total', len(gold)), rows.get('model_total', len(model))
+    lines = [result['example_md'], '',
+             f'两边结果（行按 repr 排序后展示，最多 {cap} 行）：',
+             '口径：比的是行多重集，忽略行序与列名/别名；按位置对齐列、数值归一、NULL 用哨兵。']
+    if gold == model and not rows.get('gold_error') and not rows.get('model_error'):
+        lines.append(f'- 两边结果一致（共 {gold_total} 行，展示 {len(gold)} 行）：')
+        lines += [f'  - `{_safe(r)}`' for r in gold] or ['  - （无行）']
+    else:
+        for label, items, total, err in (('gold', gold, gold_total, rows.get('gold_error')),
+                                         ('模型', model, model_total, rows.get('model_error'))):
+            lines.append(f'- {label}（共 {total} 行，展示 {len(items)} 行）：')
+            lines += [f'  - `{_safe(r)}`' for r in items] or ['  - （无行）']
+            if err:
+                lines.append(f'  - 结果读取失败：{_safe(err)}')
+    truncated = gold_total > len(gold) or model_total > len(model)
+    lines.append(f'- 截断说明：上限 {cap} 行/侧；gold {len(gold)}/{gold_total}、'
+                 f'模型 {len(model)}/{model_total}'
+                 + ('（已截断）' if truncated else '（未截断）'))
+    return lines
+
+
+def _cannot_run_lines(result: dict) -> list[str]:
+    lines = []
+    for case in result['cases']:
+        cid = case['case_id']
+        if case['golden']['status'] == 'cannot_run':
+            lines.append(f'- `{cid}` / gold：{_safe(case["golden"].get("reason", ""))}')
+        for obs in case['observations']:
+            verdict = obs['exec_equiv']
+            if verdict['status'] == 'cannot_run':
+                lines.append(f'- `{cid}` / `{obs["config"]}`：{_safe(verdict.get("reason", ""))}')
+        for name, reason in case['discrimination'].get('probes_cannot', []):
+            lines.append(f'- `{cid}` / 探针 `{name}`：{_safe(reason)}')
+    return lines or ['（本轮无 cannot_run；gold、观测与探针全部跑通。）']
 
 
 def build_report(result: dict) -> str:
@@ -56,14 +99,20 @@ def build_report(result: dict) -> str:
         '',
         '## 4. 「写法不同、结果一致」的实例',
         '',
-        result.get('example_md') or '（未给 run，或本轮没有命中样例；见 §2）',
+    ]
+    lines += _example_lines(result)
+    lines += [
         '',
         '## 5. 边界',
         '',
         '- 解决「写法不同但结果同」的假阴性；解决不了 gold 本身选错表/写错逻辑'
         '（gold 与模型都错时仍会 match）。',
-        '- 样本是人造的，不等于生产库真实分布；据此的等价率只在«这套数据上»成立。',
+        '- 样本是人造的，不等于生产库真实分布；据此的等价率只在「这套数据上」成立。',
         '- 不替代人工校验，只把「跑一下看看」自动化；人工盯 mismatch 与 cannot_run。',
         '',
+        '## 6. cannot_run 清单与原因',
+        '',
     ]
+    lines += _cannot_run_lines(result)
+    lines += ['']
     return '\n'.join(lines)

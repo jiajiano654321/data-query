@@ -62,6 +62,27 @@ def test_build_is_idempotent():
     assert con.execute('SELECT count(*) FROM final_szlm.dwd_device_history_track_di').fetchone()[0] == 15
 
 
+def test_connect_refuses_existing_db_file(tmp_path):
+    import duckdb
+    path = tmp_path / 'existing.duckdb'
+    con = duckdb.connect(str(path))
+    con.execute('CREATE TABLE real_data (x INT)')
+    con.execute('INSERT INTO real_data VALUES (42)')
+    con.close()
+    with pytest.raises(ValueError, match='拒绝改写'):
+        store.connect(str(path))
+    check = duckdb.connect(str(path))
+    assert check.execute('SELECT x FROM real_data').fetchall() == [(42,)]
+    check.close()
+
+
+def test_connect_escapes_quote_in_db_path(tmp_path):
+    path = tmp_path / "it's-a-temp.duckdb"
+    con = store.connect(str(path))
+    assert store.build(con)['final_szlm.dwd_szlm_did_ip_di'] == 7
+    assert path.exists()
+
+
 def test_build_rejects_a_csv_whose_header_does_not_match(tmp_path, monkeypatch):
     d = tmp_path / 'final_szlm'
     d.mkdir()

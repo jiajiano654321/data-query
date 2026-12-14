@@ -51,16 +51,14 @@
 - Create: `exec_lab/config.py`
 - Test: `tests/test_exec_equiv_config.py`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 `tests/test_exec_equiv_config.py`：
 ```python
-from pathlib import Path
-
 from exec_lab import config
 
 
-def test_scope_is_first_five_cases():
+def test_scope_pins_planned_ids():
     assert config.SCOPE == ('S2-01', 'S2-03', 'S2-10', 'S2-25', 'S2-28')
 
 
@@ -75,14 +73,21 @@ def test_catalog_and_schema_names():
     assert config.CATALOG == 'aw_hive'
     assert config.SCHEMA == 'final_szlm'
     assert config.CONFIGS == ('A', 'B', 'C')
+
+
+def test_null_sentinel_and_default_paths():
+    assert config.NULL_SENTINEL == '\\N'
+    assert len(config.NULL_SENTINEL) == 2
+    assert config.DEFAULT_CASES.name == 's2gs_official.json'
+    assert config.DEFAULT_OUT.name == '迭代3执行等价判据说明.md'
 ```
 
-- [ ] **Step 2: 跑测试确认失败**
+- [x] **Step 2: 跑测试确认失败**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_config.py`
 Expected: FAIL — `ModuleNotFoundError: No module named 'exec_lab'`
 
-- [ ] **Step 3: 写 config 与包说明**
+- [x] **Step 3: 写 config 与包说明**
 
 `exec_lab/__init__.py`：
 ```python
@@ -118,7 +123,7 @@ DEFAULT_CASES = ROOT / 'cases' / 's2gs_official.json'
 DEFAULT_OUT = ROOT / 'docs' / '迭代3执行等价判据说明.md'
 ```
 
-- [ ] **Step 4: pyproject 增 optional 依赖**
+- [x] **Step 4: pyproject 增 optional 依赖**
 
 `pyproject.toml` 的 `[project.optional-dependencies]` 改为：
 ```toml
@@ -127,14 +132,14 @@ test = ['pytest==9.0.3']
 exec = ['duckdb==2.0.1']
 ```
 
-- [ ] **Step 5: 跑测试确认通过**
+- [x] **Step 5: 跑测试确认通过**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_config.py`
 Expected: 先因 `schema.sql` 不存在而 FAIL（`test_data_paths_point_into_package`）。Task 2 建好数据后会绿。这一步可先跑 `test_scope_is_first_five_cases` 确认包可导入：
-Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_config.py::test_scope_is_first_five_cases tests/test_exec_equiv_config.py::test_catalog_and_schema_names`
+Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_config.py::test_scope_pins_planned_ids tests/test_exec_equiv_config.py::test_null_sentinel_and_default_paths`
 Expected: PASS
 
-- [ ] **Step 6: 提交**
+- [x] **Step 6: 提交**
 
 ```bash
 git add pyproject.toml exec_lab/__init__.py exec_lab/config.py tests/test_exec_equiv_config.py
@@ -161,10 +166,10 @@ git commit -m "feat(exec_lab): 包骨架、config 与 duckdb optional 依赖"
 4. 空值与非空：`dim_cell_info` 里 lat/lon 有 `NULL` 与 `0`；`dwd_device_history_track_di` 里 `d5` 的 `country` 为 `NULL`。
 5. JOIN 不成对：`dim_did_info_kudu` 只覆盖 d1/d3/d7 —— S2-10 的合格设备 `d2` **不在其中**，LEFT JOIN 出 `device_vendor=NULL` 的分组、换成 INNER JOIN 即整组丢行；`dwd_device_app_all` 另有 `d99`（`dim_app_id_info` 无 id=3）。
 
-- [ ] **Step 1: 写 `exec_lab/data/schema.sql`**
+- [x] **Step 1: 写 `exec_lab/data/schema.sql`**
 
 ```sql
--- exec_lab 人造迷你样本库：仅建判据用得到的列。
+-- exec_lab 人造迷你样本库：为每张表建全量列，配一份最小合成数据集。
 -- dt 用 VARCHAR 而非 DATE，保留 Hive 字符串比较语义（日期格式错即漏纳/误纳）。
 CREATE SCHEMA IF NOT EXISTS final_szlm;
 
@@ -256,7 +261,7 @@ CREATE TABLE IF NOT EXISTS final_szlm.dwd_device_app_all (
 );
 ```
 
-- [ ] **Step 2: 写 6 个 CSV**（内容逐字节如下；`\N` 表示 NULL，空字段表示空串）
+- [x] **Step 2: 写 6 个 CSV**（内容逐字节如下；`\N` 表示 NULL，空字段表示空串）
 
 `exec_lab/data/final_szlm/dwd_device_history_track_di.csv`：
 ```csv
@@ -330,7 +335,7 @@ d12,1,\N,\N,\N,\N
 d99,3,\N,\N,\N,\N
 ```
 
-- [ ] **Step 3: 提交数据**
+- [x] **Step 3: 提交数据**
 
 ```bash
 git add exec_lab/data
@@ -345,7 +350,7 @@ git commit -m "feat(exec_lab): 人造迷你样本库 schema 与 6 张 CSV（埋�
 - Create: `exec_lab/store.py`
 - Test: `tests/test_exec_equiv_store.py`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 `tests/test_exec_equiv_store.py`：
 ```python
@@ -413,6 +418,27 @@ def test_build_is_idempotent():
     assert con.execute('SELECT count(*) FROM final_szlm.dwd_device_history_track_di').fetchone()[0] == 15
 
 
+def test_connect_refuses_existing_db_file(tmp_path):
+    import duckdb
+    path = tmp_path / 'existing.duckdb'
+    con = duckdb.connect(str(path))
+    con.execute('CREATE TABLE real_data (x INT)')
+    con.execute('INSERT INTO real_data VALUES (42)')
+    con.close()
+    with pytest.raises(ValueError, match='拒绝改写'):
+        store.connect(str(path))
+    check = duckdb.connect(str(path))
+    assert check.execute('SELECT x FROM real_data').fetchall() == [(42,)]
+    check.close()
+
+
+def test_connect_escapes_quote_in_db_path(tmp_path):
+    path = tmp_path / "it's-a-temp.duckdb"
+    con = store.connect(str(path))
+    assert store.build(con)['final_szlm.dwd_szlm_did_ip_di'] == 7
+    assert path.exists()
+
+
 def test_build_rejects_a_csv_whose_header_does_not_match(tmp_path, monkeypatch):
     d = tmp_path / 'final_szlm'
     d.mkdir()
@@ -425,12 +451,12 @@ def test_build_rejects_a_csv_whose_header_does_not_match(tmp_path, monkeypatch):
         store.build(con)
 ```
 
-- [ ] **Step 2: 跑测试确认失败**
+- [x] **Step 2: 跑测试确认失败**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_store.py`
 Expected: FAIL — `ModuleNotFoundError: No module named 'exec_lab.store'`
 
-- [ ] **Step 3: 写 `exec_lab/store.py`**
+- [x] **Step 3: 写 `exec_lab/store.py`**
 
 ```python
 """建人工迷你库并灌数：默认内存，用完即弃；不提交任何 .duckdb 文件。
@@ -442,6 +468,7 @@ from __future__ import annotations
 
 import csv
 import math
+from pathlib import Path
 
 import duckdb
 
@@ -459,6 +486,23 @@ def _st_distance_sphere(lon, lat, x, y):
     return 6371000 * 2 * math.asin(math.sqrt(a))
 
 
+def connect(db_path: str | None = None) -> duckdb.DuckDBPyConnection:
+    """建连接。db_path=None → 内存（默认）；给定路径 → ATTACH 该文件（人工排查用）。
+
+    已存在的库文件一律拒：build() 会先 DELETE 再灌数，挂在别人的文件上等于改写它。
+    """
+    if db_path and Path(db_path).exists():
+        raise ValueError(f'--db 指向已存在的库文件，拒绝改写：{db_path}')
+    source = db_path if db_path else ':memory:'
+    escaped = source.replace("'", "''")  # ATTACH 不能参数化；路径里的单引号按 SQL 规则转义
+    con = duckdb.connect(':memory:')
+    con.execute(f"ATTACH '{escaped}' AS {config.CATALOG}")
+    con.execute(f"USE {config.CATALOG}")
+    con.create_function('st_distance_sphere', _st_distance_sphere,
+                        [duckdb.sqltypes.DOUBLE] * 4, duckdb.sqltypes.DOUBLE)
+    return con
+
+
 def _check_header(con: duckdb.DuckDBPyConnection, table: str, path) -> None:
     """按列名与顺序核对 CSV 表头同建表语句一致。
 
@@ -471,17 +515,6 @@ def _check_header(con: duckdb.DuckDBPyConnection, table: str, path) -> None:
     if header != columns:
         raise ValueError(
             f'{path.name} 表头与 {table} 列不一致：\n  csv: {header}\n  db : {columns}')
-
-
-def connect(db_path: str | None = None) -> duckdb.DuckDBPyConnection:
-    """建连接。db_path=None → 内存（默认）；给定路径 → ATTACH 该文件（人工排查用）。"""
-    source = db_path if db_path else ':memory:'
-    con = duckdb.connect(':memory:')
-    con.execute(f"ATTACH '{source}' AS {config.CATALOG}")
-    con.execute(f"USE {config.CATALOG}")
-    con.create_function('st_distance_sphere', _st_distance_sphere,
-                        [duckdb.sqltypes.DOUBLE] * 4, duckdb.sqltypes.DOUBLE)
-    return con
 
 
 def build(con: duckdb.DuckDBPyConnection) -> dict:
@@ -503,12 +536,12 @@ def build(con: duckdb.DuckDBPyConnection) -> dict:
     return counts
 ```
 
-- [ ] **Step 4: 跑测试确认通过**
+- [x] **Step 4: 跑测试确认通过**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_store.py`
-Expected: PASS（7 passed）
+Expected: PASS（9 passed）
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add exec_lab/store.py tests/test_exec_equiv_store.py
@@ -523,7 +556,7 @@ git commit -m "feat(exec_lab): store 建内存 DuckDB 与 st_distance_sphere UDF
 - Create: `exec_lab/translate.py`
 - Test: `tests/test_exec_equiv_translate.py`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 `tests/test_exec_equiv_translate.py`：
 ```python
@@ -610,12 +643,12 @@ def test_other_read_only_roots_accepted(sql):
     assert duck.strip()
 ```
 
-- [ ] **Step 2: 跑测试确认失败**
+- [x] **Step 2: 跑测试确认失败**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_translate.py`
 Expected: FAIL — `ModuleNotFoundError: No module named 'exec_lab.translate'`
 
-- [ ] **Step 3: 写 `exec_lab/translate.py`**
+- [x] **Step 3: 写 `exec_lab/translate.py`**
 
 ```python
 """Hive → DuckDB 的语法适配。只改语法、不改语义；拿不准就抛 CannotTranslate。
@@ -683,12 +716,12 @@ def translate(sql: str) -> tuple[str, list[str]]:
     return duck, notes
 ```
 
-- [ ] **Step 4: 跑测试确认通过**
+- [x] **Step 4: 跑测试确认通过**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_translate.py`
 Expected: PASS（19 passed）
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add exec_lab/translate.py tests/test_exec_equiv_translate.py
@@ -703,7 +736,7 @@ git commit -m "feat(exec_lab): Hive→DuckDB 翻译层"
 - Create: `exec_lab/judge.py`
 - Test: `tests/test_exec_equiv_judge.py`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 `tests/test_exec_equiv_judge.py`：
 ```python
@@ -760,14 +793,42 @@ def test_judge_case_matches_identical_sql():
     r = judge.judge_case(con, sql, sql)
     assert r['status'] == 'match'
     assert r['rows'] == 1
+
+
+def test_nine_decimal_rounding_masks_only_sub_9_decimal_noise():
+    assert judge.compare([(1.0000000001,)], 1, [(1.0,)], 1)['status'] == 'match'
+    assert judge.compare([(1.00000001,)], 1, [(1.0,)], 1)['status'] == 'mismatch'
+
+
+def test_identical_nan_results_match():
+    nan = float('nan')
+    assert judge.compare([(nan,)], 1, [(nan,)], 1)['status'] == 'match'
+    assert judge.compare([(float('inf'),)], 1, [(float('inf'),)], 1)['status'] == 'match'
+
+
+def test_huge_decimals_do_not_collapse_to_inf():
+    import decimal
+    a, b = decimal.Decimal('1e999'), decimal.Decimal('2e999')
+    assert judge.compare([(a,)], 1, [(a,)], 1)['status'] == 'match'
+    assert judge.compare([(a,)], 1, [(b,)], 1)['status'] == 'mismatch'
+
+
+def test_judge_case_mismatch_and_cannot_run():
+    from exec_lab import store
+    con = store.connect(); store.build(con)
+    gold = 'SELECT COUNT(*) FROM dwd_device_history_track_di'
+    assert judge.judge_case(con, gold, 'SELECT 1')['status'] == 'mismatch'
+    bad = judge.judge_case(con, gold, 'SELECT no_such_col FROM dwd_device_history_track_di')
+    assert bad['status'] == 'cannot_run'
+    assert bad['reason'].startswith('final:exec_error')
 ```
 
-- [ ] **Step 2: 跑测试确认失败**
+- [x] **Step 2: 跑测试确认失败**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_judge.py`
 Expected: FAIL — `ModuleNotFoundError: No module named 'exec_lab.judge'`
 
-- [ ] **Step 3: 写 `exec_lab/judge.py`**
+- [x] **Step 3: 写 `exec_lab/judge.py`**
 
 ```python
 """执行两条 SQL 并按钉死口径比结果。
@@ -779,6 +840,7 @@ from __future__ import annotations
 
 import datetime
 import decimal
+import math
 from collections import Counter
 
 from .translate import CannotTranslate, translate
@@ -790,7 +852,17 @@ def _canon_cell(value):
     if isinstance(value, bool):
         return ('bool', value)
     if isinstance(value, (int, float, decimal.Decimal)):
-        return ('num', round(float(value), 9))
+        # 非有限值不能进 round()：NaN 自不相等会把两边同样的结果判成 mismatch，
+        # 超大 Decimal 转 float 变 inf 会把真实差异抹平。
+        if isinstance(value, decimal.Decimal) and not value.is_finite():
+            return ('dec', str(value))
+        try:
+            number = float(value)
+        except (OverflowError, ValueError):
+            return ('dec', str(value))
+        if not math.isfinite(number):
+            return ('dec', str(value)) if isinstance(value, decimal.Decimal) else ('num', str(number))
+        return ('num', round(number, 9))
     if isinstance(value, (datetime.date, datetime.datetime)):
         return ('str', value.isoformat())
     if isinstance(value, bytes):
@@ -849,12 +921,12 @@ def judge_case(con, golden_sql: str, final_sql: str) -> dict:
     return {**verdict, 'golden_status': 'ran', 'final_status': 'ran'}
 ```
 
-- [ ] **Step 4: 跑测试确认通过**
+- [x] **Step 4: 跑测试确认通过**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_judge.py`
-Expected: PASS（8 passed）
+Expected: PASS（12 passed）
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add exec_lab/judge.py tests/test_exec_equiv_judge.py
@@ -869,7 +941,7 @@ git commit -m "feat(exec_lab): 执行与行多重集比较口径"
 - Create: `exec_lab/probes.py`
 - Test: `tests/test_exec_equiv_probes.py`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 `tests/test_exec_equiv_probes.py`：
 ```python
@@ -987,12 +1059,12 @@ def test_discrimination_broken_sql_and_probes_cannot():
     assert 'count_distinct_drop' in d['probes_hit']
 ```
 
-- [ ] **Step 2: 跑测试确认失败**
+- [x] **Step 2: 跑测试确认失败**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_probes.py`
 Expected: FAIL — `ModuleNotFoundError: No module named 'exec_lab.probes'`
 
-- [ ] **Step 3: 写 `exec_lab/probes.py`**
+- [x] **Step 3: 写 `exec_lab/probes.py`**
 
 ```python
 """区分度探针：对 gold 做故意改语义的小扰动（探针结果理应与 gold 不同），看结果是否真的变化。
@@ -1151,12 +1223,12 @@ def discrimination(con, golden_sql: str, broken_sql: str | None = None) -> dict:
             'probes_hit': hits, 'probes_ran': ran, 'probes_cannot': cannot}
 ```
 
-- [ ] **Step 4: 跑测试确认通过**
+- [x] **Step 4: 跑测试确认通过**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_probes.py`
 Expected: PASS（13 passed）
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add exec_lab/probes.py tests/test_exec_equiv_probes.py
@@ -1173,7 +1245,7 @@ git commit -m "feat(exec_lab): 区分度探针与判定"
 - Create: `exec_lab/__main__.py`
 - Test: `tests/test_exec_equiv_cases.py`
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
 
 `tests/test_exec_equiv_cases.py`：
 ```python
@@ -1338,6 +1410,20 @@ def test_check_rejects_unknown_scope():
         cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-01', 'NO-SUCH-CASE'))
 
 
+def test_check_counts_missing_artifact_as_cannot_run(tmp_path):
+    (tmp_path / 'manifest.json').write_text(json.dumps({'run_id': 'partial-run'}), encoding='utf-8')
+    (tmp_path / 'A').mkdir()
+    (tmp_path / 'A' / 'S2-01.json').write_text(
+        json.dumps({'rounds': [{'sql': 'SELECT 1'}]}), encoding='utf-8')
+    result = cli.run_check(cases_path=str(CASES), runs=[str(tmp_path)], scope=('S2-01',))
+    verdicts = [o['exec_equiv'] for o in result['cases'][0]['observations']]
+    assert len(verdicts) == 3
+    assert [v['reason'] for v in verdicts[1:]] == ['artifact_missing:B', 'artifact_missing:C']
+    assert result['summary']['observations'] == 3
+    assert result['summary']['cannot_run'] == 2
+    assert 'artifact_missing:B' in cli.render(result)
+
+
 def test_check_degrades_on_bad_artifact(tmp_path):
     (tmp_path / 'manifest.json').write_text(json.dumps({'run_id': 'fake-run'}), encoding='utf-8')
     (tmp_path / 'A').mkdir()
@@ -1346,17 +1432,17 @@ def test_check_degrades_on_bad_artifact(tmp_path):
     verdict = result['cases'][0]['observations'][0]['exec_equiv']
     assert verdict['status'] == 'cannot_run'
     assert verdict['reason'].startswith('artifact_unreadable:IndexError')
-    assert result['summary']['observations'] == 1
-    assert result['summary']['cannot_run'] == 1
+    assert result['summary']['observations'] == 3
+    assert result['summary']['cannot_run'] == 3  # A 不可读 + B/C 缺失，分母不缩水
     assert 'artifact_unreadable' in cli.render(result)
 ```
 
-- [ ] **Step 2: 跑测试确认失败**
+- [x] **Step 2: 跑测试确认失败**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_cases.py`
 Expected: FAIL — `ModuleNotFoundError: No module named 'exec_lab.cli'`
 
-- [ ] **Step 3: 写 `exec_lab/report.py`**
+- [x] **Step 3: 写 `exec_lab/report.py`**
 
 ```python
 """把 run_check 的结果渲染成按题组织的 markdown 说明。"""
@@ -1485,7 +1571,7 @@ def build_report(result: dict) -> str:
     return '\n'.join(lines)
 ```
 
-- [ ] **Step 4: 写 `exec_lab/cli.py`**
+- [x] **Step 4: 写 `exec_lab/cli.py`**
 
 ```python
 """命令行：build 建库自检；check 对若干题跑判据并出报告。"""
@@ -1561,6 +1647,11 @@ def run_check(cases_path, runs, scope=None, _inject_final=None, db_path=None) ->
                 observations.append(verdict['status'])
                 continue
             if final_sql is None:
+                if _inject_final is not None or not run_list:
+                    continue  # 测试注入/无 run：本就没有该配置的观测
+                verdict = {'status': 'cannot_run', 'reason': f'artifact_missing:{cfg}'}
+                obs.append({'config': cfg, 'final_sql': None, 'exec_equiv': verdict})
+                observations.append(verdict['status'])
                 continue
             verdict = judge.judge_case(con, case['fixed_sql'], final_sql)
             obs.append({'config': cfg, 'final_sql': final_sql, 'exec_equiv': verdict})
@@ -1643,12 +1734,12 @@ if __name__ == '__main__':
     raise SystemExit(main())
 ```
 
-- [ ] **Step 5: 跑测试确认通过**
+- [x] **Step 5: 跑测试确认通过**
 
 Run: `.venv/Scripts/python.exe -m pytest -q tests/test_exec_equiv_cases.py`
-Expected: PASS（16 passed）
+Expected: PASS（17 passed）
 
-- [ ] **Step 6: 手动跑通首批 5 题（内存库 + 一条真实 run 只读）**
+- [x] **Step 6: 手动跑通首批 5 题（内存库 + 一条真实 run 只读）**
 
 Run:
 ```bash
@@ -1660,7 +1751,7 @@ Run:
 ```
 Expected: 打印 7 个计数；`/e/tmp/exec_check.md` 里 §2 逐题表齐全。若某题模型 SQL 用了未建模的列 → 该观测 `cannot_run`，如实记录。
 
-- [ ] **Step 7: 提交**
+- [x] **Step 7: 提交**
 
 ```bash
 git add exec_lab/report.py exec_lab/cli.py exec_lab/__main__.py tests/test_exec_equiv_cases.py
@@ -1675,28 +1766,28 @@ git commit -m "feat(exec_lab): CLI 与按题报告，端到端跑通首批 5 题
 - Create: `exec_lab/README.md`
 - Create: `docs/迭代3执行等价判据说明.md`
 
-- [ ] **Step 1: 写 `exec_lab/README.md`**
+- [x] **Step 1: 写 `exec_lab/README.md`**
 
 内容须含：定位与边界（独立新增、不覆盖现有判据、不注入 trace）；依赖与安装（`pip install -e .[exec]`）；数据设计依据（6 表各几行、五类特征埋在哪、为什么）；连接方式（`ATTACH ':memory:' AS aw_hive` + `USE` + `search_path`，一段/两段/三段名都解析；`dt` 为 VARCHAR 的理由）；`st_distance_sphere` 用例程替代的精度说明（球面近似、R=6371000）；复现命令（§Task7 Step6 那条）；局限（人造≠生产分布；只用于两条 SQL 同库对拍；判据解决假阴性、不解决 gold 本身错误）。写法比照 `sample_lab/README.md` 的表格 + 分节。
 
-- [ ] **Step 2: 生成报告**
+- [x] **Step 2: 生成报告**
 
 Run:
 ```bash
 .venv/Scripts/python.exe -m exec_lab check \
   --cases cases/s2gs_official.json \
-  --run traces/official-2026-12-10-fair-names \
+  --run traces/official-2026-12-10-fair-rich \
   --scope S2-01 S2-03 S2-10 S2-25 S2-28 \
   --out docs/迭代3执行等价判据说明.md
 ```
-Expected: 生成报告。人工核对 §3 计数与 §4 实例；若 §4 为空（没命中「写法不同但结果一致」），换 `--run traces/official-2026-12-10-fair-rich` 再跑，直到命中最少一题并把该题两条 SQL 与结果贴进 §4。
+Expected: 生成报告且可逐字节复现。人工核对：§3 为 match 6 / mismatch 3 / cannot_run 6（共 15 观测），有区分度 4 题、怎么写都对 1 题、无法判定 0 题；§4 命中 S2-03 的「写法不同、结果一致」实例（gold 与模型两侧结果均为 `(4,)`）；§6 列出 9 条 cannot_run 原因。曾用 fair-names 一轮 §4 为空（0 match、12 cannot_run，多为未建模表），据实换成 fair-rich，不伪造实例。
 
-- [ ] **Step 3: 全套回归**
+- [x] **Step 3: 全套回归**
 
 Run: `.venv/Scripts/python.exe -m pytest -q`
-Expected: 全绿（含既有 `test_semantic_equivalence.py` / `test_key_elements.py` / `test_t3_diagnosis.py` 等，未受影响）。
+Expected: `tests/test_exec_equiv_*.py` 共 74 测试全绿；整套回归 `445 passed / 7 failed`（294.28s），7 个失败在 `test_fair_context.py`（2）、`test_holdout.py`（1）、`test_recall.py`（2）、`test_retrieval_index.py`（1）、`test_thinking_ab.py`（1），起因是同期 es2 提交与既有 repair_lab 脏工作树的基线树哈希 / 198-vs-200 题单 / 交付物复算不一致，与本判据无关。故 finishing-a-development-branch 的合并/PR 选项不开放。
 
-- [ ] **Step 4: 守护断言：现有产物逐字节未改**
+- [x] **Step 4: 守护断言：现有产物逐字节未改**
 
 Run:
 ```bash
@@ -1704,7 +1795,9 @@ git status --short cases/s2gs_official.json traces/ prompts/ retrieval/ semantic
 ```
 Expected: 除了本轮新加的 `exec_lab/`、`docs/迭代3执行等价判据说明.md`、`tests/test_exec_equiv_*`、`pyproject.toml` 之外，**无改动**。`cases/s2gs_official.json` 必须不出现。
 
-- [ ] **Step 5: 提交**
+补充（实际采用的守护）：`cases/`、`traces/` 等在本分支多为未跟踪路径，`git status --short` 对它们不敏感，不足以证明逐字节未改。本轮改用全树哈希快照（排除 `.git/`、`.venv/`，逐文件记 sha256 / size / mtime_ns），开工前后比对：3193 个受保护文件（cases / traces / prompts / cassettes / retrieval / semantic_schema / sample_lab）0 新增 / 0 删除 / 0 改动（sha256、size、mtime_ns 全同）；最终整体复审另见全树 4010 个文件字节与 mtime 全同。`cases/s2gs_official.json` 的 sha256 始终 `55377149606a225591e4099f8462d512aa7cc4b96990502d5a766f4823b83925`。
+
+- [x] **Step 5: 提交**
 
 ```bash
 git add exec_lab/README.md "docs/迭代3执行等价判据说明.md"
@@ -1745,3 +1838,10 @@ git commit -m "docs(exec_lab): 数据设计说明与执行等价判据报告"
 6. `test_report_mentions_three_tiers_and_counts` 不再靠 §1 静态行假阳性通过，改断言 §2 逐题行与 §3 精确计数行；删掉未用的 `_TIER`/`_pct`；测试从 4 补到 15。
 
 **修订（2026-12-14，Task 8 收口前小修）：** 按 Task 7 复评的 Minor 建议补三处措辞（上方 Task 7 代码块已同步，测试从 15 到 16）：§4 标注展示的是原始值 repr、判定按行多重集归一口径，标题改「两边展示值一致」；§6 标题下注明条目数不等于 §3 观测计数；无 run 时「本轮无 cannot_run」不再声称观测全部跑通。均为措辞与可读性，未改三档口径、计数与隔离约束。
+
+**修订（2026-12-14，最终整体复审收口）：** 22 个代码块与最终落盘文件逐字节对齐；上方勾选全部完成，并补三处边界修复（代码/测试块已同步）：
+1. `--db` 指向已存在的库文件一律 `ValueError` 拒绝，`ATTACH` 路径里的单引号按 SQL 规则转义——`build()` 会先 `DELETE` 再灌数，挂在别人的文件上等于改写它。
+2. 给了 `--run` 但某配置的逐题工件缺失时，记 `cannot_run` + `artifact_missing:<cfg>` 并计入观测，分母不悄悄缩水；测试从 16 补到 17。
+3. `_canon_cell` 对 NaN / inf / 超大 `Decimal` 单独归一：`round()` 会抛或转 `inf` 抹平真实差异，NaN 自不相等会把两边同样的结果判成 `mismatch`。
+4. 计划文本同步：Task 1 Step 5 的 pytest 命令换成现存测试名；Task 3/5/7 的 PASS 计数改为 9/12/17；Task 8 Step 2 改为实际生成报告的 fair-rich 并写明实测计数；Step 3 如实写整套回归 7 个与本判据无关的失败；Step 4 补哈希快照证据。
+5. spec §6 的「浮点按相对容差 `1e-9`」改为实现的绝对 `round(float(v), 9)` 及非有限值处理；§7 / D7 的「任一条 `cannot_run` → 无法判定」改为实现与报告用的四类语义（有区分度 / 怎么写都对 / 无法判定 / gold 跑不动）。口径本身与隔离约束未变。

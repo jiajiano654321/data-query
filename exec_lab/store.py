@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import math
+from pathlib import Path
 
 import duckdb
 
@@ -25,10 +26,16 @@ def _st_distance_sphere(lon, lat, x, y):
 
 
 def connect(db_path: str | None = None) -> duckdb.DuckDBPyConnection:
-    """建连接。db_path=None → 内存（默认）；给定路径 → ATTACH 该文件（人工排查用）。"""
+    """建连接。db_path=None → 内存（默认）；给定路径 → ATTACH 该文件（人工排查用）。
+
+    已存在的库文件一律拒：build() 会先 DELETE 再灌数，挂在别人的文件上等于改写它。
+    """
+    if db_path and Path(db_path).exists():
+        raise ValueError(f'--db 指向已存在的库文件，拒绝改写：{db_path}')
     source = db_path if db_path else ':memory:'
+    escaped = source.replace("'", "''")  # ATTACH 不能参数化；路径里的单引号按 SQL 规则转义
     con = duckdb.connect(':memory:')
-    con.execute(f"ATTACH '{source}' AS {config.CATALOG}")
+    con.execute(f"ATTACH '{escaped}' AS {config.CATALOG}")
     con.execute(f"USE {config.CATALOG}")
     con.create_function('st_distance_sphere', _st_distance_sphere,
                         [duckdb.sqltypes.DOUBLE] * 4, duckdb.sqltypes.DOUBLE)

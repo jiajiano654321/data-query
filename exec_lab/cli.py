@@ -71,6 +71,11 @@ def run_check(cases_path, runs, scope=None, _inject_final=None, db_path=None) ->
                 observations.append(verdict['status'])
                 continue
             if final_sql is None:
+                if _inject_final is not None or not run_list:
+                    continue  # 测试注入/无 run：本就没有该配置的观测
+                verdict = {'status': 'cannot_run', 'reason': f'artifact_missing:{cfg}'}
+                obs.append({'config': cfg, 'final_sql': None, 'exec_equiv': verdict})
+                observations.append(verdict['status'])
                 continue
             verdict = judge.judge_case(con, case['fixed_sql'], final_sql)
             obs.append({'config': cfg, 'final_sql': final_sql, 'exec_equiv': verdict})

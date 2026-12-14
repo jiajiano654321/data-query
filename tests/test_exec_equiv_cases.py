@@ -159,6 +159,20 @@ def test_check_rejects_unknown_scope():
         cli.run_check(cases_path=str(CASES), runs=[], scope=('S2-01', 'NO-SUCH-CASE'))
 
 
+def test_check_counts_missing_artifact_as_cannot_run(tmp_path):
+    (tmp_path / 'manifest.json').write_text(json.dumps({'run_id': 'partial-run'}), encoding='utf-8')
+    (tmp_path / 'A').mkdir()
+    (tmp_path / 'A' / 'S2-01.json').write_text(
+        json.dumps({'rounds': [{'sql': 'SELECT 1'}]}), encoding='utf-8')
+    result = cli.run_check(cases_path=str(CASES), runs=[str(tmp_path)], scope=('S2-01',))
+    verdicts = [o['exec_equiv'] for o in result['cases'][0]['observations']]
+    assert len(verdicts) == 3
+    assert [v['reason'] for v in verdicts[1:]] == ['artifact_missing:B', 'artifact_missing:C']
+    assert result['summary']['observations'] == 3
+    assert result['summary']['cannot_run'] == 2
+    assert 'artifact_missing:B' in cli.render(result)
+
+
 def test_check_degrades_on_bad_artifact(tmp_path):
     (tmp_path / 'manifest.json').write_text(json.dumps({'run_id': 'fake-run'}), encoding='utf-8')
     (tmp_path / 'A').mkdir()
@@ -167,6 +181,6 @@ def test_check_degrades_on_bad_artifact(tmp_path):
     verdict = result['cases'][0]['observations'][0]['exec_equiv']
     assert verdict['status'] == 'cannot_run'
     assert verdict['reason'].startswith('artifact_unreadable:IndexError')
-    assert result['summary']['observations'] == 1
-    assert result['summary']['cannot_run'] == 1
+    assert result['summary']['observations'] == 3
+    assert result['summary']['cannot_run'] == 3  # A 不可读 + B/C 缺失，分母不缩水
     assert 'artifact_unreadable' in cli.render(result)

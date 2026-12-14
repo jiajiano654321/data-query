@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime
 import decimal
+import math
 from collections import Counter
 
 from .translate import CannotTranslate, translate
@@ -18,7 +19,17 @@ def _canon_cell(value):
     if isinstance(value, bool):
         return ('bool', value)
     if isinstance(value, (int, float, decimal.Decimal)):
-        return ('num', round(float(value), 9))
+        # 非有限值不能进 round()：NaN 自不相等会把两边同样的结果判成 mismatch，
+        # 超大 Decimal 转 float 变 inf 会把真实差异抹平。
+        if isinstance(value, decimal.Decimal) and not value.is_finite():
+            return ('dec', str(value))
+        try:
+            number = float(value)
+        except (OverflowError, ValueError):
+            return ('dec', str(value))
+        if not math.isfinite(number):
+            return ('dec', str(value)) if isinstance(value, decimal.Decimal) else ('num', str(number))
+        return ('num', round(number, 9))
     if isinstance(value, (datetime.date, datetime.datetime)):
         return ('str', value.isoformat())
     if isinstance(value, bytes):

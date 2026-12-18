@@ -1,0 +1,28 @@
+# Wren MDL project descriptor
+# Wren CLI loads this file and compiles every YAML under models/, views/, cubes/,
+# relationships.yml and knowledge/ into the semantic manifest that the wren-engine
+# and the GenBI agent use for NL→SQL planning.
+#
+# IMPORTANT:
+#   - catalog/schema below are best-guess values (see README). The metadata
+#     management system at http://192.168.9.26:8765/ does not expose a catalog
+#     name; the "db_name" in its JSON responses is mapped here as the Hive schema.
+#   - If wren-engine later points to a different physical datasource (ClickHouse,
+#     DuckDB, ...), update data_source and the catalog/schema accordingly.
+schema_version: 5
+name: szlm_intelligent_data_query
+version: "0.1.0"
+catalog: aw_hive   # [待确认] 当前仅依据 Hive database 推断 catalog 名为 hf_bigdata
+schema: final_szlm
+data_source: hive
+properties:
+  description: >
+    数盟智能问数语义层（Wren MDL）。
+    覆盖设备标识、轨迹定位、IP 场景与风险、APP 安装、AOI/POI/基站/WiFi 热点
+    地理维表、标签体系、以及多维度 ADS 统计宽表等核心业务主题。
+  owner: 大数据开发组
+  metadata_source: http://192.168.9.26:8765/
+  note: >
+    本表覆盖 final_szlm、locate_db、dsp 下共 74 个核心模型、11 个视图、58 个 cube，
+    覆盖轨迹、设备画像、IP 风险、APP 安装等主要业务域。
+    167 张表中其余 ODS/DNA 超宽表仅纳入必要列，非核心业务库暂未纳入，见 README 说明。

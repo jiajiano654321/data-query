@@ -1,0 +1,258 @@
+name: szlm_ip_risk_done_sorted_location
+table_reference:
+  catalog: ''
+  schema: ''
+  table: szlm_ip_risk_done_sorted_location
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '4930101'
+    - '4930102'
+    - '4930103'
+- name: minip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址最小值(地域:未明确)(整数)
+    sample_values:
+    - '529657676'
+    - '529657690'
+    - '529657693'
+  is_primary_key: true
+- name: maxip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址最大值(地域:未明确)(整数)
+    sample_values:
+    - '529657677'
+    - '529657690'
+    - '529657693'
+  is_primary_key: true
+- name: risk_score
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险评分(整数)(可聚合)
+    sample_values:
+    - '81'
+    - '14'
+    - '32'
+- name: risk_level
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险等级
+    sample_values:
+    - 高风险
+    - 健康
+    - 低风险
+- name: risk_ip_tag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP风险标签
+    sample_values:
+    - Proxy
+    - Sec_Dial
+    - 代理_好坏共用
+- name: risk_tag_summary
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备风险
+    sample_values:
+    - 调试/开发者
+    - 设备异常聚集
+    - 云手机
+- name: risk_tags
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备风险标签及占比
+    sample_values:
+    - 桌面参数异常且 adb 调试:20.00%
+    - 云手机:50.00%
+- name: device_summary
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备数量及风险等级统计
+    sample_values:
+    - 5台/1黑(L3:0,L2:1,L1:0)
+    - 4台/0黑(L3:0,L2:0,L1:0)
+    - 4台/2黑(L3:2,L2:0,L1:0)
+- name: get_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险获取时间
+    sample_values:
+    - '2026-03-23 06:43:00'
+    - '2026-04-01 11:57:00'
+    - '2026-03-17 13:56:00'
+- name: continent
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 大洲信息
+    sample_values:
+    - 亚洲
+    - 亚洲
+    - 亚洲
+- name: country_code
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家代码(地域:国家级)
+    sample_values:
+    - TR
+    - TR
+    - TR
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家名称(地域:国家级)
+    sample_values:
+    - 土耳其
+    - 土耳其
+    - 土耳其
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份(地域:省级)
+    sample_values:
+    - Denizli
+    - Gaziantep
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+    sample_values:
+    - Denizli
+    - Sehitkamil
+- name: district
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 区县(地域:区县级)
+- name: bd_lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 百度经度(地域:坐标点(经度))
+    sample_values:
+    - '29.091542'
+    - '37.205147'
+    - '37.285055'
+- name: bd_lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 百度纬度坐标(地域:坐标点(纬度))
+    sample_values:
+    - '37.769078'
+    - '36.997441'
+    - '37.045708'
+- name: wgs_lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS84坐标经度(地域:坐标点(经度))
+    sample_values:
+    - '29.091542'
+    - '37.205147'
+    - '37.285055'
+- name: wgs_lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS84纬度(地域:坐标点(纬度))
+    sample_values:
+    - '37.769078'
+    - '36.997441'
+    - '37.045708'
+- name: radius
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 定位半径
+    sample_values:
+    - '54.1926'
+    - '58.9751'
+- name: isp
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商信息
+    sample_values:
+    - Vodafone Net Iletisim Hizmetler AS
+- name: owner
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP所属运营商
+    sample_values:
+    - Vodafone Net Iletisim Hizmetler AS
+- name: scene
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 场景类型
+    sample_values:
+    - 移动网络
+    - 家庭宽带
+properties:
+  description: '[IP风险离线画像2.0明细表] 明细表存储IP风险评分、等级及地理位置信息，用于IP风险画像分析。 粒度: minip
+
+    maxip 核心场景: 整合IP风险评分、风险标签和地理位置信息，用于离线IP风险画像查询和批量风控分析'
+  layer: ads
+  topic: IP
+  granularity: 'minip
+
+    maxip'
+  update_freq: 每日全量
+  granularity_note: '一行为一个 minip
+
+    maxip'
+  unique_key_note: '元数据登记: minip+maxip'
+  sub_topic: IP画像
+  cn_name: IP风险离线画像2.0明细表
+  description_raw: 明细表存储IP风险评分、等级及地理位置信息，用于IP风险画像分析。
+  core_scene: 整合IP风险评分、风险标签和地理位置信息，用于离线IP风险画像查询和批量风控分析
+  update_period: 每日
+  update_mode: 全量
+  standard_name: ads_szlm_ip_risk_done_sorted_location_df
+  full_name: aw_hive.final_szlm.szlm_ip_risk_done_sorted_location

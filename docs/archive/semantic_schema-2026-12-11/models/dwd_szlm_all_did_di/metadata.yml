@@ -1,0 +1,62 @@
+name: dwd_szlm_all_did_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_szlm_all_did_di
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - GKL1EK:0KKL:8ERB:VV000
+    - P1SI4JR42ZI1Q6RNQ
+    - 91BUO2N5XXNHME83A
+  is_primary_key: true
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家(地域:国家级)
+    sample_values:
+    - 中国
+  is_primary_key: true
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份(地域:省级)
+    sample_values:
+    - 江苏省
+    - 上海市
+    - 浙江省
+  is_primary_key: true
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计日期(分区)
+    is_partition: true
+    sample_values:
+    - '20250807'
+properties:
+  description: '[数盟设备国家省份明细表] 明细表，记录设备按天所属的国家/省份 粒度: did+country+province+dt（每天每设备每地区一行） 核心场景: 设备地理归属的日级分布分析；只有天粒度的出现标记、无时间戳，不能判断先后顺序（往返/迁移先后请改用 dwd_device_history_track_di 的 MIN(ts) 比较）'
+  layer: dwd
+  topic: 设备
+  granularity: did+country+province+dt
+  update_freq: 每日增量
+  granularity_note: 一行为一个设备在某天所属的一个国家/省份
+  unique_key_note: '元数据登记: did+country+province'
+  sub_topic: 设备轨迹
+  cn_name: 数盟设备国家省份明细表
+  description_raw: 明细表，记录设备所属国家、省份及统计日期信息
+  core_scene: 按设备、国家和省份维度记录设备地理归属，用于设备地理分布日级分析
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_szlm_all_did_di

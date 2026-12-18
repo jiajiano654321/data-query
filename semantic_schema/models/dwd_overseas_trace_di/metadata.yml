@@ -1,0 +1,283 @@
+name: dwd_overseas_trace_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_overseas_trace_di
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 47E4CF43-69F6-4C3E-8404-BB81FA2D4A8C
+    - b121d75f-5093-42df-84f6-b7b6104bb336
+    - 9cf71806-ad44-41f7-8e97-05ca2a4a950f
+  is_primary_key: true
+- name: lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度(地域:坐标点(纬度))(字符串(坐标))
+    sample_values:
+    - '34.743317'
+    - '-6.973086'
+    - '-6.431061'
+- name: lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))(字符串(坐标))
+    sample_values:
+    - '137.7502'
+    - '109.880264'
+    - '107.0791'
+- name: crawl_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 抓取时间
+    sample_values:
+    - '2021-08-09 23:05:00'
+    - '2021-08-09 07:21:00'
+    - '2021-08-09 07:45:00'
+  is_primary_key: true
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址(地域:未明确)
+    sample_values:
+    - 126.74.72.86
+    - 36.68.53.4
+    - 120.188.93.225
+- name: type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 轨迹类型
+    enum_values: 缺失枚举值
+    sample_values:
+    - wifi
+    - mobile
+    - vpn
+    db_distinct_values:
+    - '2'
+    - '3'
+    - '6'
+    - '5'
+    - '7'
+    - '0'
+    - '4'
+    - ''
+    db_distinct_source: aw_hive采样5000行
+- name: appname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: app名称
+    sample_values:
+    - Veeka
+    - 果果世界
+    - 全民WiFi连
+- name: sm_scenes
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 场景类型
+    sample_values:
+    - MAT12_MAT23_MAT1_MAT8
+    - MAT4
+    - MAT22_MAT19_MAT5
+- name: ssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi名称
+    sample_values:
+    - Fernanda_5G
+    - Fernanda_5G
+    - Fernanda_5G
+- name: bssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi MAC地址(地域:未明确)
+    sample_values:
+    - 48:05:e2:9f:d5:e4
+    - 48:05:e2:9f:d5:e4
+    - 48:05:e2:9f:d5:e4
+- name: networktype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络类型
+    enum_values: 缺失枚举值
+    sample_values:
+    - WIFI
+    - '20'
+    - '18'
+    db_distinct_values:
+    - ''
+    db_distinct_source: aw_hive采样5000行
+- name: distance_flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 距离标记
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: aoi_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 区域ID(地域:AOI区域)(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: aoi_id_list
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 区域ID列表(地域:AOI区域)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: szzc_poi_geo_type
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: szzcid(地域:POI点位)(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家名称(地域:国家级)
+    sample_values:
+    - 日本
+    - 印度尼西亚
+    - 美国
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份信息(地域:省级)
+    sample_values:
+    - 静冈县
+    - 中爪哇省
+    - Jawa Barat
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+    sample_values:
+    - 滨松市
+    - Bekasi
+    - 诗都阿佐
+- name: s2_token_12
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: S2 12级网格编码(地域:地理网格)
+    sample_values:
+    - 601ade3
+    - 2e703e5
+    - 2e69979
+- name: s2_token_15
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: S2 15级网格编码(地域:地理网格)
+    sample_values:
+    - 601ade334
+    - 2e703e424
+    - 2e699795c
+- name: s2_token_18
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: S2 18级网格编码(地域:地理网格)
+    sample_values:
+    - 601ade3335
+    - 2e703e423b
+    - 2e699795a1
+- name: flag
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 轨迹标记(整数)
+    enum_values: '1: gps'
+    sample_values:
+    - '1'
+    db_distinct_values:
+    - '1'
+    db_distinct_source: aw_hive采样5000行
+- name: source_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据来源类型
+    sample_values:
+    - dsp
+    - szlm
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据日期(分区)
+    is_partition: true
+    sample_values:
+    - '20210809'
+    - '20250809'
+    - '20251009'
+  is_primary_key: true
+properties:
+  description: '[境外设备轨迹明细表] 明细表，记录设备在境外轨迹信息 粒度: did 核心场景: 本表已停止更新，仅覆盖历史境外抓取点，不再作为境外轨迹的默认口径；境外/海外/非中国轨迹问题统一用 dwd_device_history_track_di 并过滤 country 不等于“中国”（含 wifi/IP 全量轨迹），只有题目时间窗落在本表历史覆盖范围内且明确要求境外专表时才用'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did+crawl_time+dt'
+  sub_topic: 设备轨迹
+  cn_name: 境外设备轨迹明细表
+  description_raw: 明细表，记录设备在境外轨迹信息
+  core_scene: 记录设备在境外的历史轨迹信息；本表已停止更新，境外轨迹问题统一改用 dwd_device_history_track_di 过滤 country 不等于“中国”，不要用本表
+  update_period: 不定期
+  update_mode: 增量
+  standard_name: dwd_overseas_trace
+  full_name: aw_hive.final_szlm.dwd_overseas_trace_di

@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-110",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_statis_category_hour_mi",
+    "ads_szlm_statis_category_province_yi",
+    "ads_szlm_statis_install_category_mf",
+    "ads_szlm_statis_install_category_mi",
+    "ads_szlm_statis_install_category_province_yi",
+    "ads_szlm_statis_install_category_yi",
+    "dim_app",
+    "dim_app_category",
+    "dim_app_id_info",
+    "dim_app_type",
+    "dim_bd_poi_type",
+    "dim_lable_category",
+    "dwd_app_category",
+    "dwd_app_label_info",
+    "dwd_app_ranking",
+    "dwd_device_app_all",
+    "dwd_device_history_track_di",
+    "dwd_head_app_list_new",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_szlm_statis_category_scene_di"
+  ],
+  "expected_physical_sql": "SELECT developer, COUNT(*) AS app_cnt FROM aw_hive.final_szlm.dim_app_category\nWHERE developer IS NOT NULL AND developer != ''\nGROUP BY developer ORDER BY app_cnt DESC LIMIT 10;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_app_category"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询APP分类维表中收录APP数最多的开发者 top10",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dim_app_category",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dim_app_category"
+          }
+        ],
+        "model_sql": "SELECT developer, COUNT(*) AS app_count FROM dim_app_category GROUP BY developer ORDER BY app_count DESC LIMIT 10",
+        "ok": true,
+        "physical_sql": "SELECT developer, COUNT(*) AS app_count FROM aw_hive.final_szlm.dim_app_category GROUP BY developer ORDER BY app_count DESC LIMIT 10",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "d03e457a413c25c7f6a7cae481cbd39dccec897698ae2fb0a556c1206e672219",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_app_category\n  columns: category, country, developer, flag, id, name, pkg, sec_category, show_name, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dim_app_category 业务信息\n  说明: [APP分类信息表] 维表，存储应用及其分类、开发者和国家信息。 粒度: pkg 核心场景: 存储应用包名、名称、分类及开发者信息，用于APP分类标准化和标签关联\n  中文名: APP分类信息表\n  主题: APP\n  子主题: APP基础信息\n  粒度: pkg\n  核心场景: 存储应用包名、名称、分类及开发者信息，用于APP分类标准化和标签关联\n  列 category; 类型: VARCHAR; 说明: 应用分类名称(varchar(1000)); 样本值: 邪教应用 | 极端政治类app | 摄影摄像\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级)(varchar(1000)); 样本值: China | United Arab Emirates | India\n  列 developer; 类型: VARCHAR; 说明: 开发者名称(varchar(1000)); 样本值: 苏州拍立享网络科技有限公司 | 石家庄智点网络科技有限公司 | 武汉星科云科技有限公司\n  列 flag; 类型: VARCHAR; 说明: 分类来源(varchar(1000)); 样本值: 1 | 2 | 4; 枚举值: 1=小米商城;2=谷歌;3=腾讯;4=大模型; 库内取值: 1 | 4 | 2 | 3 | 5\n  列 id; 类型: BIGINT; 说明: 分类ID(整数); 样本值: 96886 | 172980 | 36101091; 主键: 是\n  列 name; 类型: VARCHAR; 说明: 应用名称(varchar(1000)); 样本值: GAGA Proxy Pro | IGAG | 新唐人\n  列 pkg; 类型: VARCHAR; 说明: 应用包名(varchar(1000)); 样本值: com.kikigaga.prop.v2 | igag.app | com.kvatiu.kxphmia; 主键: 是\n  列 sec_category; 类型: VARCHAR; 说明: 二级分类(varchar(1000)); 样本值: 交友类APP | 借贷类应用\n  列 show_name; 类型: VARCHAR; 说明: 应用展示名称(varchar(1000)); 样本值: 拍立享照片直播 | My home Town：super city | 元气桌面宠物\n  列 update_time; 类型: DATE; 说明: 更新时间(日期); 样本值: 2026-01-19 00:00:00 | 2025-12-15 00:00:00\n\n问题: 查询APP分类维表中收录APP数最多的开发者 top10\n\n只输出一条 SELECT。\n",
+        "response": "SELECT developer, COUNT(*) AS app_count FROM dim_app_category GROUP BY developer ORDER BY app_count DESC LIMIT 10",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT developer, COUNT(*) AS app_count FROM dim_app_category GROUP BY developer ORDER BY app_count DESC LIMIT 10"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dim_app_category"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

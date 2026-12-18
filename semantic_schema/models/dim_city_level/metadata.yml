@@ -1,0 +1,44 @@
+name: dim_city_level
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_city_level
+cached: false
+columns:
+- name: city_level
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市线级(地域:城市线级)
+    sample_values:
+    - 五线
+    - 四线
+    - 二线
+- name: city_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+    sample_values:
+    - 铜川市
+    - 榆林市
+    - 石嘴山市
+  is_primary_key: true
+primary_key: city_name
+properties:
+  description: '[城市线级映射维表] 维表，存储城市名称及其对应线级分类信息。 粒度: city_name 核心场景: 存储城市名称与线级分类的映射，用于城市层级分析和区域化运营'
+  layer: dim
+  topic: 区域/点位
+  granularity: city_name
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 city_name
+  unique_key_note: '元数据登记: city_name'
+  sub_topic: 区域基础信息
+  cn_name: 城市线级映射维表
+  description_raw: 维表，存储城市名称及其对应线级分类信息。
+  core_scene: 存储城市名称与线级分类的映射，用于城市层级分析和区域化运营
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dim_city_level

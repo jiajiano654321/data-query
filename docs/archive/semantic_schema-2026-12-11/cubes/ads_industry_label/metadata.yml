@@ -1,0 +1,27 @@
+name: ads_industry_label
+base_object: ads_industry_label
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: tag_name_cnt
+  expression: COUNT(DISTINCT tag_name)
+  type: BIGINT
+  properties:
+    description: tag_name 去重数
+dimensions:
+- name: tag_value
+  expression: tag_value
+  type: VARCHAR
+- name: did_id_list
+  expression: did_id_list
+  type: JSON
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[特殊行业设备标签表] 配套 cube'
+  auto_generated: true

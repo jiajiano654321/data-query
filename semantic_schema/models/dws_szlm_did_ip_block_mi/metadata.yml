@@ -1,0 +1,93 @@
+name: dws_szlm_did_ip_block_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dws_szlm_did_ip_block_mi
+cached: false
+columns:
+- name: num_ip3
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址（整数），IP地址转化的整数(地域:未明确)(整数)(可聚合)
+    sample_values:
+    - '19224064'
+    - '19224064'
+    - '22064640'
+  is_primary_key: true
+- name: minip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP段起始值(整数)
+    sample_values:
+    - '19224064'
+    - '19224064'
+    - '22064640'
+  is_primary_key: true
+- name: maxip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP段结束值(整数)
+    sample_values:
+    - '19224319'
+    - '19224319'
+    - '22064895'
+  is_primary_key: true
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 时间分区(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '202605'
+    - '202605'
+    - '202605'
+  is_primary_key: true
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - E5XRXS43RRZ4O8KRF
+    - 3Q843AWD4ZY44S504
+    - SLUSMC2JBOKYWITDT
+  is_primary_key: true
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间戳
+    sample_values:
+    - '2026-06-06 11:02:20'
+    - '2026-06-06 11:02:20'
+    - '2026-06-06 11:02:20'
+properties:
+  description: '[设备行为IP段汇总表] 汇总表，该表用于沉淀每个IP段在统计窗口内出现过的设备集合，是IP了标签统计的人群基座表。例如月度分区下统计月末往前30天在该IP段下出现过的设备。
+    粒度: did，minip，maxip，一行数据代表一个设备在最近30天上报过的IP段信息 核心场景: 用于沉淀统计周期内各IP段下出现过的设备集合。该表基于设备
+    IP 活跃数据 dwd_szlm_did_ip_di 加工生成，将设备上报 IP 归一到对应 IP 段，并按照月份、IP 段和设备维度进行去重，保留每个 did
+    在指定月份内命中过的 IP 段关系,该表主要服务于IP段人群统计、IP画像标签加工、IP段设备规模分析和下游 ADS 指标加工等业务场景。'
+  layer: dws
+  topic: 设备
+  granularity: did，minip，maxip，一行数据代表一个设备在最近30天上报过的IP段信息
+  update_freq: 每月增量
+  granularity_note: 一行为一个 did，minip，maxip，一行数据代表一个设备在最近30天上报过的IP段信息
+  unique_key_note: '元数据登记: num_ip3+minip+maxip+mt+did'
+  sub_topic: 设备行为
+  cn_name: 设备行为IP段汇总表
+  description_raw: 汇总表，该表用于沉淀每个IP段在统计窗口内出现过的设备集合，是IP了标签统计的人群基座表。例如月度分区下统计月末往前30天在该IP段下出现过的设备。
+  core_scene: 用于沉淀统计周期内各IP段下出现过的设备集合。该表基于设备 IP 活跃数据 dwd_szlm_did_ip_di 加工生成，将设备上报
+    IP 归一到对应 IP 段，并按照月份、IP 段和设备维度进行去重，保留每个 did 在指定月份内命中过的 IP 段关系,该表主要服务于IP段人群统计、IP画像标签加工、IP段设备规模分析和下游
+    ADS 指标加工等业务场景。
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dws_szlm_did_ip_block_mi

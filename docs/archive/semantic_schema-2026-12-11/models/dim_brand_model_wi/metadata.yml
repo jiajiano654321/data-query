@@ -1,0 +1,166 @@
+name: dim_brand_model_wi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_brand_model_wi
+cached: false
+columns:
+- name: brand
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备品牌
+    sample_values:
+    - '360'
+    - acer
+    - agm
+  is_primary_key: true
+- name: model
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备型号
+    sample_values:
+    - 1603-a03
+    - 1607-a01
+    - 1707-a01
+  is_primary_key: true
+- name: model_market_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备型号市场名称(地域:未明确)
+    sample_values:
+    - polestar phone
+    - trump mobile t1 phone
+    - 1605-a01
+- name: release_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上市时间(地域:未明确)
+    sample_values:
+    - '20240424'
+    - '202509'
+    - '201704'
+- name: length
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备长度（单位：毫米）
+    sample_values:
+    - '74.4'
+    - '115.9'
+    - '60.8'
+- name: width
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备宽度（单位：毫米）
+    sample_values:
+    - '6.5'
+    - '12.9'
+    - '11.7'
+- name: height
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备厚度（单位：厘米）
+    sample_values:
+    - '2.93'
+    - '4.56'
+    - '4.92'
+- name: weight
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备重量
+    sample_values:
+    - '214'
+    - '134'
+    - '137'
+- name: os
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统类型
+    sample_values:
+    - polestar os
+    - android 15
+    - limo os
+- name: cpu
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 处理器型号
+    sample_values:
+    - octa-core (1x3.3 ghz cortex-x4 &amp; 3x3.2 ghz cortex-a720 &amp; 2x3.0 ghz cortex-a720
+      &amp; 2x2.3 ghz cortex-a520)
+    - octa-core
+    - 600 mhz cortex-a8
+- name: internal
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存储容量及内存配置
+    sample_values:
+    - 1tb 16gb ram
+    - 256gb 12gb ram
+    - 16gb
+- name: wlan
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 无线网络支持情况
+    sample_values:
+    - wi-fi 802.11 а/b/g/n/ac/6e/7, dual-band
+    - 'yes'
+    - wi-fi 802.11 b/g
+- name: bluetooth
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 蓝牙版本及功能
+    sample_values:
+    - 5.4, a2dp, le
+    - 'yes'
+    - 2.0, a2dp
+- name: price
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备价格（单位：元）
+    sample_values:
+    - '3268'
+    - '2204'
+    - '684'
+properties:
+  description: '[设备品牌型号价格维表] 维表，存储设备品牌、型号及价格等硬件信息。 粒度: model 核心场景: 存储设备品牌、型号、硬件配置和价格信息，用于设备硬件画像和价值分层'
+  layer: dim
+  topic: 设备
+  granularity: model
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 model
+  unique_key_note: '元数据登记: brand+model'
+  sub_topic: 设备基础属性
+  cn_name: 设备品牌型号价格维表
+  description_raw: 维表，存储设备品牌、型号及价格等硬件信息。
+  core_scene: 存储设备品牌、型号、硬件配置和价格信息，用于设备硬件画像和价值分层
+  update_period: 不定期
+  update_mode: 全量
+  standard_name: dim_brand_model
+  full_name: aw_hive.final_szlm.dim_brand_model_wi

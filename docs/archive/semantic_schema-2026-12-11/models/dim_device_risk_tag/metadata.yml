@@ -1,0 +1,74 @@
+name: dim_device_risk_tag
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_device_risk_tag
+cached: false
+columns:
+- name: tag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险标签代码
+    sample_values:
+    - AT1
+    - AT11
+    - AT13
+  is_primary_key: true
+- name: risk_level
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险等级
+    sample_values:
+    - L2
+    - L1
+    - L3
+- name: sort_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 排序ID(整数)
+    sample_values:
+    - '7'
+    - '6'
+    - '8'
+- name: show_tag_value
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 输出标签值
+    sample_values:
+    - 调试/开发者
+    - 自动化脚本
+    - 环境伪造
+- name: tag_value
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险标签详细描述
+    sample_values:
+    - 桌面参数异常且 adb 调试
+    - 模拟点击脚本
+    - hardware/launcher/cpu异常
+primary_key: tag
+properties:
+  description: '[IP风险标签映射维表] 维表，存储IP风险标签与输出标签的映射关系。 粒度: tag 核心场景: 存储风险标签代码到展示标签值的映射关系，用于风险标签标准化输出'
+  layer: dim
+  topic: IP
+  granularity: tag
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 tag
+  unique_key_note: '元数据登记: tag'
+  sub_topic: IP基础信息
+  cn_name: IP风险标签映射维表
+  description_raw: 维表，存储IP风险标签与输出标签的映射关系。
+  core_scene: 存储风险标签代码到展示标签值的映射关系，用于风险标签标准化输出
+  update_period: 不定期
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dim_device_risk_tag

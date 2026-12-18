@@ -1,0 +1,32 @@
+name: dim_lable_category
+base_object: dim_lable_category
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: id_cnt
+  expression: COUNT(DISTINCT id)
+  type: BIGINT
+  properties:
+    description: id 去重数
+- name: father_sum
+  expression: SUM(father)
+  type: BIGINT
+- name: father_avg
+  expression: AVG(father)
+  type: DOUBLE
+- name: type_sum
+  expression: SUM(type)
+  type: BIGINT
+- name: type_avg
+  expression: AVG(type)
+  type: DOUBLE
+dimensions:
+- name: name
+  expression: name
+  type: VARCHAR
+properties:
+  description: '[数盟APP分类信息维表] 配套 cube'
+  auto_generated: true

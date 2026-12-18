@@ -1,0 +1,74 @@
+{
+  "case_id": "E2-31",
+  "config": "B",
+  "context_models": [
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_install_category_mf",
+    "ads_szlm_statis_yi",
+    "dim_brand_model_wi",
+    "dim_did_info_di",
+    "dim_did_info_kudu",
+    "dim_did_info_parquet",
+    "dim_did_mapping",
+    "dim_did_oaid_info_kudu",
+    "dwd_szlm_all_did_di",
+    "dwd_szlm_statis_scene_di"
+  ],
+  "expected_physical_sql": "SELECT os, COUNT(*) AS cnt\nFROM aw_hive.final_szlm.dim_did_info_kudu GROUP BY os ORDER BY cnt DESC;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_did_info_kudu"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "设备库 os 分布",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dim_did_info_kudu",
+            "kind": "table",
+            "to": "final_szlm.dim_did_info_kudu"
+          }
+        ],
+        "model_sql": "SELECT os, COUNT(DISTINCT did) AS did_cnt FROM dim_did_info_kudu GROUP BY os",
+        "ok": true,
+        "physical_sql": "SELECT os, COUNT(DISTINCT did) AS did_cnt FROM final_szlm.dim_did_info_kudu GROUP BY os",
+        "warnings": [
+          {
+            "code": "catalog_unresolved",
+            "message": "部分表没有 catalog,已降级为 schema.table;请确认 project.yml 的 catalog"
+          },
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "e6c3195f66e3b513ae857398d124b228523f66d2c8eb43c1e980545d4c25fffd",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n检索式上下文(说明 + 裁剪列 + 关系;不含规则全文):\n- model ads_szlm_cell18_category_did_mi\n  columns: category, cell_18, did_cnt, mt, update_time\n  说明: [区域内类别偏好设备统计表] 汇总表，按月统计不同 Cell 18 网格、不同类别下的设备数量 粒度: mt、cell_18、category 一个月内，一个cell18区域、一个分类下对应的指标 核心场景: 该表用于按月统计各S2 Cell18网格内不同 App类别偏好设备的分布情况，支持识别区域人群兴趣特征、区域画像分析等业务场景。\n  中文名: 区域内类别偏好设备统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: mt、cell_18、category 一个月内，一个cell18区域、一个分类下对应的指标\n  核心场景: 该表用于按月统计各S2 Cell18网格内不同 App类别偏好设备的分布情况，支持识别区域人群兴趣特征、区域画像分析等业务场景。\n  列 category; 类型: VARCHAR; 说明: 偏好app类别; 样本值: VR视频类app | VR视频类app | 同性交友类app; 主键: 是\n  列 cell_18; 类型: VARCHAR; 说明: s2 cell 18网格ID(地域:地理网格); 样本值: 35b58852d1 | 35b589aa35 | 36ec840f6b; 主键: 是\n  列 mt; 类型: DATE; 说明: 月份分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 主键: 是; 分区: 是\n- model ads_szlm_ip_block_mi\n  columns: active_cnt, active_cnt_00_05, active_cnt_06_11, active_cnt_12_17, active_cnt_18_23, did_cnt, entry_did_cnt, high_did_cnt, maxip, mid_did_cnt, minip, mt, num_ip3, premium_did_cnt, unknown_did_cnt, update_time\n  说明: [IP段设备画像统计表] 汇总表，按IP段统计设备数、连接次数、不同价格档位设备数及不同时间窗口指标 粒度: minip maxip 一个IP段对应其内的设备标签分布数量 核心场景: 主要用于按月沉淀/24IP段维度下的设备规模、活跃行为及设备价格档位分布情况。该表基于设备在IP段下的活跃明细数据进行聚合，并结合品牌型号、iPhone 型号映射及设备基础属性信息，对IP段内出现过的设备进行去重统计和画像补充，形成面向IP段的人群画像指标结果，该表主要服务于IP段画像分析、IP标签加工、IP人群质量评估和数据服务输出等业务场景。\n  中文名: IP段设备画像统计表\n  主题: IP\n  子主题: IP统计\n  粒度: minip maxip 一个IP段对应其内的设备标签分布数量\n  核心场景: 主要用于按月沉淀/24IP段维度下的设备规模、活跃行为及设备价格档位分布情况。该表基于设备在IP段下的活跃明细数据进行聚合，并结合品牌型号、iPhone 型号映射及设备基础属性信息，对IP段内出现过的设备进行去重统计和画像补充，形成面向IP段的人群画像指标结果，该表主要服务于IP段画像分析、IP标签加工、IP人群质量评估和数据服务输出等业务场景。\n  列 maxip; 类型: BIGINT; 说明: IP段结束值(整数); 样本值: 16829183 | 16949247 | 18382079; 主键: 是\n  列 minip; 类型: BIGINT; 说明: IP段起始值(整数); 样本值: 16828928 | 16948992 | 18381824; 主键: 是\n  列 mt; 类型: DATE; 说明: 时间分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 主键: 是; 分区: 是\n  列 num_ip3; 类型: BIGINT; 说明: /24 IP地址整数值(地域:未明确)(整数)(可聚合); 样本值: 16828928 | 16948992 | 18381824; 主键: 是\n- model ads_szlm_statis_install_category_mf\n  columns: app_category, app_cnt, avg_did_app_cnt, did_cnt, mt, update_time\n  说明: [APP分类维度安装及更新月全量统计表] 统计表，记录各应用分类下的设备数、应用数及平均设备分布情况。 粒度: app_category 核心场景: 按分类聚合设备数、应用数和平均分布，用于应用分类月度市场竞争分析\n  中文名: APP分类维度安装及更新月全量统计表\n  主题: APP\n  子主题: APP统计\n  粒度: app_category\n  核心场景: 按分类聚合设备数、应用数和平均分布，用于应用分类月度市场竞争分析\n  主键: app_category\n  列 app_category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 电话通讯 | 教育学习 | 金融理财; 主键: 是\n  列 mt; 类型: DATE; 说明: 月份标识(分区); 样本值: 202511 | 202512 | 202507; 分区: 是\n- model ads_szlm_statis_yi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time, year\n  说明: [设备年度活跃统计表] 统计表，记录年度设备总量、活跃数及操作系统分布等核心指标。 粒度: year 核心场景: 按年汇总全平台设备总量、活跃量和各平台数据量，用于年度运营报表和宏观趋势分析\n  中文名: 设备年度活跃统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: year\n  核心场景: 按年汇总全平台设备总量、活跃量和各平台数据量，用于年度运营报表和宏观趋势分析\n  主键: year\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025; 主键: 是; 分区: 是\n- model dim_brand_model_wi\n  columns: bluetooth, brand, cpu, height, internal, length, model, model_market_name, os, price, release_time, weight, width, wlan\n  说明: [设备品牌型号价格维表] 维表，存储设备品牌、型号及价格等硬件信息。 粒度: model 核心场景: 存储设备品牌、型号、硬件配置和价格信息，用于设备硬件画像和价值分层\n  中文名: 设备品牌型号价格维表\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: model\n  核心场景: 存储设备品牌、型号、硬件配置和价格信息，用于设备硬件画像和价值分层\n  列 brand; 类型: VARCHAR; 说明: 设备品牌; 样本值: 360 | acer | agm; 主键: 是\n  列 model; 类型: VARCHAR; 说明: 设备型号; 样本值: 1603-a03 | 1607-a01 | 1707-a01; 主键: 是\n  列 os; 类型: VARCHAR; 说明: 操作系统类型; 样本值: polestar os | android 15 | limo os\n- model dim_did_info_di\n  columns: device_manufacturer, device_model, device_vendor, did, dt, google_ads_id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version\n  说明: [每日出现设备基础维表] 维表，存储每日设备基础信息及多标识关联数据。 粒度: did 核心场景: 按日快照存储设备基础属性和多标识信息，用于每日设备画像更新\n  中文名: 每日出现设备基础维表\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  核心场景: 按日快照存储设备基础属性和多标识信息，用于每日设备画像更新\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 000003JHT1JABK0U1 | 000025L3YBF9C0071 | 00002JBKL8QY0AO71; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260115 | 20260115 | 20260115; 分区: 是\n  列 os; 类型: VARCHAR; 说明: 操作系统类型; 样本值: android | ios\n- model dim_did_info_kudu\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n  说明: [设备基础属性维表] 维表，存储设备基础信息及多维度标识数据。 粒度: did 核心场景: 以did为主键存储设备厂商、型号、操作系统及多源标识（IDFA/OAID/IMEI等），用于设备画像构建和跨平台标识关联；设备基础信息首选本表（最新全量），dim_did_info_parquet 为截止某日的历史备份，仅历史快照题使用\n  中文名: 设备基础属性维表\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  核心场景: 以did为主键存储设备厂商、型号、操作系统及多源标识（IDFA/OAID/IMEI等），用于设备画像构建和跨平台标识关联；设备基础信息、标识覆盖量等规模指标一律用本表，不要用 dim_did_info_parquet（历史备份，规模偏小）\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 00488V2RURCYRR411 | 0074374DVBGA6AK71 | 00HFCW488Z8THTIV1; 主键: 是\n  列 os; 类型: VARCHAR; 说明: 操作系统类型; 样本值: ios | android | android\n- model dim_did_info_parquet\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n  说明: 维表，以 Parquet 形式存储设备基础信息及多维度标识数据（与 dim_did_info_kudu 同构，但为截止到某天的历史备份，did 总量少约 65%、OAID 少约 48%）。 粒度: did 核心场景: 设备属性/标识查询优先用 dim_did_info_kudu（最新全量）；本表仅在题目明确要求历史快照/固定时点口径时使用，不要用于设备总量、标识覆盖量等规模类指标\n  中文名: 设备基础属性维表（Parquet版）\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: D2s07+ZdyOGCl061pkDBduLaD0PJVBFT3WZOmSL0/UTnI27a | D2s07ogq+kErdcpuw7wvnCgslhUSJwdK90ZOmSL0/UTnI246 | D2s09EXG0plLTGLar7ZYAoS3GY/HHKm9dN2zO1NIkbShEXc1; 主键: 是\n  列 os; 类型: VARCHAR; 说明: 操作系统类型; 样本值: ios | android; 库内取值: ios | android\n- model dim_did_mapping\n  columns: device_country_code, device_language, device_model, device_type_name, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, source_type\n  说明: [多源设备标识映射维表] 维表，存储设备基础信息及多源标识映射关系。 粒度: did 核心场景: 存储设备did与多源标识（IDFA/OAID/IMEI/MAC等）的映射关系，用于跨平台设备标识归一化和设备合并\n  中文名: 多源设备标识映射维表\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  核心场景: 存储设备did与多源标识（IDFA/OAID/IMEI/MAC等）的映射关系，用于跨平台设备标识归一化和设备合并\n  主键: did\n  列 device_country_code; 类型: VARCHAR; 说明: 设备所属国家代码(地域:国家级); 样本值: idn | jpn | ind\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 000261dd-3ff0-4607-98e0-bd117e3e60e8 | 00077aa9-877a-4c8b-a213-b1303ecdb7ac | 0007C5E8-6E89-4A72-8165-DE94BD3B18DE; 主键: 是\n  列 os; 类型: VARCHAR; 说明: 操作系统类型; 样本值: android | ios\n- model dim_did_oaid_info_kudu\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, imei1, imei2, imsi1, imsi2, mac, oaid_idfa, os, os_version, update_time\n  说明: [设备标识映射维表] 维表，存储设备OAID/IDFA与基础信息的映射关系 粒度: did oaid_idfa 核心场景: 以did+oaid/idfa为联合主键存储设备多源标识映射关系，用于跨平台设备标识归一化\n  中文名: 设备标识映射维表\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did oaid_idfa\n  核心场景: 以did+oaid/idfa为联合主键存储设备多源标识映射关系，用于跨平台设备标识归一化\n  列 os; 类型: VARCHAR; 说明: 操作系统类型; 样本值: ios | android\n- model dwd_szlm_all_did_di\n  columns: country, did, dt, province\n  说明: [数盟设备国家省份明细表] 明细表，记录设备按天所属的国家/省份 粒度: did+country+province+dt（每天每设备每地区一行） 核心场景: 设备地理归属的日级分布分析；只有天粒度的出现标记、无时间戳，不能判断先后顺序（往返/迁移先后请改用 dwd_device_history_track_di 的 MIN(ts) 比较）\n  中文名: 数盟设备国家省份明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did+country+province+dt\n  核心场景: 按设备、国家和省份维度记录设备地理归属，用于设备地理分布日级分析\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级); 样本值: 中国; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: GKL1EK:0KKL:8ERB:VV000 | P1SI4JR42ZI1Q6RNQ | 91BUO2N5XXNHME83A; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250807; 分区: 是\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 江苏省 | 上海市 | 浙江省; 主键: 是\n- model dwd_szlm_statis_scene_di\n  columns: all_did_cnt, dt, ip_cnt, scene, update_time\n  说明: [场景设备及IP统计明细表] 明细表，记录不同场景下的设备数量及IP统计信息 粒度: scene 核心场景: 按场景维度统计设备数量和IP数量，用于不同网络场景的设备分布分析\n  中文名: 场景设备及IP统计明细表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: scene\n  核心场景: 按场景维度统计设备数量和IP数量，用于不同网络场景的设备分布分析\n  主键: scene\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260326 | 20260220 | 20260418; 分区: 是\n  列 scene; 类型: VARCHAR; 说明: 场景类型; 样本值: 基础设施 | 保留IP | 专用出口; 主键: 是\n\n问题: 设备库 os 分布\n\n只输出一条 SELECT。\n",
+        "response": "SELECT os, COUNT(DISTINCT did) AS did_cnt FROM dim_did_info_kudu GROUP BY os",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT os, COUNT(DISTINCT did) AS did_cnt FROM dim_did_info_kudu GROUP BY os"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-14-es2-nothink-select-r1",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

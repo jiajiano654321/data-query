@@ -1,0 +1,70 @@
+{
+  "case_id": "E2-80",
+  "config": "A",
+  "context_models": [
+    "aiwen_geoip_street_multi_all_sorted",
+    "dwd_device_history_track_di",
+    "dwd_ip_device_base_score_di",
+    "dwd_ip_risk_device_score_di",
+    "dwd_ip_risk_score_di",
+    "dwd_risk_ip_geo_all_v3",
+    "dwd_szlm_all_did_di",
+    "dwd_szlm_trace_did_di",
+    "ip_proxy_unique",
+    "ip_vpn_unique",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT country, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_risk_ip_geo_all_v3\nWHERE dt = '20261022'\nGROUP BY country ORDER BY cnt DESC LIMIT 20;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_risk_ip_geo_all_v3"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月22日风险IP归属地 country 分布 top20",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_risk_ip_geo_all_v3",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_risk_ip_geo_all_v3"
+          }
+        ],
+        "model_sql": "SELECT country, COUNT(*) AS cnt FROM dwd_risk_ip_geo_all_v3 WHERE dt = '20261022' GROUP BY country ORDER BY cnt DESC LIMIT 20",
+        "ok": true,
+        "physical_sql": "SELECT country, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_risk_ip_geo_all_v3 WHERE dt = '20261022' GROUP BY country ORDER BY cnt DESC LIMIT 20",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "940943177e15ead7c13c86b344beae91ab2e0f2ddc706f3cbc0e7bd7db0e2c76",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n检索式上下文(说明 + 裁剪列 + 关系;不含规则全文):\n- model aiwen_geoip_street_multi_all_sorted\n  columns: accuracy, areacode, asnumber, consistency, continent, correctness, country, isp, maxip, minip, multiarea_bd, multiarea_wgs, owner, prov_code, scene, sensitive_flag, source, timezone, zipcode\n  说明: [IP高精地理定位信息维表] 维表，存储IP地址的高精度地理定位信息及属性数据 粒度: minip maxip 核心场景: 存储IP地址的高精度地理定位信息（含坐标、运营商、场景等），用于IP地理定位和场景识别\n  中文名: IP高精地理定位信息维表\n  主题: IP\n  子主题: IP基础信息\n  粒度: minip maxip\n  核心场景: 存储IP地址的高精度地理定位信息（含坐标、运营商、场景等），用于IP地理定位和场景识别\n  列 areacode; 类型: VARCHAR; 说明: 国家代码(地域:国家级); 样本值: CN | PH | US\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级); 样本值: 中国 | 菲律宾 | 美国\n  列 owner; 类型: VARCHAR; 说明: IP归属单位(地域:未明确); 样本值: 中国电信 | 中嘉和网股份有限公司 | 1-UTN2OL_PHILIPPINE AMERICAN LIFE & GENERAL INSURANCE COMPANY\n  列 prov_code; 类型: VARCHAR; 说明: 省份代码(地域:省级); 样本值: HGH | TW | HRB\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n  说明: [设备历史轨迹明细表] 明细表，记录设备（did 维度）的全量定位记录，含 GPS 定位点以及由 wifi、IP 反推的轨迹点，带经纬度、定位方式与上报时间 ts。粒度: did 定位记录（同一设备一天多条，type=gps/wifi/ip，ip 约占 89%、精度低）。核心场景: 轨迹类问题统一用本表：题面说“纯 GPS/GPS 轨迹点”时加 type=gps（该口径与已停更的 dwd_trace_di 数据等价）；题面说“全量轨迹/含 wifi、IP”或未说明口径时不加 type 过滤。设备数必须 COUNT(DISTINCT did)\n  中文名: 设备历史轨迹明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备定位记录的经纬度、定位方式、精度与时间，用于设备轨迹回溯、日轨迹量趋势与按国家/省份统计设备；轨迹类问题统一用本表（纯 GPS 加 type=gps，与停更的 dwd_trace_di 等价；全量或未说明不加 type），需要 deviceifa 时才考虑 dwd_trace_di\n  主键: did\n  列 aoi_id; 类型: BIGINT; 说明: 所属AOI区域ID(地域:AOI区域); 样本值: 3363606 | 1578614 | 1283520\n  列 city; 类型: VARCHAR; 说明: 城市(地域:市级)；说「某城市设备」默认取主城市——窗口内该设备在该城市轨迹记录数最多（ROW_NUMBER rn=1），不要直接按 city='广州市' 过滤; 样本值: 湘潭市 | 绍兴市 | 泉州市\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级); 样本值: 中国 | 中国 | 中国\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: ZG677K2SAFYFCQNO0 | 00003GEZVGETMS071 | 00003R0O5JKDQC0E1; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260120 | 20260121 | 20260122; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: 设备上报IP地址(地域:未明确); 样本值: 111.8.73.232 | 122.224.14.154 | 59.57.2.132\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 湖南省 | 浙江省 | 福建省\n  列 type; 类型: VARCHAR; 说明: 定位方式：gps/wifi/ip（ip 约占 89%；wifi 由 BSSID+SSID 查 WiFi 库，精度约 28 米；ip 精度可达数十公里；少量 cell 视为 gps 的一种表示，可忽略）; 样本值: gps | ip | wifi; 枚举值: gps；wifi；ip\n- model dwd_ip_device_base_score_di\n  columns: device_cnt, device_scale_score, dt, ip, ip_num, l1_count, l2_count, l3_count, risk_device_cnt, risk_device_ratio, risk_score, risk_score_ratio, risk_severity_score, risk_tag_summary, risk_tags, scene, total_risk_score\n  说明: [IP设备基础评分明细表] 明细表，按 IP 汇总关联设备的数量、风险等级分布与基础评分（一行一个 IP）｜IP 与设备名单做交集、取基础评分用本表；最终风险评分结果用 dwd_ip_risk_device_score_di；IP 段级标签库用 dwd_ip_risk_base_di\n  中文名: IP设备风险评分明细表\n  主题: IP\n  子主题: IP画像\n  粒度: ip\n  核心场景: 按IP维度聚合关联设备的数量、风险等级分布和综合风险评分，用于IP级别风险画像构建\n  主键: ip\n  列 device_scale_score; 类型: BIGINT; 说明: 设备规模分(整数)(可聚合); 样本值: 0 | 10 | 22\n  列 dt; 类型: DATE; 说明: 数据日期(分区); 样本值: 20260416 | 20260415 | 20260510; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: IP地址(地域:未明确); 样本值: 1.0.151.175 | 1.0.155.254 | 1.0.172.25; 主键: 是\n  列 risk_score; 类型: BIGINT; 说明: IP风险评分(整数)(可聚合); 样本值: 0 | 5 | 23\n- model dwd_ip_risk_device_score_di\n  columns: bog, cap_type, device_risk_score, device_summary, dt, ip, risk_tag_summary, risk_tags\n  说明: [IP设备风险评分结果明细表] 明细表，一行一个 IP，记录设备的最终风险评分与标签｜要最终风险评分/评级用本表；设备基础评分（关联设备数、等级分布）用 dwd_ip_device_base_score_di；IP 段级标签库用 dwd_ip_risk_base_di\n  中文名: IP设备风险评分结果明细表\n  主题: IP\n  子主题: IP画像\n  粒度: ip\n  核心场景: 按IP维度汇总设备风险评分和标签信息，用于IP风险评级最终结果输出\n  主键: ip\n  列 device_risk_score; 类型: DOUBLE; 说明: 设备风险评分(双精度小数)(可聚合); 样本值: 10 | 10.11 | 10.08\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260416 | 20260417 | 20260418; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: IP地址(地域:未明确); 样本值: 1.0.211.220 | 1.1.251.19 | 1.10.219.4; 主键: 是\n- model dwd_ip_risk_score_di\n  columns: bog, cap_type, consecutive_hit_score, device_cnt, device_scale_score2, dt, fading_score, ip, l1_count, l2_count, l3_count, risk_device_cnt, risk_device_ratio, risk_score2, risk_score_ratio, risk_severity_score, risk_severity_score2, risk_tag_summary, risk_tags, round_score, scene, total_risk_score\n  说明: [IP设备风险评分汇总表] 汇总表，记录IP对应设备风险评分及风险标签信息。 粒度: ip 核心场景: 按IP维度汇总设备风险评分、衰减评分及连续命中评分，用于IP风险综合评级和风控策略\n  中文名: IP设备风险评分汇总表\n  主题: IP\n  子主题: IP画像\n  粒度: ip\n  核心场景: 按IP维度汇总设备风险评分、衰减评分及连续命中评分，用于IP风险综合评级和风控策略\n  主键: ip\n  列 device_scale_score2; 类型: BIGINT; 说明: 设备规模分(整数)(可聚合); 样本值: 0 | 10\n  列 dt; 类型: DATE; 说明: 日期标识(分区); 样本值: 20260421; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: IP地址(地域:未明确); 样本值: 1.0.146.54 | 1.0.153.158 | 1.0.159.210; 主键: 是\n- model dwd_risk_ip_geo_all_v3\n  columns: areacode, bd_lat, bd_lon, city, continent, country, device_tags, district, dt, get_time, id, ip, isp, maxip, minip, owner, province, proxy, proxy_type, radius, risk_level, risk_tags, scene, wgs_lat, wgs_lon\n  说明: 明细表，存储 IP 段风险情报与地理位置：IP 段边界、代理/风险标签、风险等级、洲省市地理与运营商信息。 粒度: id（一个 IP 段） 核心场景: 按 dt 分区统计国家/省份/运营商维度的 IP 段分布，用于 IP 风险研判与地理归属分析\n  中文名: IP风险地理信息明细表\n  主题: 网络\n  子主题: IP风险地理\n  粒度: id（一个 IP 段）\n  主键: id\n  列 areacode; 类型: VARCHAR; 说明: 国家地区编码; 样本值: IN | CN | TH; 库内取值: IN | CN | TH | AU | JP | KR | US | FR | ES | GB | IE | DE | ZA | SE | LT | FI | IT | IL | RU | PT | SA | DK | IR | SG | BR | CA | NO | HR | AE | CH | QA | NL | BE | TR | EE | GR | HU | PL | SY | LV\n  列 country; 类型: VARCHAR; 说明: 国家; 样本值: 印度 | 中国 | 泰国; 库内取值: 印度 | 中国 | 泰国 | 澳大利亚 | 日本 | 韩国 | 美国 | 法国 | 西班牙 | 英国 | 爱尔兰 | 德国 | 南非 | 瑞典 | 立陶宛 | 芬兰 | 意大利 | 以色列 | 俄罗斯 | 葡萄牙 | 沙特阿拉伯 | 丹麦 | 伊朗 | 新加坡 | 巴西 | 加拿大 | 挪威 | 克罗地亚 | 阿联酋 | 瑞士 | 卡塔尔 | 荷兰 | 比利时 | 土耳其 | 爱沙尼亚 | 希腊 | 匈牙利 | 波兰 | 叙利亚 | 拉脱维亚\n  列 id; 类型: BIGINT; 说明: 自增id(1..N，每行代表一个IP段); 样本值: 59196807 | 59196808 | 59196809; 主键: 是\n  列 ip; 类型: VARCHAR; 说明: 本段IP(IP点分十进制形式); 样本值: 1.7.43.226 | 1.7.43.90 | 1.7.43.46\n  列 risk_level; 类型: VARCHAR; 说明: IP风险等级:高/中/低(IP风险引擎判定); 样本值: 低; 库内取值: 低\n  列 risk_tags; 类型: VARCHAR; 说明: IP风险标签,多个用|分隔; 样本值: IDC\n- model dwd_szlm_all_did_di\n  columns: country, did, dt, province\n  说明: [数盟设备国家省份明细表] 明细表，记录设备按天所属的国家/省份 粒度: did+country+province+dt（每天每设备每地区一行） 核心场景: 设备地理归属的日级分布分析；只有天粒度的出现标记、无时间戳，不能判断先后顺序（往返/迁移先后请改用 dwd_device_history_track_di 的 MIN(ts) 比较）\n  中文名: 数盟设备国家省份明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did+country+province+dt\n  核心场景: 按设备、国家和省份维度记录设备地理归属，用于设备地理分布日级分析\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级); 样本值: 中国; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: GKL1EK:0KKL:8ERB:VV000 | P1SI4JR42ZI1Q6RNQ | 91BUO2N5XXNHME83A; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250807; 分区: 是\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 江苏省 | 上海市 | 浙江省; 主键: 是\n- model dwd_szlm_trace_did_di\n  columns: country, did, dt, province\n  说明: [出现设备所属国家省份明细表] 明细表，记录轨迹中设备的国家、省份及日期信息 粒度: country province did 核心场景: 记录轨迹中出现设备的国家和省份归属，用于设备地理分布分析\n  中文名: 出现设备所属国家省份明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: country province did\n  核心场景: 记录轨迹中出现设备的国家和省份归属，用于设备地理分布分析\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 阿尔及利亚 | 意大利 | 埃及\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250623 | 20250623 | 20250623; 分区: 是\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 瓦尔格拉省 | 巴西利卡塔 | Al Qahirah\n- model ip_proxy_unique\n  columns: city, country, created_at, flag, id, ip, region, updated_at\n  说明: [代理IP基础信息表] 维表，存储代理IP地址及其所属地理位置和状态信息 粒度: ip 核心场景: 存储代理IP地址及其地理位置和状态信息，用于代理IP识别和风险标记\n  中文名: 代理IP基础信息表\n  主题: IP\n  子主题: IP基础信息\n  粒度: ip\n  核心场景: 存储代理IP地址及其地理位置和状态信息，用于代理IP识别和风险标记\n  主键: ip\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级)\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级)\n  列 ip; 类型: VARCHAR; 说明: 代理IP地址(地域:未明确); 样本值: 102.207.1.54 | 170.80.226.188 | 186.189.104.44; 主键: 是\n- model ip_vpn_unique\n  columns: cert_subject_org, city, country, country_name, create_time, domain, host, icp, id, ip, ip_port, lastupdatetime, port, product, product_category, protocol, region, server, title, update_time\n  说明: [VPN基础信息维表] 维表，存储全球VPN服务器信息及IP端口、协议、地理位置等数据。 核心场景: 存储全球VPN服务器的IP、端口、协议和地理位置，用于VPN识别和风险标记\n  中文名: VPN基础信息维表\n  主题: IP\n  子主题: IP基础信息\n  粒度: 清单未说明\n  核心场景: 存储全球VPN服务器的IP、端口、协议和地理位置，用于VPN识别和风险标记\n  主键: id\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: Bangkok | Kantharawichai | Chanthaburi\n  列 country; 类型: VARCHAR; 说明: 国家代码(地域:国家级); 样本值: TH | TH | TH\n  列 country_name; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 泰国 | 泰国 | 泰国\n  列 id; 类型: BIGINT; 说明: 主键ID(整数); 样本值: 1 | 2 | 3; 主键: 是\n  列 ip; 类型: VARCHAR; 说明: IP地址(地域:未明确); 样本值: 45.91.133.140 | 118.175.237.187 | 202.44.230.65\n  列 port; 类型: BIGINT; 说明: 端口号(整数); 样本值: 943 | 10443 | 26\n- model szlm_ip_risk_done_sorted_location\n  columns: bd_lat, bd_lon, city, continent, country, country_code, device_summary, district, get_time, id, isp, maxip, minip, owner, province, radius, risk_ip_tag, risk_level, risk_score, risk_tag_summary, risk_tags, scene, wgs_lat, wgs_lon\n  说明: [IP风险离线画像2.0明细表] 明细表存储IP风险评分、等级及地理位置信息，用于IP风险画像分析。 粒度: minip maxip 核心场景: 整合IP风险评分、风险标签和地理位置信息，用于离线IP风险画像查询和批量风控分析\n  中文名: IP风险离线画像2.0明细表\n  主题: IP\n  子主题: IP画像\n  粒度: minip maxip\n  核心场景: 整合IP风险评分、风险标签和地理位置信息，用于离线IP风险画像查询和批量风控分析\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: Denizli | Sehitkamil\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 土耳其 | 土耳其 | 土耳其\n  列 country_code; 类型: VARCHAR; 说明: 国家代码(地域:国家级); 样本值: TR | TR | TR\n  列 district; 类型: VARCHAR; 说明: 区县(地域:区县级)\n  列 maxip; 类型: BIGINT; 说明: IP地址最大值(地域:未明确)(整数); 样本值: 529657677 | 529657690 | 529657693; 主键: 是\n  列 minip; 类型: BIGINT; 说明: IP地址最小值(地域:未明确)(整数); 样本值: 529657676 | 529657690 | 529657693; 主键: 是\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: Denizli | Gaziantep\n  列 risk_ip_tag; 类型: VARCHAR; 说明: IP风险标签; 样本值: Proxy | Sec_Dial | 代理_好坏共用\n- model szlm_ip_risk_done_sorted_location_real\n  columns: bd_lat, bd_lon, city, continent, country, country_code, device_summary, district, get_time, id, isp, maxip, minip, owner, province, radius, risk_ip_tag, risk_level, risk_score, risk_tag_summary, risk_tags, scene, wgs_lat, wgs_lon\n  说明: [IP风险实时画像2.0明细表] 明细表，存储IP风险评分、地理位置及标签信息，用于实时IP风险分析。 粒度: minip maxip 核心场景: 整合IP风险评分、标签和地理位置信息，用于实时IP风险画像查询和在线风控决策\n  中文名: IP风险实时画像2.0明细表\n  主题: IP\n  子主题: IP画像\n  粒度: minip maxip\n  核心场景: 整合IP风险评分、标签和地理位置信息，用于实时IP风险画像查询和在线风控决策\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: Muang Chumphon | Thalang | Kumphawapi\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 泰国 | 印度 | 马来西亚\n  列 country_code; 类型: VARCHAR; 说明: 国家代码(地域:国家级); 样本值: TH | IN | MY\n  列 district; 类型: VARCHAR; 说明: 地区信息(地域:区县级); 样本值: 土默特左旗 | 苏尼特右旗 | 扎赉特旗\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: Chumphon | Phuket | Udon Thani\n  列 risk_ip_tag; 类型: VARCHAR; 说明: IP风险标签; 样本值: Proxy | IDC | 代理_好坏共用\n- relationship dwd_ip_device_base_score_di_dwd_ip_risk_device_score_di: dwd_ip_device_base_score_di.ip = dwd_ip_risk_device_score_di.ip\n\n问题: 查询2026年10月22日风险IP归属地 country 分布 top20\n\n只输出一条 SELECT。\n",
+        "response": "SELECT country, COUNT(*) AS cnt FROM dwd_risk_ip_geo_all_v3 WHERE dt = '20261022' GROUP BY country ORDER BY cnt DESC LIMIT 20",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT country, COUNT(*) AS cnt FROM dwd_risk_ip_geo_all_v3 WHERE dt = '20261022' GROUP BY country ORDER BY cnt DESC LIMIT 20"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-14-es2-nothink-select-r1",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

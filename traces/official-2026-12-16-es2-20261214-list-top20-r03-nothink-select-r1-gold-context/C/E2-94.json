@@ -1,0 +1,111 @@
+{
+  "case_id": "E2-94",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_statis_install_app_mi",
+    "ads_szlm_statis_install_app_yi",
+    "ads_szlm_statis_install_category_mf",
+    "ads_szlm_statis_install_category_mi",
+    "ads_szlm_statis_install_category_yi",
+    "ads_szlm_statis_only_install_app_yi",
+    "device_app_install_all",
+    "dim_app_id_info",
+    "dwd_android_dai_installed_hi",
+    "dwd_android_dna_info_hi",
+    "dwd_android_install_list",
+    "dwd_app_all_list_desc_final",
+    "dwd_device_app_all",
+    "dwd_device_install_di_all_kudu",
+    "dwd_device_install_uninstall_list",
+    "dwd_did_install_app_di",
+    "dwd_did_only_install_app_di",
+    "dwd_head_app_list_new",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_ios_dna_info_hi"
+  ],
+  "expected_physical_sql": "SELECT SUM(LENGTH(install_list) - LENGTH(REPLACE(install_list, ',', '')) + 1) AS install_cnt\nFROM aw_hive.final_szlm.dwd_device_install_uninstall_list\nWHERE day = '20261029' AND install_list != '';",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_device_install_uninstall_list"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月29日当日APP安装总次数（install_list 逗号计数）",
+  "rounds": [
+    {
+      "compile": {
+        "error": "parse_error",
+        "hints": {
+          "message": "Expecting ). Line 1, Col: 44.\n  SELECT SUM(SIZE(SPLIT(install_list, ',')) \u001b[4mAS\u001b[0m install_count FROM dwd_device_install_uninstall_list WHERE day = '20261029'"
+        },
+        "message": "SQL 解析失败",
+        "ok": false,
+        "phase": "parse"
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "52e461c475fe9e00b33a8cc72958243b45ef2da9be29ecfa1a8974c6df41d320",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_install_uninstall_list\n  columns: day, did, install_list, shang_apk, today_list, uninstall_list, update_time, yesterday_list\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_device_install_uninstall_list 业务信息\n  说明: [设备APP安装卸载明细表] 明细表，记录设备每日安装和卸载的APP列表信息 粒度: did 核心场景: 记录设备每日安装和卸载的APP列表，用于应用安装卸载行为分析和用户兴趣变迁追踪\n  中文名: 设备APP安装卸载明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did\n  核心场景: 记录设备每日安装和卸载的APP列表，用于应用安装卸载行为分析和用户兴趣变迁追踪\n  主键: did\n  列 day; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250728; 分区: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 2LT3O32PAE8OPFEH3 | AX9B2MO3K27T0FYXB | AN4YTU2AFHO3JNOGB; 主键: 是\n  列 install_list; 类型: JSON; 说明: 安装应用列表(变长二进制); 样本值: bitmap | bitmap | bitmap\n  列 shang_apk; 类型: VARCHAR; 说明: 上报应用包名; 样本值: com.dz.hmjc | com.yalla.yallagames | com.hpbr.bosszhipin\n  列 today_list; 类型: JSON; 说明: 今日卸载应用列表(变长二进制); 样本值: bitmap | bitmap | bitmap\n  列 uninstall_list; 类型: JSON; 说明: 卸载应用列表(变长二进制); 样本值: bitmap | bitmap | bitmap\n  列 update_time; 类型: VARCHAR; 说明: 记录更新时间; 样本值: 2025-07-28 12:59:00 | 2025-07-28 11:17:00 | 2025-07-28 15:01:00\n  列 yesterday_list; 类型: JSON; 说明: 昨日卸载应用列表(变长二进制); 样本值: bitmap | bitmap | bitmap\n\n问题: 查询2026年10月29日当日APP安装总次数（install_list 逗号计数）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT SUM(SIZE(SPLIT(install_list, ',')) AS install_count FROM dwd_device_install_uninstall_list WHERE day = '20261029'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT SUM(SIZE(SPLIT(install_list, ',')) AS install_count FROM dwd_device_install_uninstall_list WHERE day = '20261029'"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_install_uninstall_list",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_install_uninstall_list"
+          }
+        ],
+        "model_sql": "SELECT SUM(SIZE(SPLIT(install_list, ','))) AS install_count FROM dwd_device_install_uninstall_list WHERE day = '20261029'",
+        "ok": true,
+        "physical_sql": "SELECT SUM(SIZE(SPLIT(install_list, ','))) AS install_count FROM aw_hive.final_szlm.dwd_device_install_uninstall_list WHERE day = '20261029'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "{\n  \"error\": \"parse_error\",\n  \"hints\": {\n    \"message\": \"Expecting ). Line 1, Col: 44.\\n  SELECT SUM(SIZE(SPLIT(install_list, ',')) \\u001b[4mAS\\u001b[0m install_count FROM dwd_device_install_uninstall_list WHERE day = '20261029'\"\n  },\n  \"message\": \"SQL 解析失败\",\n  \"ok\": false,\n  \"phase\": \"parse\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):",
+      "llm": {
+        "config": "C",
+        "key": "48ba7f18055e9eb24d7fda3c1e0a89207757af604f376224f2d1dacf9ea278e8",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请修复这条 SQL。\n\n{\n  \"error\": \"parse_error\",\n  \"hints\": {\n    \"message\": \"Expecting ). Line 1, Col: 44.\\n  SELECT SUM(SIZE(SPLIT(install_list, ',')) \\u001b[4mAS\\u001b[0m install_count FROM dwd_device_install_uninstall_list WHERE day = '20261029'\"\n  },\n  \"message\": \"SQL 解析失败\",\n  \"ok\": false,\n  \"phase\": \"parse\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_install_uninstall_list\n  columns: day, did, install_list, shang_apk, today_list, uninstall_list, update_time, yesterday_list\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_device_install_uninstall_list 业务信息\n  说明: [设备APP安装卸载明细表] 明细表，记录设备每日安装和卸载的APP列表信息 粒度: did 核心场景: 记录设备每日安装和卸载的APP列表，用于应用安装卸载行为分析和用户兴趣变迁追踪\n  中文名: 设备APP安装卸载明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did\n  核心场景: 记录设备每日安装和卸载的APP列表，用于应用安装卸载行为分析和用户兴趣变迁追踪\n  主键: did\n  列 day; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250728; 分区: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 2LT3O32PAE8OPFEH3 | AX9B2MO3K27T0FYXB | AN4YTU2AFHO3JNOGB; 主键: 是\n  列 install_list; 类型: JSON; 说明: 安装应用列表(变长二进制); 样本值: bitmap | bitmap | bitmap\n  列 shang_apk; 类型: VARCHAR; 说明: 上报应用包名; 样本值: com.dz.hmjc | com.yalla.yallagames | com.hpbr.bosszhipin\n  列 today_list; 类型: JSON; 说明: 今日卸载应用列表(变长二进制); 样本值: bitmap | bitmap | bitmap\n  列 uninstall_list; 类型: JSON; 说明: 卸载应用列表(变长二进制); 样本值: bitmap | bitmap | bitmap\n  列 update_time; 类型: VARCHAR; 说明: 记录更新时间; 样本值: 2025-07-28 12:59:00 | 2025-07-28 11:17:00 | 2025-07-28 15:01:00\n  列 yesterday_list; 类型: JSON; 说明: 昨日卸载应用列表(变长二进制); 样本值: bitmap | bitmap | bitmap\n\n问题: 查询2026年10月29日当日APP安装总次数（install_list 逗号计数）\n\n上一轮 SQL:\nSELECT SUM(SIZE(SPLIT(install_list, ',')) AS install_count FROM dwd_device_install_uninstall_list WHERE day = '20261029'\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT SUM(SIZE(SPLIT(install_list, ','))) AS install_count FROM dwd_device_install_uninstall_list WHERE day = '20261029'",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT SUM(SIZE(SPLIT(install_list, ','))) AS install_count FROM dwd_device_install_uninstall_list WHERE day = '20261029'"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_device_install_uninstall_list"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

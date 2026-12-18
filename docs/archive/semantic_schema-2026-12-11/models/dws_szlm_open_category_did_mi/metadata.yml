@@ -1,0 +1,67 @@
+name: dws_szlm_open_category_did_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dws_szlm_open_category_did_mi
+cached: false
+columns:
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 时间分区(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '202605'
+    - '202605'
+    - '202605'
+  is_primary_key: true
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - Q43IJK2ONNLXL4C3R
+    - QAQH13IS22MVIOGUR
+    - Q341K6:0KAD:4YD9:TQ000
+  is_primary_key: true
+- name: category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 类别
+    sample_values:
+    - 婚恋交友类app
+    - 网络直播类app
+    - 安全管理类app
+  is_primary_key: true
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+    sample_values:
+    - '2026-06-04 15:09:48'
+    - '2026-06-04 15:09:48'
+    - '2026-06-04 15:09:48'
+properties:
+  description: '[设备app类别偏好月汇总表] 汇总表，基于近三个月类别打开行为沉淀 did 维度的类别偏好；粒度 did（mt+did+category 一行，did 可直接与其它表关联）。核心场景: 设备兴趣偏好、画像标签与 IP 段偏好分析；涉及“APP 类别偏好”且需要按 did 与其它表求交集/关联时一律用本表，不要用 ads_category_open_3m（该表 did 在二进制 did_id_list 中，无法直接 join）。本表是"打开行为偏好"不是"安装"，判断"安装了某类 App"请用 dwd_device_app_all 关联 dim_app_id_info 的 category/sec_category 模糊匹配'
+  layer: dws
+  topic: 设备
+  granularity: did，一行数据代表一个设备的偏好分类
+  update_freq: 每月增量
+  granularity_note: 一行为一个 did，一行数据代表一个设备的偏好分类
+  unique_key_note: '元数据登记: mt+did+category'
+  sub_topic: 设备统计
+  cn_name: 设备app类别偏好月汇总表
+  description_raw: 汇总表，基于近三个月类别打开行为及设备标识映射关系，沉淀did维度的类别偏好结果，为IP段类别分布统计提供设备侧类别标签
+  core_scene: 主要用于沉淀设备维度的 APP 类别偏好结果。该表基于近 3 个月设备 APP 打开行为统计结果，结合设备标识映射关系，将原始偏好结果中的设备
+    ID 清单转换为标准 did 维度数据，并输出每个设备在统计月份内对应的偏好 APP 类别，该表主要服务于设备行为画像、设备兴趣偏好标签加工、IP 段设备偏好分析等业务场景
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dws_szlm_open_category_did_mi

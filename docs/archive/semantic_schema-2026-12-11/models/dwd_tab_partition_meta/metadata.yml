@@ -1,0 +1,134 @@
+name: dwd_tab_partition_meta
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_tab_partition_meta
+cached: false
+columns:
+- name: partition_col
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分区字段名(地域:未明确)
+    is_partition: true
+    sample_values:
+    - dt
+    - day
+- name: partition_value
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分区值(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '20250601'
+    - '20260109'
+    - '20250428'
+- name: partition_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分区记录数(地域:未明确)(整数)(可聚合)
+    is_partition: true
+    sample_values:
+    - '49378517'
+    - '56848948'
+    - '24638692'
+- name: partition_size_b
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分区大小（字节）(地域:未明确)(整数)(可聚合)
+    is_partition: true
+    sample_values:
+    - '2762848923'
+    - '3021769413'
+    - '1477053727'
+- name: file_count
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分区文件数量(地域:未明确)(整数)(可聚合)
+    is_partition: true
+    sample_values:
+    - '540'
+    - '1540'
+    - '400'
+- name: hdfs_modify_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分区文件最后修改时间(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '2025-09-02 15:21:00'
+    - '2026-04-09 18:34:00'
+    - '2025-08-27 10:58:00'
+- name: stat_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计时间
+    sample_values:
+    - '2026-02-12 19:47:00'
+    - '2026-04-10 02:41:00'
+    - '2026-02-12 19:44:00'
+- name: is_valid
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分区有效性标识(地域:未明确)(整数)
+    enum_values: 1=有效；0=无效
+    is_partition: true
+    sample_values:
+    - '1'
+    db_distinct_values:
+    - '1'
+    db_distinct_source: aw_hive采样500行
+- name: db_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据库库名(分区)
+    is_partition: true
+    sample_values:
+    - final_szlm
+    - szlm
+    - whois
+- name: tab_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 表名(分区)
+    is_partition: true
+    sample_values:
+    - dwd_app_first_install_dt
+    - szlm_device_trace_di
+    - dwd_android_dna_info_hi
+properties:
+  description: '[数据表分区元信息明细表] 明细表，记录大表各分区的字段、值及数据量等元信息。 粒度: table_partition 核心场景:
+    记录大表各分区的数据量、文件数和有效性，用于分区级别的数据质量和存储治理'
+  layer: dwd
+  topic: 清单未说明
+  granularity: table_partition
+  update_freq: 每日增量
+  granularity_note: 一行为一个 table_partition
+  unique_key_note: '元数据登记: db_name+tab_name+partition_col+partition_value'
+  unique_key_inferred: true
+  cn_name: 数据表分区元信息明细表
+  description_raw: 明细表，记录大表各分区的字段、值及数据量等元信息。
+  core_scene: 记录大表各分区的数据量、文件数和有效性，用于分区级别的数据质量和存储治理
+  update_period: 每日
+  update_mode: 增量
+  standard_name: dwd_tab_partition_meta_di
+  full_name: aw_hive.final_szlm.dwd_tab_partition_meta

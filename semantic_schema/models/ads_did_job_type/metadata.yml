@@ -1,0 +1,567 @@
+name: ads_did_job_type
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_did_job_type
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 0003HM7SNMR8C7491
+    - 0003KLZC1278S8W31
+    - 0003XJ1QMH54JK0Y1
+  is_primary_key: true
+- name: job_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 职业类型
+    sample_values:
+    - 非劳动力人口
+    - 非劳动力人口
+    - 非劳动力人口
+- name: confidence
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 置信度
+    sample_values:
+    - 中
+    - 中
+    - 中
+- name: total_app_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装app总数(整数)(可聚合)
+    sample_values:
+    - '64'
+    - '51'
+    - '52'
+- name: rider_s_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装S级骑手端app数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: rider_a_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装a级骑手端app数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: courier_s_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装s级快递员app数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: courier_a_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装a级快递员app数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: driver_s_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装s级网约车司机端app数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: driver_a_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装a级网约车司机端app数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: stu_s_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装s级学生专属app数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: stu_a_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装a级学生专属app数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '1'
+- name: office_s_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装s级办公软件app数量(整数)(可聚合)
+    sample_values:
+    - '1'
+    - '0'
+    - '0'
+- name: office_a_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装a级办公软件app数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '1'
+    - '1'
+- name: blue_s_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装s级蓝领类app数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: blue_a_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装a级蓝领类app数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: farm_s_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装s级农林鱼亩类app数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: farm_a_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装a级农林鱼亩类app数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: free_s_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装s级自由职业类app数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: free_a_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装a级自由职业类app数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_office_scene
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报IP是否有企业专线场景(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_school_scene
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报IP是否有学校场景(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: only_home_network
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报IP是否仅有家庭宽带和移动网络场景(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_stu_wifi_conn
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否连接过校园WiFi(整数)
+    enum_values: 0=连接，1=周边存在
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+    db_distinct_values:
+    - '0'
+    db_distinct_source: aw_hive采样5000行
+- name: stu_wifi_surround_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 周边存在校园WiFi数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_office_wifi_conn
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否连接过办公类WiFi(整数)
+    enum_values: 0=连接，1=周边存在
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+    db_distinct_values:
+    - '0'
+    - '1'
+    db_distinct_source: aw_hive采样5000行
+- name: office_wifi_surround_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 周边存在办公WiFi数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_work_place
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否有工作地(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_family_place
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否有居住地(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_office_place
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 工作地是否为写字楼/科技园等办公场所(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_blue_place
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 工作地是否为工业区/物流园区等蓝领场所(地域:未明确)(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_edu_place
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否有教育类场所(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_recent_rider
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 骑手类近1月是否有新装APP(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_recent_courier
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 快递员近1月是否有新装AP(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_recent_driver
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网约车司机近1月是否有新装APP(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_recent_stu
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 学生近1月是否有新装APP(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_recent_office
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上班族近1月是否有新装APP(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_recent_blue
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 蓝领近1月是否有新装APP(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_recent_farm
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 农林牧渔近1月是否有新装APP(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: has_recent_free
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 自由职业近1月是否有新装APP(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: game_app_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 游戏类App数(整数)(可聚合)
+    sample_values:
+    - '4'
+    - '1'
+    - '5'
+- name: social_app_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 社交类App数量(整数)(可聚合)
+    sample_values:
+    - '12'
+    - '17'
+    - '15'
+- name: life_app_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 生活类App数量(整数)(可聚合)
+    sample_values:
+    - '23'
+    - '22'
+    - '10'
+- name: office_category_app_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 办公类App数量（效率办公）(整数)(可聚合)
+    sample_values:
+    - '1'
+    - '3'
+    - '3'
+- name: finance_app_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 理财类App数量（金融理财）(整数)(可聚合)
+    sample_values:
+    - '3'
+    - '0'
+    - '3'
+- name: rider_match_apps
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 骑手类命中APP列表
+- name: courier_match_apps
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 快递员命中APP列表
+- name: driver_match_apps
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网约车司机命中APP列表
+- name: stu_match_apps
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 学生命中APP列表
+- name: office_match_apps
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上班族命中APP列表
+- name: blue_match_apps
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 蓝领命中APP列表
+- name: farm_match_apps
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 农林牧渔命中APP列表
+- name: free_match_apps
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 自由职业命中APP列
+- name: scene_list
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IP场景列表
+- name: wifi_conn_list
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备连接WiFi列表
+- name: wifi_surround_list
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备周边WiFi列表
+- name: work_place_list
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备工作地类型列表
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据生成时间(分区)
+    is_partition: true
+    sample_values:
+    - '2026-06-09 16:08:30'
+    - '2026-06-09 16:08:30'
+    - '2026-06-09 16:08:30'
+primary_key: did
+properties:
+  description: '[设备职业身份统计表] 本表基于设备关联的应用安装/使用特征、场景特征、WiFi连接及周边环境、工作地/常驻地等多类行为特征，对设备的职业身份倾向进行识别，并按设备维度输出职业类型、识别置信度、各职业类别相关特征命中情况、匹配APP明细、场景/WiFi/工作地明细等信息，识别设备对应的职业身份倾向，输出设备职业类型及置信度。
+    粒度: did，一个did代表一个设备身份信息 核心场景: 确定的设备身份可用于高校业务、设备画像统计等分析场景'
+  layer: ads
+  topic: 设备
+  granularity: did，一个did代表一个设备身份信息
+  update_freq: 每月全量
+  granularity_note: 一行为一个 did，一个did代表一个设备身份信息
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备标签
+  cn_name: 设备职业身份统计表
+  description_raw: 本表基于设备关联的应用安装/使用特征、场景特征、WiFi连接及周边环境、工作地/常驻地等多类行为特征，对设备的职业身份倾向进行识别，并按设备维度输出职业类型、识别置信度、各职业类别相关特征命中情况、匹配APP明细、场景/WiFi/工作地明细等信息，识别设备对应的职业身份倾向，输出设备职业类型及置信度。
+  core_scene: 确定的设备身份可用于高校业务、设备画像统计等分析场景
+  update_period: 每月
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.ads_did_job_type

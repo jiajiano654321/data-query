@@ -1,0 +1,94 @@
+{
+  "case_id": "E2-104",
+  "config": "C",
+  "context_models": [
+    "ads_category_open_3m",
+    "ads_did_job_type",
+    "ads_szlm_statis_install_app_mi",
+    "ads_szlm_statis_install_app_yi",
+    "ads_szlm_statis_install_category_mf",
+    "ads_szlm_statis_install_category_mi",
+    "ads_szlm_statis_install_category_province_price_yi",
+    "ads_szlm_statis_install_category_yi",
+    "ads_szlm_statis_only_install_app_yi",
+    "device_app_install_all",
+    "dim_app_id_info",
+    "dwd_android_dai_installed_hi",
+    "dwd_android_dna_info_hi",
+    "dwd_device_app_all",
+    "dwd_device_install_di_all_kudu",
+    "dwd_school_app_install_list",
+    "dwd_szlm_all_did_di",
+    "dws_did_install_app_mi",
+    "dws_did_only_install_app_mi",
+    "dws_szlm_open_category_did_mi"
+  ],
+  "expected_physical_sql": "SELECT CASE WHEN g.cnt8 = 0 THEN 'new'\n            ELSE CONCAT(TRUNCATE((c.cnt9 - g.cnt8) / g.cnt8 * 100, 0), '%') END AS growth,\n       COUNT(*) AS dev_cnt\nFROM (SELECT did, COUNT(*) AS cnt9 FROM aw_hive.final_szlm.dws_did_install_app_mi WHERE mt = '202609' GROUP BY did) c\nLEFT JOIN (SELECT did, COUNT(*) AS cnt8 FROM aw_hive.final_szlm.dws_did_install_app_mi WHERE mt = '202608' GROUP BY did) g\n  ON c.did = g.did\nGROUP BY growth ORDER BY dev_cnt DESC;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dws_did_install_app_mi"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年9月相对2026年8月每设备安装APP数的环比增长率分布（按设备粒度）",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dws_did_install_app_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dws_did_install_app_mi"
+          },
+          {
+            "from": "dws_did_install_app_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dws_did_install_app_mi"
+          }
+        ],
+        "model_sql": "SELECT\n  t8.did,\n  t8.app_cnt AS aug_app_cnt,\n  t9.app_cnt AS sep_app_cnt,\n  CASE\n    WHEN t8.app_cnt = 0 THEN NULL\n    ELSE (t9.app_cnt - t8.app_cnt) * 1.0 / t8.app_cnt\n  END AS mom_growth_rate\nFROM\n  (SELECT did, COUNT(DISTINCT app_name) AS app_cnt\n   FROM dws_did_install_app_mi\n   WHERE mt = '202608'\n   GROUP BY did) t8\nLEFT JOIN\n  (SELECT did, COUNT(DISTINCT app_name) AS app_cnt\n   FROM dws_did_install_app_mi\n   WHERE mt = '202609'\n   GROUP BY did) t9\nON t8.did = t9.did",
+        "ok": true,
+        "physical_sql": "SELECT t8.did, t8.app_cnt AS aug_app_cnt, t9.app_cnt AS sep_app_cnt, CASE WHEN t8.app_cnt = 0 THEN NULL ELSE (t9.app_cnt - t8.app_cnt) * 1.0 / t8.app_cnt END AS mom_growth_rate FROM (SELECT did, COUNT(DISTINCT app_name) AS app_cnt FROM aw_hive.final_szlm.dws_did_install_app_mi WHERE mt = '202608' GROUP BY did) AS t8 LEFT JOIN (SELECT did, COUNT(DISTINCT app_name) AS app_cnt FROM aw_hive.final_szlm.dws_did_install_app_mi WHERE mt = '202609' GROUP BY did) AS t9 ON t8.did = t9.did",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "a3ee233cba01252b4ac11d238906db44ace732563fc6077804fc27a41c7a8924",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dws_did_install_app_mi\n  columns: app_name, did, mt\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dws_did_install_app_mi 业务信息\n  说明: [设备APP安装或更新月度汇总表] 汇总表，记录设备每月安装或更新的应用信息。 粒度: did app_name 核心场景: 按设备和应用名称聚合每月安装更新的应用，用于月度应用安装趋势分析\n  中文名: 设备APP安装或更新月度汇总表\n  主题: APP\n  子主题: APP统计\n  粒度: did app_name\n  核心场景: 按设备和应用名称聚合每月安装更新的应用，用于月度应用安装趋势分析\n  列 app_name; 类型: VARCHAR; 说明: 应用名称; 样本值: 蛋花免费小说 | 蛋花免费小说 | 蛋花免费小说; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 唯一设备标识; 样本值: 0011PT:0KAE:C2CQ:NO000 | 0011PT:0KAE:DNWJ:RU000 | 002G2RCLBA5HKOW11; 主键: 是\n  列 mt; 类型: DATE; 说明: 分区字段(分区); 样本值: 202508 | 202508 | 202508; 分区: 是\n\n问题: 查询2026年9月相对2026年8月每设备安装APP数的环比增长率分布（按设备粒度）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT\n  t8.did,\n  t8.app_cnt AS aug_app_cnt,\n  t9.app_cnt AS sep_app_cnt,\n  CASE\n    WHEN t8.app_cnt = 0 THEN NULL\n    ELSE (t9.app_cnt - t8.app_cnt) * 1.0 / t8.app_cnt\n  END AS mom_growth_rate\nFROM\n  (SELECT did, COUNT(DISTINCT app_name) AS app_cnt\n   FROM dws_did_install_app_mi\n   WHERE mt = '202608'\n   GROUP BY did) t8\nLEFT JOIN\n  (SELECT did, COUNT(DISTINCT app_name) AS app_cnt\n   FROM dws_did_install_app_mi\n   WHERE mt = '202609'\n   GROUP BY did) t9\nON t8.did = t9.did",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT\n  t8.did,\n  t8.app_cnt AS aug_app_cnt,\n  t9.app_cnt AS sep_app_cnt,\n  CASE\n    WHEN t8.app_cnt = 0 THEN NULL\n    ELSE (t9.app_cnt - t8.app_cnt) * 1.0 / t8.app_cnt\n  END AS mom_growth_rate\nFROM\n  (SELECT did, COUNT(DISTINCT app_name) AS app_cnt\n   FROM dws_did_install_app_mi\n   WHERE mt = '202608'\n   GROUP BY did) t8\nLEFT JOIN\n  (SELECT did, COUNT(DISTINCT app_name) AS app_cnt\n   FROM dws_did_install_app_mi\n   WHERE mt = '202609'\n   GROUP BY did) t9\nON t8.did = t9.did"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dws_did_install_app_mi"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

@@ -1,0 +1,70 @@
+{
+  "case_id": "E2-170",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_country_yi",
+    "ads_szlm_statis_df",
+    "ads_szlm_statis_mi",
+    "ads_szlm_statis_province_df",
+    "ads_szlm_statis_province_mi",
+    "ads_szlm_statis_province_yi",
+    "ads_szlm_statis_yi",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_di",
+    "dwd_szlm_statis_province_di"
+  ],
+  "expected_physical_sql": "SELECT country, SUM(android_daa_cnt + ios_daa_cnt) AS daa_total\nFROM aw_hive.final_szlm.dwd_szlm_statis_country_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND country != '中国'\nGROUP BY country ORDER BY daa_total DESC LIMIT 10;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_szlm_statis_country_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月23日至2026年10月29日除中国外 Android+iOS 活跃量 top10 国家",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "ads_szlm_statis_country_df",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.ads_szlm_statis_country_df"
+          }
+        ],
+        "model_sql": "SELECT country, (android_daa_cnt + ios_daa_cnt) AS active_cnt FROM ads_szlm_statis_country_df WHERE dt BETWEEN '20261023' AND '20261029' AND country != '中国' GROUP BY country ORDER BY active_cnt DESC LIMIT 10",
+        "ok": true,
+        "physical_sql": "SELECT country, (android_daa_cnt + ios_daa_cnt) AS active_cnt FROM aw_hive.final_szlm.ads_szlm_statis_country_df WHERE dt BETWEEN '20261023' AND '20261029' AND country <> '中国' GROUP BY country ORDER BY active_cnt DESC LIMIT 10",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "de0ddd82db5eb71332c485c399f47f1ffe4aafbcb45e1b5567768ad6d076715a",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n检索式上下文(说明 + 裁剪列 + 关系;不含规则全文):\n- model ads_szlm_statis_country_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n  说明: [国家维度日全量统计表] 统计表，国家粒度的szlm相关指标统计全量统计表 粒度: country 核心场景: 按国家维度聚合统计设备数量、活跃数、轨迹量及各平台数据量，用于监控全球设备覆盖和活跃趋势\n  中文名: 国家维度日全量统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家维度聚合统计设备数量、活跃数、轨迹量及各平台数据量，用于监控全球设备覆盖和活跃趋势\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 84941 | 4007103 | 232259; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260101 | 20260102 | 20260103; 主键: 是; 分区: 是\n- model ads_szlm_statis_country_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, mt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n  说明: [国家维度月度活跃统计表] 统计表，记录各国设备总数、活跃数及去重信息。 粒度: country 核心场景: 按国家聚合设备总量、活跃量和各平台数据量，用于全球设备覆盖月度监控\n  中文名: 国家维度月度活跃统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家聚合设备总量、活跃量和各平台数据量，用于全球设备覆盖月度监控\n  主键: country\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 葡萄牙 | 法国 | 荷兰; 主键: 是\n  列 mt; 类型: DATE; 说明: 统计月份标识(分区); 样本值: 202510 | 202510 | 202510; 分区: 是\n- model ads_szlm_statis_country_yi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, ios_daa_cnt, ios_dna_cnt, trace_cnt, trace_did_cnt, update_time, year\n  说明: [国家维度年度活跃统计表] 统计表，记录各国设备总量、活跃数及行为轨迹统计信息 粒度: country 核心场景: 按国家聚合设备总量、各平台活跃数和轨迹数据，用于全球设备覆盖年度趋势分析\n  中文名: 国家维度年度活跃统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家聚合设备总量、各平台活跃数和轨迹数据，用于全球设备覆盖年度趋势分析\n  主键: country\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 突尼斯 | 沙特阿拉伯 | 墨西哥; 主键: 是\n  列 ios_daa_cnt; 类型: BIGINT; 说明: iOS活跃设备数(整数)(可聚合); 样本值: 1681762 | 601818345 | 15756096\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model ads_szlm_statis_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n  说明: [日全量统计表] 统计表，按日期统计szlm相关设备、轨迹及行为指标数据 粒度: dt 核心场景: 按日期汇总全平台设备总量、轨迹量及各平台（Android/iOS）活跃指标，用于全局数据质量监控和运营报表\n  中文名: 日全量统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: dt\n  核心场景: 按日期汇总全平台设备总量、轨迹量及各平台（Android/iOS）活跃指标，用于全局数据质量监控和运营报表\n  主键: dt\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20251009 | 20251109 | 20260114; 主键: 是; 分区: 是\n- model ads_szlm_statis_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, mt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n  说明: [设备月度活跃统计表] 统计表，记录月度设备活跃、去重及轨迹等核心指标数据。 粒度: mt 核心场景: 按月汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于月度运营报表和趋势分析\n  中文名: 设备月度活跃统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: mt\n  核心场景: 按月汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于月度运营报表和趋势分析\n  主键: mt\n  列 mt; 类型: DATE; 说明: 统计月份标识(分区); 样本值: 202512 | 202604 | 202508; 主键: 是; 分区: 是\n- model ads_szlm_statis_province_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, dt, ios_daa_cnt, ios_dna_cnt, province, trace_cnt, trace_did_cnt, update_time\n  说明: [省份维度日全量统计表] 统计表，记录各省份设备数量、活跃情况及轨迹数据。 粒度: country province 核心场景: 按省份聚合设备总量、活跃量和轨迹数据，用于省份维度日级运营监控\n  中文名: 省份维度日全量统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country province\n  核心场景: 按省份聚合设备总量、活跃量和轨迹数据，用于省份维度日级运营监控\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 不丹 | 中非 | 以色列; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20251015 | 20251013 | 20251013; 分区: 是\n  列 province; 类型: VARCHAR; 说明: 省份名称(地域:省级); 样本值: Zhemgang | Bamingui-Bangoran | 中央区 (以色列); 主键: 是\n- model ads_szlm_statis_province_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, ios_daa_cnt, ios_dna_cnt, mt, province, trace_cnt, trace_did_cnt, update_time\n  说明: [省份维度月度活跃统计表] 统计表，记录各省份月度设备数量、活跃数及轨迹统计信息 粒度: province 核心场景: 按省份聚合设备总量、活跃量和各平台数据量，用于省份维度月度运营分析\n  中文名: 省份维度月度活跃统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: province\n  核心场景: 按省份聚合设备总量、活跃量和各平台数据量，用于省份维度月度运营分析\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 不丹 | 丹麦 | 乌兹别克斯坦; 主键: 是\n  列 mt; 类型: DATE; 说明: 月份标识(分区); 样本值: 202601 | 202601 | 202601; 分区: 是\n  列 province; 类型: VARCHAR; 说明: 省份名称(地域:省级); 样本值: Dagana | Pemagatshel | Wangduephodrang; 主键: 是\n- model ads_szlm_statis_province_yi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, ios_daa_cnt, ios_dna_cnt, province, trace_cnt, trace_did_cnt, update_time, year\n  说明: [省份、城市维度设备年度活跃统计表] 统计表，记录各省份年度设备数量及活跃情况 粒度: country province 核心场景: 按省份聚合设备总量、活跃数和各平台数据量，用于区域设备分布和活跃度分析\n  中文名: 省份、城市维度设备年度活跃统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country province\n  核心场景: 按省份聚合设备总量、活跃数和各平台数据量，用于区域设备分布和活跃度分析\n  列 all_cnt; 类型: BIGINT; 说明: 省份总设备数(地域:省级)(整数)(可聚合); 样本值: 1932723285 | 34967841 | 2827\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 中国 | 乌克兰 | 乌兹别克斯坦\n  列 province; 类型: VARCHAR; 说明: 省份名称(地域:省级); 样本值: 江苏省 | 青海省 | 伊万诺-弗兰科夫斯克州\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model ads_szlm_statis_yi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time, year\n  说明: [设备年度活跃统计表] 统计表，记录年度设备总量、活跃数及操作系统分布等核心指标。 粒度: year 核心场景: 按年汇总全平台设备总量、活跃量和各平台数据量，用于年度运营报表和宏观趋势分析\n  中文名: 设备年度活跃统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: year\n  核心场景: 按年汇总全平台设备总量、活跃量和各平台数据量，用于年度运营报表和宏观趋势分析\n  主键: year\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025; 主键: 是; 分区: 是\n- model dwd_szlm_statis_country_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n  说明: [国家活跃统计明细表] 明细表，记录各国设备数量、活跃情况及轨迹统计信息 粒度: country 核心场景: 按国家维度日粒度统计设备数量、活跃量和轨迹数据，用于全球设备覆盖日级监控\n  中文名: 国家活跃统计明细表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家维度日粒度统计设备数量、活跃量和轨迹数据，用于全球设备覆盖日级监控\n  主键: country\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 葡萄牙 | 法国 | 荷兰; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250812 | 20250812 | 20250812; 分区: 是\n- model dwd_szlm_statis_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, time_diff, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n  说明: [数盟日粒度增量活跃统计表] 统计表，记录数盟每日设备活跃、轨迹及系统统计信息 粒度: dt 核心场景: 按日汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于日级数据质量监控和运营报表\n  中文名: 数盟日粒度增量活跃统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: dt\n  核心场景: 按日汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于日级数据质量监控和运营报表\n  主键: dt\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250716 | 20260305 | 20260101; 主键: 是; 分区: 是\n  列 time_diff; 类型: BIGINT; 说明: 上传时间差(整数); 样本值: 20 | 21 | 19\n- model dwd_szlm_statis_province_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, dt, ios_daa_cnt, ios_dna_cnt, province, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n  说明: [省份维度增量及活跃统计表] 统计表，记录各省设备数量、活跃情况及轨迹统计信息 粒度: provinve 核心场景: 按省份聚合设备总量、活跃量和轨迹数据，用于省份维度日级运营监控\n  中文名: 省份维度增量及活跃统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: provinve\n  核心场景: 按省份聚合设备总量、活跃量和轨迹数据，用于省份维度日级运营监控\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级); 样本值: 埃及 | 澳大利亚 | 日本; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250624 | 20250624 | 20250624; 分区: 是\n  列 province; 类型: VARCHAR; 说明: 省份名称(地域:省级); 样本值: Al Isma`iliyah | 北领地 | 岐阜县; 主键: 是\n\n问题: 查询2026年10月23日至2026年10月29日除中国外 Android+iOS 活跃量 top10 国家\n\n只输出一条 SELECT。\n",
+        "response": "SELECT country, (android_daa_cnt + ios_daa_cnt) AS active_cnt FROM ads_szlm_statis_country_df WHERE dt BETWEEN '20261023' AND '20261029' AND country != '中国' GROUP BY country ORDER BY active_cnt DESC LIMIT 10",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT country, (android_daa_cnt + ios_daa_cnt) AS active_cnt FROM ads_szlm_statis_country_df WHERE dt BETWEEN '20261023' AND '20261029' AND country != '中国' GROUP BY country ORDER BY active_cnt DESC LIMIT 10"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-14-es2-nothink-select-r1",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

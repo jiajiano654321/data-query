@@ -1,0 +1,419 @@
+name: dsp_device_trace_all
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dsp_device_trace_all
+cached: false
+columns:
+- name: deviceifa
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 4de57766-de81-479f-95fe-0376a168ca9d
+    - 4de58bb4-754e-5091-85d8-f10b5f6657f1
+    - 4de5a092-1a47-4815-8630-9514af100b31
+  is_primary_key: true
+- name: lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度(地域:坐标点(纬度))(字符串(坐标))
+    sample_values:
+    - '47.2653'
+    - '47.2654'
+    - '32.2198'
+- name: lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))(字符串(坐标))
+    sample_values:
+    - '-122.4893'
+    - '-122.4891'
+    - '-80.977844'
+- name: crawl_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 抓取时间
+    sample_values:
+    - '2021-11-17 15:29:00'
+    - '2021-11-13 11:02:00'
+    - '2021-11-23 10:10:00'
+- name: crawl_day
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 抓取日期(整数)
+    sample_values:
+    - '20211117'
+    - '20211113'
+    - '20211123'
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址(地域:未明确)
+    sample_values:
+    - 97.113.46.212
+    - 75.189.64.147
+    - 68.44.17.167
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家代码(地域:国家级)
+    sample_values:
+    - us
+    - ar
+    - in
+- name: locacte_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 定位时间
+    sample_values:
+    - '2021-11-16 23:29:00'
+    - '2021-11-12 19:02:00'
+    - '2021-11-22 21:10:00'
+- name: locate_country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 定位国家(地域:国家级)
+    sample_values:
+    - 美国
+    - 阿根廷
+    - 印度
+- name: ssp
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 广告平台名称
+    sample_values:
+    - mopub_display
+    - mobfox_display
+    - loopme_display
+- name: connectiontype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络连接类型
+    enum_values: 1=Ethernet; 2=WIFI;  3=Unknown Generation; 4=2G; 5=3G; 6=4G
+    sample_values:
+    - '2'
+    - '3'
+    - '6'
+    db_distinct_values:
+    - ''
+    - '0'
+    - '3'
+    - '4'
+    - '2'
+    - '6'
+    - '7'
+    - '5'
+    - '1'
+    - null
+- name: campaign
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 广告活动名称
+    sample_values:
+    - SunshineTestA
+    - 06 SunshineTestE-SA/AE/IQ/KW/IR-All
+    - 69 SunshineTest E-All(except CN)-Adcolony
+- name: locate_province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 定位省份(地域:省级)
+    sample_values:
+    - 华盛顿州
+    - 南卡罗来纳州
+    - 印第安纳州
+- name: locate_city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 定位城市(地域:市级)
+    sample_values:
+    - 塔科马
+    - 布拉夫顿
+    - 华盛顿
+- name: device_model
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备型号
+    sample_values:
+    - LM-K300
+    - Smartphone
+    - ipad
+- name: os
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统类型
+    enum_values: android=安卓;iOS=苹果
+    sample_values:
+    - android
+    - ios
+    db_distinct_values:
+    - tizen
+    - ''
+    - linux
+    - fire os
+    - symbian
+    - fireos
+    - smartcast
+    - chrome
+    - other
+    - mac os
+    - nokia os
+    - android
+    - ios
+    - apple ios
+    - windows
+    - macos
+    - amazon
+    - chrome os
+    - vizio smartcast
+    - unknown
+    - fire_os
+    - null
+    - amazon fire os
+    - ipados
+    - kaios
+- name: os_version
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统版本
+    sample_values:
+    - 10.0.0
+    - '15.1'
+    - '14'
+- name: device_type_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备类型名称
+    sample_values:
+    - PHONE
+    - Phone
+    - '4'
+- name: device_vendor
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备厂商名称
+    sample_values:
+    - LGE
+    - Generic
+    - apple
+- name: device_language
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备语言
+    sample_values:
+    - en
+    - es
+    - in
+- name: device_country_code
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备国家代码(地域:国家级)
+    sample_values:
+    - usa
+    - arg
+    - ind
+- name: device_country_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备国家名称(地域:国家级)
+    sample_values:
+    - United States
+    - India
+    - Kuwait
+- name: connection_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络连接类型
+    enum_values: 缺失枚举值
+    sample_values:
+    - WIFI
+    - Unknown
+    - Cellular Network – Unknown Generation
+    db_distinct_values:
+    - Cellular Network – 4G
+    - WIFI
+    - Cellular Network – Unknown Generation
+    - Cellular Network – 2G
+    - Cellular Network – 3G
+    - Ethernet
+    - Unknown
+    - null
+- name: domain
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 访问域名
+    sample_values:
+    - wis.pr
+- name: app_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用名称
+    sample_values:
+    - whisper
+    - Tagged - Meet, Chat & Dating
+    - 'Gold & Goblins: Idle Merger'
+- name: publisher_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 发布商类型
+    enum_values: 缺失枚举值
+    sample_values:
+    - APP
+    - APP
+    - APP
+    db_distinct_values:
+    - ''
+    - APP
+    - SITE
+    - null
+- name: szzc_poi_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: poi ID(地域:POI点位)(整数)
+    sample_values:
+    - '1'
+    - '1022'
+    - '2618'
+- name: szzc_poi_geo_type
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: POI类型(地域:POI点位)(整数)
+    enum_values: '1：军营， 2：电厂/变电所， 3: 政府机构 4: 输电线路， 5：输电线路， 6: IP, 7: wifi, 8: POI,
+      9: 数据中心， 10：数据中心， 11：基地， 12：警察局， 13: LED大屏， 14：存储设备 15：路由器， 16：摄像头， 17：军方人员，
+      18：政府人员， 19：科研人员， 20：军事情报商, 22：水利设施， 23：房产， 60：工作单位， 61：外卖， 25：学校， 26：医院， 27：加油站，
+      28：雷达， 29：交通运输， 30：银行， 31：酒店， 32：超市， 33：娱乐， 34：机场， 40：未标记地点'
+    sample_values:
+    - '1'
+    - '3'
+    - '5'
+    db_distinct_values:
+    - '25'
+    - '3'
+    - '1'
+    - '32'
+    - '27'
+    - '33'
+    - '31'
+    - '22'
+    - '12'
+    - '29'
+    - '34'
+    - '21'
+    - '24'
+    - '30'
+    - '35'
+    - '8'
+    - '28'
+    - '26'
+    - null
+- name: zf_ky_poi_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: poi ID(地域:POI点位)(整数)
+    sample_values:
+    - '10'
+    - '15'
+    - '35'
+- name: zf_ky_poi_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: POI类型(地域:POI点位)
+    sample_values:
+    - 政府机构
+    - 政府机构
+    - 科研机构
+primary_key: deviceifa
+properties:
+  description: '[DSP设备轨迹明细表] 明细表，记录设备轨迹信息及定位、IP、广告等上下文数据。 粒度: deviceifa
+
+    lat
+
+    lon
+
+    crawl_time 核心场景: 记录DSP广告设备的轨迹及定位、广告投放等上下文数据，用于广告效果归因和设备轨迹分析'
+  layer: dwd
+  topic: 设备
+  granularity: 'deviceifa
+
+    lat
+
+    lon
+
+    crawl_time'
+  update_freq: 每日增量
+  granularity_note: '一行为一个 deviceifa
+
+    lat
+
+    lon
+
+    crawl_time'
+  unique_key_note: '元数据登记: deviceifa'
+  sub_topic: 设备轨迹
+  cn_name: DSP设备轨迹明细表
+  description_raw: 明细表，记录设备轨迹信息及定位、IP、广告等上下文数据。
+  core_scene: 记录DSP广告设备的轨迹及定位、广告投放等上下文数据，用于广告效果归因和设备轨迹分析
+  update_period: 每日
+  update_mode: 增量
+  standard_name: dwd_dsp_device_trace_di
+  full_name: aw_hive.dsp.dsp_device_trace_all

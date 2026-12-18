@@ -1,0 +1,44 @@
+name: ads_szlm_statis_vendor_yi_v2
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_szlm_statis_vendor_yi_v2
+cached: false
+columns:
+- name: device_vendor
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备品牌
+    sample_values:
+    - 其他
+    - apple
+    - huawei
+  is_primary_key: true
+- name: did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备数量统计(整数)(可聚合)
+    sample_values:
+    - '30597284'
+    - '312792603'
+    - '157614150'
+primary_key: device_vendor
+properties:
+  description: '[设备厂商维度年度统计表] 统计表，记录各设备品牌的设备数量统计信息 粒度: device_vendor 核心场景: 按厂商聚合设备数量，用于头部设备厂商年度市场份额分析'
+  layer: ads
+  topic: 设备
+  granularity: device_vendor
+  update_freq: 每年增量
+  granularity_note: 一行为一个 device_vendor
+  unique_key_note: '元数据登记: device_vendor'
+  sub_topic: 设备统计
+  cn_name: 设备厂商维度年度统计表
+  description_raw: 统计表，记录各设备品牌的设备数量统计信息
+  core_scene: 按厂商聚合设备数量，用于头部设备厂商年度市场份额分析
+  update_period: 每年
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.ads_szlm_statis_vendor_yi_v2

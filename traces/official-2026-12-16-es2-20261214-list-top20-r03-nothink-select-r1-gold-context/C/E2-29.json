@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-29",
+  "config": "C",
+  "context_models": [
+    "ads_did_job_type",
+    "ads_szlm_statis_install_app_mi",
+    "ads_szlm_statis_install_app_yi",
+    "ads_szlm_statis_install_category_mf",
+    "ads_szlm_statis_install_category_mi",
+    "ads_szlm_statis_install_category_yi",
+    "ads_szlm_statis_only_install_app_yi",
+    "device_app_install_all",
+    "dim_app_id_info",
+    "dwd_android_dna_info_hi",
+    "dwd_app_all_list_desc_final",
+    "dwd_app_label_info",
+    "dwd_app_ranking",
+    "dwd_device_app_all",
+    "dwd_device_install_uninstall_list",
+    "dwd_head_app_list_new",
+    "dwd_szlm_statis_category_scene_di",
+    "dws_did_install_app_mi",
+    "dws_did_only_install_app_mi",
+    "dws_szlm_open_category_did_mi"
+  ],
+  "expected_physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dim_app_id_info WHERE install_users > 0;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_app_id_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "有安装用户量数据的 App 数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dim_app_id_info",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dim_app_id_info"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT id) FROM dim_app_id_info WHERE install_users IS NOT NULL",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT id) FROM aw_hive.final_szlm.dim_app_id_info WHERE NOT install_users IS NULL",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "4e8af7ace332882c3af0500e7cbc70ba9b0875640a44ebaddbb8eac7c6ad0696",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_app_id_info\n  columns: category, category_update_time, country, day, developer, flag, id, install_ratio, install_users, p_apk, p_name, sec_category, show_name, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dim_app_id_info 业务信息\n  说明: [APP标识信息维表] 维表，存储 APP 的包名、名称、分类、开发者、国家及安装用户量信息。 粒度: id（一个 APP 标识） 核心场景: 通过 app_id 或包名关联 APP 分类与基础信息，用于 APP 维度过滤、分类匹配和安装用户量分析\n  中文名: APP标识信息维表\n  主题: APP\n  子主题: APP基础信息\n  粒度: id（一个 APP 标识）\n  核心场景: 常见问法: 安装了某个或某类APP的去重设备数、社交类APP设备数、中国APP使用设备数、指定应用名或包名的安装设备筛选; 按category/sec_category分类或country所属国家筛APP后, 经dwd_device_app_all.id关联到设备; APP分类与基础信息关联用app_id或包名\n  主键: id\n  列 category; 类型: VARCHAR; 说明: APP 一级分类; 库内取值: 跑酷闯关 | 刷单返利 | 时尚购物 | 个性化 | 模拟经营 | 图书阅读 | 休闲娱乐 | 聊天社交 | 宗教信仰 | 网游RPG | 其他 | 摄影摄像 |  | 学习教育 | 格斗快打 | 极端政治类app | 邪教应用 | 居家生活 | 效率办公 | 飞行空战 | 赌博类APP | 动作枪战 | 涉诈类APP | 棋牌桌游 | 恋爱技巧 | 涉黄类app | 战争策略 | 体育运动 | 新闻资讯 | 涉黄类APP | 涉恐类app | 赛车体育 | 旅行交通 | 休闲创意 | 娱乐消遣 | 金融理财 | 医疗健康 | VR | 塔防迷宫 | 实用工具 | 影音视听 | 儿童益智\n  列 category_update_time; 类型: VARCHAR; 说明: 分类更新时间\n  列 country; 类型: VARCHAR; 说明: 所属国家\n  列 day; 类型: VARCHAR; 说明: 日期分区\n  列 developer; 类型: VARCHAR; 说明: 开发者\n  列 flag; 类型: VARCHAR; 说明: 来源标记; 库内取值:  | 4 | 3 | 1 | 5 | 2\n  列 id; 类型: BIGINT; 说明: APP 唯一标识 id; 主键: 是\n  列 install_ratio; 类型: DOUBLE; 说明: 安装渗透率（可聚合）\n  列 install_users; 类型: BIGINT; 说明: 安装用户数（可聚合）\n  列 p_apk; 类型: VARCHAR; 说明: APP 包名\n  列 p_name; 类型: VARCHAR; 说明: APP 名称\n  列 sec_category; 类型: VARCHAR; 说明: APP 二级分类; 库内取值:  | 交友类APP | 交友类app | 借贷类应用 | 境外加密通信类软件 | 心理类APP | VPN软件 | 同性恋软件 | 境外社交媒体类软件\n  列 show_name; 类型: VARCHAR; 说明: 展示名称\n  列 update_time; 类型: VARCHAR; 说明: 更新时间\n\n问题: 有安装用户量数据的 App 数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT id) FROM dim_app_id_info WHERE install_users IS NOT NULL",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT id) FROM dim_app_id_info WHERE install_users IS NOT NULL"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dim_app_id_info"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

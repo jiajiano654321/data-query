@@ -1,0 +1,60 @@
+{
+  "case_id": "S2-02",
+  "config": "C",
+  "expected_physical_sql": "SELECT mcc, COUNT(*) AS cnt FROM final_szlm.dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_cell_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 3
+  },
+  "question": "查询基站MCC 国家码分布 top10",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dim_cell_info",
+            "kind": "table",
+            "to": "final_szlm.dim_cell_info"
+          }
+        ],
+        "model_sql": "SELECT mcc, COUNT(*) AS cnt FROM dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10",
+        "ok": true,
+        "physical_sql": "SELECT mcc, COUNT(*) AS cnt FROM final_szlm.dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10",
+        "warnings": [
+          {
+            "code": "catalog_unresolved",
+            "message": "部分表没有 catalog,已降级为 schema.table;请确认 project.yml 的 catalog"
+          },
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "6d16ad6c047c9a15b4c238747d61ad75a99bb8520419e69752d840dcf31b0182",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_cell_info\n  columns: channel_number, ci, lac, lat, lon, mcc, mnc, nci, network_type, pci, radius, tac, update_time\n\n问题: 查询基站MCC 国家码分布 top10\n\n只输出一条 SELECT。\n",
+        "response": "SELECT mcc, COUNT(*) AS cnt FROM dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT mcc, COUNT(*) AS cnt FROM dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-07-nothink-r2",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

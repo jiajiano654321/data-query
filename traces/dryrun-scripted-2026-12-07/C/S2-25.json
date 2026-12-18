@@ -1,0 +1,90 @@
+{
+  "case_id": "S2-25",
+  "config": "C",
+  "expected_physical_sql": "SELECT network_type, COUNT(*) AS cell_cnt, ROUND(SUM(CASE WHEN NOT lat IS NULL AND lat <> 0 AND NOT lon IS NULL AND lon <> 0 THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS has_coord_pct FROM final_szlm.dim_cell_info GROUP BY network_type ORDER BY cell_cnt DESC",
+  "final_ok": true,
+  "model": "scripted-no-llm",
+  "models": [
+    "dim_cell_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 3
+  },
+  "question": "基站维表中 2G/3G/4G/5G 各制式的基站分别有多少个？其中有多少比例的基站有经纬度坐标（可用于定位）？",
+  "rounds": [
+    {
+      "compile": {
+        "error": "table_not_found",
+        "hints": {
+          "available": [
+            "dim_cell_info",
+            "dim_app_info",
+            "dim_gj_aoi_info",
+            "dim_did_info_di",
+            "dim_bd_poi_info"
+          ],
+          "missing": "dim_cell_info",
+          "suggestion": "did you mean 'dim_cell_info'?"
+        },
+        "message": "表/模型 dim_cell_info 未登记",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "c8b5598dce17cf80eba4cf4a1d260de370803ae62024ff7a040133f6ad47afbd",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_cell_info\n  columns: channel_number, ci, lac, lat, lon, mcc, mnc, nci, network_type, pci, radius, tac, update_time\n\n问题: 基站维表中 2G/3G/4G/5G 各制式的基站分别有多少个？其中有多少比例的基站有经纬度坐标（可用于定位）？\n\n只输出一条 SELECT。\n",
+        "response": "SELECT\n      network_type,\n      COUNT(*) AS cell_cnt,\n      ROUND(SUM(CASE WHEN lat IS NOT NULL AND lat != 0\n                      AND lon IS NOT NULL AND lon != 0\n                THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS has_coord_pct\n  FROM final_szlm.dim_cell_info\n  GROUP BY network_type\n  ORDER BY cell_cnt DESC;",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT\n      network_type,\n      COUNT(*) AS cell_cnt,\n      ROUND(SUM(CASE WHEN lat IS NOT NULL AND lat != 0\n                      AND lon IS NOT NULL AND lon != 0\n                THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS has_coord_pct\n  FROM final_szlm.dim_cell_info\n  GROUP BY network_type\n  ORDER BY cell_cnt DESC"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dim_cell_info",
+            "kind": "table",
+            "to": "final_szlm.dim_cell_info"
+          }
+        ],
+        "model_sql": "SELECT\n      network_type,\n      COUNT(*) AS cell_cnt,\n      ROUND(SUM(CASE WHEN lat IS NOT NULL AND lat != 0\n                      AND lon IS NOT NULL AND lon != 0\n                THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS has_coord_pct\n  FROM dim_cell_info\n  GROUP BY network_type\n  ORDER BY cell_cnt DESC",
+        "ok": true,
+        "physical_sql": "SELECT network_type, COUNT(*) AS cell_cnt, ROUND(SUM(CASE WHEN NOT lat IS NULL AND lat <> 0 AND NOT lon IS NULL AND lon <> 0 THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS has_coord_pct FROM final_szlm.dim_cell_info GROUP BY network_type ORDER BY cell_cnt DESC",
+        "warnings": [
+          {
+            "code": "catalog_unresolved",
+            "message": "部分表没有 catalog,已降级为 schema.table;请确认 project.yml 的 catalog"
+          },
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "{\n  \"error\": \"table_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"dim_cell_info\",\n      \"dim_app_info\",\n      \"dim_gj_aoi_info\",\n      \"dim_did_info_di\",\n      \"dim_bd_poi_info\"\n    ],\n    \"missing\": \"dim_cell_info\",\n    \"suggestion\": \"did you mean 'dim_cell_info'?\"\n  },\n  \"message\": \"表/模型 dim_cell_info 未登记\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- missing: dim_cell_info\n- available: dim_cell_info, dim_app_info, dim_gj_aoi_info, dim_did_info_di, dim_bd_poi_info\n- model dim_cell_info\n  columns: channel_number, ci, lac, lat, lon, mcc, mnc, nci, network_type, pci, radius, tac, update_time",
+      "llm": {
+        "config": "C",
+        "key": "9371c44e97f2e8e26be7d782c559aef5f19475bb943dd5506c704ca3a8da7877",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。下面是编译器返回的结构化错误 JSON,以及按 hints 定位到的相关语义对象清单。请只修改被指出的位置,保持其余部分不变。\n\n{\n  \"error\": \"table_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"dim_cell_info\",\n      \"dim_app_info\",\n      \"dim_gj_aoi_info\",\n      \"dim_did_info_di\",\n      \"dim_bd_poi_info\"\n    ],\n    \"missing\": \"dim_cell_info\",\n    \"suggestion\": \"did you mean 'dim_cell_info'?\"\n  },\n  \"message\": \"表/模型 dim_cell_info 未登记\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- missing: dim_cell_info\n- available: dim_cell_info, dim_app_info, dim_gj_aoi_info, dim_did_info_di, dim_bd_poi_info\n- model dim_cell_info\n  columns: channel_number, ci, lac, lat, lon, mcc, mnc, nci, network_type, pci, radius, tac, update_time\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_cell_info\n  columns: channel_number, ci, lac, lat, lon, mcc, mnc, nci, network_type, pci, radius, tac, update_time\n\n问题: 基站维表中 2G/3G/4G/5G 各制式的基站分别有多少个？其中有多少比例的基站有经纬度坐标（可用于定位）？\n\n上一轮 SQL:\nSELECT\n      network_type,\n      COUNT(*) AS cell_cnt,\n      ROUND(SUM(CASE WHEN lat IS NOT NULL AND lat != 0\n                      AND lon IS NOT NULL AND lon != 0\n                THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS has_coord_pct\n  FROM final_szlm.dim_cell_info\n  GROUP BY network_type\n  ORDER BY cell_cnt DESC\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT\n      network_type,\n      COUNT(*) AS cell_cnt,\n      ROUND(SUM(CASE WHEN lat IS NOT NULL AND lat != 0\n                      AND lon IS NOT NULL AND lon != 0\n                THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS has_coord_pct\n  FROM dim_cell_info\n  GROUP BY network_type\n  ORDER BY cell_cnt DESC;",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT\n      network_type,\n      COUNT(*) AS cell_cnt,\n      ROUND(SUM(CASE WHEN lat IS NOT NULL AND lat != 0\n                      AND lon IS NOT NULL AND lon != 0\n                THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS has_coord_pct\n  FROM dim_cell_info\n  GROUP BY network_type\n  ORDER BY cell_cnt DESC"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "dryrun-scripted-2026-12-07",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

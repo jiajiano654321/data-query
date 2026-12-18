@@ -1,0 +1,85 @@
+name: dim_cellid13_country
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_cellid13_country
+cached: false
+columns:
+- name: cellid_13
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 13等级cell网格(地域:地理网格)
+    sample_values:
+    - 1e8ef9ec
+    - 3ec2bd1c
+    - 4c9505ac
+  is_primary_key: true
+- name: cellid_6
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 6等级cell网格(地域:地理网格)
+    sample_values:
+    - 1e8f
+    - 3ec3
+    - 4c95
+- name: cellid_10
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 10等级cell网格(地域:地理网格)
+    sample_values:
+    - 1e8ef9
+    - 3ec2bd
+    - 4c9505
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家名称(地域:国家级)
+    sample_values:
+    - 南非
+    - 伊朗
+    - 加拿大
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份(地域:省级)
+    sample_values:
+    - 自由邦省
+    - 锡斯坦和俾路支斯坦省
+    - 魁北克
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+    sample_values:
+    - 克拉普区市政府
+    - Leandro N. Alem
+    - 纽尔宾斯基乌卢斯
+primary_key: cellid_13
+properties:
+  description: '[Cell13行政区划映射信息表] 维表，存储基站ID与国家、省份、城市对应关系 粒度: cellid_13 核心场景: 存储S2
+    13级网格与行政区划的映射，用于网格化地理定位'
+  layer: dim
+  topic: 网络
+  granularity: cellid_13
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 cellid_13
+  unique_key_note: '元数据登记: cellid_13'
+  sub_topic: 网络基础信息
+  cn_name: Cell13行政区划映射信息表
+  description_raw: 维表，存储基站ID与国家、省份、城市对应关系
+  core_scene: 存储S2 13级网格与行政区划的映射，用于网格化地理定位
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.dsp.dim_cellid13_country

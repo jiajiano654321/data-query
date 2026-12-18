@@ -1,0 +1,34 @@
+name: ads_did_label_mi
+base_object: ads_did_label_mi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: label_id_sum
+  expression: SUM(label_id)
+  type: BIGINT
+- name: label_id_avg
+  expression: AVG(label_id)
+  type: DOUBLE
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+- name: label_type
+  expression: label_type
+  type: VARCHAR
+- name: label_name
+  expression: label_name
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: mt
+  expression: mt
+  type: DATE
+properties:
+  description: '[设备标签表] 配套 cube'
+  auto_generated: true

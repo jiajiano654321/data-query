@@ -1,0 +1,40 @@
+name: dwd_device_app_all
+base_object: dwd_device_app_all
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: app_id_sum
+  expression: SUM(app_id)
+  type: INT
+- name: app_id_avg
+  expression: AVG(app_id)
+  type: DOUBLE
+- name: first_install_time_sum
+  expression: SUM(first_install_time)
+  type: BIGINT
+- name: first_install_time_avg
+  expression: AVG(first_install_time)
+  type: DOUBLE
+- name: last_install_time_sum
+  expression: SUM(last_install_time)
+  type: BIGINT
+- name: last_install_time_avg
+  expression: AVG(last_install_time)
+  type: DOUBLE
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+- name: app_version
+  expression: app_version
+  type: VARCHAR
+time_dimensions:
+- name: update_dt
+  expression: update_dt
+  type: VARCHAR
+properties:
+  description: '[设备全量APP安装明细表] 配套 cube'
+  auto_generated: true

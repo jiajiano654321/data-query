@@ -1,0 +1,8 @@
+[
+  {
+    "id": "q_device_did",
+    "question": "查询设备历史轨迹表中的设备唯一标识",
+    "models": ["dwd_device_history_track_di"],
+    "expected_physical_sql": null
+  }
+]

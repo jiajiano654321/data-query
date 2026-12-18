@@ -1,0 +1,152 @@
+name: dim_cell_info
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_cell_info
+cached: false
+columns:
+- name: channel_number
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 频点号(整数)(可聚合)
+    sample_values:
+    - '0'
+- name: ci
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 小区标识(地域:未明确)(整数)
+    sample_values:
+    - '-1'
+    - '0'
+- name: lac
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 位置区域码(地域:未明确)(整数)
+    sample_values:
+    - '32061'
+- name: lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度(地域:坐标点(纬度))(双精度小数)
+    sample_values:
+    - '32.7772125727665'
+    - '32.7932167053222'
+    - '33.4328460693359'
+- name: lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))(双精度小数)
+    sample_values:
+    - '13.2106139412221'
+    - '13.2156826655069'
+    - '36.1654472351074'
+- name: mcc
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 移动国家代码(地域:国家级)
+    sample_values:
+    - '0'
+  is_primary_key: true
+- name: mnc
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 移动网络代码
+    sample_values:
+    - '1'
+  is_primary_key: true
+- name: nci
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 5G小区标识(地域:未明确)(整数)
+    sample_values:
+    - '0'
+    - '38150'
+    - '567559'
+  is_primary_key: true
+- name: network_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 基站网络制式：2G/3G/4G/5G（实测 4G 约 68%、5G 约 26%）
+    enum_values: 2G；3G；4G；5G
+    sample_values:
+    - 3G
+    - 4G
+    db_distinct_values:
+    - 5G
+    - 4G
+    - 3G
+    - 2G
+- name: pci
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 物理小区标识(地域:未明确)(整数)
+    sample_values:
+    - '430'
+    - '106'
+    - '107'
+  is_primary_key: true
+- name: radius
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 覆盖半径(整数)
+    sample_values:
+    - '3531.87799999999'
+    - '120.049'
+    - '18.933'
+- name: tac
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 跟踪区域编码(地域:未明确)(双精度小数)
+    sample_values:
+    - '0'
+    - '2'
+    - '4'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+    sample_values:
+    - '2026-05-10 11:38:03'
+    - '2026-01-30 13:19:52'
+    - '2026-03-14 09:09:59'
+properties:
+  description: '[基站基础信息维表] 维表，记录基站小区的坐标、覆盖范围与网络制式。 粒度: mcc+mnc+lac+ci（一个基站小区） 核心场景: 基站定位与移动网络分析'
+  layer: dim
+  topic: 网络
+  granularity: mcc+mnc+lac+ci
+  update_freq: 每年增量
+  granularity_note: 一行为一个基站小区（mcc+mnc+lac+ci）
+  unique_key_note: '元数据登记: mcc+mnc+nci+pci'
+  sub_topic: 网络基础信息
+  cn_name: 基站基础信息维表
+  description_raw: 维表，基站维表
+  core_scene: 存储基站的坐标、覆盖范围和网络类型信息，用于基站定位和移动网络分析
+  update_period: 每年
+  update_mode: 增量
+  full_name: final_szlm.dim_cell_info

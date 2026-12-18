@@ -1,0 +1,74 @@
+name: dim_did_mapping
+base_object: dim_did_mapping
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: id_sum
+  expression: SUM(id)
+  type: BIGINT
+- name: id_avg
+  expression: AVG(id)
+  type: DOUBLE
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+- name: google_ads_id_sum
+  expression: SUM(google_ads_id)
+  type: BIGINT
+- name: google_ads_id_avg
+  expression: AVG(google_ads_id)
+  type: DOUBLE
+dimensions:
+- name: device_country_code
+  expression: device_country_code
+  type: VARCHAR
+- name: device_language
+  expression: device_language
+  type: VARCHAR
+- name: device_vendor
+  expression: device_vendor
+  type: VARCHAR
+- name: device_model
+  expression: device_model
+  type: VARCHAR
+- name: device_type_name
+  expression: device_type_name
+  type: VARCHAR
+- name: os
+  expression: os
+  type: VARCHAR
+- name: os_version
+  expression: os_version
+  type: VARCHAR
+- name: idfa
+  expression: idfa
+  type: VARCHAR
+- name: mac
+  expression: mac
+  type: VARCHAR
+- name: oaid
+  expression: oaid
+  type: VARCHAR
+- name: source_type
+  expression: source_type
+  type: VARCHAR
+- name: imei1
+  expression: imei1
+  type: VARCHAR
+- name: imei2
+  expression: imei2
+  type: VARCHAR
+- name: imsi1
+  expression: imsi1
+  type: VARCHAR
+- name: imsi2
+  expression: imsi2
+  type: VARCHAR
+properties:
+  description: '[多源设备标识映射维表] 配套 cube'
+  auto_generated: true

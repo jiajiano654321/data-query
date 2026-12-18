@@ -1,0 +1,31 @@
+name: dwd_industr_label
+base_object: dwd_industr_label
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: cnt_sum
+  expression: SUM(cnt)
+  type: BIGINT
+- name: cnt_avg
+  expression: AVG(cnt)
+  type: DOUBLE
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+- name: aoiid
+  expression: aoiid
+  type: VARCHAR
+- name: demand_industry
+  expression: demand_industry
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[设备行业轨迹明细表] 配套 cube'
+  auto_generated: true

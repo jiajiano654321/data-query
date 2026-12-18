@@ -1,0 +1,64 @@
+name: dim_lable_category
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_lable_category
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分类ID(整数)
+    sample_values:
+    - '1'
+    - '2'
+    - '3'
+  is_primary_key: true
+- name: name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分类名称
+    sample_values:
+    - 应用偏好
+    - 游戏APP
+    - 购物APP
+- name: father
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 父级分类ID(整数)
+    sample_values:
+    - '0'
+    - '1'
+    - '2'
+- name: type
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分类类型标识(整数)
+    sample_values:
+    - '1'
+    - '2'
+    - '3'
+primary_key: id
+properties:
+  description: '[数盟APP分类信息维表] 维表，存储数盟APP分类层级关系及类型信息。 粒度: id 核心场景: 存储分类层级关系和类型标识，用于APP分类体系管理'
+  layer: dim
+  topic: APP
+  granularity: id
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 id
+  unique_key_note: '元数据登记: id'
+  sub_topic: APP基础信息
+  cn_name: 数盟APP分类信息维表
+  description_raw: 维表，存储数盟APP分类层级关系及类型信息。
+  core_scene: 存储分类层级关系和类型标识，用于APP分类体系管理
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dim_lable_category

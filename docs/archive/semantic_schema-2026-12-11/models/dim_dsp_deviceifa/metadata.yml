@@ -1,0 +1,104 @@
+name: dim_dsp_deviceifa
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_dsp_deviceifa
+cached: false
+columns:
+- name: device_ifa
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 0000003f-6c3a-4f87-8efb-11c015a8a104
+    - 000004f4-00c8-4842-a05f-5782c16a4b5d
+    - 0000151d-57f1-4ccc-805a-92aaa62f9acc
+  is_primary_key: true
+- name: device_country_code
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备所属国家代码(地域:国家级)
+    sample_values:
+    - usa
+    - ind
+    - gab
+- name: device_language
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备语言
+    sample_values:
+    - en
+    - ar
+    - de
+- name: device_vendor
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备厂商名称
+    sample_values:
+    - apple
+    - Motorola
+    - lava
+- name: device_model
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备型号
+    sample_values:
+    - iphone xr
+    - Moto G Play (2024)
+    - z81
+- name: device_type_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备类型名称
+    sample_values:
+    - PHONE
+    - Phone
+    - Tablet
+- name: os
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统类型
+    sample_values:
+    - ios
+    - android
+    - windows
+- name: os_version
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统版本
+    sample_values:
+    - 16.6.1
+    - '14'
+    - 8.1.0
+primary_key: device_ifa
+properties:
+  description: '[DSP设备基础信息维表] 维表，存储DSP设备的IFA及基础设备信息。 粒度: deviceifa 核心场景: 存储DSP广告设备的IFA及基础属性，用于广告设备画像和标识关联'
+  layer: dim
+  topic: 设备
+  granularity: deviceifa
+  update_freq: 每日增量
+  granularity_note: 一行为一个 deviceifa
+  unique_key_note: '元数据登记: device_ifa'
+  sub_topic: 设备基础属性
+  cn_name: DSP设备基础信息维表
+  description_raw: 维表，存储DSP设备的IFA及基础设备信息。
+  core_scene: 存储DSP广告设备的IFA及基础属性，用于广告设备画像和标识关联
+  update_period: 每日
+  update_mode: 增量
+  full_name: dsp.dim_dsp_deviceifa

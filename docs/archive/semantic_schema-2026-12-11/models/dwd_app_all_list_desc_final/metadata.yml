@@ -1,0 +1,136 @@
+name: dwd_app_all_list_desc_final
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_app_all_list_desc_final
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - I1M238UESVHLDZ4AJ
+    - IG52J56X6GNTCJS0J
+    - QCEZTC35AEA8OAIJR
+- name: app_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP名称
+    sample_values:
+    - 招商银行
+    - 腾讯会议
+    - 京东养车
+- name: pkg_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用包名
+    sample_values:
+    - cmb.pb
+    - com.tencent.wemeet.app
+    - com.jdcar.jch
+- name: first_install_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 首次安装时间
+    sample_values:
+    - '2023-01-31 00:00:00'
+    - '2024-11-08 00:00:00'
+    - '2025-02-28 00:00:00'
+- name: last_install_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最近安装时间
+    sample_values:
+    - '2023-01-31 00:00:00'
+    - '2024-11-08 00:00:00'
+    - '2025-02-28 00:00:00'
+- name: app_version
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP版本号
+    sample_values:
+    - 11.4.5
+    - 3.34.11.411
+    - 2.8.3
+- name: tag_value
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP分类标签
+    sample_values:
+    - 境外社交媒体软件
+    - 安装境外加密软件
+- name: app_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP类型
+    sample_values:
+    - 金融理财
+    - 效率办公
+    - 时尚购物
+- name: uninstall_count
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 卸载次数(整数)(可聚合)
+    sample_values:
+    - '0'
+- name: status
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用状态标识(整数)
+    sample_values:
+    - '0'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间
+    sample_values:
+    - '20260512'
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据标识(分区)
+    is_partition: true
+    sample_values:
+    - all_data
+properties:
+  description: '[高校设备APP首次安装明细表] 明细表，记录高校设备安装的APP名称、包名、安装时间及版本信息。 核心场景: 记录高校设备安装的APP详情（名称、版本、分类、安装时间），用于校园设备应用生态分析'
+  layer: dwd
+  topic: 设备
+  granularity: did+app_name
+  update_freq: 每日增量
+  granularity_note: 一行为一个 did+app_name
+  unique_key_note: '元数据登记: did+app_name'
+  unique_key_inferred: true
+  sub_topic: 设备行为
+  cn_name: 高校设备APP首次安装明细表
+  description_raw: 明细表，记录高校设备安装的APP名称、包名、安装时间及版本信息。
+  core_scene: 记录高校设备安装的APP详情（名称、版本、分类、安装时间），用于校园设备应用生态分析
+  update_period: 每日
+  update_mode: 增量
+  standard_name: dwd_app_all_list_desc_di
+  full_name: aw_hive.final_szlm.dwd_app_all_list_desc_final

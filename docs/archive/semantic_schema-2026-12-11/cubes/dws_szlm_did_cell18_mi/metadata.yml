@@ -1,0 +1,31 @@
+name: dws_szlm_did_cell18_mi
+base_object: dws_szlm_did_cell18_mi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: trace_cnt_sum
+  expression: SUM(trace_cnt)
+  type: BIGINT
+- name: trace_cnt_avg
+  expression: AVG(trace_cnt)
+  type: DOUBLE
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+- name: cell_18
+  expression: cell_18
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: mt
+  expression: mt
+  type: DATE
+properties:
+  description: '[设备行为区域内汇总表] 配套 cube'
+  auto_generated: true

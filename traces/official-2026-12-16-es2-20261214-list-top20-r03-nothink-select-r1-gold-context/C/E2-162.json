@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-162",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_cell18_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_category_did_hour_mi",
+    "ads_szlm_statis_category_hour_mi",
+    "ads_szlm_statis_country_yi",
+    "ads_szlm_statis_mi",
+    "ads_szlm_statis_yi",
+    "dwd_android_dna_info_hi",
+    "dwd_device_history_track_di",
+    "dwd_high_school_device",
+    "dwd_high_school_device_clusters",
+    "dwd_szlm_all_city_level_did_di",
+    "dwd_szlm_did_cell18_di",
+    "dwd_szlm_did_hour_di",
+    "dwd_szlm_did_ip_di",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_di",
+    "dws_device_work_residence_mi",
+    "dws_did_report_hour",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT hour_time, SUM(all_cnt) AS active_cnt\nFROM aw_hive.final_szlm.dwd_szlm_did_hour_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY hour_time ORDER BY hour_time;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_szlm_did_hour_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月23日至2026年10月29日的24小时活跃设备曲线（分时活跃明细）",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_szlm_did_hour_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_szlm_did_hour_di"
+          }
+        ],
+        "model_sql": "SELECT hour_time, SUM(all_cnt) AS active_cnt FROM dwd_szlm_did_hour_di WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY hour_time",
+        "ok": true,
+        "physical_sql": "SELECT hour_time, SUM(all_cnt) AS active_cnt FROM aw_hive.final_szlm.dwd_szlm_did_hour_di WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY hour_time",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "2a86f57c82b08109f4f27bfed4e4dfd84903ca4b57298ca4907fdb70ae486d0c",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_szlm_did_hour_di\n  columns: all_cnt, day_type, did, dt, hour_time, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_szlm_did_hour_di 业务信息\n  说明: [设备分时活跃明细表] 明细表，记录设备在各时段的活跃次数 粒度: did+hour_time（每设备每时段一行） 核心场景: 按设备、工作日/休息日与时段统计活跃次数，用于分时活跃画像；题目出现\"24小时活跃设备曲线\"\"分时活跃曲线\"时一律用 SUM(all_cnt)（活跃次数口径），不要因\"设备\"二字改为 COUNT(DISTINCT did)，只有明确要\"设备数/去重设备数\"时才用 COUNT(DISTINCT did)\n  中文名: 设备分时活跃明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did+hour_time\n  核心场景: 按设备、工作日/休息日和时段维度记录活跃次数，用于设备分时活跃行为画像；活跃曲线用 SUM(all_cnt)，设备数才用 COUNT(DISTINCT did)\n  列 all_cnt; 类型: BIGINT; 说明: 时段活跃次数(整数)(可聚合)：是活跃次数不是设备数；分时/24小时活跃曲线默认 SUM(all_cnt)，只有明确要\"设备数\"时才用 COUNT(DISTINCT did); 样本值: 3 | 9 | 12\n  列 day_type; 类型: VARCHAR; 说明: 星期类型：周一~周日（单个分区内通常只有当天一个值）; 样本值: 周二 | 周二 | 周二; 枚举值: 周一；周二；周三；周四；周五；周六；周日; 库内取值: 周二; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: XHSCS3QGMRLQ2R5WY | DTXR43L81KXE2PV1E | 0503LROGHYAL6AOK1; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260217 | 20260217 | 20260217; 分区: 是\n  列 hour_time; 类型: VARCHAR; 说明: 小时时间段; 样本值: 0-2 | 0-2 | 0-2; 主键: 是\n  列 update_time; 类型: VARCHAR; 说明: 更新时间; 样本值: 2026-03-11 15:36:00 | 2026-03-11 15:36:00 | 2026-03-11 15:36:00\n\n问题: 查询2026年10月23日至2026年10月29日的24小时活跃设备曲线（分时活跃明细）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT hour_time, SUM(all_cnt) AS active_cnt FROM dwd_szlm_did_hour_di WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY hour_time",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT hour_time, SUM(all_cnt) AS active_cnt FROM dwd_szlm_did_hour_di WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY hour_time"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_szlm_did_hour_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-99",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_cell18_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_install_app_mi",
+    "ads_szlm_statis_install_app_yi",
+    "ads_szlm_statis_install_category_mf",
+    "ads_szlm_statis_install_category_mi",
+    "ads_szlm_statis_install_category_yi",
+    "ads_szlm_statis_only_install_app_yi",
+    "dwd_android_dna_info_hi",
+    "dwd_app_all_list_desc_final",
+    "dwd_device_app_all",
+    "dwd_device_install_di_all_kudu",
+    "dwd_device_install_uninstall_list",
+    "dwd_did_install_app_di",
+    "dwd_did_label_di",
+    "dwd_did_only_install_app_di",
+    "dwd_did_wifi_conn_di",
+    "dwd_szlm_statis_di",
+    "dwd_szlm_statis_province_di",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT day,\n  SUM(LENGTH(install_list) - LENGTH(REPLACE(install_list, ',', '')) + 1)\n  - SUM(LENGTH(uninstall_list) - LENGTH(REPLACE(uninstall_list, ',', '')) + 1) AS net_cnt\nFROM aw_hive.final_szlm.dwd_device_install_uninstall_list\nWHERE day BETWEEN '20261023' AND '20261029'\nGROUP BY day ORDER BY day;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_device_install_uninstall_list"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月23日至2026年10月29日的每日安装卸载净增量（安装次数-卸载次数）",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_install_uninstall_list",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_install_uninstall_list"
+          }
+        ],
+        "model_sql": "SELECT day, (install_list - uninstall_list) AS net_change FROM dwd_device_install_uninstall_list WHERE day BETWEEN '20261023' AND '20261029'",
+        "ok": true,
+        "physical_sql": "SELECT day, (install_list - uninstall_list) AS net_change FROM aw_hive.final_szlm.dwd_device_install_uninstall_list WHERE day BETWEEN '20261023' AND '20261029'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "a82ed8ba91ff8ba9d5f47480cd441e4ffbc0b4cdd91efbc5c34bcf5ca56915db",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_install_uninstall_list\n  columns: day, did, install_list, shang_apk, today_list, uninstall_list, update_time, yesterday_list\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_device_install_uninstall_list 业务信息\n  说明: [设备APP安装卸载明细表] 明细表，记录设备每日安装和卸载的APP列表信息 粒度: did 核心场景: 记录设备每日安装和卸载的APP列表，用于应用安装卸载行为分析和用户兴趣变迁追踪\n  中文名: 设备APP安装卸载明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did\n  核心场景: 记录设备每日安装和卸载的APP列表，用于应用安装卸载行为分析和用户兴趣变迁追踪\n  主键: did\n  列 day; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250728; 分区: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 2LT3O32PAE8OPFEH3 | AX9B2MO3K27T0FYXB | AN4YTU2AFHO3JNOGB; 主键: 是\n  列 install_list; 类型: JSON; 说明: 安装应用列表(变长二进制); 样本值: bitmap | bitmap | bitmap\n  列 shang_apk; 类型: VARCHAR; 说明: 上报应用包名; 样本值: com.dz.hmjc | com.yalla.yallagames | com.hpbr.bosszhipin\n  列 today_list; 类型: JSON; 说明: 今日卸载应用列表(变长二进制); 样本值: bitmap | bitmap | bitmap\n  列 uninstall_list; 类型: JSON; 说明: 卸载应用列表(变长二进制); 样本值: bitmap | bitmap | bitmap\n  列 update_time; 类型: VARCHAR; 说明: 记录更新时间; 样本值: 2025-07-28 12:59:00 | 2025-07-28 11:17:00 | 2025-07-28 15:01:00\n  列 yesterday_list; 类型: JSON; 说明: 昨日卸载应用列表(变长二进制); 样本值: bitmap | bitmap | bitmap\n\n问题: 查询2026年10月23日至2026年10月29日的每日安装卸载净增量（安装次数-卸载次数）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT day, (install_list - uninstall_list) AS net_change FROM dwd_device_install_uninstall_list WHERE day BETWEEN '20261023' AND '20261029'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT day, (install_list - uninstall_list) AS net_change FROM dwd_device_install_uninstall_list WHERE day BETWEEN '20261023' AND '20261029'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_device_install_uninstall_list"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

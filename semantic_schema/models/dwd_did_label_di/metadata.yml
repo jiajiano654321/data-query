@@ -1,0 +1,65 @@
+name: dwd_did_label_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_did_label_di
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - F2BSSXDS2754RA4JG
+    - MPVV335G8LAH20WEN
+    - LZPNK2XNF0LUMX71M
+  is_primary_key: true
+- name: label_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备标签标识(整数)
+    sample_values:
+    - '23701'
+    - '23701'
+    - '23701'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 标签更新时间
+    sample_values:
+    - '2026-04-01 13:38:00'
+    - '2026-04-01 13:38:00'
+    - '2026-04-01 13:38:00'
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据日期(分区)
+    is_partition: true
+    sample_values:
+    - '20250701'
+    - '20250701'
+    - '20250701'
+primary_key: did
+properties:
+  description: '[设备标签明细表] 明细表，记录设备每日标签标识及更新时间信息 粒度: did 核心场景: 记录设备每日的标签标识，用于设备标签日级快照和标签变更追踪'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 每日增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备标签
+  cn_name: 设备标签明细表
+  description_raw: 明细表，记录设备每日标签标识及更新时间信息
+  core_scene: 记录设备每日的标签标识，用于设备标签日级快照和标签变更追踪
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_did_label_di

@@ -1,0 +1,52 @@
+name: dwd_device_network_record_di
+base_object: dwd_device_network_record_di
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+- name: event_time
+  expression: event_time
+  type: VARCHAR
+- name: network_type
+  expression: network_type
+  type: VARCHAR
+- name: ssid
+  expression: ssid
+  type: VARCHAR
+- name: bssid
+  expression: bssid
+  type: VARCHAR
+- name: ip
+  expression: ip
+  type: VARCHAR
+- name: ip_scene
+  expression: ip_scene
+  type: VARCHAR
+- name: mcc
+  expression: mcc
+  type: VARCHAR
+- name: mnc
+  expression: mnc
+  type: VARCHAR
+- name: nci
+  expression: nci
+  type: VARCHAR
+- name: pci
+  expression: pci
+  type: VARCHAR
+- name: cell_infos
+  expression: cell_infos
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[设备网络连接行为明细表] 配套 cube'
+  auto_generated: true

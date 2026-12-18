@@ -1,0 +1,28 @@
+name: dws_did_report_hour
+base_object: dws_did_report_hour
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: device_activity_cnt_sum
+  expression: SUM(device_activity_cnt)
+  type: BIGINT
+- name: device_activity_cnt_avg
+  expression: AVG(device_activity_cnt)
+  type: DOUBLE
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+- name: hour
+  expression: hour
+  type: BIGINT
+properties:
+  description: '[设备小时上报汇总表] 配套 cube'
+  auto_generated: true

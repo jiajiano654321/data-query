@@ -1,0 +1,102 @@
+name: ads_szlm_statis_category_did_hour_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_szlm_statis_category_did_hour_mi
+cached: false
+columns:
+- name: category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用分类名称
+    sample_values:
+    - 汽车服务
+    - 旅游出行
+    - 金融理财
+  is_primary_key: true
+- name: day_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 日期类型
+    enum_values: 周末;工作日
+    sample_values:
+    - 工作日
+    - 周末
+    db_distinct_values:
+    - 工作日
+    - 周末
+    db_distinct_source: aw_hive采样5000行
+  is_primary_key: true
+- name: hour_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 小时时间段
+    sample_values:
+    - '46244'
+    - 22-24
+    - '46057'
+  is_primary_key: true
+- name: avg_did_cnt
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 每小时平均设备数(双精度小数)(可聚合)
+    sample_values:
+    - '5665742.45'
+    - '7567128.3'
+    - '1942393'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间
+    sample_values:
+    - '2026-03-18 09:47:00'
+    - '2026-03-18 09:47:00'
+    - '2026-03-18 09:47:00'
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计月份
+    is_partition: true
+    sample_values:
+    - '202602'
+    - '202602'
+    - '202602'
+properties:
+  description: '[APP分类分时段维度月度统计表] 统计表，记录各应用分类在不同时段的每小时平均设备数。 粒度: category
+
+    day_type
+
+    hour_time 核心场景: 按分类和时段聚合每小时平均设备数，用于不同应用场景的分时段设备活跃分析'
+  layer: ads
+  topic: APP
+  granularity: 'category
+
+    day_type
+
+    hour_time'
+  update_freq: 每月增量
+  granularity_note: '一行为一个 category
+
+    day_type
+
+    hour_time'
+  unique_key_note: '元数据登记: category+day_type+hour_time'
+  sub_topic: APP统计
+  cn_name: APP分类分时段维度月度统计表
+  description_raw: 统计表，记录各应用分类在不同时段的每小时平均设备数。
+  core_scene: 按分类和时段聚合每小时平均设备数，用于不同应用场景的分时段设备活跃分析
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.ads_szlm_statis_category_did_hour_mi

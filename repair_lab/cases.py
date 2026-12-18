@@ -138,11 +138,14 @@ def render_context(layer, models) -> str:
     return '\n'.join(lines)
 
 
-def render_rich_context(layer, models, metadata) -> str:
+def render_rich_context(layer, models, metadata, include_rules: bool = True) -> str:
     """迭代 3 实验组上下文:names-only 原文 + 选中 model 的完整业务信息 + 规则全文。
 
     不检索、不裁剪:选中的每个 model 的每个列的全部富字段都写进去,业务规则
     按编号全文附上。排序键全部固定,输出逐字节稳定(它进磁带 key)。
+    include_rules=False 只去掉末尾的规则全文,model / 列的富信息一个字不动;
+    公平对照模式用它把三档的规则策略对齐(都不带规则全文),默认 True 保证
+    既有 rich 路径逐字节不变。
     """
     base = render_context(layer, models)      # 复用校验与确定性,一个字符不改
     lines = ['', '业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):']
@@ -175,7 +178,8 @@ def render_rich_context(layer, models, metadata) -> str:
             if col.is_partition:
                 parts.append('分区: 是')
             lines.append('  ' + '; '.join(parts))
-    lines.append('- 业务规则')
-    for rule in metadata.rules:
-        lines.extend('  ' + line for line in rule.text.splitlines())
+    if include_rules:
+        lines.append('- 业务规则')
+        for rule in metadata.rules:
+            lines.extend('  ' + line for line in rule.text.splitlines())
     return base + '\n' + '\n'.join(lines)

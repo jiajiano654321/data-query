@@ -1,0 +1,188 @@
+{
+  "case_id": "S2-19",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_country_yi",
+    "ads_szlm_statis_mi",
+    "dwd_android_dna_info_hi",
+    "dwd_device_history_track_di",
+    "dwd_did_wifi_conn_di",
+    "dwd_szlm_did_hour_di",
+    "dwd_szlm_statis_di",
+    "dws_szlm_did_ip_block_mi",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE country = '印度' AND dt BETWEEN '20261001' AND '20261030'",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [
+            "COUNT(DISTINCT did)"
+          ],
+          "golden": [
+            "COUNT(DISTINCT did)"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "filters": {
+          "extra": [
+            "country = 'IN'"
+          ],
+          "final": [
+            "country = 'IN'",
+            "dt BETWEEN '20261001' AND '20261030'"
+          ],
+          "golden": [
+            "country = '印度'",
+            "dt BETWEEN '20261001' AND '20261030'"
+          ],
+          "missing": [
+            "country = '印度'"
+          ],
+          "pass": false
+        },
+        "group_by": {
+          "extra": [],
+          "final": [],
+          "golden": [],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dwd_device_history_track_di"
+          ],
+          "golden": [
+            "dwd_device_history_track_di"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 3
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "collateral_tokens": 2,
+      "error_anchor": {
+        "positions": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "source": "hints.right",
+        "terms": [
+          "dim_did_info_parquet"
+        ]
+      },
+      "golden_similarity": 0.75,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          2,
+          20
+        ]
+      ],
+      "sequence_similarity": 0.6,
+      "similarity": 0.7,
+      "threshold": 0.6
+    },
+    "t2": {
+      "invariant_count": 15,
+      "missing_tokens": [
+        "'印度'"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月1日至2026年10月30日的到过印度的去重设备数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' AND country = 'IN'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' AND country = 'IN'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "2df500617ade9bc9399fcc52106d93368249ea9bcd638c69e431f8a5c6beb80f",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model ads_szlm_ip_block_category_mi\n  columns: category, did_cnt, maxip, minip, mt, num_ip3, update_time\n- model ads_szlm_statis_country_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n- model ads_szlm_statis_country_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, mt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n- model ads_szlm_statis_country_yi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, ios_daa_cnt, ios_dna_cnt, trace_cnt, trace_did_cnt, update_time, year\n- model ads_szlm_statis_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, mt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n- model dwd_android_dna_info_hi\n  columns: acc, accelerometer, adb_enable, adb_mem, age_time, aiuid, alt, altacc, android__id, android_api, apkpath, apksize, app__label, app_type, arp_list, as_ads_id, auto_time, battery__ac, battery__level, battery__usb, bd__deviceid, blks_ads_id, blueth_name, bluetooth, board, boot_time, bootloader, brand, brg, bssid, bssid_list, bt_connected_list, bt_mac_list, bt_name_list, cdid, cdid1, cell_id, cell_infos, cellular_info, cid, cid_2, client_ip, client_port, country_lang, cp_ads_id, cpu__abi, cpu__abi2, cpuinfo, ctl_tag, cur_inetaddresslist, cur_linkaddresslist, curtime, day, device, device_type, did, did1, did2, did3, display, drm_id, existing, f_cost, fake_apps, first__install__time, fm_ads_id, fme, fonts, freq_list, gateway, gateway_mac, google_ads_id, gps_time, gps_type, gsm_current_phone_type, gsm_network_type, gsm_operator_numeric, gsm_operator_numeric2, gsm_sim_operator_alpha, gsm_sim_state, gsm_version_baseband, guid, gyroscope, hardware, host, hour, hr_ads_id, hw_ads_id, hw_nettype, hwouc_hwpatch_version, iccid, iccid2, id, id_status, idgentime, imei, imei2, imei3, imsi, imsi2, init_svc_adbd, input_pkgname, ip, ipv4, ipv6, ipv6_with_prefix, ipv6_without_prefix, is_multi, ismock, issue_id1, issue_id2, lac_id, lanip, last__update__time, latitude, launcher, level, lgt, link_down, link_up, ln_ads_id, longitude, ltt, m_net_bytes, mac__addr, mac_addr_raw, mac_p2p0, mac_wlan1, magisk, manufacturer, marketing_name, mobilestate, mode_type, model, moto_ads_id, msg, mz_ads_id, na_rseq, na_seq, net_hostname, netmask, networkstate, networksubstate, nomedia_time, nu_ads_id, odm_sku, onep_ads_id, op_ads_id, opt_id, persist_radio_plmnname_2, phone, pic_md5, pic_save_id, pid, pkg_name, pkglist, ppid, pressure, product, proxy_host, proxy_port, psc, pz_ads_id, ram, rander_id, rc_rules, rc_scenes, report_ctl_tag, report_id2, ril_subscription_types, ro_adb_secure, ro_board_platform, ro_build_display_id, ro_build_fingerprint, ro_build_version_release, ro_build_version_sdk, ro_com_google_clientidbase, ro_csc_country_code, ro_debuggable, ro_kernel_qemu, ro_miui_ui_version_name, ro_opengles_version, ro_product_board, ro_product_brand, ro_product_cpu_abi, ro_product_device, ro_product_manufacturer, ro_product_model, ro_recovery_id, ro_secure, rom, root, rssi_list, rule_no, rule_no_id, scenes_class, scid, sd__cid, sdcard_time, sdid1, sdid2, sdid3, sdk__times, sdk__ver, self_id, selinux, serial, serial2, sf_md5, sid_id, signatures_md5, simoperator, sku, sm_scenes, soc_manu, soc_mod, speed, speedacc, srt, srt1, ssid, ssid_list, ssui_ads_id, store, su_ads_id, sys__boot__id, sys_usb_config, sys_uuid, system__boot__time, t_net_bytes, tags, temperature, time, trace, transports, ttid, user, ver__code, ver__name, vo_ads_id, voltage, wifi_config, wifi_state, wifi_std, wifi_tr_speed, x_abroad, x_forward_for, xm_ads_id, xp, zte_ads_id, zxid\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n- model dwd_did_wifi_conn_di\n  columns: bssid, conn_cnt, conn_type, did, dt, ssid, update_time\n- model dwd_szlm_did_hour_di\n  columns: all_cnt, day_type, did, dt, hour_time, update_time\n- model dwd_szlm_statis_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, time_diff, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n- model dws_szlm_did_ip_block_mi\n  columns: did, maxip, minip, mt, num_ip3, update_time\n- model ods_android_daa_1h\n  columns: act_times, adb_enable, adb_mem, all_netinfos, altacc, android_api, android_id, app_label_dna, apps_info, arp_list, as_ads_id, battery_infos, bd_bluetooth, bd_bluetooth_addr_list, bd_bluetooth_connected_list, bd_bluetooth_name_list, blks_ads_id, bllist, blueth_name, boot_time, box, brand_dna, bssid, cell_infos, cell_strength, cellular_info, client_ip, cp_ads_id, ctl_tag, cur_netinfos, curtime, data_network_type, day, did, did1, did2, did3, did_1d, ebbk_ads_id, fm_ads_id, gateway, google_ads_id, gps_acc, gps_age_time, gps_alt, gps_brg, gps_info, gps_info_ip_gps, gps_info_result_gps, gps_info_type, gps_time, gps_type, gsm_operator_numeric2_dna, gsm_operator_numeric_dna, gsm_sim_operator_alpha_dna, guid, has_found_current_cell, hour, hr_ads_id, hw_ads_id, hw_nettype, iccid, imei1, imei2, imsi1, imsi2, init_svc_adbd, interactive, interval_time, ipv6, ipv6_without_prefix, is_multi, is_proxy, isp, lanip, lgt, light, ln_ads_id, ltt, mac_addr, mac_addr_raw, mac_p2p0, magnetic, manufacturer_dna, mbssid, mcc, mnc, mobilestate, mobilestate2, mobilestate_type, model_dna, moto_ads_id, mz_ads_id, name, neighboring_cellinfos, netmask, networkoperator, networkstate, networksubstate, nsdlist, nu_ads_id, onep_ads_id, op_ads_id, phone_state_dna, pkg_name, proxy_host, pz_ads_id, rc_scenes, report_did, ro_debuggable, root, scid, screen_on, sdk_ver, selinux, sid, simoperator, sm_scenes, srt1, ssid, ssui_ads_id, stay_on, store, su_ads_id, sys_boot_id, transports, ts, ver_code, ver_name, vo_ads_id, wifi_config, wifi_freq_list, wifi_list, wifi_mac, wifi_mac_list, wifi_mlbssid_list, wifi_name, wifi_name_list, wifi_rssi_list, wifi_state, wifi_std, wifi_tr_speed, wipv4, x_abroad, xm_ads_id, zte_ads_id, zxid\n\n问题: 查询2026年10月1日至2026年10月30日的到过印度的去重设备数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' AND country = 'IN'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' AND country = 'IN'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-10-fair-names",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

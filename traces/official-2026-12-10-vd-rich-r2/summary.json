@@ -1,0 +1,68 @@
+{
+  "A": {
+    "cases": 31,
+    "failed_cases": [],
+    "final_ok": 31,
+    "first_round_errors": 6,
+    "grade": {
+      "t1_pass": 9,
+      "t2_pass": 3,
+      "targeted_ok": 3
+    },
+    "key_elements": {
+      "pass": 5,
+      "score": 66
+    },
+    "ok_at_round": {
+      "1": 25,
+      "2": 4,
+      "3": 0,
+      "4": 2
+    }
+  },
+  "B": {
+    "cases": 31,
+    "failed_cases": [],
+    "final_ok": 31,
+    "first_round_errors": 6,
+    "grade": {
+      "t1_pass": 9,
+      "t2_pass": 3,
+      "targeted_ok": 3
+    },
+    "key_elements": {
+      "pass": 5,
+      "score": 66
+    },
+    "ok_at_round": {
+      "1": 25,
+      "2": 3,
+      "3": 3,
+      "4": 0
+    }
+  },
+  "C": {
+    "cases": 31,
+    "failed_cases": [
+      "S2-23",
+      "S2-26"
+    ],
+    "final_ok": 29,
+    "first_round_errors": 6,
+    "grade": {
+      "t1_pass": 9,
+      "t2_pass": 3,
+      "targeted_ok": 3
+    },
+    "key_elements": {
+      "pass": 5,
+      "score": 66
+    },
+    "ok_at_round": {
+      "1": 25,
+      "2": 3,
+      "3": 1,
+      "4": 0
+    }
+  }
+}

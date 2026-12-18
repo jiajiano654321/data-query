@@ -1,0 +1,65 @@
+name: ads_szlm_statis_price_yi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_szlm_statis_price_yi
+cached: false
+columns:
+- name: price
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备价格区间(地域:未明确)
+    sample_values:
+    - 6000元以上
+    - 1000-1999元
+    - 4000-5999元
+  is_primary_key: true
+- name: did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备数量(整数)(可聚合)
+    sample_values:
+    - '7347884'
+    - '2886335'
+    - '8690350'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间
+    sample_values:
+    - '2026-01-15 11:57:00'
+    - '2026-01-15 11:57:00'
+    - '2026-01-15 11:57:00'
+- name: year
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计年份(分区)
+    is_partition: true
+    sample_values:
+    - '2025'
+    - '2025'
+    - '2025'
+primary_key: price
+properties:
+  description: '[设备价格区间维度年度统计表] 统计表，记录不同设备价格区间的设备数量及年度统计信息 粒度: price 核心场景: 按价格带聚合设备数量，用于用户消费能力分层分析'
+  layer: ads
+  topic: 设备
+  granularity: price
+  update_freq: 每年增量
+  granularity_note: 一行为一个 price
+  unique_key_note: '元数据登记: price'
+  sub_topic: 设备统计
+  cn_name: 设备价格区间维度年度统计表
+  description_raw: 统计表，记录不同设备价格区间的设备数量及年度统计信息
+  core_scene: 按价格带聚合设备数量，用于用户消费能力分层分析
+  update_period: 每年
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.ads_szlm_statis_price_yi

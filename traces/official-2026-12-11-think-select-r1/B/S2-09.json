@@ -1,0 +1,196 @@
+{
+  "case_id": "S2-09",
+  "config": "B",
+  "context_models": [
+    "dim_aoi_work_type",
+    "dim_gj_aoi_info",
+    "dwd_aoi_info",
+    "dwd_aoi_info_tag2",
+    "dwd_device_history_track_di",
+    "dwd_high_school_aoi",
+    "dwd_high_school_aoi_staging",
+    "dwd_ipv6_report_di",
+    "dwd_szlm_all_did_di",
+    "dws_device_work_residence_mi",
+    "gd_aoi_info",
+    "gw_osm_aoi_info_kudu"
+  ],
+  "expected_physical_sql": "SELECT classname, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' GROUP BY classname ORDER BY cnt DESC",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [
+            "COUNT(*)"
+          ],
+          "golden": [
+            "COUNT(*)"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "filters": {
+          "extra": [],
+          "final": [
+            "country = '印度'"
+          ],
+          "golden": [
+            "country = '印度'"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "group_by": {
+          "extra": [],
+          "final": [
+            "classname"
+          ],
+          "golden": [
+            "classname"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [
+            "gw_osm_aoi_info_kudu"
+          ],
+          "final": [
+            "gw_osm_aoi_info_kudu"
+          ],
+          "golden": [
+            "dwd_aoi_info"
+          ],
+          "missing": [
+            "dwd_aoi_info"
+          ],
+          "pass": false
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 3
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        12,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "collateral_tokens": 5,
+      "error_anchor": {
+        "positions": [
+          0,
+          1,
+          2,
+          3,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "source": "hints.missing",
+        "terms": [
+          "class_name"
+        ]
+      },
+      "golden_similarity": 0.909091,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          0,
+          4
+        ],
+        [
+          15,
+          20
+        ]
+      ],
+      "sequence_similarity": 0.863636,
+      "similarity": 0.863636,
+      "threshold": 0.759091
+    },
+    "t2": {
+      "invariant_count": 20,
+      "missing_tokens": [
+        "dwd_aoi_info"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_aoi_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "印度 AOI 的 classname 分布",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "gw_osm_aoi_info_kudu",
+            "kind": "table",
+            "to": "platform.gw_osm_aoi_info_kudu"
+          }
+        ],
+        "model_sql": "SELECT classname, COUNT(*) AS cnt FROM gw_osm_aoi_info_kudu WHERE country = '印度' GROUP BY classname ORDER BY cnt DESC",
+        "ok": true,
+        "physical_sql": "SELECT classname, COUNT(*) AS cnt FROM platform.gw_osm_aoi_info_kudu WHERE country = '印度' GROUP BY classname ORDER BY cnt DESC",
+        "warnings": [
+          {
+            "code": "catalog_unresolved",
+            "message": "部分表没有 catalog,已降级为 schema.table;请确认 project.yml 的 catalog"
+          },
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "c5cffc66eb17fe3ab11e7513287963112078a81d5fb5a81efe81af5c55dd2742",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n检索式上下文(说明 + 裁剪列 + 关系;不含规则全文):\n- model dim_aoi_work_type\n  columns: aoi_classname, work_type\n  说明: [AOI工作类型维度表] 存储AOI（兴趣面）工作类型与类别名称的映射关系，用于AOI数据分类管理 粒度: work_type aoi_classname 一行数据代表一个工作地类型和一个aoi类型之间的映射关系\n  中文名: AOI工作类型维度表\n  主题: 区域/点位\n  子主题: 区域基础信息\n  粒度: work_type aoi_classname 一行数据代表一个工作地类型和一个aoi类型之间的映射关系\n- model dim_gj_aoi_info\n  columns: classname, id, industry, lat, lon, name, wgs_bounds\n  说明: [轨迹AOI基础信息维表] 维表，存储AOI区域的名称、分类、坐标及边界信息。 粒度: aoi_name 核心场景: 存储AOI区域的名称、分类、坐标和边界信息，用于轨迹关联AOI的地理围栏分析\n  中文名: 轨迹AOI基础信息维表\n  主题: 区域/点位\n  子主题: 区域基础信息\n  粒度: aoi_name\n  核心场景: 存储AOI区域的名称、分类、坐标和边界信息，用于轨迹关联AOI的地理围栏分析\n  主键: name\n  列 classname; 类型: VARCHAR; 说明: AOI分类名称(地域:AOI区域); 样本值: 名胜风景区管理 | 综合医院 | 国家行政机构\n  列 name; 类型: VARCHAR; 说明: AOI名称(地域:AOI区域); 样本值: 巢湖国家风景名胜区 | 巢湖市中医院(东风西路) | 巢湖市人民政府; 主键: 是\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n  说明: [AOI基础信息明细表] 明细表，记录兴趣点（AOI）的名称、分类、经纬度及边界信息。 粒度: id(aoi的id) 核心场景: 存储兴趣点区域的名称、分类、坐标、边界和行业属性，用于通用地理围栏构建和POI分析\n  中文名: AOI基础信息明细表\n  主题: 区域/点位\n  子主题: 区域基础信息\n  粒度: id(aoi的id)\n  核心场景: 存储兴趣点区域的名称、分类、坐标、边界和行业属性，用于通用地理围栏构建和POI分析\n  主键: id\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: Maipu | Lautaro | Arica\n  列 classname; 类型: VARCHAR; 说明: 分类名称; 样本值: 邮政业 | 快递服务 | 人民法院\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 智利\n  列 district; 类型: VARCHAR; 说明: 行政区划-区县(地域:区县级)\n  列 id; 类型: BIGINT; 说明: 主键ID(整数); 样本值: 9065565 | 9065566 | 9065567; 主键: 是\n  列 name; 类型: VARCHAR; 说明: AOI名称(地域:AOI区域); 样本值: Correos Chile | Correos de Chile | Correos de Chile (Centro de Distribución)\n  列 province; 类型: VARCHAR; 说明: 省份信息(地域:省级); 样本值: Region Metropolitana de Santiago | Region de la Araucania | Region de Arica y Parinacota\n- model dwd_aoi_info_tag2\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n  说明: [小面积AOI地理信息明细表] 明细表，存储面积小于1平方千米的AOI地理信息及属性数据，该表与gd_aoi_info表区分与该表的数据量大，且范围更精细。 粒度: id 核心场景: 存储面积小于1平方千米的AOI地理信息及属性数据，用于精细化地理围栏和微观场景分析\n  中文名: 小面积AOI地理信息明细表\n  主题: 区域/点位\n  子主题: 区域基础信息\n  粒度: id\n  核心场景: 存储面积小于1平方千米的AOI地理信息及属性数据，用于精细化地理围栏和微观场景分析\n  主键: id\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: Garland | 昆明市 | Florence\n  列 classname; 类型: VARCHAR; 说明: 分类名称; 样本值: 教育 | 学前教育 | 超级市场零售\n  列 country; 类型: VARCHAR; 说明: 所属国家(地域:国家级); 样本值: 美国 | 中国 | 英国\n  列 district; 类型: VARCHAR; 说明: 行政区划-区县(地域:区县级); 样本值: 五华区 | 呈贡区 | 红塔区\n  列 id; 类型: BIGINT; 说明: 主键ID(整数); 样本值: 1082228 | 1082233 | 1082234; 主键: 是\n  列 name; 类型: VARCHAR; 说明: AOI名称(地域:AOI区域); 样本值: Florence Parsons Pre-K | 五华区童稚幼儿园 | Florence Plaza\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: Texas | 云南省 | Kentucky\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n  说明: [设备历史轨迹明细表] 明细表，记录设备（did 维度）的全量定位记录，含 GPS 定位点以及由 wifi、IP 反推的轨迹点，带经纬度、定位方式与上报时间 ts。粒度: did 定位记录（同一设备一天多条，type=gps/wifi/ip，ip 约占 89%、精度低）。核心场景: 轨迹类问题统一用本表：题面说“纯 GPS/GPS 轨迹点”时加 type=gps（该口径与已停更的 dwd_trace_di 数据等价）；题面说“全量轨迹/含 wifi、IP”或未说明口径时不加 type 过滤。设备数必须 COUNT(DISTINCT did)\n  中文名: 设备历史轨迹明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备定位记录的经纬度、定位方式、精度与时间，用于设备轨迹回溯、日轨迹量趋势与按国家/省份统计设备；轨迹类问题统一用本表（纯 GPS 加 type=gps，与停更的 dwd_trace_di 等价；全量或未说明不加 type），需要 deviceifa 时才考虑 dwd_trace_di\n  主键: did\n  列 aoi_id; 类型: BIGINT; 说明: 所属AOI区域ID(地域:AOI区域); 样本值: 3363606 | 1578614 | 1283520\n  列 city; 类型: VARCHAR; 说明: 城市(地域:市级)；说「某城市设备」默认取主城市——窗口内该设备在该城市轨迹记录数最多（ROW_NUMBER rn=1），不要直接按 city='广州市' 过滤; 样本值: 湘潭市 | 绍兴市 | 泉州市\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级); 样本值: 中国 | 中国 | 中国\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: ZG677K2SAFYFCQNO0 | 00003GEZVGETMS071 | 00003R0O5JKDQC0E1; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260120 | 20260121 | 20260122; 分区: 是\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 湖南省 | 浙江省 | 福建省\n- model dwd_high_school_aoi\n  columns: address, city, description, district, gao_round, gaode_lon_lat, gaode_tag, main_tag, name, parent_id, province, school_type, second_tag, status, tags, town, uid, update_time, wgs84_lon_lat, wgs_round\n  说明: [高校AOI边界明细表] 明细表，记录高校AOI的边界坐标及基础信息。 粒度: school_id 核心场景: 记录高校的地理边界坐标、地址和分类标签，用于校园地理围栏构建和空间分析\n  中文名: 高校AOI边界明细表\n  主题: 区域/点位\n  子主题: 区域基础信息\n  粒度: school_id\n  核心场景: 记录高校的地理边界坐标、地址和分类标签，用于校园地理围栏构建和空间分析\n  主键: uid\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: 南宁市 | 新乡市 | 南京市\n  列 district; 类型: VARCHAR; 说明: 行政区划-区县(地域:区县级); 样本值: 西乡塘区 | 红旗区 | 建邺区\n  列 name; 类型: VARCHAR; 说明: 高校名称; 样本值: 广西中医药大学(明秀校区) | 河南物流职业学院(新乡校区) | 南京晓庄学院(莫愁校区)\n  列 province; 类型: VARCHAR; 说明: 省份信息(地域:省级); 样本值: 广西壮族自治区 | 河南省 | 江苏省\n  列 town; 类型: VARCHAR; 说明: 街道或镇信息(地域:街道级); 样本值: 北湖街道 | 向阳小区街道 | 蒲庙镇\n  列 uid; 类型: VARCHAR; 说明: 唯一标识符; 样本值: 0776f0a1943d4df9ab4c362acd4d8a5e | 180d93a2de0249de9bf2b207a3ea2e9c | 1da0b271393211f1bb7c5e24c33c7db5; 主键: 是\n- model dwd_high_school_aoi_staging\n  columns: address, city, description, district, dt, gao_round, gaode_lon_lat, gaode_tag, main_tag, name, parent_id, province, school_type, second_tag, status, tags, town, uid, update_time, wgs84_lon_lat, wgs_round\n  说明: [高校AOI存量边界明细表] 明细表，存储高校AOI边界信息及地理坐标数据，该表于高校AOI表区别与该表为过往已有数据。 粒度: school_id 核心场景: 存储高校历史AOI边界数据，用于校园地理围栏的历史版本管理\n  中文名: 高校AOI存量边界明细表\n  主题: 区域/点位\n  子主题: 区域基础信息\n  粒度: school_id\n  核心场景: 存储高校历史AOI边界数据，用于校园地理围栏的历史版本管理\n  主键: uid\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: 南宁市 | 新乡市 | 南京市\n  列 district; 类型: VARCHAR; 说明: 行政区划-区县(地域:区县级); 样本值: 西乡塘区 | 红旗区 | 建邺区\n  列 dt; 类型: DATE; 说明: 数据日期; 样本值: 20260507; 分区: 是\n  列 name; 类型: VARCHAR; 说明: 高校名称; 样本值: 广西中医药大学(明秀校区) | 河南物流职业学院(新乡校区) | 南京晓庄学院(莫愁校区)\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 广西壮族自治区 | 河南省 | 江苏省\n  列 town; 类型: VARCHAR; 说明: 街道或镇信息(地域:街道级); 样本值: 北湖街道 | 向阳小区街道 | 蒲庙镇\n  列 uid; 类型: VARCHAR; 说明: 高校AOI唯一标识(地域:AOI区域); 样本值: 0776f0a1943d4df9ab4c362acd4d8a5e | 180d93a2de0249de9bf2b207a3ea2e9c | 1da0b271393211f1bb7c5e24c33c7db5; 主键: 是\n- model dwd_ipv6_report_di\n  columns: did, dt, ipv6, manufacturer_dna\n  说明: 明细表，记录设备上报的 IPv6 地址及设备厂商 DNA 标识。 粒度: did+ipv6+dt 核心场景: 统计各厂商 DNA 的 IPv6 活跃设备数，用于 IPv6 网络覆盖与设备厂商分布分析\n  中文名: 设备IPv6上报明细表\n  主题: 设备\n  子主题: 设备网络标识\n  粒度: did+ipv6+dt\n- model dwd_szlm_all_did_di\n  columns: country, did, dt, province\n  说明: [数盟设备国家省份明细表] 明细表，记录设备按天所属的国家/省份 粒度: did+country+province+dt（每天每设备每地区一行） 核心场景: 设备地理归属的日级分布分析；只有天粒度的出现标记、无时间戳，不能判断先后顺序（往返/迁移先后请改用 dwd_device_history_track_di 的 MIN(ts) 比较）\n  中文名: 数盟设备国家省份明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did+country+province+dt\n  核心场景: 按设备、国家和省份维度记录设备地理归属，用于设备地理分布日级分析\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级); 样本值: 中国; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: GKL1EK:0KKL:8ERB:VV000 | P1SI4JR42ZI1Q6RNQ | 91BUO2N5XXNHME83A; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250807; 分区: 是\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 江苏省 | 上海市 | 浙江省; 主键: 是\n- model dws_device_work_residence_mi\n  columns: active_days, active_span_days, aoi_address, aoi_classname, aoi_confidence, aoi_id, aoi_industry, aoi_lat, aoi_lon, aoi_match_distance_m, aoi_match_type, aoi_name, aoi_types, aoi_variety, category_score, center_lat, center_lon, cluster_id, confidence, dense_lat, dense_lon, did, ip_list, label, match_source, mt, poi_boost, poi_confidence, poi_id, poi_lat, poi_lon, poi_match_distance_m, poi_name, poi_type_1, poi_type_2, poi_type_3, point_count, precision_layer, proximity_score, radius_m, s2id, temporal_confidence, temporal_score, update_time, work_scene\n  说明: [设备职住聚类汇总表] 汇总表，职住识别核心结果表。以\"设备及停留聚类簇\"为粒度，记录每个停留聚类的空间属性、活跃情况、职住标签置信度及 POI/AOI 匹配明细，是网格、IP段两张汇总表的明细来源。 粒度: did,一个did一行数据代表一个簇的情况和对应的职住地分析内容\n  中文名: 设备职住聚类汇总表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did,一个did一行数据代表一个簇的情况和对应的职住地分析内容\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: QUTW2VBP9ALG6JG0R | QUTW2VBP9ALG6JG0R | QUTW2VBP9ALG6JG0R; 主键: 是\n  列 match_source; 类型: VARCHAR; 说明: 匹配来源; 样本值: aoi | aoi | aoi\n  列 mt; 类型: DATE; 说明: 月份分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 分区: 是\n- model gd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industry, latitude, longitude, mianji, name, new_xiu_flag, province, sensitive_flag, source, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n  说明: [中国AOI基础信息维表] 维表，存储中国各省市的AOI信息，包括名称、分类、经纬度及边界坐标等。 粒度: id 核心场景: 存储中国各省市的AOI信息和地理边界，用于中国区域地理围栏构建\n  中文名: 中国AOI基础信息维表\n  主题: 区域/点位\n  子主题: 区域基础信息\n  粒度: id\n  核心场景: 存储中国各省市的AOI信息和地理边界，用于中国区域地理围栏构建\n  主键: id\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: 莆田市 | 上海市 | 漳州市\n  列 classname; 类型: VARCHAR; 说明: aoi类型(地域:AOI区域); 样本值: 住宅房屋建筑 | 社区居民自治组织 | 其他游览景区管理\n  列 district; 类型: VARCHAR; 说明: 区县(地域:区县级); 样本值: 城厢区 | 浦东新区 | 南靖县\n  列 id; 类型: BIGINT; 说明: 主键ID(整数); 样本值: 1372148 | 1372149 | 1372150; 主键: 是\n  列 name; 类型: VARCHAR; 说明: 名称; 样本值: 东圳小区 | 东场二村 | 东坂关帝庙\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 福建省 | 上海市 | 福建省\n- model gw_osm_aoi_info_kudu\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n  说明: [全球AOI基础信息维表] 维表，存储全球AOI信息，包括名称、经纬度、分类及边界坐标 粒度: id 核心场景: 存储全球AOI信息和地理边界，用于全球地理围栏构建\n  中文名: 全球AOI基础信息维表\n  主题: 区域/点位\n  子主题: 区域基础信息\n  粒度: id\n  核心场景: 存储全球AOI信息和地理边界，用于全球地理围栏构建\n  主键: id\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: District of Recklinghausen | Wurzburg District | Landshut District\n  列 classname; 类型: VARCHAR; 说明: 类别名称; 样本值: 公共设施管理业 | 宗教组织 | 娱乐业\n  列 country; 类型: VARCHAR; 说明: 所属国家(地域:国家级); 样本值: 德国\n  列 district; 类型: VARCHAR; 说明: 县区(地域:区县级)\n  列 id; 类型: BIGINT; 说明: 主键ID(整数); 样本值: 5135493 | 5135572 | 5135799; 主键: 是\n  列 name; 类型: VARCHAR; 说明: 名称; 样本值: Auguste Victoria Schacht 3 (Stillgelegt 2015) | Augustinerkirche | Auloh Kirche\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: North Rhine-Westphalia | Bavaria | Baden-Wurttemberg\n- relationship dwd_aoi_info_dwd_device_history_track_di: dwd_aoi_info.id = dwd_device_history_track_di.aoi_id\n\n问题: 印度 AOI 的 classname 分布\n\n只输出一条 SELECT。\n",
+        "response": "\n\nSELECT classname, COUNT(*) AS cnt FROM gw_osm_aoi_info_kudu WHERE country = '印度' GROUP BY classname ORDER BY cnt DESC",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT classname, COUNT(*) AS cnt FROM gw_osm_aoi_info_kudu WHERE country = '印度' GROUP BY classname ORDER BY cnt DESC"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-11-think-select-r1",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

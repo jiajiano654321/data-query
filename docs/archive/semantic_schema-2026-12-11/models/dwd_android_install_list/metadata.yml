@@ -1,0 +1,311 @@
+name: dwd_android_install_list
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_android_install_list
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '24'
+    - '101'
+    - '404'
+  is_primary_key: true
+- name: ts
+  type: TIMESTAMP
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报时间戳
+    sample_values:
+    - '2025-07-01 02:00:00'
+    - '2025-07-01 02:00:00'
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报IP地址(地域:未明确)
+    sample_values:
+    - 39.186.180.110
+    - 49.79.23.5
+    - 223.104.195.23
+- name: pkg_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用包名
+    sample_values:
+    - com.ximalaya.ting.android
+    - com.android.email
+    - com.cloudpower.netsale.activity
+- name: ctl_tag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 控制标签
+    sample_values:
+    - '2'
+- name: guid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备标识
+    sample_values:
+    - 16b0058a152f487e8b151e7456b61c4p
+- name: curtime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前时间戳
+    sample_values:
+    - '1751306399.807730583'
+    - '1751306396.328943391'
+    - '1751306398.396220887'
+- name: access_enable
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 无障碍模式
+    enum_values: 1=打开；0=关闭
+    db_distinct_values:
+    - null
+    - '0'
+    - '1'
+    db_distinct_source: aw_hive采样5000行
+- name: did2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 未知字段
+- name: sdk_ver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: SDK版本
+    sample_values:
+    - v8.3.7
+- name: acc_pkg
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 正在运行的无障碍服务包名，中间以 "," 分割
+- name: first_install_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 首次安装时间戳
+    sample_values:
+    - '1533657660000'
+    - '1654390127000'
+    - '1743686247445'
+- name: total_len
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装包总长度
+    sample_values:
+    - '1'
+    - '323'
+    - '338'
+- name: did1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 第一代did
+- name: apps_len
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 已安装应用数量
+    sample_values:
+    - '1'
+    - '54'
+    - '49'
+- name: apkid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用包id
+- name: ver_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用版本名称
+    sample_values:
+    - 9.3.79.3
+    - -1.0.0
+    - 6.26.2
+- name: system
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否为系统应用
+- name: ver_code
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用版本代码
+    sample_values:
+    - '10569'
+    - '1036001'
+    - '308'
+- name: app_label
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用标签
+    sample_values:
+    - 喜马拉雅
+    - 电子邮件
+    - 中国人保
+- name: did_1d
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备一代did
+    sample_values:
+    - 885B83:E91740:E2087A
+    - 9FD504:14CCC4:A1F68E
+    - 7C85F7:0169F8:CFC084
+- name: sys_len
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统应用长度
+    sample_values:
+    - '0'
+    - '269'
+    - '289'
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - BZRCW3JFYU50I6E5C
+    - U643HC5CFGXE171HV
+    - 60DKJ022HRVK98WQ7
+- name: alive
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备是否存活标识
+    enum_values: 1：存活， 0：否
+    sample_values:
+    - '1'
+    db_distinct_values:
+    - '1'
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: did3
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识符
+    sample_values:
+    - A0D4F4:E8D841:840F84
+    - 0E4BC6:8DEA50:573618
+    - C68A41:00E985:9933FB
+- name: type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 类型
+    enum_values: 缺失枚举值
+    db_distinct_values:
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: last_update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最后更新时间戳
+    sample_values:
+    - '1751279393745'
+    - '1684186609713'
+    - '1750973876734'
+- name: is_report
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否上报标识
+    sample_values:
+    - com.ximalaya.ting.android
+- name: replaced_did_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 未知字段
+- name: multi_open
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 未知字段
+- name: day
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装日期(分区)
+    is_partition: true
+    sample_values:
+    - '20250701'
+- name: hour
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 小时(分区)
+    is_partition: true
+    sample_values:
+    - '02'
+primary_key: id
+properties:
+  description: '[安卓设备APP安装明细表] 明细表，记录安卓设备安装应用的包名、版本及上报时间信息。 粒度: id 核心场景: 记录安卓设备安装应用的包名、版本和上报时间，用于安卓应用安装行为分析'
+  layer: dwd
+  topic: 设备
+  granularity: id
+  update_freq: 每小时增量
+  granularity_note: 一行为一个 id
+  unique_key_note: '元数据登记: id'
+  sub_topic: 设备行为
+  cn_name: 安卓设备APP安装明细表
+  description_raw: 明细表，记录安卓设备安装应用的包名、版本及上报时间信息。
+  core_scene: 记录安卓设备安装应用的包名、版本和上报时间，用于安卓应用安装行为分析
+  update_period: 每小时
+  update_mode: 增量
+  standard_name: dwd_android_install_list_hi
+  full_name: aw_hive.final_szlm.dwd_android_install_list

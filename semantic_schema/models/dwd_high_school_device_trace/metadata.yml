@@ -1,0 +1,287 @@
+name: dwd_high_school_device_trace
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_high_school_device_trace
+cached: false
+columns:
+- name: deviceifa
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - F1UVD10UM83VHDBVG
+    - H6FDQW2J2AXUQV0UI
+    - 9PTFW1QYJ5Y619C2A
+  is_primary_key: true
+- name: lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度(地域:坐标点(纬度))(字符串(坐标))
+    sample_values:
+    - '31.21501922607422'
+    - '30.646699905395508'
+    - '31.03998374938965'
+- name: lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))(字符串(坐标))
+    sample_values:
+    - '121.44587707519531'
+    - '104.16459655761719'
+    - '121.43167877197266'
+- name: crawl_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 采集时间
+    sample_values:
+    - '2025-08-21 16:48:00'
+    - '2025-08-21 17:33:00'
+    - '2025-08-21 08:26:00'
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址(地域:未明确)
+    sample_values:
+    - 58.41.93.83
+    - 223.85.101.169
+    - 114.86.99.236
+- name: type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 定位方式
+    enum_values: ethernet；mobile；wifi；ethernet
+    sample_values:
+    - mobile
+    - wifi
+    db_distinct_values:
+    - mobile
+    - wifi
+    - ''
+    db_distinct_source: aw_hive采样5000行
+- name: appname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 使用的应用程序名称
+    sample_values:
+    - 墨迹天气
+    - 连信
+    - BOSS直聘
+- name: sm_scenes
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险标签代码
+    sample_values:
+    - MAT25
+- name: ssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi名称
+    sample_values:
+    - <unknown ssid>
+    - SNFMR
+    - ASUS_10_5G
+- name: bssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi MAC地址(地域:未明确)
+    sample_values:
+    - 04:8b:42:60:8d:43
+    - 04:d4:c4:85:3e:14
+    - e8:65:d4:de:d4:55
+- name: networktype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上网方式
+    enum_values: 2G；3G；4G；5G；LTE；WIFI
+    sample_values:
+    - WIFI
+    - '13'
+    - LTE
+    db_distinct_values:
+    - null
+    - WIFI
+    - '20'
+    - LTE
+    - 5G
+    - '13'
+    - NR
+    - 3G
+    - '0'
+    - 4G
+    - HSPA+
+    - UNKNOWN
+    - LTE_CA
+    db_distinct_source: aw_hive采样5000行
+- name: distance_flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 异常位移标记字段
+    enum_values: 0=正常；1=异常
+    sample_values:
+    - '0'
+    db_distinct_values:
+    - '0'
+    db_distinct_source: aw_hive采样5000行
+- name: aoi_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高校兴趣点id(地域:AOI区域)(整数)
+    sample_values:
+    - '0'
+    - '1092499'
+    - '3446986'
+- name: aoi_id_list
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: AOI区域ID列表(地域:AOI区域)
+    sample_values:
+    - '0'
+    - 1092499,0
+    - 3446986,0
+- name: szzc_poi_geo_type
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数字战场poi类型(地域:POI点位)(整数)(可聚合)
+    sample_values:
+    - '0'
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家(地域:国家级)
+    sample_values:
+    - 中国
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份(地域:省级)
+    sample_values:
+    - 上海市
+    - 四川省
+    - 内蒙古自治区
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+    sample_values:
+    - 上海市
+    - 成都市
+    - 赤峰市
+- name: s2_token_12
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: S2 12级网格编码(地域:地理网格)
+    sample_values:
+    - 35b27ab
+    - 36efce3
+    - 35b2881
+- name: s2_token_15
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: S2 15级网格标识(地域:地理网格)
+    sample_values:
+    - 35b27aab4
+    - 36efce3ec
+    - 35b28812c
+- name: s2_token_18
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: S2 18级网格标识(地域:地理网格)
+    sample_values:
+    - 35b27aab4b
+    - 36efce3ea9
+    - 35b28812ff
+- name: source_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据来源类型
+    enum_values: szlmi=ios；szlma=android
+    sample_values:
+    - szlma
+    - szlmi
+    db_distinct_values:
+    - szlma
+    - szlmi
+    db_distinct_source: aw_hive采样5000行
+- name: school_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高校唯一标识
+    sample_values:
+    - '0'
+    - 8832e4d4d89f4bf4a867ce7c84cf586a
+    - 86440205774649e7bcb9514a5397c374
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据日期(分区)
+    is_partition: true
+    sample_values:
+    - '20250821'
+    - '20250822'
+    - '20250823'
+  is_primary_key: true
+properties:
+  description: '[高校设备轨迹明细表] 明细表，记录高校设备的轨迹信息及关联位置、网络和AOI数据。 粒度: did 核心场景: 记录设备在高校区域的完整轨迹信息（含位置、网络、WiFi、AOI等），用于校园内设备轨迹回放和行为分析'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 每日增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: deviceifa+dt'
+  sub_topic: 设备轨迹
+  cn_name: 高校设备轨迹明细表
+  description_raw: 明细表，记录高校设备的轨迹信息及关联位置、网络和AOI数据。
+  core_scene: 记录设备在高校区域的完整轨迹信息（含位置、网络、WiFi、AOI等），用于校园内设备轨迹回放和行为分析
+  update_period: 每日
+  update_mode: 增量
+  standard_name: dwd_high_school_device_trace_di
+  full_name: aw_hive.final_szlm.dwd_high_school_device_trace

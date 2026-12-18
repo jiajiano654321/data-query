@@ -1,0 +1,185 @@
+name: ads_szlm_statis_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_szlm_statis_mi
+cached: false
+columns:
+- name: all_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 总数据量(整数)(可聚合)
+    sample_values:
+    - '21239761216'
+    - '18761128437'
+    - '18632640417'
+- name: android_daa_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安卓daa表的数据总量(整数)(可聚合)
+    sample_values:
+    - '17548884777'
+    - '14722721450'
+    - '15076065730'
+- name: android_dna_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安卓dna表的数据总量(整数)(可聚合)
+    sample_values:
+    - '897798829'
+    - '716035033'
+    - '977644511'
+- name: ios_daa_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IOSdaa表的数据总量(整数)(可聚合)
+    sample_values:
+    - '2252126224'
+    - '2889723320'
+    - '2056017284'
+- name: ios_dna_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IOSdna表的数据总量(整数)(可聚合)
+    sample_values:
+    - '540951386'
+    - '432648634'
+    - '522912892'
+- name: all_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 总设备数量(整数)(可聚合)
+    sample_values:
+    - '467677737'
+    - '466992663'
+    - '525042460'
+- name: trace_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 轨迹数量(整数)(可聚合)
+    sample_values:
+    - '2072837630'
+    - '1983704021'
+    - '1985434571'
+- name: trace_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 有轨迹设备数(整数)(可聚合)
+    sample_values:
+    - '80118944'
+    - '83419296'
+    - '87343919'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+    sample_values:
+    - '2026-01-12 13:49:00'
+    - '2026-05-03 02:18:00'
+    - '2025-11-11 16:33:00'
+- name: oaid_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在OAID设备总数(整数)(可聚合)
+    sample_values:
+    - '265357646'
+    - '288892774'
+    - '320656409'
+- name: idfa_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在idfa设备总数(整数)(可聚合)
+    sample_values:
+    - '87685479'
+    - '105784880'
+    - '130478065'
+- name: google_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在谷歌广告id设备总数(整数)(可聚合)
+    sample_values:
+    - '89627321'
+    - '102276718'
+    - '111792643'
+- name: oaid_idfa_google_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在OAID、IDFA及Google设备数量(整数)(可聚合)
+    sample_values:
+    - '382061588'
+    - '432776039'
+    - '487532548'
+- name: android_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安卓设备ID数量(整数)(可聚合)
+    sample_values:
+    - '316766507'
+    - '357208966'
+    - '387643089'
+- name: ios_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: iOS设备ID数量(整数)(可聚合)
+    sample_values:
+    - '93935967'
+    - '109623561'
+    - '137399381'
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计月份标识(分区)
+    is_partition: true
+    sample_values:
+    - '202512'
+    - '202604'
+    - '202508'
+  is_primary_key: true
+primary_key: mt
+properties:
+  description: '[设备月度活跃统计表] 统计表，记录月度设备活跃、去重及轨迹等核心指标数据。 粒度: mt 核心场景: 按月汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于月度运营报表和趋势分析'
+  layer: ads
+  topic: 设备
+  granularity: mt
+  update_freq: 每月增量
+  granularity_note: 一行为一个 mt
+  unique_key_note: '元数据登记: mt'
+  sub_topic: 设备统计
+  cn_name: 设备月度活跃统计表
+  description_raw: 统计表，记录月度设备活跃、去重及轨迹等核心指标数据。
+  core_scene: 按月汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于月度运营报表和趋势分析
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.ads_szlm_statis_mi

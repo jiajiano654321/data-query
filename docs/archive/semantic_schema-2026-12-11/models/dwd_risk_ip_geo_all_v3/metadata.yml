@@ -1,0 +1,355 @@
+name: dwd_risk_ip_geo_all_v3
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_risk_ip_geo_all_v3
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 自增id(1..N，每行代表一个IP段)
+    sample_values:
+    - '59196807'
+    - '59196808'
+    - '59196809'
+  is_primary_key: true
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 本段IP(IP点分十进制形式)
+    sample_values:
+    - 1.7.43.226
+    - 1.7.43.90
+    - 1.7.43.46
+- name: minip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 段起始IP(IP=转整数形式)
+    sample_values:
+    - '17247202'
+    - '17247066'
+    - '17247022'
+- name: maxip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 段结束IP(IP=转整数形式)
+    sample_values:
+    - '17247203'
+    - '17247067'
+    - '17247059'
+- name: proxy
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 代理属性(机房/家宽/ISP专线;VPN等)（最新分区20261108全为空）
+    sample_values:
+    - ''
+- name: proxy_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 代理细分类型（最新分区20261108全为空）
+    sample_values:
+    - ''
+- name: risk_tags
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP风险标签,多个用|分隔
+    sample_values:
+    - IDC
+- name: device_tags
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备风险标签,|分隔(空=无风险)（最新分区20261108全为空）
+    sample_values:
+    - ''
+- name: get_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险情报时间(=last_seen, 格式yyyy-MM-dd HH:mm:ss)
+    sample_values:
+    - '2026-11-08 00:00:00'
+- name: risk_level
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP风险等级:高/中/低(IP风险引擎判定)
+    sample_values:
+    - 低
+    db_distinct_values:
+    - 低
+    db_distinct_source: sample5000@20261108
+- name: continent
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 洲
+    sample_values:
+    - 亚洲
+    - 大洋洲
+    - 北美洲
+    db_distinct_values:
+    - 亚洲
+    - 大洋洲
+    - 北美洲
+    - 欧洲
+    - 非洲
+    - 南美洲
+    db_distinct_source: sample5000@20261108
+- name: areacode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家地区编码
+    sample_values:
+    - IN
+    - CN
+    - TH
+    db_distinct_values:
+    - IN
+    - CN
+    - TH
+    - AU
+    - JP
+    - KR
+    - US
+    - FR
+    - ES
+    - GB
+    - IE
+    - DE
+    - ZA
+    - SE
+    - LT
+    - FI
+    - IT
+    - IL
+    - RU
+    - PT
+    - SA
+    - DK
+    - IR
+    - SG
+    - BR
+    - CA
+    - 'NO'
+    - HR
+    - AE
+    - CH
+    - QA
+    - NL
+    - BE
+    - TR
+    - EE
+    - GR
+    - HU
+    - PL
+    - SY
+    - LV
+    db_distinct_source: sample5000@20261108
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家
+    sample_values:
+    - 印度
+    - 中国
+    - 泰国
+    db_distinct_values:
+    - 印度
+    - 中国
+    - 泰国
+    - 澳大利亚
+    - 日本
+    - 韩国
+    - 美国
+    - 法国
+    - 西班牙
+    - 英国
+    - 爱尔兰
+    - 德国
+    - 南非
+    - 瑞典
+    - 立陶宛
+    - 芬兰
+    - 意大利
+    - 以色列
+    - 俄罗斯
+    - 葡萄牙
+    - 沙特阿拉伯
+    - 丹麦
+    - 伊朗
+    - 新加坡
+    - 巴西
+    - 加拿大
+    - 挪威
+    - 克罗地亚
+    - 阿联酋
+    - 瑞士
+    - 卡塔尔
+    - 荷兰
+    - 比利时
+    - 土耳其
+    - 爱沙尼亚
+    - 希腊
+    - 匈牙利
+    - 波兰
+    - 叙利亚
+    - 拉脱维亚
+    db_distinct_source: sample5000@20261108
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份
+    sample_values:
+    - Tamil Nadu
+    - Karnataka
+    - Maharashtra
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市
+    sample_values:
+    - Chennai
+    - Bengaluru
+    - Mumbai
+- name: district
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 区县（最新分区20261108全为空）
+    sample_values:
+    - ''
+- name: bd_lon
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 百度经度
+    sample_values:
+    - '80.275151'
+    - '77.607407'
+    - '72.851072'
+- name: bd_lat
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 百度纬度
+    sample_values:
+    - '13.083703'
+    - '12.977788'
+    - '19.009442'
+- name: wgs_lon
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS84经度
+    sample_values:
+    - '80.275151'
+    - '77.607407'
+    - '72.851072'
+- name: wgs_lat
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS84纬度
+    sample_values:
+    - '13.083703'
+    - '12.977788'
+    - '19.009442'
+- name: radius
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 定位半径(米)
+    sample_values:
+    - ''
+    - '87.3469'
+    - '80.5158'
+- name: isp
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商名称
+    sample_values:
+    - Sify Limited
+    - 腾讯
+    - TOT Public Company Limited
+- name: owner
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络所有者
+    sample_values:
+    - Sify Limited
+    - 腾讯
+    - TOT Mobile Co LTD
+- name: scene
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 场景(数据中心/企业专线等)
+    sample_values:
+    - 数据中心
+    - 已分配-未路由
+    - 企业专线
+    db_distinct_values:
+    - 数据中心
+    - 已分配-未路由
+    - 企业专线
+    db_distinct_source: sample5000@20261108
+- name: dt
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 日期分区
+    sample_values:
+    - '20261108'
+properties:
+  description: '明细表，存储 IP 段风险情报与地理位置：IP 段边界、代理/风险标签、风险等级、洲省市地理与运营商信息。 粒度: id（一个 IP 段） 核心场景: 按 dt 分区统计国家/省份/运营商维度的 IP 段分布，用于 IP 风险研判与地理归属分析'
+  layer: dwd
+  topic: 网络
+  sub_topic: IP风险地理
+  cn_name: IP风险地理信息明细表
+  granularity: id（一个 IP 段）
+  granularity_note: 一行为一个 id（一个 IP 段）
+  update_period: 未登记
+  update_mode: 未登记
+  full_name: aw_hive.final_szlm.dwd_risk_ip_geo_all_v3
+  source_note: '该表不在元数据平台及审核Excel中; Hive字段注释经Doris联邦读取为乱码, 描述按字段名+数据样本+金标SQL用法推断; 最新分区: 20261108'
+primary_key: id

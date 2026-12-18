@@ -1,0 +1,9 @@
+# Knowledge layer descriptor for GenBI agent
+# schema_version 与 MDL 解耦，独立演进
+schema_version: 1
+properties:
+  description: "数盟智能问数知识层 —— 业务规则、术语表、指标口径"
+  agent_hint: >
+    business_rules.md 按 ## R-xxx 编号分段，根据当前问题检索匹配的规则 chunk，
+    不要整篇注入；glossary 用于术语对齐（缩写→完整官方名称）；
+    metrics 用于自然语言到指标口径的映射。

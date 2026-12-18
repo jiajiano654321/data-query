@@ -1,0 +1,57 @@
+name: ads_industry_label
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_industry_label
+cached: false
+columns:
+- name: tag_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行业标签名称
+    sample_values:
+    - 行业
+  is_primary_key: true
+- name: tag_value
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行业标签值
+    sample_values:
+    - 住宿和餐饮
+    - 零售
+    - 能源
+- name: did_id_list
+  type: JSON
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备ID列表(变长二进制)
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计日期，格式为YYYYMMDD
+    is_partition: true
+    sample_values:
+    - '20260201'
+primary_key: tag_name
+properties:
+  description: '[特殊行业设备标签表] 标签表，记录特殊行业设备的标签名称、标签值、设备列表及统计日期信息 粒度: tag_name 核心场景: 按行业标签维度聚合存储设备列表，用于特殊行业设备的快速筛选和定向分析'
+  layer: ads
+  topic: 设备
+  granularity: tag_name
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 tag_name
+  unique_key_note: '元数据登记: tag_name'
+  sub_topic: 设备标签
+  cn_name: 特殊行业设备标签表
+  description_raw: 标签表，记录特殊行业设备的标签名称、标签值、设备列表及统计日期信息
+  core_scene: 按行业标签维度聚合存储设备列表，用于特殊行业设备的快速筛选和定向分析
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.ads_industry_label

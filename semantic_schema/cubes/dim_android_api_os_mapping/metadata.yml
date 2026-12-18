@@ -1,0 +1,20 @@
+name: dim_android_api_os_mapping
+base_object: dim_android_api_os_mapping
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: api_level_cnt
+  expression: COUNT(DISTINCT api_level)
+  type: BIGINT
+  properties:
+    description: api_level 去重数
+dimensions:
+- name: os_version
+  expression: os_version
+  type: VARCHAR
+properties:
+  description: '[安卓API等级系统版本映射信息表] 配套 cube'
+  auto_generated: true

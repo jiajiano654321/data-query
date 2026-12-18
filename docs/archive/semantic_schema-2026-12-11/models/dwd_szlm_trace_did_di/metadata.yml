@@ -1,0 +1,76 @@
+name: dwd_szlm_trace_did_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_szlm_trace_did_di
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - R2WA7LS3EW7APA3CS
+    - KPUW3IVV7CSBQ9S4L
+    - BFUO03IVFKD7RU2QC
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家名称(地域:国家级)
+    sample_values:
+    - 阿尔及利亚
+    - 意大利
+    - 埃及
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份(地域:省级)
+    sample_values:
+    - 瓦尔格拉省
+    - 巴西利卡塔
+    - Al Qahirah
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计日期(分区)
+    is_partition: true
+    sample_values:
+    - '20250623'
+    - '20250623'
+    - '20250623'
+properties:
+  description: '[出现设备所属国家省份明细表] 明细表，记录轨迹中设备的国家、省份及日期信息 粒度: country
+
+    province
+
+    did 核心场景: 记录轨迹中出现设备的国家和省份归属，用于设备地理分布分析'
+  layer: dwd
+  topic: 设备
+  granularity: 'country
+
+    province
+
+    did'
+  update_freq: 每日增量
+  granularity_note: '一行为一个 country
+
+    province
+
+    did'
+  unique_key_note: '元数据登记: did+country+province'
+  unique_key_inferred: true
+  sub_topic: 设备轨迹
+  cn_name: 出现设备所属国家省份明细表
+  description_raw: 明细表，记录轨迹中设备的国家、省份及日期信息
+  core_scene: 记录轨迹中出现设备的国家和省份归属，用于设备地理分布分析
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_szlm_trace_did_di

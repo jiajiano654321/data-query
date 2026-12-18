@@ -1,0 +1,67 @@
+name: dwd_high_school_device
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_high_school_device
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - L2K37TK0DRWTBS32M
+    - 9XVSKS1SJB8UL61MA
+    - MFJM0I83BMN83E7JN
+  is_primary_key: true
+- name: school_id
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 学校id
+    sample_values:
+    - a2d6f5ea04424e1489d666e7ae725498
+    - 28fffe90aa6f4f4f85272a11f59ef17e
+    - 6a2200a042434102975f5bceccfc8219
+- name: school_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 学校名称
+    sample_values:
+    - 广西师范大学
+    - 湖南师范大学
+    - 内蒙古农业大学(新校区)
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据加工日期(分区)
+    is_partition: true
+    sample_values:
+    - '20250805'
+    - '20250806'
+    - '20250807'
+primary_key: did
+properties:
+  description: '[高校设备归属明细表] 明细表，记录设备与高校的关联信息及归属情况。 粒度: did 核心场景: 记录设备与高校的关联关系及归属轨迹类型，用于识别校园内活跃设备和用户归属'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 每日增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备轨迹
+  cn_name: 高校设备归属明细表
+  description_raw: 明细表，记录设备与高校的关联信息及归属情况。
+  core_scene: 记录设备与高校的关联关系及归属轨迹类型，用于识别校园内活跃设备和用户归属
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_high_school_device
+  ddl_note: '2026-11-12 按 aw_hive.final_szlm 真实 DDL 校准: 实际仅 4 列(did/school_id/school_name/dt),
+    Excel 元数据多报 [''flag'', ''create_time''] 已移除'

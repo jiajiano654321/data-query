@@ -1,0 +1,305 @@
+name: dwd_android_dai_installed_hi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_android_dai_installed_hi
+cached: false
+columns:
+- name: ts
+  type: TIMESTAMP
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 时间戳
+    sample_values:
+    - '2025-06-12 01:57:00'
+    - '2025-06-12 01:57:00'
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备上报IP地址(地域:未明确)
+    sample_values:
+    - 219.134.115.27
+    - 2804:13c:63b:6900:2da3:73d1:70ed:a8d
+    - 218.205.20.171
+- name: pkg_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用包名
+    sample_values:
+    - com.vivo.vhome
+    - com.baidu.tieba
+    - com.lemon.lv
+- name: ctl_tag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当为 1 时标识此时以一代 did 为主当为 2 时表示为二代
+    sample_values:
+    - '2'
+- name: guid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: guid
+    sample_values:
+    - bacae570e4714d6fa2f58540bd81687i
+    - db7d342b1cf84495868c478b275792f8
+- name: curtime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前时间戳
+    sample_values:
+    - '1749664619.692512438'
+    - '1749664619.481572082'
+    - '1749664619.893091763'
+- name: access_enable
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 无障碍模式
+    enum_values: 1=打开；0=关闭
+    db_distinct_values:
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: did2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 第二代did
+- name: sdk_ver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: SDK版本
+    sample_values:
+    - v8.4
+    - v8.3.1
+    - v8.4.0
+- name: acc_pkg
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 正在运行的无障碍服务包名中间以 分割
+- name: first_install_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 首次安装时间戳
+    sample_values:
+    - '6563656'
+    - '1742269993029'
+    - '1746522015410'
+- name: total_len
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报包的数量
+    sample_values:
+    - '316'
+    - '221'
+    - '291'
+- name: did1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 第一代did
+- name: apps_len
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装的应用数量
+    sample_values:
+    - '68'
+    - '28'
+    - '122'
+- name: apkid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 包id
+- name: ver_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用版本名称
+    sample_values:
+    - 5.1.2.0
+    - 12.83.1.2
+    - 16.4.0
+- name: system
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否为系统应用
+- name: ver_code
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 版本代码
+    sample_values:
+    - '51200'
+    - '206766346'
+    - '164001600'
+- name: app_label
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 已安装应用名称
+    sample_values:
+    - 智慧生活
+    - 百度贴吧
+    - 剪映
+- name: did_1d
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备did_1d标识
+    sample_values:
+    - 9CBC31:FAFEB7:6A1008
+    - 1A7456:1628BC:154CD8
+    - C2F3C1:151154:D9D400
+- name: sys_len
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报包的数量
+    sample_values:
+    - '248'
+    - '193'
+    - '169'
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - I8D3B96XTG01R5S0J
+    - 35S3HYE79HK0QO304
+    - 6COXTN2QU9HHM7KY7
+  is_primary_key: true
+- name: alive
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备是否活跃标识
+    enum_values: 缺失枚举值
+    sample_values:
+    - '1'
+    db_distinct_values:
+    - null
+    - '1'
+    db_distinct_source: aw_hive采样5000行
+- name: did3
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 第三代did
+    sample_values:
+    - 733944:D6466F:F03795
+    - 1A7456:1628BC:154CD8
+    - F66624:A064B2:4EBCA7
+- name: type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 未知字段
+    enum_values: 缺失枚举值
+    db_distinct_values:
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: last_update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最后更新时间戳
+    sample_values:
+    - '1749068523205'
+    - '1748970559414'
+    - '1748970735660'
+- name: is_report
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否是上报的app
+    sample_values:
+    - 'False'
+    - 'True'
+- name: replaced_did_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 未知字段
+- name: pkg_list
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 已安装应用列表信息
+    sample_values:
+    - '{"1":{"first_install_time":6559744,"last_update_time":1748979597274,"pkg_name":"com.vivo.sdkplugin","ver_name":"7.2.0.0"}}'
+    - '{"1":{"first_install_time":1726052015827,"last_update_time":1749628182916,"pkg_name":"com.ximalaya.ting.android","ver_name":"9.3.75.3"}}'
+- name: day
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报日期(分区)
+    is_partition: true
+    sample_values:
+    - '20250612'
+- name: hour
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 小时(分区)
+    is_partition: true
+    sample_values:
+    - '01'
+primary_key: did
+properties:
+  description: '[安卓设备APP安装上报明细表] 明细表，记录安卓设备安装应用的上报信息及设备标识。 粒度: did 核心场景: 记录安卓设备每小时上报的已安装应用列表及版本信息，用于安卓设备应用生态实时监控'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 每小时增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备行为
+  cn_name: 安卓设备APP安装上报明细表
+  description_raw: 明细表，记录安卓设备安装应用的上报信息及设备标识。
+  core_scene: 记录安卓设备每小时上报的已安装应用列表及版本信息，用于安卓设备应用生态实时监控
+  update_period: 每小时
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_android_dai_installed_hi

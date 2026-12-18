@@ -1,0 +1,150 @@
+{
+  "case_id": "S2-14",
+  "config": "B",
+  "expected_physical_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20261001' AND '20261030' GROUP BY did HAVING t_in < t_xz) AS t LEFT JOIN aw_hive.final_szlm.dim_did_info_parquet AS d ON t.did = d.did GROUP BY d.device_vendor ORDER BY dev_cnt DESC",
+  "final_ok": true,
+  "grade": {
+    "schema": 2,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "collateral_tokens": 0,
+      "error_anchor": {
+        "positions": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          11,
+          12,
+          13,
+          14,
+          15,
+          70,
+          71,
+          72,
+          73,
+          74,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88
+        ],
+        "source": "hints.column",
+        "terms": [
+          "did"
+        ]
+      },
+      "golden_similarity": 0.989362,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          4,
+          9
+        ]
+      ],
+      "sequence_similarity": 0.989362,
+      "similarity": 0.989362,
+      "threshold": 0.839362
+    },
+    "t2": {
+      "invariant_count": 93,
+      "missing_tokens": [],
+      "pass": true
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": true
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_did_info_parquet",
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月1日至2026年10月30日的IN→XZ 设备的厂商分布",
+  "rounds": [
+    {
+      "compile": {
+        "error": "ambiguous_column",
+        "hints": {
+          "candidates": [
+            "t.did",
+            "d.did"
+          ],
+          "column": "did",
+          "suggestion": "请加表别名限定"
+        },
+        "message": "列 did 有多个来源",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": null,
+      "llm": null,
+      "round": 1,
+      "sql": "SELECT d.device_vendor, COUNT(DISTINCT did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_parquet d ON t.did = d.did\nGROUP BY d.device_vendor ORDER BY dev_cnt DESC;"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dim_did_info_parquet",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dim_did_info_parquet AS d"
+          },
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          }
+        ],
+        "model_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_parquet d ON t.did = d.did\nGROUP BY d.device_vendor ORDER BY dev_cnt DESC",
+        "ok": true,
+        "physical_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20261001' AND '20261030' GROUP BY did HAVING t_in < t_xz) AS t LEFT JOIN aw_hive.final_szlm.dim_did_info_parquet AS d ON t.did = d.did GROUP BY d.device_vendor ORDER BY dev_cnt DESC",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "{\n  \"error\": \"ambiguous_column\",\n  \"hints\": {\n    \"candidates\": [\n      \"t.did\",\n      \"d.did\"\n    ],\n    \"column\": \"did\",\n    \"suggestion\": \"请加表别名限定\"\n  },\n  \"message\": \"列 did 有多个来源\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}",
+      "llm": {
+        "config": "B",
+        "key": "216bfebe9cf8944574903259e9aa76c07e8f787d9e0634768448987385b3055b",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。下面是编译器返回的结构化错误 JSON,请根据其中的 phase / error / hints 定位问题并修复。\n\n{\n  \"error\": \"ambiguous_column\",\n  \"hints\": {\n    \"candidates\": [\n      \"t.did\",\n      \"d.did\"\n    ],\n    \"column\": \"did\",\n    \"suggestion\": \"请加表别名限定\"\n  },\n  \"message\": \"列 did 有多个来源\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_did_info_parquet\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n问题: 查询2026年10月1日至2026年10月30日的IN→XZ 设备的厂商分布\n\n上一轮 SQL:\nSELECT d.device_vendor, COUNT(DISTINCT did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_parquet d ON t.did = d.did\nGROUP BY d.device_vendor ORDER BY dev_cnt DESC;\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_parquet d ON t.did = d.did\nGROUP BY d.device_vendor ORDER BY dev_cnt DESC",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_parquet d ON t.did = d.did\nGROUP BY d.device_vendor ORDER BY dev_cnt DESC"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "official-2026-12-07-fixed",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

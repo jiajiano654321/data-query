@@ -1,0 +1,45 @@
+name: ads_szlm_statis_model_mi_v2
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_szlm_statis_model_mi_v2
+cached: false
+columns:
+- name: device_model
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备型号
+    sample_values:
+    - 其他
+    - iphone14,5
+    - iphone16,2
+  is_primary_key: true
+- name: did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备数量统计(整数)(可聚合)
+    sample_values:
+    - '423226825'
+    - '9022107'
+    - '6874391'
+primary_key: device_model
+properties:
+  description: '[设备型号TOP21维度月度统计表] 统计表，记录前21个设备型号及其设备数量统计信息 粒度: device_model 核心场景:
+    按设备型号聚合设备数量，用于头部设备型号月度市场份额监控'
+  layer: ads
+  topic: 设备
+  granularity: device_model
+  update_freq: 每月增量
+  granularity_note: 一行为一个 device_model
+  unique_key_note: '元数据登记: device_model'
+  sub_topic: 设备统计
+  cn_name: 设备型号TOP21维度月度统计表
+  description_raw: 统计表，记录前21个设备型号及其设备数量统计信息
+  core_scene: 按设备型号聚合设备数量，用于头部设备型号月度市场份额监控
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.ads_szlm_statis_model_mi_v2

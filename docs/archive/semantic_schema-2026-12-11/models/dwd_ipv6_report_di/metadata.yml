@@ -1,0 +1,58 @@
+name: dwd_ipv6_report_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_ipv6_report_di
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - L6Y0VB42XHO1FHIRM
+    - L6Y184KUG3BRT726M
+    - L6Y18E2GW3TVYUDVM
+- name: ipv6
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备上报的IPv6地址
+    sample_values:
+    - 2409:8938:c6aa:83a:d00b:5eff:feea:35e6
+    - 240b:8150:51e1:c000:dc0:6bed:535d:9353
+    - 2409:8138:c68a:54b:3875:94ff:fe83:c22a
+- name: manufacturer_dna
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备厂商DNA标识(厂商+型号)
+    sample_values:
+    - HERA-BD00
+    - RTE-AL00
+    - SM-A175F
+- name: dt
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 日期分区,格式YYYYMMDD
+    sample_values:
+    - '20260831'
+properties:
+  description: '明细表，记录设备上报的 IPv6 地址及设备厂商 DNA 标识。 粒度: did+ipv6+dt 核心场景: 统计各厂商 DNA 的 IPv6 活跃设备数，用于 IPv6 网络覆盖与设备厂商分布分析'
+  layer: dwd
+  topic: 设备
+  sub_topic: 设备网络标识
+  cn_name: 设备IPv6上报明细表
+  granularity: did+ipv6+dt
+  granularity_note: 一行为一个 did+ipv6+dt
+  update_period: 未登记
+  update_mode: 未登记
+  full_name: aw_hive.final_szlm.dwd_ipv6_report_di
+  source_note: '该表不在元数据平台及审核Excel中; Hive字段注释经Doris联邦读取为乱码, 描述按字段名+数据样本+金标SQL用法推断; 最新分区: 20260831'
+  unique_key_note: 无单列主键, 粒度为 did+ipv6+dt; Wren 不支持复合主键

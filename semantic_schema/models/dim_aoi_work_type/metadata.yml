@@ -1,0 +1,54 @@
+name: dim_aoi_work_type
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_aoi_work_type
+cached: false
+columns:
+- name: work_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 工作类型
+    sample_values:
+    - 教育类型
+    - 教育类型
+    - 教育类型
+- name: aoi_classname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: AOI类别名称(地域:AOI区域)
+    sample_values:
+    - 教育
+    - 高等教育
+    - 成人高等教育
+properties:
+  description: '[AOI工作类型维度表] 存储AOI（兴趣面）工作类型与类别名称的映射关系，用于AOI数据分类管理 粒度: work_type
+
+    aoi_classname
+
+    一行数据代表一个工作地类型和一个aoi类型之间的映射关系'
+  layer: dim
+  topic: 区域/点位
+  granularity: 'work_type
+
+    aoi_classname
+
+    一行数据代表一个工作地类型和一个aoi类型之间的映射关系'
+  update_freq: 不定期全量
+  granularity_note: '一行为一个 work_type
+
+    aoi_classname
+
+    一行数据代表一个工作地类型和一个aoi类型之间的映射关系'
+  unique_key_note: '元数据登记: work_type+aoi_classname'
+  unique_key_inferred: true
+  sub_topic: 区域基础信息
+  cn_name: AOI工作类型维度表
+  description_raw: 存储AOI（兴趣面）工作类型与类别名称的映射关系，用于AOI数据分类管理
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dim_aoi_work_type

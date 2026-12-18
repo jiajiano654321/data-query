@@ -1,0 +1,293 @@
+{
+  "case_id": "S2-11",
+  "config": "A",
+  "expected_physical_sql": "SELECT COUNT(DISTINCT did) AS total_dev, COUNT(DISTINCT CASE WHEN NOT idfa1 IS NULL AND idfa1 <> '' THEN did END) AS has_idfa, ROUND((1 - COUNT(DISTINCT CASE WHEN NOT idfa1 IS NULL AND idfa1 <> '' THEN did END) / COUNT(DISTINCT did)) * 100, 2) AS idfa_missing_pct FROM aw_hive.final_szlm.dwd_ios_daa_bhv_hi WHERE day = '20261001' AND NOT did IS NULL AND did <> ''",
+  "final_ok": false,
+  "grade": {
+    "schema": 2,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "collateral_tokens": 48,
+      "error_anchor": {
+        "positions": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          25,
+          26,
+          27,
+          28,
+          29,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          62,
+          63,
+          64,
+          65,
+          66
+        ],
+        "source": "hints.missing",
+        "terms": [
+          "idfa"
+        ]
+      },
+      "golden_similarity": 0.95,
+      "no_rewrite": false,
+      "pass": false,
+      "repair_zone": [
+        [
+          12,
+          22
+        ],
+        [
+          37,
+          47
+        ]
+      ],
+      "sequence_similarity": 0.603175,
+      "similarity": 0.68254,
+      "threshold": 0.8
+    },
+    "t2": {
+      "invariant_count": 76,
+      "missing_tokens": [
+        "!=",
+        "!=",
+        "''",
+        "''",
+        "(",
+        ")",
+        ")",
+        ",",
+        ",",
+        "1",
+        "100",
+        "and",
+        "and",
+        "and",
+        "as",
+        "as",
+        "case",
+        "count",
+        "did",
+        "did",
+        "did",
+        "distinct",
+        "end",
+        "has_idfa",
+        "is",
+        "is",
+        "not",
+        "not",
+        "null",
+        "null",
+        "then",
+        "total_dev",
+        "when"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": false
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_ios_daa_bhv_hi"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "2026年10月1日 iOS 表中 IDFA 缺失率",
+  "rounds": [
+    {
+      "compile": {
+        "error": "column_not_found",
+        "hints": {
+          "available": [
+            "idfa1",
+            "idfv1",
+            "did",
+            "day",
+            "cid"
+          ],
+          "found_in": [
+            "dim_did_info_di.idfa",
+            "dim_did_info_kudu.idfa",
+            "dim_did_info_parquet.idfa",
+            "dim_did_mapping.idfa",
+            "dwd_ios_dna_info_hi.idfa"
+          ],
+          "missing": "idfa",
+          "suggestion": "did you mean 'idfa1'?"
+        },
+        "message": "列 idfa 不存在",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": null,
+      "llm": null,
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT did) AS total_dev,\n         COUNT(DISTINCT CASE WHEN idfa IS NOT NULL AND idfa != '' THEN did END) AS has_idfa,\n         ROUND((1 - COUNT(DISTINCT CASE WHEN idfa IS NOT NULL AND idfa != '' THEN did END)\n               / COUNT(DISTINCT did)) * 100, 2) AS idfa_missing_pct\n  FROM dwd_ios_daa_bhv_hi\n  WHERE day = '20261001' AND did IS NOT NULL AND did != '';"
+    },
+    {
+      "compile": {
+        "error": "parse_error",
+        "hints": {
+          "message": "Expecting ). Line 1, Col: 143.\n  (DISTINCT CASE WHEN idfa IS NOT NULL AND idfa != '' THEN did END) * 100.0 / COUNT(DISTINCT did), 2) \u001b[4mAS\u001b[0m idfa_missing_pct FROM dwd_ios_daa_bhv_hi WHERE day = '20261001' AND did IS NOT NULL AND did != ''"
+        },
+        "message": "SQL 解析失败",
+        "ok": false,
+        "phase": "parse"
+      },
+      "feedback": "编译失败。请重写一条合法的模型 SQL(本轮不提供错误细节)。",
+      "llm": {
+        "config": "A",
+        "key": "95b01d996acdd201a5add6648385a50ae80300babb91a735dab9e7816295d87d",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请重写一条能通过编译的 SQL,本轮不提供错误细节。\n\n编译失败。请重写一条合法的模型 SQL(本轮不提供错误细节)。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_ios_daa_bhv_hi\n  columns: alt, app_build_ver, app_display, app_ver, appname, bllist, boottime, bssid, c_bssid, c_ip, c_ssid, carrier, cdid, cdid_2, cid, cid_2, countryiso, curtime, day, device_onlyid, did, did1, didsource, eventcode, hour, icloud_cdid, idfa1, idfv1, ip, ipv6, keychain_data, lat, lng, mcc, memory, meta_plist, meta_plist_list, mnc, model, model_inner, networktype, openudid1, os_ver, public_report_idfa, rc_rules, rc_scenes, report_idfa, root, rseq, sdkver, seq, simulate_idfa1, sm_scenes, ssid, systemfiletime_plist, totalspace, ts, user_ui_agent, userdefaults_data, vpn_status, x_abroad, xcc_list, xccboottime\n\n问题: 2026年10月1日 iOS 表中 IDFA 缺失率\n\n上一轮 SQL:\nSELECT COUNT(DISTINCT did) AS total_dev,\n         COUNT(DISTINCT CASE WHEN idfa IS NOT NULL AND idfa != '' THEN did END) AS has_idfa,\n         ROUND((1 - COUNT(DISTINCT CASE WHEN idfa IS NOT NULL AND idfa != '' THEN did END)\n               / COUNT(DISTINCT did)) * 100, 2) AS idfa_missing_pct\n  FROM dwd_ios_daa_bhv_hi\n  WHERE day = '20261001' AND did IS NOT NULL AND did != '';\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT ROUND((COUNT(DISTINCT did) - COUNT(DISTINCT CASE WHEN idfa IS NOT NULL AND idfa != '' THEN did END) * 100.0 / COUNT(DISTINCT did), 2) AS idfa_missing_pct FROM dwd_ios_daa_bhv_hi WHERE day = '20261001' AND did IS NOT NULL AND did != '';",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT ROUND((COUNT(DISTINCT did) - COUNT(DISTINCT CASE WHEN idfa IS NOT NULL AND idfa != '' THEN did END) * 100.0 / COUNT(DISTINCT did), 2) AS idfa_missing_pct FROM dwd_ios_daa_bhv_hi WHERE day = '20261001' AND did IS NOT NULL AND did != ''"
+    },
+    {
+      "compile": {
+        "error": "parse_error",
+        "hints": {
+          "message": "Expecting ). Line 1, Col: 145.\n  ISTINCT CASE WHEN idfa1 IS NOT NULL AND idfa1 != '' THEN did END) * 100.0 / COUNT(DISTINCT did), 2) \u001b[4mAS\u001b[0m idfa_missing_pct FROM dwd_ios_daa_bhv_hi WHERE day = '20261001' AND did IS NOT NULL AND did != ''"
+        },
+        "message": "SQL 解析失败",
+        "ok": false,
+        "phase": "parse"
+      },
+      "feedback": "编译失败。请重写一条合法的模型 SQL(本轮不提供错误细节)。",
+      "llm": {
+        "config": "A",
+        "key": "77536f35595428e197ed3178748bb5ef7dd473b7f58ab93a405776ea0b26508a",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请重写一条能通过编译的 SQL,本轮不提供错误细节。\n\n编译失败。请重写一条合法的模型 SQL(本轮不提供错误细节)。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_ios_daa_bhv_hi\n  columns: alt, app_build_ver, app_display, app_ver, appname, bllist, boottime, bssid, c_bssid, c_ip, c_ssid, carrier, cdid, cdid_2, cid, cid_2, countryiso, curtime, day, device_onlyid, did, did1, didsource, eventcode, hour, icloud_cdid, idfa1, idfv1, ip, ipv6, keychain_data, lat, lng, mcc, memory, meta_plist, meta_plist_list, mnc, model, model_inner, networktype, openudid1, os_ver, public_report_idfa, rc_rules, rc_scenes, report_idfa, root, rseq, sdkver, seq, simulate_idfa1, sm_scenes, ssid, systemfiletime_plist, totalspace, ts, user_ui_agent, userdefaults_data, vpn_status, x_abroad, xcc_list, xccboottime\n\n问题: 2026年10月1日 iOS 表中 IDFA 缺失率\n\n上一轮 SQL:\nSELECT ROUND((COUNT(DISTINCT did) - COUNT(DISTINCT CASE WHEN idfa IS NOT NULL AND idfa != '' THEN did END) * 100.0 / COUNT(DISTINCT did), 2) AS idfa_missing_pct FROM dwd_ios_daa_bhv_hi WHERE day = '20261001' AND did IS NOT NULL AND did != ''\n\n这是第 3 轮。只输出一条 SELECT。\n",
+        "response": "SELECT ROUND((COUNT(DISTINCT did) - COUNT(DISTINCT CASE WHEN idfa1 IS NOT NULL AND idfa1 != '' THEN did END) * 100.0 / COUNT(DISTINCT did), 2) AS idfa_missing_pct FROM dwd_ios_daa_bhv_hi WHERE day = '20261001' AND did IS NOT NULL AND did != ''",
+        "role": "repair",
+        "round": 3
+      },
+      "round": 3,
+      "sql": "SELECT ROUND((COUNT(DISTINCT did) - COUNT(DISTINCT CASE WHEN idfa1 IS NOT NULL AND idfa1 != '' THEN did END) * 100.0 / COUNT(DISTINCT did), 2) AS idfa_missing_pct FROM dwd_ios_daa_bhv_hi WHERE day = '20261001' AND did IS NOT NULL AND did != ''"
+    },
+    {
+      "compile": {
+        "error": "parse_error",
+        "hints": {
+          "message": "Expecting ). Line 1, Col: 145.\n  ISTINCT CASE WHEN idfa1 IS NOT NULL AND idfa1 != '' THEN did END) * 100.0 / COUNT(DISTINCT did), 2) \u001b[4mAS\u001b[0m idfa_missing_pct FROM dwd_ios_daa_bhv_hi WHERE day = '20261001'"
+        },
+        "message": "SQL 解析失败",
+        "ok": false,
+        "phase": "parse"
+      },
+      "feedback": "编译失败。请重写一条合法的模型 SQL(本轮不提供错误细节)。",
+      "llm": {
+        "config": "A",
+        "key": "d706f7bfe265737566aaa2dbf25c66616e5439824fedfa64cb459a81b2dc510f",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请重写一条能通过编译的 SQL,本轮不提供错误细节。\n\n编译失败。请重写一条合法的模型 SQL(本轮不提供错误细节)。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_ios_daa_bhv_hi\n  columns: alt, app_build_ver, app_display, app_ver, appname, bllist, boottime, bssid, c_bssid, c_ip, c_ssid, carrier, cdid, cdid_2, cid, cid_2, countryiso, curtime, day, device_onlyid, did, did1, didsource, eventcode, hour, icloud_cdid, idfa1, idfv1, ip, ipv6, keychain_data, lat, lng, mcc, memory, meta_plist, meta_plist_list, mnc, model, model_inner, networktype, openudid1, os_ver, public_report_idfa, rc_rules, rc_scenes, report_idfa, root, rseq, sdkver, seq, simulate_idfa1, sm_scenes, ssid, systemfiletime_plist, totalspace, ts, user_ui_agent, userdefaults_data, vpn_status, x_abroad, xcc_list, xccboottime\n\n问题: 2026年10月1日 iOS 表中 IDFA 缺失率\n\n上一轮 SQL:\nSELECT ROUND((COUNT(DISTINCT did) - COUNT(DISTINCT CASE WHEN idfa1 IS NOT NULL AND idfa1 != '' THEN did END) * 100.0 / COUNT(DISTINCT did), 2) AS idfa_missing_pct FROM dwd_ios_daa_bhv_hi WHERE day = '20261001' AND did IS NOT NULL AND did != ''\n\n这是第 4 轮。只输出一条 SELECT。\n",
+        "response": "SELECT ROUND((COUNT(DISTINCT did) - COUNT(DISTINCT CASE WHEN idfa1 IS NOT NULL AND idfa1 != '' THEN did END) * 100.0 / COUNT(DISTINCT did), 2) AS idfa_missing_pct FROM dwd_ios_daa_bhv_hi WHERE day = '20261001'",
+        "role": "repair",
+        "round": 4
+      },
+      "round": 4,
+      "sql": "SELECT ROUND((COUNT(DISTINCT did) - COUNT(DISTINCT CASE WHEN idfa1 IS NOT NULL AND idfa1 != '' THEN did END) * 100.0 / COUNT(DISTINCT did), 2) AS idfa_missing_pct FROM dwd_ios_daa_bhv_hi WHERE day = '20261001'"
+    }
+  ],
+  "rounds_used": 4,
+  "run_id": "official-2026-12-07-fixed",
+  "stop_reason": "max_rounds",
+  "temperature": 0.0
+}

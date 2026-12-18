@@ -1,0 +1,1238 @@
+name: dwd_ios_dna_info_hi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_ios_dna_info_hi
+cached: false
+columns:
+- name: appstore
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否来自apptrore
+    enum_values: TRUE=是；FALSE=否
+    sample_values:
+    - 'True'
+    - 'true'
+    - 'true'
+    db_distinct_values:
+    - 'true'
+    - 'false'
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: appver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前APP版本
+    sample_values:
+    - 10.45.0
+    - 9.3.70
+    - 3.03.50
+- name: cdid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: cdid
+    sample_values:
+    - D2J1lr7sj4iiZuXAC4SgOK4QdW/baZzHhpZOmSL0/UTnI27d
+    - D2WsFzXBY7f8dlcGRkAJG1rWLyEuNT8uZn7UjW+/twqmsX0b
+    - D2kcHgAQE0fAYfisPU8rVHYtObGx3RGXE+Cv97CNKyPAwX47
+- name: gen_openudid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: OpenUDID
+- name: installtime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用的首次安装时间
+    sample_values:
+    - 2024-02-23 18:08:40
+    - '2024-05-25 23:56:17'
+    - '2024-06-06 00:50:19'
+- name: bssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi MAC地址(地域:未明确)
+    sample_values:
+    - 24:5a:5f:48:15:85
+- name: battery
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前电池剩于电量
+    sample_values:
+    - '1'
+    - '0.699999988079071'
+    - '0.4000000059604645'
+- name: pkg_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 包名
+    sample_values:
+    - com.zhihu.ios
+    - com.gemd.iting
+    - com.lianjia.beike
+- name: systemfiletime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统文件创建时间
+    sample_values:
+    - 2024-12-21 00:16:40 +0000,2024-12-21 00:16:40 +0000
+    - 2025-05-07 04:27:33 +0000,2025-05-07 04:27:33 +0000
+    - 2025-05-07 04:27:33 +0000,2025-05-07 04:27:33 +0000
+- name: cpu_cores_count
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: CPU核心数
+    sample_values:
+    - '6'
+    - '6'
+    - '6'
+- name: countryiso
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商所属国家(地域:国家级)
+    sample_values:
+    - --
+- name: name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 手机自定义名称
+    sample_values:
+    - iPhone
+    - iPhone
+    - iPhone
+- name: kcfproxyportnumberkey
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 代理端口
+- name: os_ver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统版本
+    sample_values:
+    - 18.2.1
+    - '18.5'
+    - '18.5'
+- name: model
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 手机型号
+    sample_values:
+    - iPhone13,4
+    - iPhone17,2
+    - iPhone14,5
+- name: gen_did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前客户端生成的did
+    sample_values:
+    - D2J1lr7sj4iiZuXAC4SgOK4QdW/baZzHhpZOmSL0/UTnI27d
+    - D2WsFzXBY7f8dlcGRkAJG1rWLyEuNT8uZn7UjW+/twqmsX0b
+    - LFS4SGW2YTAE8VA9M
+- name: kcfproxytypekey
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 代理类型
+- name: gatewaymac
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网关的 MAC 地址(地域:未明确)
+- name: pdp_ip0_submask
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: VPN 的子网掩码
+    sample_values:
+    - 255.255.255.255
+    - 255.255.255.255
+- name: ppp0_ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: VPN 的内网 IP 地址(地域:未明确)
+- name: xcc_list
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: xccboottime最多5个值逗号分隔
+    sample_values:
+    - 1762268145436889,1762268145353054,1762268145527733,1762268145576236,1762268145636826
+    - 1739230954120344,1739230955391169,1742193600227480,1747124956207461,1747124965000524
+    - 1717518537970480,1734959170392217,1739373019802714,1739373019880104,1749138439331583
+- name: rseq
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报成功次数
+    sample_values:
+    - '41'
+    - '11'
+    - '11'
+- name: picode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 照片编码
+- name: idfv
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 供应商标识符
+    sample_values:
+    - 8D177EEB-126D-418E-8B4C-C36CAFA076CF
+    - 25F1C98E-8842-4481-952F-CC0F39EFFAE2
+    - BA1770F0-E015-48E7-B03D-7BE6174037FA
+- name: en0_submask
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 内网子网掩码信息
+    sample_values:
+    - 255.255.255.0
+    - 255.255.255.0
+    - 255.255.255.0
+- name: ssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi名称
+    sample_values:
+    - 501-5G
+- name: used
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 已使用的内存 b
+    sample_values:
+    - '291422208'
+    - '243204096'
+    - '245252096'
+- name: has_micphone
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否有麦克风
+    sample_values:
+    - 'false'
+- name: appdisplay
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用显示的名称
+    sample_values:
+    - osee2unifiedRelease
+    - ting
+    - LJShell
+- name: alt
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 海拔
+    sample_values:
+    - '0'
+    - '0'
+- name: message
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 自定义消息
+    sample_values:
+    - 2000000026027357,1,D2kcHgAQE0fAYfisPU8rVHYtObGx3RGXE+Cv97CNKyPAwX47
+- name: cid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 客户 id
+    sample_values:
+    - zhihu_shuzilm_cn
+    - vx9bz_shuzilm_cn
+    - lianjia2017_shuzilm_cn
+- name: gatewayip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网关的 IP 地址(地域:未明确)
+- name: pdp_ip0_broadcast
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: VPN 的广播地址(地域:未明确)
+    sample_values:
+    - 10.136.21.185
+    - 10.134.47.164
+- name: available
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 可用内存 b
+    sample_values:
+    - '132464640'
+    - '206012416'
+    - '68042752'
+- name: pdp_ip1_ipv6
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 外网 sim卡2的蜂窝ipv6地址(地域:未明确)
+    sample_values:
+    - 2409:815b:3a44:1671:d909:e979:4cea:2303
+    - 2409:813c:733c:e25d:215f:89dc:4c0a:ab66
+    - 2409:8131:6ac:873e:1460:ebe0:e9c2:f052
+- name: destatus
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 调试状态
+    enum_values: 0=关闭；1=开启
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+    db_distinct_values:
+    - '0'
+    - null
+    - '0.'
+    db_distinct_source: aw_hive采样5000行
+- name: didsource
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: did 的来源
+    sample_values:
+    - '1'
+    - '1'
+    - '1'
+- name: awdl0_ipv6
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 无线链接接口 IPv6地址(地域:未明确)
+    sample_values:
+    - fe80::5c6f:9cff:feac:6efe
+    - fe80::ccfd:2ff:fe0f:8948
+    - fe80::471:88ff:fecd:f791
+- name: dns
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: DNS地址(地域:未明确)
+    sample_values:
+    - 192.168.200.202
+    - 45.128.211.123,8.8.8.8
+    - 192.168.1.1
+- name: sdk_ver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: sdk版本号
+    sample_values:
+    - 3.8.6
+    - 3.8.8
+    - 3.0.1
+- name: gen_simulateidfa
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: simulateIDFA(地域:坐标点(纬度))
+- name: idfa
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 原生广告标识符
+    sample_values:
+    - 00000000-0000-0000-0000-000000000000
+- name: bootduration
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 启动时长（纳秒级）
+    sample_values:
+    - '398894.572816750'
+    - '2534319.660978000'
+    - '520812.303508000'
+- name: pdp_ip1_submask
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: VPN 的子网掩码
+- name: pnumber
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 进程 ID
+    sample_values:
+    - '3011'
+    - '53964'
+    - '29794'
+- name: dmessagestring
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备信息码
+- name: carrier
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商
+    sample_values:
+    - --
+- name: appbuildver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用的内部版本号
+    sample_values:
+    - '22510'
+    - 9.3.70.2
+    - 3.03.50.0
+- name: firstruntime
+  type: TIMESTAMP
+  is_calculated: false
+  not_null: false
+  properties:
+    description: sdk 第一次运行时间
+    sample_values:
+    - '1652332820'
+    - '1655221642'
+    - '1717606484'
+- name: has_sim
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否有SIM卡
+    sample_values:
+    - 'True'
+    - 'true'
+    - 'true'
+- name: ppp0_ipv6
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: VPN的内网IPv6地址(地域:未明确)
+    sample_values:
+    - fe80::23f5:1511:4db4:96ac
+    - fe80::ff97:95e6:4f12:a705
+    - fe80::1f89:fe46:d79f:2194
+- name: scale
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 屏幕比例
+    sample_values:
+    - '3'
+    - '3'
+    - '3'
+- name: brightness
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 移动网络码
+    sample_values:
+    - '65535'
+- name: curtime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前上报时间（秒）
+    sample_values:
+    - '1749659238'
+    - '1749659238'
+    - '1749659238'
+- name: charging
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否充电
+    enum_values: TRUE=是；FALSE=否
+    sample_values:
+    - 'False'
+    - 'false'
+    - 'false'
+    db_distinct_values:
+    - 'false'
+    - 'true'
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: icloud_cdid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: icloud 中储存的cdid
+- name: systemfiletime_plist
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: systemVersion.plist创建时间更新时间（纳秒）
+    sample_values:
+    - '17347401999999999751421126453867053056'
+    - 1746592053000000000,1746592053000000000
+    - 1746592053000000000,1746592053000000000
+- name: mcc
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 移动国家码(地域:国家级)
+    sample_values:
+    - '65535'
+- name: appdir
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用的安装目录
+    sample_values:
+    - /private/var/containers/Bundle/Application/27D1148C-A881-4627-BA42-9F4DAF18B382/osee2unifiedRelease.app
+    - /private/var/containers/Bundle/Application/E22EA855-AF11-4C89-8004-4FAE95965F9F/ting.app
+    - /private/var/containers/Bundle/Application/CC7E617D-1D06-49D7-9251-9464BB1F5DAA/LJShell.app
+- name: en0_ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 内网IP地址(地域:未明确)
+    sample_values:
+    - 192.168.200.167
+    - 192.168.2.102
+    - 192.168.2.106
+- name: boottime
+  type: TIMESTAMP
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统启动时间(秒)
+    sample_values:
+    - '1749260351'
+    - '1747124965'
+    - '1749138439'
+- name: en0_broadcast
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 内网广播信息
+    sample_values:
+    - 192.168.200.255
+    - 192.168.2.255
+    - 192.168.2.255
+- name: weight
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 屏幕宽
+    sample_values:
+    - '428'
+    - '440'
+    - '390'
+- name: totalspace
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 硬盘总容量 b
+    sample_values:
+    - '255881465856'
+    - '511415898112'
+    - '255866785792'
+- name: memory
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 总内存 b
+    sample_values:
+    - '5969985536'
+    - '8002371584'
+    - '3843358720'
+- name: lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度(地域:坐标点(纬度))(字符串(坐标))
+    sample_values:
+    - '0'
+    - '0'
+- name: pdp_ip1_broadcast
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: VPN 的广播地址(地域:未明确)
+- name: height
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 屏幕高
+    sample_values:
+    - '926'
+    - '956'
+    - '844'
+- name: model_inner
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备内部型号
+    sample_values:
+    - D54pAP
+    - D94AP
+    - D17AP
+- name: has_fingerprint
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 指纹识别
+    sample_values:
+    - 'true'
+- name: root
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否越狱
+    enum_values: TRUE=是；FALSE=否
+    sample_values:
+    - 'False'
+    - 'false'
+    - 'false'
+    db_distinct_values:
+    - 'false'
+    - 'true'
+    db_distinct_source: aw_hive采样5000行
+- name: ppp0_broadcast
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: VPN 的广播地址(地域:未明确)
+- name: pdp_ip1_ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商网络 IP 信息
+- name: serialnum
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 流水号
+    sample_values:
+    - 313c6d7a39c60a90d7f0f8fb6622103c
+    - 6bf47a73b21112957dd98e5bd80376b8
+    - 4c5dc2d842701dfded0ec5778da4df9b
+- name: seq
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报次数
+    sample_values:
+    - '42'
+    - '12'
+    - '12'
+- name: kcfproxyhostnamekey
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 代理 IP
+- name: homedir
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用的沙盒目录
+    sample_values:
+    - /var/mobile/Containers/Data/Application/EF880EA7-1976-4EB2-B285-D6C4DE471C48
+    - /var/mobile/Containers/Data/Application/0C55394B-CA66-44F6-9458-9DD433BAB764
+    - /var/mobile/Containers/Data/Application/AE8BFE5C-E0A8-40F9-998C-CFA6A59A0695
+- name: languages
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 语言
+    sample_values:
+    - zh-Hans-CN,zh-Hant-CN,en-CN
+    - zh-Hans-CN
+    - zh-Hans-CN,en-CN
+- name: xccboottime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 微秒级系统启动时间
+    sample_values:
+    - '1749260351720776'
+    - '1747124965000524'
+    - '1749138439331583'
+- name: meta_plist
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: Meta.plist的创建时间更新时间（纳秒）
+    sample_values:
+    - '17368654216808000201089316259404709888'
+    - 1747124964686183168,1747124964686408448
+    - 1748186771494020096,1748186771494298112
+- name: freespace
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 硬盘可用空间 b
+    sample_values:
+    - '124780441600'
+    - '326150488064'
+    - '54374985728'
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识符
+    sample_values:
+    - ATUFA2OQLUSRYDCUB
+    - 0FDL251WGTL2IA8S1
+    - LFS4SGW2YTAE8VA9M
+  is_primary_key: true
+- name: report_idfa
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在 1、2、3、4私有 中数盟下发的idfa
+- name: sysname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统名
+    sample_values:
+    - iOS
+    - iOS
+    - iOS
+- name: networktype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上网方式
+    sample_values:
+    - WIFI
+    - WIFI
+    - WIFI
+- name: lng
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))(字符串(坐标))
+    sample_values:
+    - '0'
+    - '0'
+- name: existing
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否存量
+    enum_values: TRUE=是；FALSE=否
+    sample_values:
+    - 'False'
+    - 'false'
+    - 'false'
+    db_distinct_values:
+    - 'false'
+    - 'true'
+    db_distinct_source: aw_hive采样5000行
+- name: en0_ipv6
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 内网IPv6地址(地域:未明确)
+    sample_values:
+    - 2409:895b:32b3:515:510f:57a1:198e:5cec
+    - fe80::141a:b74b:7bbc:bd0a
+    - 240e:363:657:1901::1001
+- name: updatetime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用的最后更新时间
+    sample_values:
+    - '1749659238'
+    - '1749659238'
+- name: pdp_ip0_ipv6
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 外网 sim卡2的蜂窝ipv6
+    sample_values:
+    - 2409:893d:733c:918d:e164:2f78:1cda:25f8
+    - 2409:8931:67c:e421:2152:c76a:6b12:e8ad
+- name: ppp0_submask
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: VPN 的子网掩码
+- name: pdp_ip0_ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商网络 IP 信息
+    sample_values:
+    - 10.136.21.185
+    - 10.134.47.164
+- name: isusb
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否 usb 连接
+    enum_values: TRUE=是；FALSE=否
+    sample_values:
+    - 'False'
+    - 'false'
+    - 'false'
+    db_distinct_values:
+    - 'false'
+    db_distinct_source: aw_hive采样5000行
+- name: ismonkey
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否模拟点击
+    enum_values: TRUE=是；FALSE=否
+    sample_values:
+    - 'False'
+    - 'false'
+    - 'false'
+    db_distinct_values:
+    - 'false'
+    db_distinct_source: aw_hive采样5000行
+- name: frida
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否连接着 frida
+    enum_values: TRUE=是；FALSE=否
+    sample_values:
+    - 'False'
+    - 'false'
+    - 'false'
+    db_distinct_values:
+    - 'false'
+    db_distinct_source: aw_hive采样5000行
+- name: signturemd5match
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 签名 是否匹配
+    enum_values: TRUE=是；FALSE=否
+    sample_values:
+    - 'False'
+    - 'false'
+    - 'false'
+    db_distinct_values:
+    - 'false'
+    - 'true'
+    db_distinct_source: aw_hive采样5000行
+- name: signturemd5
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 签名md5
+    sample_values:
+    - bf619eac0cdf3f68d496ea9344137e8b
+- name: selfmd5
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用代码的 md5 ，检验完整性
+    sample_values:
+    - 822e8809010567d3820bcb92ccbd72a9
+- name: hook
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否被 hook
+    enum_values: TRUE=是；FALSE=否
+    sample_values:
+    - 'False'
+    - 'false'
+    - 'false'
+    db_distinct_values:
+    - 'false'
+    - 'true'
+    db_distinct_source: aw_hive采样5000行
+- name: inject
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否被注入
+    enum_values: TRUE=是；FALSE=否
+    sample_values:
+    - 'False'
+    - 'false'
+    - 'false'
+    db_distinct_values:
+    - 'false'
+    - 'true'
+    db_distinct_source: aw_hive采样5000行
+- name: rc_rules
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 云端命中规则号
+    sample_values:
+    - '12_59_73_76_77_82_85'
+    - '12_13_50_59_63_73_76_77_82_85'
+    - '12_60_62_73_74_76_77_79_82_85'
+- name: vpn_status
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: VPN状态
+    enum_values: TRUE=是；FALSE=否
+    sample_values:
+    - 'False'
+    - 'false'
+    - 'false'
+    db_distinct_values:
+    - 'false'
+    - 'true'
+    db_distinct_source: aw_hive采样5000行
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址(地域:未明确)
+    sample_values:
+    - 223.104.77.177
+    - 120.225.51.8
+    - 36.5.232.13
+- name: app_install_status
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用状态
+    sample_values:
+    - '3'
+    - '3'
+    - '1'
+- name: rule_no_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 同设备规则号
+    sample_values:
+    - did
+- name: rule_no_invalid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 规则自动化命中场景号
+- name: idfa_status
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: idfa 状态
+    sample_values:
+    - '-1'
+    - '-1'
+    - '0'
+- name: idfa_first_issue
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否第一次下发 idfa
+    sample_values:
+    - '0'
+- name: idgentime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: did 的生成时间
+    sample_values:
+    - '2024-07-06 04:44:08'
+- name: issue_idfa
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 下发的 idfa
+    sample_values:
+    - 10BA8D89-98D0-4ADC-9A18-29E0BD6A1DE0
+- name: idfa_trusted_status
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: idfa 类型
+    sample_values:
+    - '0'
+    - '0'
+    - '1'
+- name: du_idfa
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数盟 idfa
+    sample_values:
+    - 10BA8D89-98D0-4ADC-9A18-29E0BD6A1DE0
+- name: ip_province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: ip归属省市县(地域:省级)
+    sample_values:
+    - 中国
+    - 山东
+    - 安徽
+- name: user_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 客户名
+    sample_values:
+    - zhihu
+    - vx9bz
+    - lianjia2017
+- name: ts
+  type: TIMESTAMP
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报时间
+    sample_values:
+    - '45820.01875'
+    - '2025-06-12 00:27:18'
+    - '2025-06-12 00:27:18'
+- name: rc_scenes
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 云端命中场景号
+- name: sm_scenes
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数盟场景号
+- name: device_onlyid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 未越狱设备拥有唯一识别码，重启或者还原手机不会改变
+    sample_values:
+    - 10C1795EF861F78A1A44D7C093E0F799A8FA46EE12CB643ECBE9DB4506A15525@/dev/disk1s1
+    - 420BEAC401BC6D38A22E5937C87951816081129DDAD2A951E5891AE837022FF7@/dev/disk2s1
+- name: localmac
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 本机的 MAC 地址(地域:未明确)
+- name: x_abroad
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 海外标记
+- name: cid_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 客户id，云端颁发流程添加小json顶级
+    sample_values:
+    - '88'
+    - '200299'
+    - '19'
+- name: scenes_class
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 规则分类
+- name: ipv4
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 服务端获取的 ipv4地址(地域:未明确)
+    sample_values:
+    - 223.104.77.177
+    - 120.225.51.8
+    - 36.5.232.13
+- name: ipv6
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 服务端获取的 ipv6地址(地域:未明确)
+- name: f_cost
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 颁发耗时
+    sample_values:
+    - '224'
+    - '256'
+    - '5862'
+- name: srt
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 采集耗时
+    sample_values:
+    - '119.51899528503418'
+    - '166.75496101379395'
+- name: day
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报日期(分区)
+    is_partition: true
+    sample_values:
+    - '20250612'
+    - '20250612'
+    - '20250612'
+- name: hour
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报小时(分区)
+    is_partition: true
+    sample_values:
+    - '00'
+    - '00'
+    - '00'
+primary_key: did
+properties:
+  description: '[iOS设备dna明细表] 明细表，iOS设备dna表，在app更新或重装之后会上传一次设备的基础属性。 粒度: did 核心场景:
+    通过采集设备硬件信息（设备厂商、品牌、手机型号、CPU等）、软件信息（系统版本等）构建苹果专属设备画像.'
+  layer: ods
+  topic: 设备
+  granularity: did
+  update_freq: 每小时增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备基础属性
+  cn_name: iOS设备dna明细表
+  description_raw: 明细表，iOS设备dna表，在app更新或重装之后会上传一次设备的基础属性。
+  core_scene: 通过采集设备硬件信息（设备厂商、品牌、手机型号、CPU等）、软件信息（系统版本等）构建苹果专属设备画像.
+  update_period: 每小时
+  update_mode: 增量
+  standard_name: ods_ios_dna_info_hi
+  full_name: aw_hive.final_szlm.dwd_ios_dna_info_hi

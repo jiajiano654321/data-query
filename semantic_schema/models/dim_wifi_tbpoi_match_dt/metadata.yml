@@ -1,0 +1,98 @@
+name: dim_wifi_tbpoi_match_dt
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_wifi_tbpoi_match_dt
+cached: false
+columns:
+- name: cell_15
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi单元15位标识(地域:地理网格)
+    sample_values:
+    - '341046574'
+    - 3414853ec
+    - 34189887c
+- name: wifi_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi名称
+    sample_values:
+    - shyy
+    - Miramar Hotel 403
+    - SCFYBJY-住院部-1
+  is_primary_key: true
+- name: wifi_mac
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi MAC地址(地域:未明确)
+    sample_values:
+    - 74:e9:bf:49:40:91
+    - 4c:c6:4c:8c:ff:fe
+    - 68:93:20:09:4a:f0
+  is_primary_key: true
+- name: poi_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 绑定的淘宝POI名称(地域:POI点位)
+    sample_values:
+    - 广东深华药业有限公司
+    - 红色星球文化传媒有限公司(MARS MODEL)
+    - 遂川县妇幼保健院
+  is_primary_key: true
+- name: match_method
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 匹配方法
+    sample_values:
+    - 拼音首字母
+    - 拼音首字母
+    - 拼音首字母
+- name: score
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 匹配得分(小数)(可聚合)
+    sample_values:
+    - '1'
+    - '0.04'
+    - '0.29'
+properties:
+  description: '[WIFI淘宝POI匹配信息维表] 维表，记录WiFi与淘宝POI的匹配关系及得分。 粒度: wifi_name
+
+    wifi_mac
+
+    poi_name 核心场景: 记录WiFi热点与商业POI的匹配关系和得分，用于WiFi定位结果到商业场景的映射'
+  layer: dim
+  topic: 网络
+  granularity: 'wifi_name
+
+    wifi_mac
+
+    poi_name'
+  update_freq: 每日增量
+  granularity_note: '一行为一个 wifi_name
+
+    wifi_mac
+
+    poi_name'
+  unique_key_note: '元数据登记: wifi_name+wifi_mac+poi_name'
+  sub_topic: 网络地理信息
+  cn_name: WIFI淘宝POI匹配信息维表
+  description_raw: 维表，记录WiFi与淘宝POI的匹配关系及得分。
+  core_scene: 记录WiFi热点与商业POI的匹配关系和得分，用于WiFi定位结果到商业场景的映射
+  update_period: 每日
+  update_mode: 增量
+  standard_name: dim_wifi_tbpoi_match_di
+  full_name: aw_hive.final_szlm.dim_wifi_tbpoi_match_dt

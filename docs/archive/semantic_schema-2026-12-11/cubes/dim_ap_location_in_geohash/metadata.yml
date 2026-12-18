@@ -1,0 +1,57 @@
+name: dim_ap_location_in_geohash
+base_object: dim_ap_location_in_geohash
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: geohashcode_cnt
+  expression: COUNT(DISTINCT geohashcode)
+  type: BIGINT
+  properties:
+    description: geohashcode 去重数
+- name: centerpointstr_sum
+  expression: SUM(centerpointstr)
+  type: DOUBLE
+- name: centerpointstr_avg
+  expression: AVG(centerpointstr)
+  type: DOUBLE
+- name: appear_days_sum
+  expression: SUM(appear_days)
+  type: BIGINT
+- name: appear_days_avg
+  expression: AVG(appear_days)
+  type: DOUBLE
+- name: num_sum
+  expression: SUM(num)
+  type: BIGINT
+- name: num_avg
+  expression: AVG(num)
+  type: DOUBLE
+dimensions:
+- name: ap
+  expression: ap
+  type: VARCHAR
+- name: radius
+  expression: radius
+  type: VARCHAR
+- name: first_day
+  expression: first_day
+  type: DATE
+- name: last_day
+  expression: last_day
+  type: DATE
+- name: mark
+  expression: mark
+  type: VARCHAR
+time_dimensions:
+- name: bigintday
+  expression: bigintday
+  type: BIGINT
+- name: day
+  expression: day
+  type: DATE
+properties:
+  description: '[WIFI热点地理位置映射信息表] 配套 cube'
+  auto_generated: true

@@ -1,0 +1,84 @@
+name: dwd_student_gather_trace
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_student_gather_trace
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - R0VHMWOG393PIWPWS
+    - 3JG0E82T46OG89UB4
+    - ST0S643AYZ28C2GQT
+  is_primary_key: true
+- name: lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度(地域:坐标点(纬度))(字符串(坐标))
+    sample_values:
+    - '19.990883071428566'
+    - '34.2245272'
+    - '39.875301361083984'
+- name: lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))(字符串(坐标))
+    sample_values:
+    - '110.33969221428572'
+    - '108.91008803999999'
+    - '116.456298828125'
+- name: crawl_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 抓取时间
+    sample_values:
+    - '2025-08-11 21:28:00'
+    - '2025-08-11 20:35:00'
+    - '2025-08-11 18:52:00'
+- name: s2_token_15
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: s2网格15id(地域:地理网格)
+    sample_values:
+    - 3153d34ec
+    - 366370c9c
+    - 35f1b282c
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据日期(分区)
+    is_partition: true
+    sample_values:
+    - '20250811'
+primary_key: did
+properties:
+  description: '[高校学生聚集点轨迹明细表] 明细表，记录高校学生设备的聚集轨迹信息及网格标识。 粒度: did 核心场景: 记录高校学生设备的聚集轨迹及S2网格标识，用于校园学生聚集行为分析'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 每日增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备轨迹
+  cn_name: 高校学生聚集点轨迹明细表
+  description_raw: 明细表，记录高校学生设备的聚集轨迹信息及网格标识。
+  core_scene: 记录高校学生设备的聚集轨迹及S2网格标识，用于校园学生聚集行为分析
+  update_period: 每日
+  update_mode: 增量
+  standard_name: dwd_student_gather_trace_di
+  full_name: aw_hive.final_szlm.dwd_student_gather_trace

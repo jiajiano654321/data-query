@@ -1,0 +1,136 @@
+{
+  "case_id": "S2-14",
+  "config": "A",
+  "expected_physical_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20261001' AND '20261030' GROUP BY did HAVING t_in < t_xz) AS t LEFT JOIN aw_hive.final_szlm.dim_did_info_parquet AS d ON t.did = d.did GROUP BY d.device_vendor ORDER BY dev_cnt DESC",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_did_info_parquet",
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 3
+  },
+  "question": "查询2026年10月1日至2026年10月30日的IN→XZ 设备的厂商分布",
+  "rounds": [
+    {
+      "compile": {
+        "error": "column_not_found",
+        "hints": {
+          "available": [
+            "id"
+          ],
+          "found_in": [
+            "ads_category_open_3m.dt",
+            "ads_industry_label.dt",
+            "ads_szlm_statis_country_df.dt",
+            "ads_szlm_statis_df.dt",
+            "ads_szlm_statis_province_df.dt",
+            "device_app_install_all.dt",
+            "dim_did_info_di.dt",
+            "dwd_app_all_list_desc_final.dt",
+            "dwd_app_ranking.dt",
+            "dwd_device_history_track_di.dt",
+            "dwd_device_network_record_di.dt",
+            "dwd_device_risk_level_di.dt",
+            "dwd_did_install_app_di.dt",
+            "dwd_did_label_di.dt",
+            "dwd_did_only_install_app_di.dt",
+            "dwd_did_wifi_conn_di.dt",
+            "dwd_high_school_aoi_staging.dt",
+            "dwd_high_school_device.dt",
+            "dwd_high_school_device_trace.dt",
+            "dwd_industr_label.dt",
+            "dwd_industry_label.dt",
+            "dwd_ip_decay_score_di.dt",
+            "dwd_ip_device_base_score_di.dt",
+            "dwd_ip_device_risk_level_di.dt",
+            "dwd_ip_risk_base_di.dt",
+            "dwd_ip_risk_device_score_di.dt",
+            "dwd_ip_risk_score_di.dt",
+            "dwd_ipv6_report_di.dt",
+            "dwd_overseas_device_accompany_di.dt",
+            "dwd_overseas_trace_di.dt",
+            "dwd_risk_ip_geo_all_v3.dt",
+            "dwd_student_gather_trace.dt",
+            "dwd_szlm_all_city_level_did_di.dt",
+            "dwd_szlm_all_did_di.dt",
+            "dwd_szlm_did_cell18_di.dt",
+            "dwd_szlm_did_hour_di.dt",
+            "dwd_szlm_did_ip_di.dt",
+            "dwd_szlm_statis_category_scene_di.dt",
+            "dwd_szlm_statis_country_di.dt",
+            "dwd_szlm_statis_di.dt",
+            "dwd_szlm_statis_province_di.dt",
+            "dwd_szlm_statis_scene_di.dt",
+            "dwd_szlm_trace_did_di.dt",
+            "dwd_trace_di.dt",
+            "dwd_trace_school_di.dt",
+            "dwd_trace_wifi_di.dt",
+            "dws_did_report_hour.dt"
+          ],
+          "missing": "dt"
+        },
+        "message": "列 dt 不存在",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "1c8935421e898dc7ccadd5a059472026e5b2a89113175267ff4e7b557748e072",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_did_info_parquet\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n问题: 查询2026年10月1日至2026年10月30日的IN→XZ 设备的厂商分布\n\n只输出一条 SELECT。\n",
+        "response": "SELECT device_manufacturer, COUNT(*) AS cnt FROM dim_did_info_parquet WHERE dt BETWEEN '2026-10-01' AND '2026-10-30' AND os = 'IN' AND os_version = 'XZ' GROUP BY device_manufacturer",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT device_manufacturer, COUNT(*) AS cnt FROM dim_did_info_parquet WHERE dt BETWEEN '2026-10-01' AND '2026-10-30' AND os = 'IN' AND os_version = 'XZ' GROUP BY device_manufacturer"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dim_did_info_parquet",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dim_did_info_parquet AS d"
+          },
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di AS t"
+          }
+        ],
+        "model_sql": "SELECT d.device_manufacturer, COUNT(*) AS cnt FROM dim_did_info_parquet d JOIN dwd_device_history_track_di t ON d.did = t.did WHERE t.dt BETWEEN '2026-10-01' AND '2026-10-30' AND d.os = 'IN' AND d.os_version = 'XZ' GROUP BY d.device_manufacturer",
+        "ok": true,
+        "physical_sql": "SELECT d.device_manufacturer, COUNT(*) AS cnt FROM aw_hive.final_szlm.dim_did_info_parquet AS d JOIN aw_hive.final_szlm.dwd_device_history_track_di AS t ON d.did = t.did WHERE t.dt BETWEEN '2026-10-01' AND '2026-10-30' AND d.os = 'IN' AND d.os_version = 'XZ' GROUP BY d.device_manufacturer",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "编译失败。请重写一条合法的模型 SQL(本轮不提供错误细节)。",
+      "llm": {
+        "config": "A",
+        "key": "d02e9434d50f16c6bf957f061d12c641069158970f548266116d8b7537d1ccc3",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请重写一条能通过编译的 SQL,本轮不提供错误细节。\n\n编译失败。请重写一条合法的模型 SQL(本轮不提供错误细节)。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_did_info_parquet\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n问题: 查询2026年10月1日至2026年10月30日的IN→XZ 设备的厂商分布\n\n上一轮 SQL:\nSELECT device_manufacturer, COUNT(*) AS cnt FROM dim_did_info_parquet WHERE dt BETWEEN '2026-10-01' AND '2026-10-30' AND os = 'IN' AND os_version = 'XZ' GROUP BY device_manufacturer\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT d.device_manufacturer, COUNT(*) AS cnt FROM dim_did_info_parquet d JOIN dwd_device_history_track_di t ON d.did = t.did WHERE t.dt BETWEEN '2026-10-01' AND '2026-10-30' AND d.os = 'IN' AND d.os_version = 'XZ' GROUP BY d.device_manufacturer",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT d.device_manufacturer, COUNT(*) AS cnt FROM dim_did_info_parquet d JOIN dwd_device_history_track_di t ON d.did = t.did WHERE t.dt BETWEEN '2026-10-01' AND '2026-10-30' AND d.os = 'IN' AND d.os_version = 'XZ' GROUP BY d.device_manufacturer"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "official-2026-12-07-nothink",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

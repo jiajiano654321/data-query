@@ -1,0 +1,51 @@
+name: dwd_did_install_app_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_did_install_app_di
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 000002CUE26S9QWN1
+    - 00002EARS3RZPHCZ1
+    - 0001RKKIGBXTQM8X1
+  is_primary_key: true
+- name: app_list
+  type: JSON
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装的APP列表(变长二进制)
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装日期标识(分区)
+    is_partition: true
+    sample_values:
+    - '20260117'
+    - '20260117'
+    - '20260117'
+primary_key: did
+properties:
+  description: '[设备APP每日安装明细表] 明细表，记录设备每日安装的APP列表信息 粒度: did 核心场景: 记录设备每日安装的APP列表，用于日粒度应用安装行为分析'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 每日增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备行为
+  cn_name: 设备APP每日安装明细表
+  description_raw: 明细表，记录设备每日安装的APP列表信息
+  core_scene: 记录设备每日安装的APP列表，用于日粒度应用安装行为分析
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_did_install_app_di

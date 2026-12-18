@@ -1,0 +1,20 @@
+name: dim_iphone
+base_object: dim_iphone
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: in_model_name_cnt
+  expression: COUNT(DISTINCT in_model_name)
+  type: BIGINT
+  properties:
+    description: in_model_name 去重数
+dimensions:
+- name: out_model_name
+  expression: out_model_name
+  type: VARCHAR
+properties:
+  description: '[苹果设备内外部型号映射信息维表] 配套 cube'
+  auto_generated: true

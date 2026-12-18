@@ -1,0 +1,69 @@
+name: dim_did_info_parquet
+base_object: dim_did_info_parquet
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+- name: id_sum
+  expression: SUM(id)
+  type: BIGINT
+- name: id_avg
+  expression: AVG(id)
+  type: DOUBLE
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+- name: device_vendor
+  expression: device_vendor
+  type: VARCHAR
+- name: device_model
+  expression: device_model
+  type: VARCHAR
+- name: device_manufacturer
+  expression: device_manufacturer
+  type: VARCHAR
+- name: os
+  expression: os
+  type: VARCHAR
+- name: idfa
+  expression: idfa
+  type: VARCHAR
+- name: mac
+  expression: mac
+  type: VARCHAR
+- name: oaid
+  expression: oaid
+  type: VARCHAR
+- name: google_ads_id
+  expression: google_ads_id
+  type: VARCHAR
+- name: imei1
+  expression: imei1
+  type: VARCHAR
+- name: imei2
+  expression: imei2
+  type: VARCHAR
+- name: imsi1
+  expression: imsi1
+  type: VARCHAR
+- name: imsi2
+  expression: imsi2
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+- name: os_version
+  expression: os_version
+  type: VARCHAR
+time_dimensions: []
+properties:
+  description: '[设备基础属性维表（Parquet版）] 配套 cube'
+  auto_generated: true

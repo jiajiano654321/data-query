@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-100",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_df",
+    "ads_szlm_statis_model_mi",
+    "ads_szlm_statis_province_yi",
+    "ads_szlm_statis_vendor_mi_v2",
+    "ads_szlm_statis_vendor_yi_v2",
+    "dwd_android_dna_info_hi",
+    "dwd_device_app_all",
+    "dwd_device_history_track_di",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_ios_dna_info_hi",
+    "dwd_ipv6_report_di",
+    "dwd_szlm_did_ip_di",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_di",
+    "ods_android_daa_1h",
+    "ods_harmony_dna_1h"
+  ],
+  "expected_physical_sql": "SELECT\n      manufacturer_dna,\n      COUNT(DISTINCT did) AS dev_cnt\n  FROM final_szlm.dwd_ipv6_report_di\n  WHERE dt = '20261011'\n    AND did IS NOT NULL AND did != ''\n    AND manufacturer_dna IS NOT NULL AND manufacturer_dna != ''\n  GROUP BY manufacturer_dna\n  ORDER BY dev_cnt DESC\n  LIMIT 5;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_ipv6_report_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "2026-10-11 有 IPv6 上报的设备中，各厂商（机型 DNA）设备数 Top5 是哪些？",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_ipv6_report_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_ipv6_report_di"
+          }
+        ],
+        "model_sql": "SELECT manufacturer_dna, COUNT(DISTINCT did) AS device_count FROM dwd_ipv6_report_di WHERE dt = '20261011' GROUP BY manufacturer_dna ORDER BY device_count DESC LIMIT 5",
+        "ok": true,
+        "physical_sql": "SELECT manufacturer_dna, COUNT(DISTINCT did) AS device_count FROM aw_hive.final_szlm.dwd_ipv6_report_di WHERE dt = '20261011' GROUP BY manufacturer_dna ORDER BY device_count DESC LIMIT 5",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "4ad7a3fea4bb7c776c540b1a453db7e9a62f7f9805e9d7912001b9ea7a88d932",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_ipv6_report_di\n  columns: did, dt, ipv6, manufacturer_dna\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_ipv6_report_di 业务信息\n  说明: 明细表，记录设备上报的 IPv6 地址及设备厂商 DNA 标识。 粒度: did+ipv6+dt 核心场景: 统计各厂商 DNA 的 IPv6 活跃设备数，用于 IPv6 网络覆盖与设备厂商分布分析\n  中文名: 设备IPv6上报明细表\n  主题: 设备\n  子主题: 设备网络标识\n  粒度: did+ipv6+dt\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: L6Y0VB42XHO1FHIRM | L6Y184KUG3BRT726M | L6Y18E2GW3TVYUDVM\n  列 dt; 类型: VARCHAR; 说明: 日期分区,格式YYYYMMDD; 样本值: 20260831\n  列 ipv6; 类型: VARCHAR; 说明: 设备上报的IPv6地址; 样本值: 2409:8938:c6aa:83a:d00b:5eff:feea:35e6 | 240b:8150:51e1:c000:dc0:6bed:535d:9353 | 2409:8138:c68a:54b:3875:94ff:fe83:c22a\n  列 manufacturer_dna; 类型: VARCHAR; 说明: 设备厂商DNA标识(厂商+型号); 样本值: HERA-BD00 | RTE-AL00 | SM-A175F\n\n问题: 2026-10-11 有 IPv6 上报的设备中，各厂商（机型 DNA）设备数 Top5 是哪些？\n\n只输出一条 SELECT。\n",
+        "response": "SELECT manufacturer_dna, COUNT(DISTINCT did) AS device_count FROM dwd_ipv6_report_di WHERE dt = '20261011' GROUP BY manufacturer_dna ORDER BY device_count DESC LIMIT 5",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT manufacturer_dna, COUNT(DISTINCT did) AS device_count FROM dwd_ipv6_report_di WHERE dt = '20261011' GROUP BY manufacturer_dna ORDER BY device_count DESC LIMIT 5"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_ipv6_report_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

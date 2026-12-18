@@ -1,0 +1,26 @@
+name: dim_label
+base_object: dim_label
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: id_cnt
+  expression: COUNT(DISTINCT id)
+  type: BIGINT
+  properties:
+    description: id 去重数
+dimensions:
+- name: label_type
+  expression: label_type
+  type: VARCHAR
+- name: label_name
+  expression: label_name
+  type: VARCHAR
+- name: app_type
+  expression: app_type
+  type: VARCHAR
+properties:
+  description: '[标签基础信息维表] 配套 cube'
+  auto_generated: true

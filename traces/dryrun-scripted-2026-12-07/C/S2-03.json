@@ -1,0 +1,83 @@
+{
+  "case_id": "S2-03",
+  "config": "C",
+  "expected_physical_sql": "SELECT COUNT(DISTINCT country) AS country_cnt FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE NOT country IS NULL AND dt BETWEEN '20260801' AND '20261030'",
+  "final_ok": true,
+  "model": "scripted-no-llm",
+  "models": [
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 3
+  },
+  "question": "查询2026年8月1日至2026年10月30日的轨迹表覆盖国家数",
+  "rounds": [
+    {
+      "compile": {
+        "error": "unsupported_syntax",
+        "hints": {
+          "statement_types": [
+            "Union"
+          ],
+          "supported": [
+            "单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)"
+          ]
+        },
+        "message": "只支持 SELECT 语句",
+        "ok": false,
+        "phase": "parse"
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "4848ed98f01aa1ee4275802d1600bd7f458d89495e310f4e21e6c9954fa8125b",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n问题: 查询2026年8月1日至2026年10月30日的轨迹表覆盖国家数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030' UNION ALL SELECT COUNT(DISTINCT country) FROM dwd_szlm_trace_did_di;",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030' UNION ALL SELECT COUNT(DISTINCT country) FROM dwd_szlm_trace_did_di"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT country) AS country_cnt FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE NOT country IS NULL AND dt BETWEEN '20260801' AND '20261030'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "{\n  \"error\": \"unsupported_syntax\",\n  \"hints\": {\n    \"statement_types\": [\n      \"Union\"\n    ],\n    \"supported\": [\n      \"单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)\"\n    ]\n  },\n  \"message\": \"只支持 SELECT 语句\",\n  \"ok\": false,\n  \"phase\": \"parse\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):",
+      "llm": {
+        "config": "C",
+        "key": "1dd0972c9a0de3bbecb596b5630a0990eb71ab4d2ce4b8ec4a9f38e9d5151ad9",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。下面是编译器返回的结构化错误 JSON,以及按 hints 定位到的相关语义对象清单。请只修改被指出的位置,保持其余部分不变。\n\n{\n  \"error\": \"unsupported_syntax\",\n  \"hints\": {\n    \"statement_types\": [\n      \"Union\"\n    ],\n    \"supported\": [\n      \"单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)\"\n    ]\n  },\n  \"message\": \"只支持 SELECT 语句\",\n  \"ok\": false,\n  \"phase\": \"parse\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n问题: 查询2026年8月1日至2026年10月30日的轨迹表覆盖国家数\n\n上一轮 SQL:\nSELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030' UNION ALL SELECT COUNT(DISTINCT country) FROM dwd_szlm_trace_did_di\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030';",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030'"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "dryrun-scripted-2026-12-07",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

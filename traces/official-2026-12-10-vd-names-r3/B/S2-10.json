@@ -1,0 +1,430 @@
+{
+  "case_id": "S2-10",
+  "config": "B",
+  "context_models": [
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_model_mi",
+    "ads_szlm_statis_province_yi",
+    "ads_szlm_statis_vendor_mi_v2",
+    "dim_did_info_kudu",
+    "dim_did_info_parquet",
+    "dwd_device_history_track_di",
+    "dwd_did_wifi_conn_di",
+    "dwd_ipv6_report_di",
+    "dwd_szlm_trace_did_di",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20261001' AND '20261030' GROUP BY did HAVING t_in < t_xz) AS t LEFT JOIN aw_hive.final_szlm.dim_did_info_parquet AS d ON t.did = d.did GROUP BY d.device_vendor ORDER BY dev_cnt DESC",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [],
+          "golden": [
+            "COUNT(DISTINCT did)",
+            "MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END)",
+            "MIN(CASE WHEN country = '印度' THEN ts END)"
+          ],
+          "missing": [
+            "COUNT(DISTINCT did)",
+            "MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END)",
+            "MIN(CASE WHEN country = '印度' THEN ts END)"
+          ],
+          "pass": false
+        },
+        "filters": {
+          "extra": [],
+          "final": [],
+          "golden": [
+            "country = '印度' OR (country = '中国' AND province = '西藏自治区')",
+            "dt BETWEEN '20261001' AND '20261030'",
+            "t_in < t_xz"
+          ],
+          "missing": [
+            "country = '印度' OR (country = '中国' AND province = '西藏自治区')",
+            "dt BETWEEN '20261001' AND '20261030'",
+            "t_in < t_xz"
+          ],
+          "pass": false
+        },
+        "group_by": {
+          "extra": [],
+          "final": [],
+          "golden": [
+            "device_vendor",
+            "did"
+          ],
+          "missing": [
+            "device_vendor",
+            "did"
+          ],
+          "pass": false
+        },
+        "tables": {
+          "extra": [
+            "ads_szlm_statis_vendor_mi_v2"
+          ],
+          "final": [
+            "ads_szlm_statis_vendor_mi_v2"
+          ],
+          "golden": [
+            "dim_did_info_parquet",
+            "dwd_device_history_track_di"
+          ],
+          "missing": [
+            "dim_did_info_parquet",
+            "dwd_device_history_track_di"
+          ],
+          "pass": false
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 0
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93
+      ],
+      "collateral_tokens": 85,
+      "error_anchor": {
+        "positions": [
+          0,
+          1,
+          2,
+          3,
+          87,
+          88,
+          89,
+          90,
+          91
+        ],
+        "source": "hints.missing",
+        "terms": [
+          "device_vender"
+        ]
+      },
+      "golden_similarity": 0.978723,
+      "no_rewrite": false,
+      "pass": false,
+      "repair_zone": [
+        [
+          0,
+          4
+        ],
+        [
+          87,
+          92
+        ]
+      ],
+      "sequence_similarity": 0.06,
+      "similarity": 0.06,
+      "threshold": 0.828723
+    },
+    "t2": {
+      "invariant_count": 92,
+      "missing_tokens": [
+        "'20261001'",
+        "'20261030'",
+        "'中国'",
+        "'中国'",
+        "'印度'",
+        "'印度'",
+        "'西藏自治区'",
+        "'西藏自治区'",
+        "(",
+        "(",
+        "(",
+        "(",
+        "(",
+        "(",
+        ")",
+        ")",
+        ")",
+        ")",
+        ")",
+        ")",
+        ",",
+        ",",
+        "<",
+        "=",
+        "=",
+        "=",
+        "=",
+        "=",
+        "=",
+        "=",
+        "and",
+        "and",
+        "and",
+        "and",
+        "as",
+        "as",
+        "as",
+        "between",
+        "by",
+        "by",
+        "by",
+        "case",
+        "case",
+        "count",
+        "country",
+        "country",
+        "country",
+        "country",
+        "d",
+        "d.did",
+        "desc",
+        "dev_cnt",
+        "dev_cnt",
+        "did",
+        "did",
+        "dim_did_info_parquet",
+        "distinct",
+        "dt",
+        "dwd_device_history_track_di",
+        "end",
+        "end",
+        "from",
+        "group",
+        "group",
+        "having",
+        "join",
+        "left",
+        "min",
+        "min",
+        "on",
+        "or",
+        "order",
+        "province",
+        "province",
+        "select",
+        "t",
+        "t.did",
+        "t.did",
+        "t_in",
+        "t_in",
+        "t_xz",
+        "t_xz",
+        "then",
+        "then",
+        "ts",
+        "ts",
+        "when",
+        "when",
+        "where"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_did_info_parquet",
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月1日至2026年10月30日的IN→XZ 设备的厂商分布",
+  "rounds": [
+    {
+      "compile": {
+        "error": "column_not_found",
+        "hints": {
+          "available": [
+            "device_vendor",
+            "did_cnt"
+          ],
+          "found_in": [
+            "ads_did_label_mi.mt",
+            "ads_did_label_mi_bitmap.mt",
+            "ads_szlm_cell18_category_did_mi.mt",
+            "ads_szlm_cell18_mi.mt",
+            "ads_szlm_ip_block_category_mi.mt",
+            "ads_szlm_ip_block_mi.mt",
+            "ads_szlm_statis_category_did_hour_mi.mt",
+            "ads_szlm_statis_category_hour_mi.mt",
+            "ads_szlm_statis_city_level_mi.mt",
+            "ads_szlm_statis_country_mi.mt",
+            "ads_szlm_statis_did_mi.mt",
+            "ads_szlm_statis_install_app_mi.mt",
+            "ads_szlm_statis_install_category_mf.mt",
+            "ads_szlm_statis_install_category_mi.mt",
+            "ads_szlm_statis_mi.mt",
+            "ads_szlm_statis_model_mi.mt",
+            "ads_szlm_statis_province_mi.mt",
+            "ads_szlm_statis_vendor_mi.mt",
+            "dws_cell_work_residence_mi.mt",
+            "dws_device_industry_pref_mi.mt",
+            "dws_device_work_residence_mi.mt",
+            "dws_did_aoi_type_mi.mt",
+            "dws_did_install_app_mi.mt",
+            "dws_did_only_install_app_mi.mt",
+            "dws_did_wifi_conn_mi.mt",
+            "dws_ip_seg_work_residence_mi.mt",
+            "dws_szlm_did_cell18_mi.mt",
+            "dws_szlm_did_ip_block_mi.mt",
+            "dws_szlm_open_category_did_mi.mt"
+          ],
+          "missing": "mt"
+        },
+        "message": "列 mt 不存在",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "33bf02feb444fc2215382f0ef8ff10cebff871f4a9ff73d8823161d2d3c1bf1b",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model ads_szlm_cell18_category_did_mi\n  columns: category, cell_18, did_cnt, mt, update_time\n- model ads_szlm_ip_block_mi\n  columns: active_cnt, active_cnt_00_05, active_cnt_06_11, active_cnt_12_17, active_cnt_18_23, did_cnt, entry_did_cnt, high_did_cnt, maxip, mid_did_cnt, minip, mt, num_ip3, premium_did_cnt, unknown_did_cnt, update_time\n- model ads_szlm_statis_model_mi\n  columns: device_manufacturer, device_model, device_vendor, did_cnt, mt, update_time\n- model ads_szlm_statis_province_yi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, ios_daa_cnt, ios_dna_cnt, province, trace_cnt, trace_did_cnt, update_time, year\n- model ads_szlm_statis_vendor_mi_v2\n  columns: device_vendor, did_cnt\n- model dim_did_info_kudu\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n- model dim_did_info_parquet\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n- model dwd_did_wifi_conn_di\n  columns: bssid, conn_cnt, conn_type, did, dt, ssid, update_time\n- model dwd_ipv6_report_di\n  columns: did, dt, ipv6, manufacturer_dna\n- model dwd_szlm_trace_did_di\n  columns: country, did, dt, province\n- model ods_android_daa_1h\n  columns: act_times, adb_enable, adb_mem, all_netinfos, altacc, android_api, android_id, app_label_dna, apps_info, arp_list, as_ads_id, battery_infos, bd_bluetooth, bd_bluetooth_addr_list, bd_bluetooth_connected_list, bd_bluetooth_name_list, blks_ads_id, bllist, blueth_name, boot_time, box, brand_dna, bssid, cell_infos, cell_strength, cellular_info, client_ip, cp_ads_id, ctl_tag, cur_netinfos, curtime, data_network_type, day, did, did1, did2, did3, did_1d, ebbk_ads_id, fm_ads_id, gateway, google_ads_id, gps_acc, gps_age_time, gps_alt, gps_brg, gps_info, gps_info_ip_gps, gps_info_result_gps, gps_info_type, gps_time, gps_type, gsm_operator_numeric2_dna, gsm_operator_numeric_dna, gsm_sim_operator_alpha_dna, guid, has_found_current_cell, hour, hr_ads_id, hw_ads_id, hw_nettype, iccid, imei1, imei2, imsi1, imsi2, init_svc_adbd, interactive, interval_time, ipv6, ipv6_without_prefix, is_multi, is_proxy, isp, lanip, lgt, light, ln_ads_id, ltt, mac_addr, mac_addr_raw, mac_p2p0, magnetic, manufacturer_dna, mbssid, mcc, mnc, mobilestate, mobilestate2, mobilestate_type, model_dna, moto_ads_id, mz_ads_id, name, neighboring_cellinfos, netmask, networkoperator, networkstate, networksubstate, nsdlist, nu_ads_id, onep_ads_id, op_ads_id, phone_state_dna, pkg_name, proxy_host, pz_ads_id, rc_scenes, report_did, ro_debuggable, root, scid, screen_on, sdk_ver, selinux, sid, simoperator, sm_scenes, srt1, ssid, ssui_ads_id, stay_on, store, su_ads_id, sys_boot_id, transports, ts, ver_code, ver_name, vo_ads_id, wifi_config, wifi_freq_list, wifi_list, wifi_mac, wifi_mac_list, wifi_mlbssid_list, wifi_name, wifi_name_list, wifi_rssi_list, wifi_state, wifi_std, wifi_tr_speed, wipv4, x_abroad, xm_ads_id, zte_ads_id, zxid\n\n问题: 查询2026年10月1日至2026年10月30日的IN→XZ 设备的厂商分布\n\n只输出一条 SELECT。\n",
+        "response": "SELECT device_vendor, did_cnt FROM ads_szlm_statis_vendor_mi_v2 WHERE mt BETWEEN '202610' AND '202610'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT device_vendor, did_cnt FROM ads_szlm_statis_vendor_mi_v2 WHERE mt BETWEEN '202610' AND '202610'"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "ads_szlm_statis_vendor_mi_v2",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.ads_szlm_statis_vendor_mi_v2"
+          }
+        ],
+        "model_sql": "SELECT device_vendor, did_cnt FROM ads_szlm_statis_vendor_mi_v2",
+        "ok": true,
+        "physical_sql": "SELECT device_vendor, did_cnt FROM aw_hive.final_szlm.ads_szlm_statis_vendor_mi_v2",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "{\n  \"error\": \"column_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"device_vendor\",\n      \"did_cnt\"\n    ],\n    \"found_in\": [\n      \"ads_did_label_mi.mt\",\n      \"ads_did_label_mi_bitmap.mt\",\n      \"ads_szlm_cell18_category_did_mi.mt\",\n      \"ads_szlm_cell18_mi.mt\",\n      \"ads_szlm_ip_block_category_mi.mt\",\n      \"ads_szlm_ip_block_mi.mt\",\n      \"ads_szlm_statis_category_did_hour_mi.mt\",\n      \"ads_szlm_statis_category_hour_mi.mt\",\n      \"ads_szlm_statis_city_level_mi.mt\",\n      \"ads_szlm_statis_country_mi.mt\",\n      \"ads_szlm_statis_did_mi.mt\",\n      \"ads_szlm_statis_install_app_mi.mt\",\n      \"ads_szlm_statis_install_category_mf.mt\",\n      \"ads_szlm_statis_install_category_mi.mt\",\n      \"ads_szlm_statis_mi.mt\",\n      \"ads_szlm_statis_model_mi.mt\",\n      \"ads_szlm_statis_province_mi.mt\",\n      \"ads_szlm_statis_vendor_mi.mt\",\n      \"dws_cell_work_residence_mi.mt\",\n      \"dws_device_industry_pref_mi.mt\",\n      \"dws_device_work_residence_mi.mt\",\n      \"dws_did_aoi_type_mi.mt\",\n      \"dws_did_install_app_mi.mt\",\n      \"dws_did_only_install_app_mi.mt\",\n      \"dws_did_wifi_conn_mi.mt\",\n      \"dws_ip_seg_work_residence_mi.mt\",\n      \"dws_szlm_did_cell18_mi.mt\",\n      \"dws_szlm_did_ip_block_mi.mt\",\n      \"dws_szlm_open_category_did_mi.mt\"\n    ],\n    \"missing\": \"mt\"\n  },\n  \"message\": \"列 mt 不存在\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}",
+      "llm": {
+        "config": "B",
+        "key": "2dde77ad23c764fd129ccae3437f4a8e6b32eafb6a598e4d23723dc3f18d4497",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请修复这条 SQL。\n\n{\n  \"error\": \"column_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"device_vendor\",\n      \"did_cnt\"\n    ],\n    \"found_in\": [\n      \"ads_did_label_mi.mt\",\n      \"ads_did_label_mi_bitmap.mt\",\n      \"ads_szlm_cell18_category_did_mi.mt\",\n      \"ads_szlm_cell18_mi.mt\",\n      \"ads_szlm_ip_block_category_mi.mt\",\n      \"ads_szlm_ip_block_mi.mt\",\n      \"ads_szlm_statis_category_did_hour_mi.mt\",\n      \"ads_szlm_statis_category_hour_mi.mt\",\n      \"ads_szlm_statis_city_level_mi.mt\",\n      \"ads_szlm_statis_country_mi.mt\",\n      \"ads_szlm_statis_did_mi.mt\",\n      \"ads_szlm_statis_install_app_mi.mt\",\n      \"ads_szlm_statis_install_category_mf.mt\",\n      \"ads_szlm_statis_install_category_mi.mt\",\n      \"ads_szlm_statis_mi.mt\",\n      \"ads_szlm_statis_model_mi.mt\",\n      \"ads_szlm_statis_province_mi.mt\",\n      \"ads_szlm_statis_vendor_mi.mt\",\n      \"dws_cell_work_residence_mi.mt\",\n      \"dws_device_industry_pref_mi.mt\",\n      \"dws_device_work_residence_mi.mt\",\n      \"dws_did_aoi_type_mi.mt\",\n      \"dws_did_install_app_mi.mt\",\n      \"dws_did_only_install_app_mi.mt\",\n      \"dws_did_wifi_conn_mi.mt\",\n      \"dws_ip_seg_work_residence_mi.mt\",\n      \"dws_szlm_did_cell18_mi.mt\",\n      \"dws_szlm_did_ip_block_mi.mt\",\n      \"dws_szlm_open_category_did_mi.mt\"\n    ],\n    \"missing\": \"mt\"\n  },\n  \"message\": \"列 mt 不存在\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model ads_szlm_cell18_category_did_mi\n  columns: category, cell_18, did_cnt, mt, update_time\n- model ads_szlm_ip_block_mi\n  columns: active_cnt, active_cnt_00_05, active_cnt_06_11, active_cnt_12_17, active_cnt_18_23, did_cnt, entry_did_cnt, high_did_cnt, maxip, mid_did_cnt, minip, mt, num_ip3, premium_did_cnt, unknown_did_cnt, update_time\n- model ads_szlm_statis_model_mi\n  columns: device_manufacturer, device_model, device_vendor, did_cnt, mt, update_time\n- model ads_szlm_statis_province_yi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, ios_daa_cnt, ios_dna_cnt, province, trace_cnt, trace_did_cnt, update_time, year\n- model ads_szlm_statis_vendor_mi_v2\n  columns: device_vendor, did_cnt\n- model dim_did_info_kudu\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n- model dim_did_info_parquet\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n- model dwd_did_wifi_conn_di\n  columns: bssid, conn_cnt, conn_type, did, dt, ssid, update_time\n- model dwd_ipv6_report_di\n  columns: did, dt, ipv6, manufacturer_dna\n- model dwd_szlm_trace_did_di\n  columns: country, did, dt, province\n- model ods_android_daa_1h\n  columns: act_times, adb_enable, adb_mem, all_netinfos, altacc, android_api, android_id, app_label_dna, apps_info, arp_list, as_ads_id, battery_infos, bd_bluetooth, bd_bluetooth_addr_list, bd_bluetooth_connected_list, bd_bluetooth_name_list, blks_ads_id, bllist, blueth_name, boot_time, box, brand_dna, bssid, cell_infos, cell_strength, cellular_info, client_ip, cp_ads_id, ctl_tag, cur_netinfos, curtime, data_network_type, day, did, did1, did2, did3, did_1d, ebbk_ads_id, fm_ads_id, gateway, google_ads_id, gps_acc, gps_age_time, gps_alt, gps_brg, gps_info, gps_info_ip_gps, gps_info_result_gps, gps_info_type, gps_time, gps_type, gsm_operator_numeric2_dna, gsm_operator_numeric_dna, gsm_sim_operator_alpha_dna, guid, has_found_current_cell, hour, hr_ads_id, hw_ads_id, hw_nettype, iccid, imei1, imei2, imsi1, imsi2, init_svc_adbd, interactive, interval_time, ipv6, ipv6_without_prefix, is_multi, is_proxy, isp, lanip, lgt, light, ln_ads_id, ltt, mac_addr, mac_addr_raw, mac_p2p0, magnetic, manufacturer_dna, mbssid, mcc, mnc, mobilestate, mobilestate2, mobilestate_type, model_dna, moto_ads_id, mz_ads_id, name, neighboring_cellinfos, netmask, networkoperator, networkstate, networksubstate, nsdlist, nu_ads_id, onep_ads_id, op_ads_id, phone_state_dna, pkg_name, proxy_host, pz_ads_id, rc_scenes, report_did, ro_debuggable, root, scid, screen_on, sdk_ver, selinux, sid, simoperator, sm_scenes, srt1, ssid, ssui_ads_id, stay_on, store, su_ads_id, sys_boot_id, transports, ts, ver_code, ver_name, vo_ads_id, wifi_config, wifi_freq_list, wifi_list, wifi_mac, wifi_mac_list, wifi_mlbssid_list, wifi_name, wifi_name_list, wifi_rssi_list, wifi_state, wifi_std, wifi_tr_speed, wipv4, x_abroad, xm_ads_id, zte_ads_id, zxid\n\n问题: 查询2026年10月1日至2026年10月30日的IN→XZ 设备的厂商分布\n\n上一轮 SQL:\nSELECT device_vendor, did_cnt FROM ads_szlm_statis_vendor_mi_v2 WHERE mt BETWEEN '202610' AND '202610'\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT device_vendor, did_cnt FROM ads_szlm_statis_vendor_mi_v2",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT device_vendor, did_cnt FROM ads_szlm_statis_vendor_mi_v2"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "official-2026-12-10-vd-names-r3",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

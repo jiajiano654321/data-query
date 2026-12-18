@@ -1,0 +1,118 @@
+{
+  "case_id": "E2-193",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_cell18_mi",
+    "dim_did_info_parquet",
+    "dsp_device_trace_all",
+    "dwd_android_dna_info_hi",
+    "dwd_aoi_info",
+    "dwd_device_history_track_di",
+    "dwd_high_school_device_clusters",
+    "dwd_high_school_device_trace",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_ios_dna_info_hi",
+    "dwd_overseas_device_accompany_di",
+    "dwd_overseas_trace_di",
+    "dwd_szlm_did_cell18_di",
+    "dwd_szlm_statis_di",
+    "dwd_trace_di",
+    "dwd_trace_school_di",
+    "dwd_trace_wifi_di",
+    "dws_ip_seg_work_residence_mi",
+    "ods_android_daa_1h",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT percentile_approx(gap_sec, 0.5) AS p50, percentile_approx(gap_sec, 0.9) AS p90 FROM (\n  SELECT TIMESTAMPDIFF(SECOND, CAST(LAG(ts) OVER (PARTITION BY did ORDER BY ts) AS DATETIME), CAST(ts AS DATETIME)) AS gap_sec\n  FROM aw_hive.final_szlm.dwd_device_history_track_di\n  WHERE dt = '20261029'\n) t WHERE gap_sec IS NOT NULL AND gap_sec >= 0;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月29日单设备相邻轨迹点时间间隔的 p50/p90（秒）",
+  "rounds": [
+    {
+      "compile": {
+        "error": "column_not_found",
+        "hints": {
+          "available": [
+            "did",
+            "prev_ts",
+            "ts"
+          ],
+          "found_in": [],
+          "missing": "diff_sec"
+        },
+        "message": "列 diff_sec 不存在",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "1f9a9091d2d5c5b8ce649ed75b1f3b1b50c565d462d4ab8137b694db27fa9a94",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_device_history_track_di 业务信息\n  说明: [设备历史轨迹明细表] 明细表，记录设备（did 维度）的全量定位记录，含 GPS 定位点以及由 wifi、IP 反推的轨迹点，带经纬度、定位方式与上报时间 ts。粒度: did 定位记录（同一设备一天多条，type=gps/wifi/ip，ip 约占 89%、精度低）。核心场景: 轨迹类问题统一用本表：题面说“纯 GPS/GPS 轨迹点”时加 type=gps（该口径与已停更的 dwd_trace_di 数据等价）；题面说“全量轨迹/含 wifi、IP”或未说明口径时不加 type 过滤。设备数必须 COUNT(DISTINCT did)\n  中文名: 设备历史轨迹明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备定位记录的经纬度、定位方式、精度与时间，用于设备轨迹回溯、日轨迹量趋势与按国家/省份统计设备；轨迹类问题统一用本表（纯 GPS 加 type=gps，与停更的 dwd_trace_di 等价；全量或未说明不加 type），需要 deviceifa 时才考虑 dwd_trace_di\n  主键: did\n  列 accuracy; 类型: DOUBLE; 说明: 定位精度（米）；ip 定位实测可达数千米; 样本值: 0 | 12.5 | 1982.5\n  列 aoi_id; 类型: BIGINT; 说明: 所属AOI区域ID(地域:AOI区域); 样本值: 3363606 | 1578614 | 1283520\n  列 city; 类型: VARCHAR; 说明: 城市(地域:市级)；说「某城市设备」默认取主城市——窗口内该设备在该城市轨迹记录数最多（ROW_NUMBER rn=1），不要直接按 city='广州市' 过滤; 样本值: 湘潭市 | 绍兴市 | 泉州市\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级); 样本值: 中国 | 中国 | 中国\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: ZG677K2SAFYFCQNO0 | 00003GEZVGETMS071 | 00003R0O5JKDQC0E1; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260120 | 20260121 | 20260122; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: 设备上报IP地址(地域:未明确); 样本值: 111.8.73.232 | 122.224.14.154 | 59.57.2.132\n  列 ip_accuracy; 类型: VARCHAR; 说明: IP 定位精度级别：街道/城市/省/区县/国家; 枚举值: 街道；城市；省；区县；国家\n  列 lat; 类型: DOUBLE; 说明: 纬度(地域:坐标点(纬度))(双精度小数); 样本值: 37.87197 | 38.94002 | 32.17738\n  列 lon; 类型: DOUBLE; 说明: 经度(地域:坐标点(经度))(双精度小数); 样本值: 112.58458 | 117.394 | 118.36432\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 湖南省 | 浙江省 | 福建省\n  列 ts; 类型: TIMESTAMP; 说明: 时间戳(时间); 样本值: 2026-01-20 22:08:00 | 2026-01-20 18:29:00 | 2026-01-20 01:25:00\n  列 type; 类型: VARCHAR; 说明: 定位方式：gps/wifi/ip（ip 约占 89%；wifi 由 BSSID+SSID 查 WiFi 库，精度约 28 米；ip 精度可达数十公里；少量 cell 视为 gps 的一种表示，可忽略）; 样本值: gps | ip | wifi; 枚举值: gps；wifi；ip\n\n问题: 查询2026年10月29日单设备相邻轨迹点时间间隔的 p50/p90（秒）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT PERCENTILE_APPROX(diff_sec, 0.5) AS p50_sec, PERCENTILE_APPROX(diff_sec, 0.9) AS p90_sec FROM (SELECT did, ts, LAG(ts) OVER (PARTITION BY did ORDER BY ts) AS prev_ts FROM dwd_device_history_track_di WHERE dt = '20261029') t WHERE prev_ts IS NOT NULL",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT PERCENTILE_APPROX(diff_sec, 0.5) AS p50_sec, PERCENTILE_APPROX(diff_sec, 0.9) AS p90_sec FROM (SELECT did, ts, LAG(ts) OVER (PARTITION BY did ORDER BY ts) AS prev_ts FROM dwd_device_history_track_di WHERE dt = '20261029') t WHERE prev_ts IS NOT NULL"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          }
+        ],
+        "model_sql": "SELECT PERCENTILE_APPROX(UNIX_TIMESTAMP(ts) - UNIX_TIMESTAMP(prev_ts), 0.5) AS p50_sec, PERCENTILE_APPROX(UNIX_TIMESTAMP(ts) - UNIX_TIMESTAMP(prev_ts), 0.9) AS p90_sec FROM (SELECT did, ts, LAG(ts) OVER (PARTITION BY did ORDER BY ts) AS prev_ts FROM dwd_device_history_track_di WHERE dt = '20261029') t WHERE prev_ts IS NOT NULL",
+        "ok": true,
+        "physical_sql": "SELECT PERCENTILE_APPROX(UNIX_TIMESTAMP(ts) - UNIX_TIMESTAMP(prev_ts), 0.5) AS p50_sec, PERCENTILE_APPROX(UNIX_TIMESTAMP(ts) - UNIX_TIMESTAMP(prev_ts), 0.9) AS p90_sec FROM (SELECT did, ts, LAG(ts) OVER (PARTITION BY did ORDER BY ts) AS prev_ts FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE dt = '20261029') AS t WHERE NOT prev_ts IS NULL",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "{\n  \"error\": \"column_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"did\",\n      \"prev_ts\",\n      \"ts\"\n    ],\n    \"found_in\": [],\n    \"missing\": \"diff_sec\"\n  },\n  \"message\": \"列 diff_sec 不存在\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- missing: diff_sec\n- available: did, prev_ts, ts\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type",
+      "llm": {
+        "config": "C",
+        "key": "16258d5253dd86cf6b8314dd02ce4e11b603de7d982bf93359b8f91966d6c9dc",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请修复这条 SQL。\n\n{\n  \"error\": \"column_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"did\",\n      \"prev_ts\",\n      \"ts\"\n    ],\n    \"found_in\": [],\n    \"missing\": \"diff_sec\"\n  },\n  \"message\": \"列 diff_sec 不存在\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- missing: diff_sec\n- available: did, prev_ts, ts\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_device_history_track_di 业务信息\n  说明: [设备历史轨迹明细表] 明细表，记录设备（did 维度）的全量定位记录，含 GPS 定位点以及由 wifi、IP 反推的轨迹点，带经纬度、定位方式与上报时间 ts。粒度: did 定位记录（同一设备一天多条，type=gps/wifi/ip，ip 约占 89%、精度低）。核心场景: 轨迹类问题统一用本表：题面说“纯 GPS/GPS 轨迹点”时加 type=gps（该口径与已停更的 dwd_trace_di 数据等价）；题面说“全量轨迹/含 wifi、IP”或未说明口径时不加 type 过滤。设备数必须 COUNT(DISTINCT did)\n  中文名: 设备历史轨迹明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备定位记录的经纬度、定位方式、精度与时间，用于设备轨迹回溯、日轨迹量趋势与按国家/省份统计设备；轨迹类问题统一用本表（纯 GPS 加 type=gps，与停更的 dwd_trace_di 等价；全量或未说明不加 type），需要 deviceifa 时才考虑 dwd_trace_di\n  主键: did\n  列 accuracy; 类型: DOUBLE; 说明: 定位精度（米）；ip 定位实测可达数千米; 样本值: 0 | 12.5 | 1982.5\n  列 aoi_id; 类型: BIGINT; 说明: 所属AOI区域ID(地域:AOI区域); 样本值: 3363606 | 1578614 | 1283520\n  列 city; 类型: VARCHAR; 说明: 城市(地域:市级)；说「某城市设备」默认取主城市——窗口内该设备在该城市轨迹记录数最多（ROW_NUMBER rn=1），不要直接按 city='广州市' 过滤; 样本值: 湘潭市 | 绍兴市 | 泉州市\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级); 样本值: 中国 | 中国 | 中国\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: ZG677K2SAFYFCQNO0 | 00003GEZVGETMS071 | 00003R0O5JKDQC0E1; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260120 | 20260121 | 20260122; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: 设备上报IP地址(地域:未明确); 样本值: 111.8.73.232 | 122.224.14.154 | 59.57.2.132\n  列 ip_accuracy; 类型: VARCHAR; 说明: IP 定位精度级别：街道/城市/省/区县/国家; 枚举值: 街道；城市；省；区县；国家\n  列 lat; 类型: DOUBLE; 说明: 纬度(地域:坐标点(纬度))(双精度小数); 样本值: 37.87197 | 38.94002 | 32.17738\n  列 lon; 类型: DOUBLE; 说明: 经度(地域:坐标点(经度))(双精度小数); 样本值: 112.58458 | 117.394 | 118.36432\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 湖南省 | 浙江省 | 福建省\n  列 ts; 类型: TIMESTAMP; 说明: 时间戳(时间); 样本值: 2026-01-20 22:08:00 | 2026-01-20 18:29:00 | 2026-01-20 01:25:00\n  列 type; 类型: VARCHAR; 说明: 定位方式：gps/wifi/ip（ip 约占 89%；wifi 由 BSSID+SSID 查 WiFi 库，精度约 28 米；ip 精度可达数十公里；少量 cell 视为 gps 的一种表示，可忽略）; 样本值: gps | ip | wifi; 枚举值: gps；wifi；ip\n\n问题: 查询2026年10月29日单设备相邻轨迹点时间间隔的 p50/p90（秒）\n\n上一轮 SQL:\nSELECT PERCENTILE_APPROX(diff_sec, 0.5) AS p50_sec, PERCENTILE_APPROX(diff_sec, 0.9) AS p90_sec FROM (SELECT did, ts, LAG(ts) OVER (PARTITION BY did ORDER BY ts) AS prev_ts FROM dwd_device_history_track_di WHERE dt = '20261029') t WHERE prev_ts IS NOT NULL\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT PERCENTILE_APPROX(UNIX_TIMESTAMP(ts) - UNIX_TIMESTAMP(prev_ts), 0.5) AS p50_sec, PERCENTILE_APPROX(UNIX_TIMESTAMP(ts) - UNIX_TIMESTAMP(prev_ts), 0.9) AS p90_sec FROM (SELECT did, ts, LAG(ts) OVER (PARTITION BY did ORDER BY ts) AS prev_ts FROM dwd_device_history_track_di WHERE dt = '20261029') t WHERE prev_ts IS NOT NULL",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT PERCENTILE_APPROX(UNIX_TIMESTAMP(ts) - UNIX_TIMESTAMP(prev_ts), 0.5) AS p50_sec, PERCENTILE_APPROX(UNIX_TIMESTAMP(ts) - UNIX_TIMESTAMP(prev_ts), 0.9) AS p90_sec FROM (SELECT did, ts, LAG(ts) OVER (PARTITION BY did ORDER BY ts) AS prev_ts FROM dwd_device_history_track_di WHERE dt = '20261029') t WHERE prev_ts IS NOT NULL"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

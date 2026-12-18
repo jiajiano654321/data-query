@@ -1,0 +1,31 @@
+name: ads_szlm_statis_install_category_price_yi
+base_object: ads_szlm_statis_install_category_price_yi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: all_did_cnt_sum
+  expression: SUM(all_did_cnt)
+  type: BIGINT
+- name: all_did_cnt_avg
+  expression: AVG(all_did_cnt)
+  type: DOUBLE
+dimensions:
+- name: category
+  expression: category
+  type: VARCHAR
+- name: price
+  expression: price
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: year
+  expression: year
+  type: BIGINT
+properties:
+  description: '[APP分类价格区间维度安装更新年度统计表] 配套 cube'
+  auto_generated: true

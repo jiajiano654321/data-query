@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-170",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_cell18_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_country_yi",
+    "ads_szlm_statis_df",
+    "ads_szlm_statis_mi",
+    "ads_szlm_statis_province_df",
+    "ads_szlm_statis_province_mi",
+    "ads_szlm_statis_province_yi",
+    "ads_szlm_statis_yi",
+    "dim_app_id_info",
+    "dwd_device_app_all",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_overseas_trace_di",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_di",
+    "dwd_szlm_statis_province_di",
+    "dwd_trace_di",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT country, SUM(android_daa_cnt + ios_daa_cnt) AS daa_total\nFROM aw_hive.final_szlm.dwd_szlm_statis_country_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND country != '中国'\nGROUP BY country ORDER BY daa_total DESC LIMIT 10;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_szlm_statis_country_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月23日至2026年10月29日除中国外 Android+iOS 活跃量 top10 国家",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_szlm_statis_country_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_szlm_statis_country_di"
+          }
+        ],
+        "model_sql": "SELECT country, (android_did_cnt + ios_did_cnt) AS active_cnt FROM dwd_szlm_statis_country_di WHERE dt BETWEEN '20261023' AND '20261029' AND country != '中国' GROUP BY country ORDER BY active_cnt DESC LIMIT 10",
+        "ok": true,
+        "physical_sql": "SELECT country, (android_did_cnt + ios_did_cnt) AS active_cnt FROM aw_hive.final_szlm.dwd_szlm_statis_country_di WHERE dt BETWEEN '20261023' AND '20261029' AND country <> '中国' GROUP BY country ORDER BY active_cnt DESC LIMIT 10",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "cffdd30f39ecb4d671d7a069efc0d82f45f78bc8218634da0b89dac35d4fede9",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_szlm_statis_country_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_szlm_statis_country_di 业务信息\n  说明: [国家活跃统计明细表] 明细表，记录各国设备数量、活跃情况及轨迹统计信息 粒度: country 核心场景: 按国家维度日粒度统计设备数量、活跃量和轨迹数据，用于全球设备覆盖日级监控\n  中文名: 国家活跃统计明细表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家维度日粒度统计设备数量、活跃量和轨迹数据，用于全球设备覆盖日级监控\n  主键: country\n  列 all_cnt; 类型: BIGINT; 说明: 总数据量(整数)(可聚合); 样本值: 2545 | 45636 | 12859\n  列 all_did_cnt; 类型: BIGINT; 说明: 设备总量(整数)(可聚合); 样本值: 196 | 8766 | 25409\n  列 android_daa_cnt; 类型: BIGINT; 说明: 安卓daa表的数据总量(整数)(可聚合); 样本值: 1854 | 12859 | 3039\n  列 android_did_cnt; 类型: BIGINT; 说明: 安卓设备数(可聚合); 样本值: 240 | 1134 | 477\n  列 android_dna_cnt; 类型: BIGINT; 说明: 安卓dna表的数据总量(整数)(可聚合); 样本值: 354 | 3039 | 29561\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 葡萄牙 | 法国 | 荷兰; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250812 | 20250812 | 20250812; 分区: 是\n  列 google_did_cnt; 类型: BIGINT; 说明: 谷歌框架设备数(可聚合); 样本值: 193 | 946 | 393\n  列 idfa_did_cnt; 类型: BIGINT; 说明: 存在IDFA设备数(整数)(可聚合); 样本值: 1684 | 3039 | 177\n  列 ios_daa_cnt; 类型: BIGINT; 说明: ios daa表的数据总量(整数)(可聚合); 样本值: 325 | 29561 | 177\n  列 ios_did_cnt; 类型: BIGINT; 说明: iOS设备数量统计(整数)(可聚合); 样本值: 494 | 25409 | 1122\n  列 ios_dna_cnt; 类型: BIGINT; 说明: ios dna表的数据总量(整数)(可聚合); 样本值: 12 | 177 | 8766\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID的设备数(整数)(可聚合); 样本值: 196 | 12859 | 29561\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: oaid或idfa或谷歌框架设备数(可聚合); 样本值: 337 | 5865 | 890\n  列 trace_cnt; 类型: BIGINT; 说明: 轨迹数量(整数)(可聚合); 样本值: 1684 | 25409 | 10553\n  列 trace_did_cnt; 类型: BIGINT; 说明: 存在轨迹的设备数量(整数)(可聚合); 样本值: 494 | 10553 | 1122\n  列 trace_wifi_cnt; 类型: BIGINT; 说明: 轨迹关联WiFi数量(整数)(可聚合); 样本值: 268 | 1672 | 1038\n  列 update_time; 类型: VARCHAR; 说明: 更新时间; 样本值: 2025-09-23 23:22:00 | 2025-09-23 23:22:00 | 2025-09-23 23:22:00\n\n问题: 查询2026年10月23日至2026年10月29日除中国外 Android+iOS 活跃量 top10 国家\n\n只输出一条 SELECT。\n",
+        "response": "SELECT country, (android_did_cnt + ios_did_cnt) AS active_cnt FROM dwd_szlm_statis_country_di WHERE dt BETWEEN '20261023' AND '20261029' AND country != '中国' GROUP BY country ORDER BY active_cnt DESC LIMIT 10",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT country, (android_did_cnt + ios_did_cnt) AS active_cnt FROM dwd_szlm_statis_country_di WHERE dt BETWEEN '20261023' AND '20261029' AND country != '中国' GROUP BY country ORDER BY active_cnt DESC LIMIT 10"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_szlm_statis_country_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

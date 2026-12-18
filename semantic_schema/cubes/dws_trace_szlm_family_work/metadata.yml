@@ -1,0 +1,51 @@
+name: dws_trace_szlm_family_work
+base_object: dws_trace_szlm_family_work
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: lat_sum
+  expression: SUM(lat)
+  type: DOUBLE
+- name: lat_avg
+  expression: AVG(lat)
+  type: DOUBLE
+- name: lon_sum
+  expression: SUM(lon)
+  type: DOUBLE
+- name: lon_avg
+  expression: AVG(lon)
+  type: DOUBLE
+- name: days_cnt_sum
+  expression: SUM(days_cnt)
+  type: BIGINT
+- name: days_cnt_avg
+  expression: AVG(days_cnt)
+  type: DOUBLE
+- name: trace_cnt_sum
+  expression: SUM(trace_cnt)
+  type: BIGINT
+- name: trace_cnt_avg
+  expression: AVG(trace_cnt)
+  type: DOUBLE
+- name: type_sum
+  expression: SUM(type)
+  type: BIGINT
+- name: type_avg
+  expression: AVG(type)
+  type: DOUBLE
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+- name: cell_18
+  expression: cell_18
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+properties:
+  description: '[境外设备工作地家庭地聚集明细表] 配套 cube'
+  auto_generated: true

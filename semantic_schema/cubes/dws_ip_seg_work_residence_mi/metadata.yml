@@ -1,0 +1,46 @@
+name: dws_ip_seg_work_residence_mi
+base_object: dws_ip_seg_work_residence_mi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: minip_sum
+  expression: SUM(minip)
+  type: BIGINT
+- name: minip_avg
+  expression: AVG(minip)
+  type: DOUBLE
+- name: maxip_sum
+  expression: SUM(maxip)
+  type: BIGINT
+- name: maxip_avg
+  expression: AVG(maxip)
+  type: DOUBLE
+- name: work_device_cnt_sum
+  expression: SUM(work_device_cnt)
+  type: BIGINT
+- name: work_device_cnt_avg
+  expression: AVG(work_device_cnt)
+  type: DOUBLE
+- name: residence_device_cnt_sum
+  expression: SUM(residence_device_cnt)
+  type: BIGINT
+- name: residence_device_cnt_avg
+  expression: AVG(residence_device_cnt)
+  type: DOUBLE
+- name: floating_device_cnt_sum
+  expression: SUM(floating_device_cnt)
+  type: BIGINT
+- name: floating_device_cnt_avg
+  expression: AVG(floating_device_cnt)
+  type: DOUBLE
+dimensions: []
+time_dimensions:
+- name: mt
+  expression: mt
+  type: DATE
+properties:
+  description: '[IP段职住设备数汇总表] 配套 cube'
+  auto_generated: true

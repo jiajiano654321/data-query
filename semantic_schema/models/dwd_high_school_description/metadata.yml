@@ -1,0 +1,66 @@
+name: dwd_high_school_description
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_high_school_description
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID
+    sample_values:
+    - d5e4ebc6104a4431915a4ea67290795d
+    - 016c290af7a34bd59aa6c6eaad8c3d83
+    - 96f122dfad1f484fbc463748b9bb77c7
+  is_primary_key: true
+- name: name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高校名称
+    sample_values:
+    - 顺德职业技术学院
+    - 随州职业技术学院
+    - 江苏省运河高等师范学校
+- name: school_desc
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 学校简介
+    sample_values:
+    - 顺德职业技术学院位于广东省佛山市顺德区，是一所公办综合性专科院校。学校创办于1994年，占地面积1749亩，建筑面积超过57万平方米，现有在校生约15700人。学校设有10个二级学院，涵盖机电工程、电子与信息、应用化工技术、医药卫生、设计、经济管理、酒店与旅游管理、人文社科、外语及马克思主义等领域，共开设49个专业。
+      学校的办学特色鲜明，拥有多个国家级和省级重点专业，如国家教育改革试点专业“制冷与空调技术”和“家具艺术设计”，以及广东省示范性专业“数控技术”“汽车检测与维修技术”等。学校在教学成果方面表现突出，荣获国家高等教育教学成果奖4项，省级教学成果奖23项，并建设了多门国家级和省级精品课程。
+      校园环境优美，设施齐全，设有现代化的人工湖、绿道、荷花池等景观，被誉为“顺德美食风景区职业技术学院”。此外，学校还配备了高标准的教学和生活设施，如专业泳池、影院、咖啡学院等，为学生提供了良好的学习和生活环境。
+    - 随州职业技术学院坐落于湖北省随州市，是一所省市共建的公办全日制普通高职院校。学院位于城南新区高铁火车站侧，校园环境优美，占地面积1300余亩，建筑面积20万平方米。学院现有教职工近550人，其中教授、副教授126人，双师素质教师144人，在校大中专生上万人。学院下设专用汽车产业学院、医学院、护理学院等8个二级学院，开设汽车制造与装配技术、临床医学、护理等30余个应用型专业，形成了多层次、多形式的办学格局。学院以服务地方经济发展为特色，注重校企合作与产教融合，毕业生就业率连续多年保持在92%以上，部分毕业生进入世界五百强企业或海外就业。学院先后荣获“省级文明单位”、“省级平安校园”等荣誉称号，致力于建设全省一流、全国知名的“双高”职业院校。
+    - 江苏省运河高等师范学校位于江苏省徐州市邳州市，是一所公办五年制高等师范学校，隶属于徐州市教育局。学校始建于1928年，前身为中央大学区立东海中学乡村师范科，历经多次更名与迁址，2005年升格为高等师范学校。校园占地面积9.71万平方米，校舍建筑面积6.1万平方米，设有3个系部，开设6个专业，包括学前教育、音乐教育、美术教育等师范类专业以及婴幼儿托育服务与管理等高职类专业。学校现有专兼任教师128人，全日制在校生1468人。学校以师范教育为特色，秉承“真知笃行”的校训，注重培养厚德博学、知行合一的教育人才，为社会输送了大量优秀师资和技能型人才。
+- name: create_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 创建时间
+    sample_values:
+    - '2026-02-02 18:16:00'
+    - '2026-02-02 11:33:00'
+    - '2026-02-02 09:53:00'
+primary_key: id
+properties:
+  description: '[高校简介信息表] 明细表，存储高校名称及对应简介信息 粒度: school_id 核心场景: 存储高校名称和简介描述，用于高校信息展示和校园场景分析'
+  layer: dwd
+  topic: 区域/点位
+  granularity: school_id
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 school_id
+  unique_key_note: '元数据登记: id'
+  sub_topic: 高校简介
+  cn_name: 高校简介信息表
+  description_raw: 明细表，存储高校名称及对应简介信息
+  core_scene: 存储高校名称和简介描述，用于高校信息展示和校园场景分析
+  update_period: 不定期
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_high_school_description

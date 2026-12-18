@@ -1,0 +1,54 @@
+name: ads_szlm_statis_did_type_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_szlm_statis_did_type_mi
+cached: false
+columns:
+- name: id_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备ID类型
+    sample_values:
+    - OAID
+    - IDFA
+    - GPS
+  is_primary_key: true
+- name: did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备ID数量(整数)(可聚合)
+    sample_values:
+    - '288892774'
+    - '105784880'
+    - '83419296'
+- name: no_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 无设备ID数量(整数)(可聚合)
+    sample_values:
+    - '178099889'
+    - '361207783'
+    - '383573367'
+primary_key: id_type
+properties:
+  description: '[设备ID类型维度月度统计表] 统计表，记录不同设备ID类型及其数量统计信息 粒度: id_type 核心场景: 按ID类型统计设备数量，用于设备标识体系覆盖率监控'
+  layer: ads
+  topic: 设备
+  granularity: id_type
+  update_freq: 每月增量
+  granularity_note: 一行为一个 id_type
+  unique_key_note: '元数据登记: id_type'
+  sub_topic: 设备统计
+  cn_name: 设备ID类型维度月度统计表
+  description_raw: 统计表，记录不同设备ID类型及其数量统计信息
+  core_scene: 按ID类型统计设备数量，用于设备标识体系覆盖率监控
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.ads_szlm_statis_did_type_mi

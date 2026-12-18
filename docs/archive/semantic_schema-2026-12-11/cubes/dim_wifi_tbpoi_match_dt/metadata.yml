@@ -1,0 +1,33 @@
+name: dim_wifi_tbpoi_match_dt
+base_object: dim_wifi_tbpoi_match_dt
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: score_sum
+  expression: SUM(score)
+  type: DOUBLE
+- name: score_avg
+  expression: AVG(score)
+  type: DOUBLE
+dimensions:
+- name: cell_15
+  expression: cell_15
+  type: VARCHAR
+- name: wifi_name
+  expression: wifi_name
+  type: VARCHAR
+- name: wifi_mac
+  expression: wifi_mac
+  type: VARCHAR
+- name: poi_name
+  expression: poi_name
+  type: VARCHAR
+- name: match_method
+  expression: match_method
+  type: VARCHAR
+properties:
+  description: '[WIFI淘宝POI匹配信息维表] 配套 cube'
+  auto_generated: true

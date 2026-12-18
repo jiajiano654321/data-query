@@ -1,0 +1,36 @@
+name: dwd_ip_decay_score_di
+base_object: dwd_ip_decay_score_di
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: ip_cnt
+  expression: COUNT(DISTINCT ip)
+  type: BIGINT
+  properties:
+    description: ip 去重数
+- name: consecutive_hit_score_sum
+  expression: SUM(consecutive_hit_score)
+  type: BIGINT
+- name: consecutive_hit_score_avg
+  expression: AVG(consecutive_hit_score)
+  type: DOUBLE
+dimensions:
+- name: fading_score
+  expression: fading_score
+  type: VARCHAR
+- name: rounding_score
+  expression: rounding_score
+  type: VARCHAR
+- name: round_score
+  expression: round_score
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[IP风险衰减评分中间明细表] 配套 cube'
+  auto_generated: true

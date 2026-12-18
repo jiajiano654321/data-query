@@ -1,0 +1,23 @@
+name: dim_sm_scenes
+base_object: dim_sm_scenes
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: scene_cnt
+  expression: COUNT(DISTINCT scene)
+  type: BIGINT
+  properties:
+    description: scene 去重数
+dimensions:
+- name: scene_name
+  expression: scene_name
+  type: VARCHAR
+- name: scene_type
+  expression: scene_type
+  type: VARCHAR
+properties:
+  description: '[数盟场景标签信息维表] 配套 cube'
+  auto_generated: true

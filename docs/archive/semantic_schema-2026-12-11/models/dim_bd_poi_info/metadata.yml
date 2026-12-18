@@ -1,0 +1,154 @@
+name: dim_bd_poi_info
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_bd_poi_info
+cached: false
+columns:
+- name: name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: POI名称(地域:POI点位)
+    sample_values:
+    - 灵丘县众一人力资源有限责任公司
+    - 广东上上生物科技有限公司(加州鲈料棠下店)
+    - 景洪市昌盛农资有限公司
+  is_primary_key: true
+- name: bd_lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 百度纬度坐标(地域:坐标点(纬度))
+    sample_values:
+    - '39.442068'
+    - '22.696785'
+    - '21.59998'
+- name: bd_lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 百度经度(地域:坐标点(经度))
+    sample_values:
+    - '114.248791'
+    - '113.079678'
+    - '100.697444'
+- name: wgs_lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS84坐标纬度(地域:坐标点(纬度))
+    sample_values:
+    - '39.434646'
+    - '22.693524'
+    - '21.59643'
+- name: wgs_lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS84坐标经度(地域:坐标点(经度))
+    sample_values:
+    - '114.236072'
+    - '113.067718'
+    - '100.689966'
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份名称(地域:省级)
+    sample_values:
+    - 山西省
+    - 广东省
+    - 云南省
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+    sample_values:
+    - 大同市
+    - 江门市
+    - 西双版纳傣族自治州
+- name: district
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行政区划-区县(地域:区县级)
+    sample_values:
+    - 灵丘县
+    - 蓬江区
+    - 景洪市
+- name: town
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 乡镇名称(地域:乡镇级)
+    sample_values:
+    - 武灵镇
+    - 棠下镇
+    - 勐龙镇
+- name: address
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 详细地址(地域:未明确)
+    sample_values:
+    - 山西省大同市灵丘县武灵镇唐河绿洲1号3层3号
+    - 江门市蓬江区Y200与Y210交叉路口往西约210米
+    - 云南省西双版纳傣族自治州景洪市勐龙镇曼飞龙村强嵘加油站对面
+- name: first_poi_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 一级POI类型(地域:POI点位)
+    sample_values:
+    - 公司企业
+    - 政府机构
+    - 教育培训
+- name: second_poi_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 二级POI类型(地域:POI点位)
+    sample_values:
+    - 公司
+    - 各级政府
+    - 行政单位
+- name: cell_12
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 12级网格编码(地域:地理网格)
+    sample_values:
+    - 35e4837
+    - '34023000000000'
+    - 312a815
+primary_key: name
+properties:
+  description: '[百度POI基础信息维表] 维表，存储通过百度API获取的POI名称、坐标及行政区划信息。 粒度: name 核心场景: 存储通过百度API获取的POI名称、坐标和行政区划，用于百度坐标系下的POI地理定位'
+  layer: dim
+  topic: 区域/点位
+  granularity: name
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 name
+  unique_key_note: '元数据登记: name'
+  sub_topic: 区域基础信息
+  cn_name: 百度POI基础信息维表
+  description_raw: 维表，存储通过百度API获取的POI名称、坐标及行政区划信息。
+  core_scene: 存储通过百度API获取的POI名称、坐标和行政区划，用于百度坐标系下的POI地理定位
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dim_bd_poi_info

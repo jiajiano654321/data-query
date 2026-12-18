@@ -1,0 +1,380 @@
+{
+  "case_id": "S2-14",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_model_mi",
+    "ads_szlm_statis_province_yi",
+    "ads_szlm_statis_vendor_mi_v2",
+    "dim_did_info_kudu",
+    "dim_did_info_parquet",
+    "dwd_device_history_track_di",
+    "dwd_did_wifi_conn_di",
+    "dwd_ipv6_report_di",
+    "dwd_szlm_trace_did_di",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20261001' AND '20261030' GROUP BY did HAVING t_in < t_xz) AS t LEFT JOIN aw_hive.final_szlm.dim_did_info_parquet AS d ON t.did = d.did GROUP BY d.device_vendor ORDER BY dev_cnt DESC",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [
+            "COUNT(DISTINCT did)"
+          ],
+          "golden": [
+            "COUNT(DISTINCT did)",
+            "MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END)",
+            "MIN(CASE WHEN country = '印度' THEN ts END)"
+          ],
+          "missing": [
+            "MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END)",
+            "MIN(CASE WHEN country = '印度' THEN ts END)"
+          ],
+          "pass": false
+        },
+        "filters": {
+          "extra": [
+            "dt BETWEEN '2026-10-01' AND '2026-10-30'"
+          ],
+          "final": [
+            "dt BETWEEN '2026-10-01' AND '2026-10-30'"
+          ],
+          "golden": [
+            "country = '印度' OR (country = '中国' AND province = '西藏自治区')",
+            "dt BETWEEN '20261001' AND '20261030'",
+            "t_in < t_xz"
+          ],
+          "missing": [
+            "country = '印度' OR (country = '中国' AND province = '西藏自治区')",
+            "dt BETWEEN '20261001' AND '20261030'",
+            "t_in < t_xz"
+          ],
+          "pass": false
+        },
+        "group_by": {
+          "extra": [],
+          "final": [
+            "device_vendor"
+          ],
+          "golden": [
+            "device_vendor",
+            "did"
+          ],
+          "missing": [
+            "did"
+          ],
+          "pass": false
+        },
+        "tables": {
+          "extra": [
+            "dim_did_info_kudu",
+            "dwd_szlm_trace_did_di"
+          ],
+          "final": [
+            "dim_did_info_kudu",
+            "dwd_szlm_trace_did_di"
+          ],
+          "golden": [
+            "dim_did_info_parquet",
+            "dwd_device_history_track_di"
+          ],
+          "missing": [
+            "dim_did_info_parquet",
+            "dwd_device_history_track_di"
+          ],
+          "pass": false
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 0
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93
+      ],
+      "collateral_tokens": 85,
+      "error_anchor": {
+        "positions": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          11,
+          12,
+          13,
+          14,
+          15,
+          70,
+          71,
+          72,
+          73,
+          74,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88
+        ],
+        "source": "hints.column",
+        "terms": [
+          "did"
+        ]
+      },
+      "golden_similarity": 0.989362,
+      "no_rewrite": false,
+      "pass": false,
+      "repair_zone": [
+        [
+          4,
+          9
+        ]
+      ],
+      "sequence_similarity": 0.308943,
+      "similarity": 0.357724,
+      "threshold": 0.839362
+    },
+    "t2": {
+      "invariant_count": 93,
+      "missing_tokens": [
+        "'20261001'",
+        "'20261030'",
+        "'中国'",
+        "'中国'",
+        "'印度'",
+        "'印度'",
+        "'西藏自治区'",
+        "'西藏自治区'",
+        "(",
+        "(",
+        "(",
+        "(",
+        "(",
+        ")",
+        ")",
+        ")",
+        ")",
+        ")",
+        ",",
+        ",",
+        "<",
+        "=",
+        "=",
+        "=",
+        "=",
+        "=",
+        "=",
+        "and",
+        "and",
+        "and",
+        "as",
+        "as",
+        "by",
+        "by",
+        "case",
+        "case",
+        "country",
+        "country",
+        "country",
+        "country",
+        "desc",
+        "dev_cnt",
+        "dev_cnt",
+        "did",
+        "did",
+        "dim_did_info_parquet",
+        "dt",
+        "dwd_device_history_track_di",
+        "end",
+        "end",
+        "from",
+        "group",
+        "having",
+        "left",
+        "min",
+        "min",
+        "or",
+        "order",
+        "province",
+        "province",
+        "select",
+        "t_in",
+        "t_in",
+        "t_xz",
+        "t_xz",
+        "then",
+        "then",
+        "ts",
+        "ts",
+        "when",
+        "when"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_did_info_parquet",
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月1日至2026年10月30日的IN→XZ 设备的厂商分布",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_szlm_trace_did_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_szlm_trace_did_di AS t"
+          },
+          {
+            "from": "dim_did_info_kudu",
+            "kind": "table",
+            "to": "final_szlm.dim_did_info_kudu AS d"
+          }
+        ],
+        "model_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS did_cnt\nFROM dwd_szlm_trace_did_di t\nJOIN dim_did_info_kudu d ON t.did = d.did\nWHERE t.dt BETWEEN '2026-10-01' AND '2026-10-30'\nGROUP BY d.device_vendor",
+        "ok": true,
+        "physical_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS did_cnt FROM aw_hive.final_szlm.dwd_szlm_trace_did_di AS t JOIN final_szlm.dim_did_info_kudu AS d ON t.did = d.did WHERE t.dt BETWEEN '2026-10-01' AND '2026-10-30' GROUP BY d.device_vendor",
+        "warnings": [
+          {
+            "code": "catalog_unresolved",
+            "message": "部分表没有 catalog,已降级为 schema.table;请确认 project.yml 的 catalog"
+          },
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "73f735f92d5cbf1ed73e3d3b354173cb415df03e60935ade7f2cf1870778fd67",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n检索式上下文(说明 + 裁剪列 + 关系;不含规则全文):\n- model ads_szlm_cell18_category_did_mi\n  columns: category, cell_18, did_cnt, mt, update_time\n  说明: [区域内类别偏好设备统计表] 汇总表，按月统计不同 Cell 18 网格、不同类别下的设备数量 粒度: mt、cell_18、category 一个月内，一个cell18区域、一个分类下对应的指标 核心场景: 该表用于按月统计各S2 Cell18网格内不同 App类别偏好设备的分布情况，支持识别区域人群兴趣特征、区域画像分析等业务场景。\n  中文名: 区域内类别偏好设备统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: mt、cell_18、category 一个月内，一个cell18区域、一个分类下对应的指标\n  核心场景: 该表用于按月统计各S2 Cell18网格内不同 App类别偏好设备的分布情况，支持识别区域人群兴趣特征、区域画像分析等业务场景。\n  列 category; 类型: VARCHAR; 说明: 偏好app类别; 样本值: VR视频类app | VR视频类app | 同性交友类app; 主键: 是\n  列 cell_18; 类型: VARCHAR; 说明: s2 cell 18网格ID(地域:地理网格); 样本值: 35b58852d1 | 35b589aa35 | 36ec840f6b; 主键: 是\n  列 mt; 类型: DATE; 说明: 月份分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 主键: 是; 分区: 是\n- model ads_szlm_ip_block_mi\n  columns: active_cnt, active_cnt_00_05, active_cnt_06_11, active_cnt_12_17, active_cnt_18_23, did_cnt, entry_did_cnt, high_did_cnt, maxip, mid_did_cnt, minip, mt, num_ip3, premium_did_cnt, unknown_did_cnt, update_time\n  说明: [IP段设备画像统计表] 汇总表，按IP段统计设备数、连接次数、不同价格档位设备数及不同时间窗口指标 粒度: minip maxip 一个IP段对应其内的设备标签分布数量 核心场景: 主要用于按月沉淀/24IP段维度下的设备规模、活跃行为及设备价格档位分布情况。该表基于设备在IP段下的活跃明细数据进行聚合，并结合品牌型号、iPhone 型号映射及设备基础属性信息，对IP段内出现过的设备进行去重统计和画像补充，形成面向IP段的人群画像指标结果，该表主要服务于IP段画像分析、IP标签加工、IP人群质量评估和数据服务输出等业务场景。\n  中文名: IP段设备画像统计表\n  主题: IP\n  子主题: IP统计\n  粒度: minip maxip 一个IP段对应其内的设备标签分布数量\n  核心场景: 主要用于按月沉淀/24IP段维度下的设备规模、活跃行为及设备价格档位分布情况。该表基于设备在IP段下的活跃明细数据进行聚合，并结合品牌型号、iPhone 型号映射及设备基础属性信息，对IP段内出现过的设备进行去重统计和画像补充，形成面向IP段的人群画像指标结果，该表主要服务于IP段画像分析、IP标签加工、IP人群质量评估和数据服务输出等业务场景。\n  列 active_cnt_12_17; 类型: BIGINT; 说明: 12:00-17:59活跃次数(整数)(可聚合); 样本值: 172 | 125 | 10\n  列 maxip; 类型: BIGINT; 说明: IP段结束值(整数); 样本值: 16829183 | 16949247 | 18382079; 主键: 是\n  列 minip; 类型: BIGINT; 说明: IP段起始值(整数); 样本值: 16828928 | 16948992 | 18381824; 主键: 是\n  列 mt; 类型: DATE; 说明: 时间分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 主键: 是; 分区: 是\n  列 num_ip3; 类型: BIGINT; 说明: /24 IP地址整数值(地域:未明确)(整数)(可聚合); 样本值: 16828928 | 16948992 | 18381824; 主键: 是\n- model ads_szlm_statis_model_mi\n  columns: device_manufacturer, device_model, device_vendor, did_cnt, mt, update_time\n  说明: [设备型号、生产厂商维度设备月度统计表] 统计表，记录各设备型号对应的设备数量及统计时间信息 粒度: device_model device_manufacturer device_vendor 核心场景: 按设备厂商和型号聚合设备数量，用于设备市场份额分析和硬件生态监控\n  中文名: 设备型号、生产厂商维度设备月度统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: device_model device_manufacturer device_vendor\n  核心场景: 按设备厂商和型号聚合设备数量，用于设备市场份额分析和硬件生态监控\n  列 device_manufacturer; 类型: VARCHAR; 说明: 设备厂商名称; 样本值: HONOR | INFINIX MOBILITY LIMITED | samsung\n  列 device_vendor; 类型: VARCHAR; 说明: 设备厂商名称; 样本值: HONOR | Infinix | samsung\n- model ads_szlm_statis_province_yi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, ios_daa_cnt, ios_dna_cnt, province, trace_cnt, trace_did_cnt, update_time, year\n  说明: [省份、城市维度设备年度活跃统计表] 统计表，记录各省份年度设备数量及活跃情况 粒度: country province 核心场景: 按省份聚合设备总量、活跃数和各平台数据量，用于区域设备分布和活跃度分析\n  中文名: 省份、城市维度设备年度活跃统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country province\n  核心场景: 按省份聚合设备总量、活跃数和各平台数据量，用于区域设备分布和活跃度分析\n- model ads_szlm_statis_vendor_mi_v2\n  columns: device_vendor, did_cnt\n  说明: [设备厂商维度TOP21月度活跃统计表] 统计表，记录前21个设备厂商及其设备数量。 粒度: device_vendor 核心场景: 按厂商聚合设备数量，用于头部厂商市场份额月度监控\n  中文名: 设备厂商维度TOP21月度活跃统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: device_vendor\n  核心场景: 按厂商聚合设备数量，用于头部厂商市场份额月度监控\n  主键: device_vendor\n  列 device_vendor; 类型: VARCHAR; 说明: 设备厂商名称; 样本值: 其他 | Apple | HUAWEI; 主键: 是\n- model dim_did_info_kudu\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n  说明: [设备基础属性维表] 维表，存储设备基础信息及多维度标识数据。 粒度: did 核心场景: 以did为主键存储设备厂商、型号、操作系统及多源标识（IDFA/OAID/IMEI等），用于设备画像构建和跨平台标识关联；设备基础信息首选本表（最新全量），dim_did_info_parquet 为截止某日的历史备份，仅历史快照题使用\n  中文名: 设备基础属性维表\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  核心场景: 以did为主键存储设备厂商、型号、操作系统及多源标识（IDFA/OAID/IMEI等），用于设备画像构建和跨平台标识关联；设备基础信息、标识覆盖量等规模指标一律用本表，不要用 dim_did_info_parquet（历史备份，规模偏小）\n  主键: did\n  列 device_vendor; 类型: VARCHAR; 说明: 设备厂商名称; 样本值: Apple | HONOR | INCAR\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 00488V2RURCYRR411 | 0074374DVBGA6AK71 | 00HFCW488Z8THTIV1; 主键: 是\n- model dim_did_info_parquet\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n  说明: 维表，以 Parquet 形式存储设备基础信息及多维度标识数据（与 dim_did_info_kudu 同构，但为截止到某天的历史备份，did 总量少约 65%、OAID 少约 48%）。 粒度: did 核心场景: 设备属性/标识查询优先用 dim_did_info_kudu（最新全量）；本表仅在题目明确要求历史快照/固定时点口径时使用，不要用于设备总量、标识覆盖量等规模类指标\n  中文名: 设备基础属性维表（Parquet版）\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  主键: did\n  列 device_vendor; 类型: VARCHAR; 说明: 设备厂商名称; 样本值: Apple | samsung | Redmi\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: D2s07+ZdyOGCl061pkDBduLaD0PJVBFT3WZOmSL0/UTnI27a | D2s07ogq+kErdcpuw7wvnCgslhUSJwdK90ZOmSL0/UTnI246 | D2s09EXG0plLTGLar7ZYAoS3GY/HHKm9dN2zO1NIkbShEXc1; 主键: 是\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n  说明: [设备历史轨迹明细表] 明细表，记录设备（did 维度）的全量定位记录，含 GPS 定位点以及由 wifi、IP 反推的轨迹点，带经纬度、定位方式与上报时间 ts。粒度: did 定位记录（同一设备一天多条，type=gps/wifi/ip，ip 约占 89%、精度低）。核心场景: 轨迹类问题统一用本表：题面说“纯 GPS/GPS 轨迹点”时加 type=gps（该口径与已停更的 dwd_trace_di 数据等价）；题面说“全量轨迹/含 wifi、IP”或未说明口径时不加 type 过滤。设备数必须 COUNT(DISTINCT did)\n  中文名: 设备历史轨迹明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备定位记录的经纬度、定位方式、精度与时间，用于设备轨迹回溯、日轨迹量趋势与按国家/省份统计设备；轨迹类问题统一用本表（纯 GPS 加 type=gps，与停更的 dwd_trace_di 等价；全量或未说明不加 type），需要 deviceifa 时才考虑 dwd_trace_di\n  主键: did\n  列 aoi_id; 类型: BIGINT; 说明: 所属AOI区域ID(地域:AOI区域); 样本值: 3363606 | 1578614 | 1283520\n  列 city; 类型: VARCHAR; 说明: 城市(地域:市级)；说「某城市设备」默认取主城市——窗口内该设备在该城市轨迹记录数最多（ROW_NUMBER rn=1），不要直接按 city='广州市' 过滤; 样本值: 湘潭市 | 绍兴市 | 泉州市\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: ZG677K2SAFYFCQNO0 | 00003GEZVGETMS071 | 00003R0O5JKDQC0E1; 主键: 是\n- model dwd_did_wifi_conn_di\n  columns: bssid, conn_cnt, conn_type, did, dt, ssid, update_time\n  说明: [设备WIFI连接行为统计表] 统计表，wifi链接信息统计表 粒度: did 核心场景: 设备粒度下的WiFi连接与触达明细记录，用于分析单个设备每日的WiFi行为轨迹。\n  中文名: 设备WIFI连接行为统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: did\n  核心场景: 设备粒度下的WiFi连接与触达明细记录，用于分析单个设备每日的WiFi行为轨迹。\n  主键: did\n  列 conn_type; 类型: VARCHAR; 说明: 连接类型标记：0=实际连接（已连上），1=扫到（扫描到但未连接）；统计\"连接设备数/连接次数\"时必须加 conn_type='0'; 样本值: 1 | 1 | 1; 枚举值: 0=连接；1=扫到; 库内取值: 1\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识符，主键; 样本值: 98LC7K3DDXPVHU7XA | C7SNQC2RDSFIYJKWD | 0A2VYOM5SSNVFNKW1; 主键: 是\n- model dwd_ipv6_report_di\n  columns: did, dt, ipv6, manufacturer_dna\n  说明: 明细表，记录设备上报的 IPv6 地址及设备厂商 DNA 标识。 粒度: did+ipv6+dt 核心场景: 统计各厂商 DNA 的 IPv6 活跃设备数，用于 IPv6 网络覆盖与设备厂商分布分析\n  中文名: 设备IPv6上报明细表\n  主题: 设备\n  子主题: 设备网络标识\n  粒度: did+ipv6+dt\n  列 manufacturer_dna; 类型: VARCHAR; 说明: 设备厂商DNA标识(厂商+型号); 样本值: HERA-BD00 | RTE-AL00 | SM-A175F\n- model dwd_szlm_trace_did_di\n  columns: country, did, dt, province\n  说明: [出现设备所属国家省份明细表] 明细表，记录轨迹中设备的国家、省份及日期信息 粒度: country province did 核心场景: 记录轨迹中出现设备的国家和省份归属，用于设备地理分布分析\n  中文名: 出现设备所属国家省份明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: country province did\n  核心场景: 记录轨迹中出现设备的国家和省份归属，用于设备地理分布分析\n- model ods_android_daa_1h\n  columns: act_times, adb_enable, adb_mem, all_netinfos, altacc, android_api, android_id, app_label_dna, apps_info, arp_list, as_ads_id, battery_infos, bd_bluetooth, bd_bluetooth_addr_list, bd_bluetooth_connected_list, bd_bluetooth_name_list, blks_ads_id, bllist, blueth_name, boot_time, box, brand_dna, bssid, cell_infos, cell_strength, cellular_info, client_ip, cp_ads_id, ctl_tag, cur_netinfos, curtime, data_network_type, day, did, did1, did2, did3, did_1d, ebbk_ads_id, fm_ads_id, gateway, google_ads_id, gps_acc, gps_age_time, gps_alt, gps_brg, gps_info, gps_info_ip_gps, gps_info_result_gps, gps_info_type, gps_time, gps_type, gsm_operator_numeric2_dna, gsm_operator_numeric_dna, gsm_sim_operator_alpha_dna, guid, has_found_current_cell, hour, hr_ads_id, hw_ads_id, hw_nettype, iccid, imei1, imei2, imsi1, imsi2, init_svc_adbd, interactive, interval_time, ipv6, ipv6_without_prefix, is_multi, is_proxy, isp, lanip, lgt, light, ln_ads_id, ltt, mac_addr, mac_addr_raw, mac_p2p0, magnetic, manufacturer_dna, mbssid, mcc, mnc, mobilestate, mobilestate2, mobilestate_type, model_dna, moto_ads_id, mz_ads_id, name, neighboring_cellinfos, netmask, networkoperator, networkstate, networksubstate, nsdlist, nu_ads_id, onep_ads_id, op_ads_id, phone_state_dna, pkg_name, proxy_host, pz_ads_id, rc_scenes, report_did, ro_debuggable, root, scid, screen_on, sdk_ver, selinux, sid, simoperator, sm_scenes, srt1, ssid, ssui_ads_id, stay_on, store, su_ads_id, sys_boot_id, transports, ts, ver_code, ver_name, vo_ads_id, wifi_config, wifi_freq_list, wifi_list, wifi_mac, wifi_mac_list, wifi_mlbssid_list, wifi_name, wifi_name_list, wifi_rssi_list, wifi_state, wifi_std, wifi_tr_speed, wipv4, x_abroad, xm_ads_id, zte_ads_id, zxid\n  说明: [安卓设备打开行为明细表] 原始表，存储安卓设备每小时的活跃记录及基础信息。 粒度: did 核心场景: 记录安卓设备每小时活跃上报的完整设备指纹信息（硬件、网络、位置、WiFi等），用于安卓设备画像构建的原始数据源\n  中文名: 安卓设备打开行为明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did\n  核心场景: 记录安卓设备每小时活跃上报的完整设备指纹信息（硬件、网络、位置、WiFi等），用于安卓设备画像构建的原始数据源\n  主键: did\n  列 data_network_type; 类型: VARCHAR; 说明: 网络类型; 样本值: 20 | 0 | 13; 枚举值: 缺失枚举值; 库内取值: 0 | 3 | 20 | 13 | 18 | 10\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 7YFAWW392KXRNGR98 | K3S8FO2PCFTOXE0EL | JFD59S3FRBD7U6YWK; 主键: 是\n  列 gps_acc; 类型: DOUBLE; 说明: 定位精度米; 样本值: 35 | 100 | 30\n  列 hw_nettype; 类型: VARCHAR; 说明: 网络状态为 20 时表示 5G 网络连接; 样本值: 0 | 20; 枚举值: 缺失枚举值; 库内取值: 0 | 13 | 14 | 20\n  列 manufacturer_dna; 类型: VARCHAR; 说明: 设备厂商信息; 样本值: samsung | OPPO | vivo\n  列 mobilestate; 类型: VARCHAR; 说明: 当前移动网络状态另一种获取方式；; 样本值: 13 | 20 | 15; 枚举值: 缺失枚举值; 库内取值: 20 | 13 | 15 | 2 | 18 | 10 | 6 | 1 | 8\n  列 mobilestate2; 类型: VARCHAR; 说明: 当前移动网络状态另一种获取方式；; 样本值: 0 | 20 | 13\n  列 zxid; 类型: VARCHAR; 说明: 卓信设备 ID 信息；分为五个元素，中间以 \"；\" 做分割，前四个元素单个以 “&”做分割，1 为卓信id，4为配置版本；9 为iv，10 为 key ；第五个元素是任务标识；\n\n问题: 查询2026年10月1日至2026年10月30日的IN→XZ 设备的厂商分布\n\n只输出一条 SELECT。\n",
+        "response": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS did_cnt\nFROM dwd_szlm_trace_did_di t\nJOIN dim_did_info_kudu d ON t.did = d.did\nWHERE t.dt BETWEEN '2026-10-01' AND '2026-10-30'\nGROUP BY d.device_vendor",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS did_cnt\nFROM dwd_szlm_trace_did_di t\nJOIN dim_did_info_kudu d ON t.did = d.did\nWHERE t.dt BETWEEN '2026-10-01' AND '2026-10-30'\nGROUP BY d.device_vendor"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-10-fair-select",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

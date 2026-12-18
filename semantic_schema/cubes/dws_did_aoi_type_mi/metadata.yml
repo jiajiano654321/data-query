@@ -1,0 +1,33 @@
+name: dws_did_aoi_type_mi
+base_object: dws_did_aoi_type_mi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+- name: trace_cnt_sum
+  expression: SUM(trace_cnt)
+  type: BIGINT
+- name: trace_cnt_avg
+  expression: AVG(trace_cnt)
+  type: DOUBLE
+dimensions:
+- name: aoi_classname
+  expression: aoi_classname
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: mt
+  expression: mt
+  type: DATE
+properties:
+  description: '[设备到访区域类别汇总表] 配套 cube'
+  auto_generated: true

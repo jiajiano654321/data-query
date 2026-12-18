@@ -1,0 +1,89 @@
+{
+  "case_id": "S2-18",
+  "config": "A",
+  "expected_physical_sql": "SELECT COUNT(DISTINCT a.did) FROM aw_hive.final_szlm.dwd_device_app_all AS a INNER JOIN aw_hive.final_szlm.dim_app_id_info AS i ON a.id = i.id WHERE LOWER(i.p_apk) RLIKE 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'",
+  "final_ok": true,
+  "model": "scripted-no-llm",
+  "models": [
+    "dim_app_id_info",
+    "dwd_device_app_all"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 3
+  },
+  "question": "安装维语输入法的去重设备数",
+  "rounds": [
+    {
+      "compile": {
+        "error": "relationship_not_found",
+        "hints": {
+          "available_relationships": [],
+          "left": [
+            "dwd_device_app_all"
+          ],
+          "right": "dim_app_id_info",
+          "suggestion": "请检查 relationships.yml,或改写为显式 ON"
+        },
+        "message": "dim_app_id_info 与作用域内其它模型没有直连关系",
+        "ok": false,
+        "phase": "expansion"
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "49ba430e4f67f796900be64821f0db89b75ea24084edacc6c13f9bfd497dbd69",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_app_id_info\n  columns: category, category_update_time, country, day, developer, flag, id, install_ratio, install_users, p_apk, p_name, sec_category, show_name, update_time\n- model dwd_device_app_all\n  columns: app_version, did, first_install_time, id, last_install_time, update_dt\n\n问题: 安装维语输入法的去重设备数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_app_all a\nINNER JOIN dim_app_id_info i \nWHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur';",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_app_all a\nINNER JOIN dim_app_id_info i \nWHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_app_all",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_app_all AS a"
+          },
+          {
+            "from": "dim_app_id_info",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dim_app_id_info AS i"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_app_all a\nINNER JOIN dim_app_id_info i ON a.id = i.id\nWHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT a.did) FROM aw_hive.final_szlm.dwd_device_app_all AS a INNER JOIN aw_hive.final_szlm.dim_app_id_info AS i ON a.id = i.id WHERE LOWER(i.p_apk) RLIKE 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "编译失败。请重写一条合法的模型 SQL(本轮不提供错误细节)。",
+      "llm": {
+        "config": "A",
+        "key": "2a5a78288fc5c5c23b86d5d255d1f7af1867a98a8a6b5d1b70b032b9e95e13ae",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请重写一条能通过编译的 SQL,本轮不提供错误细节。\n\n编译失败。请重写一条合法的模型 SQL(本轮不提供错误细节)。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_app_id_info\n  columns: category, category_update_time, country, day, developer, flag, id, install_ratio, install_users, p_apk, p_name, sec_category, show_name, update_time\n- model dwd_device_app_all\n  columns: app_version, did, first_install_time, id, last_install_time, update_dt\n\n问题: 安装维语输入法的去重设备数\n\n上一轮 SQL:\nSELECT COUNT(DISTINCT a.did)\nFROM dwd_device_app_all a\nINNER JOIN dim_app_id_info i \nWHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_app_all a\nINNER JOIN dim_app_id_info i ON a.id = i.id\nWHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur';",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_app_all a\nINNER JOIN dim_app_id_info i ON a.id = i.id\nWHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "dryrun-scripted-2026-12-07",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

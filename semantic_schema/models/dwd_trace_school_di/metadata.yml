@@ -1,0 +1,299 @@
+name: dwd_trace_school_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_trace_school_di
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - RO3RGG2CVJH9AW81S
+    - 4FOBOCG1S1V2F7AV5
+    - GU0Q04LS3JWNAUFRH
+  is_primary_key: true
+- name: lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度(地域:坐标点(纬度))(字符串(坐标))
+    sample_values:
+    - '46.649715423583984'
+    - '41.74599838256836'
+    - '34.37214326'
+- name: lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))(字符串(坐标))
+    sample_values:
+    - '131.15594482421875'
+    - '123.15396118164062'
+    - '113.8615579'
+- name: crawl_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 抓取时间
+    sample_values:
+    - '2025-08-13 19:21:00'
+    - '2025-08-13 10:55:00'
+    - '2025-08-13 09:15:00'
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址(地域:未明确)
+    sample_values:
+    - 42.100.253.35
+    - 36.129.20.250
+    - 39.162.78.49
+- name: type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 连接类型
+    sample_values:
+    - mobile
+    - wifi
+- name: appname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用程序名称
+    sample_values:
+    - Blued
+    - BOSS直聘
+    - 墨迹天气
+- name: sm_scenes
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数盟场景号
+- name: ssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi名称
+    sample_values:
+    - zhiqiangge
+    - chint-ln-s
+    - TP-LINK_5G_8E1D
+- name: bssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi MAC地址(地域:未明确)
+    sample_values:
+    - 24:5a:5f:9c:e2:b4
+    - f4:6d:2f:db:11:27
+    - 8c:a6:df:10:8e:1f
+- name: networktype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上网方式（取值混合：WIFI/2G-5G/NR/LTE 与 Android 数字编码，约 86% 为字符串 'None'）
+    enum_values: WIFI；2G；3G；4G；5G；NR；LTE；EDGE；UNKNOWN；数字编码
+    sample_values:
+    - NR
+    - LTE
+    - '20'
+    db_distinct_values:
+    - null
+    - '0'
+    - 5G
+    - '13'
+    - 4G
+    - '20'
+    - WIFI
+    - NR
+    - 3G
+    - LTE
+    - '2'
+    db_distinct_source: aw_hive采样5000行
+- name: distance_flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 距离标记
+    enum_values: 缺失枚举值
+    sample_values:
+    - '0'
+    db_distinct_values:
+    - ''
+    - '0'
+- name: aoi_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 区域ID(地域:AOI区域)(整数)
+    sample_values:
+    - '0'
+- name: aoi_id_list
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: AOI区域ID列表(地域:AOI区域)
+    sample_values:
+    - '0'
+- name: szzc_poi_geo_type
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数字战场poi类型(地域:POI点位)(整数)(可聚合)
+    enum_values: 缺失枚举值
+    sample_values:
+    - '0'
+    db_distinct_values:
+    - '0'
+    - null
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家(地域:国家级)
+    sample_values:
+    - 中国
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份信息(地域:省级)
+    sample_values:
+    - 黑龙江省
+    - 辽宁省
+    - 河南省
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+    sample_values:
+    - 双鸭山市
+    - 沈阳市
+    - 郑州市
+- name: s2_token_12
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: S2 12级地理编码(地域:地理网格)
+    sample_values:
+    - 5e576fd
+    - 5e25789
+    - 35d73b5
+- name: s2_token_15
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: S2 15级地理编码(地域:地理网格)
+    sample_values:
+    - 5e576fcdc
+    - 5e2578834
+    - 35d73b59c
+- name: s2_token_18
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: S2 18级地理编码(地域:地理网格)
+    sample_values:
+    - 5e576fcdd3
+    - 5e25788319
+    - 35d73b59cb
+- name: source_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据来源类型
+    enum_values: 缺失枚举值
+    sample_values:
+    - szlma
+    - szlmi
+    db_distinct_values:
+    - ''
+    - 街道
+    - 区县
+    - '3'
+    - '2'
+    - 城市
+    - szlma
+    - 省
+    - szlmi
+    - szlmh
+    - 国家
+- name: school_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 学校唯一标识
+    sample_values:
+    - '0'
+    - 65744e6fc089459286afd970d10cef3c
+- name: trace_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 轨迹类型
+    enum_values: szlmi=ios；szlma=android
+    sample_values:
+    - '2'
+    - '3'
+    db_distinct_values:
+    - ''
+    - '3'
+    - '2'
+    - '1'
+    - null
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据日期(分区)
+    is_partition: true
+    sample_values:
+    - '20250813'
+    - '20250812'
+    - '20250811'
+primary_key: did
+properties:
+  description: '[高校设备轨迹明细表] 明细表，记录高校设备的GPS轨迹信息及关联属性数据。 粒度: did 核心场景: 记录设备在高校区域的GPS轨迹及位置属性（含AOI、S2网格、省市等），用于校园场景的设备轨迹分析'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 每日增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备轨迹
+  cn_name: 高校设备轨迹明细表
+  description_raw: 明细表，记录高校设备的GPS轨迹信息及关联属性数据。
+  core_scene: 记录设备在高校区域的GPS轨迹及位置属性（含AOI、S2网格、省市等），用于校园场景的设备轨迹分析
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_trace_school_di

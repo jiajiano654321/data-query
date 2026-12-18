@@ -1,0 +1,369 @@
+name: dwd_app_label_info
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_app_label_info
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '6'
+    - '7'
+    - '17'
+  is_primary_key: true
+- name: p_apk
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 包名
+    sample_values:
+    - com.baidu.searchbox
+    - com.autonavi.minimap
+    - com.tencent.qqlive
+- name: p_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用名称
+    sample_values:
+    - 百度
+    - 高德地图
+    - 芒果TV
+- name: install_users
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 已安装用户数(整数)(可聚合)
+    sample_values:
+    - '168862194'
+    - '179380666'
+    - '97163505'
+- name: sm_fir_category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数盟一级分类
+    sample_values:
+    - 实用工具
+    - 旅游出行
+    - 视频直播
+- name: sm_sec_category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数盟二级分类
+    sample_values:
+    - 搜索下载类app
+    - 旅游出行类app
+    - 视频直播类app
+- name: xm_fir_category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 小米商城一级分类
+    sample_values:
+    - 新闻资讯
+    - 旅行交通
+    - 影音视听
+- name: xm_sec_category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 小米商城二级分类
+    sample_values:
+    - 交友类APP
+    - 境外社交媒体类软件
+- name: hot_level
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 热门等级
+    sample_values:
+    - 极高
+    - 极高
+    - 极高
+- name: consume_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 消费类型
+    sample_values:
+    - 大众
+    - 无消费
+    - 轻奢
+- name: value_level
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 价值等级
+    sample_values:
+    - 工具
+    - 大众
+    - 高端
+- name: brand_level
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 品牌等级
+    sample_values:
+    - 中端
+    - 高端
+    - 高端
+- name: payment_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 付费类型
+    sample_values:
+    - 免费
+    - 内购
+    - 内购
+- name: age_group
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 用户年龄段分布
+    sample_values:
+    - '{''19-25岁'': 0.22, ''26-35岁'': 0.5448, ''36-45岁'': 0.1664, ''46-55岁'': 0.0333,
+      ''55岁以上'': 0.0026, ''19岁以下'': 0.0328}'
+    - '{''19-25岁'': 0.2189, ''26-35岁'': 0.5526, ''36-45岁'': 0.164, ''46-55岁'': 0.0309,
+      ''55岁以上'': 0.0029, ''19岁以下'': 0.0307}'
+    - '{''19-25岁'': 0.2204, ''26-35岁'': 0.5525, ''36-45岁'': 0.1626, ''46-55岁'': 0.0306,
+      ''55岁以上'': 0.0025, ''19岁以下'': 0.0314}'
+- name: age_rating
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 年龄分级
+    sample_values:
+    - 16+
+    - 4+
+    - 13+
+- name: gender_prefer
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 性别偏好分布
+    sample_values:
+    - '{''男'': 0.5071, ''女'': 0.4929}'
+    - '{''男'': 0.5153, ''女'': 0.4847}'
+    - '{''男'': 0.4725, ''女'': 0.5275}'
+- name: is_official
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否官方应用(整数)
+    enum_values: 1：是， 0：否
+    sample_values:
+    - '1'
+    db_distinct_values:
+    - '1'
+    - null
+- name: description
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用描述信息
+    sample_values:
+    - '【游戏介绍】
+
+      《和平精英》是腾讯光子工作室群自研打造的战术竞技手游。虚幻引擎4研发，次世代完美画质，极致视听感受；超大实景地图，打造指尖战场，全方面自由施展战术；百人同场竞技，真实弹道，完美的射击手感；好友一键组队，语音开黑；腾讯光子工作室群超过300人团队研发，给您带来一场震撼的竞技体验。
+
+      【游戏特色】
+
+      1 实景地图  百人竞技
+
+      多张超大实景地图，体验丰富的环境变化，百人同场竞技，凭借战斗策略及射击能力勇夺冠军，力争胜利！
+
+      2 逼真场景 极致视听
+
+      虚幻引擎4技术，成熟细节渲染，超大地图、逼真场景，更细腻、更真实！
+
+      真实3D音效，高保真实时语音，感受身临其境的极致体验！
+
+      3 爽快操作 真实弹道
+
+      真实枪械弹道，优秀射击手感，极易上手！
+
+      几十种真实枪支、枪械真实弹道模拟，真实投掷品投掷轨迹，多种配件，多种近战武器的物理打击，带给玩家酣畅淋漓的战斗射击体验！
+
+      4 丰富载具 狂野飙车
+
+      多种真实载具，丰富的飙车操纵体验，完美操作手感，比真实更真实！
+
+      5 多种枪战玩法 尽享竞技乐趣
+
+      多种枪战模式玩法，更多元更刺激的战斗体验，全新模式、全新规则、全新地图，不断带来全新竞技体验！
+
+      6 公平竞技 绿色环境
+
+      强大的反外挂功能，针对各种机型的适配及性能优化，让游戏更公平、更顺畅！
+
+      【编辑推荐】
+
+      热血，智慧，勇气，信念！尽在和平精英！
+
+      次世代高品质手游，更便捷的游戏体验，手机在手，说走就走！
+
+      全力以赴，力争胜利，勇夺冠军！
+
+      激情与畅爽，在这里大满足！
+
+
+      【特别说明】
+
+      在游戏《和平精英》中，用户使用平台账号（QQ或微信）登录，能够同步游戏中部分数据，包括等级、好友等非通过购买累计的数值。腾讯平台上的虚拟货币, 比如Q币、Q点都无法在游戏内使用。《和平精英》内一切抽奖活动与苹果公司无关，祝大家游戏愉快！'
+    - '真实房源交易，整装家居服务，幸福安居让家更美好
+
+      提供全面真实实时的房源动态、高效的找房工具、省心的一站式整装家居等特色服务
+
+
+      产品亮点 
+
+      【海量房源】二手房、新房、租房、商铺办公等真实房产信息，您想要的都在这里
+
+      【家装服务】整装、定制、软装、家电及局部翻新，可整装可零售，让您一站实现家的美好
+
+      【V R 看房】给你真实的信息与身临其境的看房体验，让找房更高效
+
+      【搜索查找】高效的房屋买卖搜索系统、地铁找房、画圈找房，支持多维度的复合搜索，快速高效让找房买房更便捷
+
+      【房屋预估】提供专业的二手房，新房等房屋估价信息，房源挂牌和成交价格信息，让您更好的了解房价及房产行业动态
+
+      【看点信息】全方位覆盖二手房、新房、租房、装修等百科知识库，市场行情、政策规划，您想看的这里都有'
+    - '芒果TV—看见好时光
+
+      【精彩内容更不停】
+
+      《乘风2026》真我登场，自成风浪！
+
+      《你是迟来的欢喜》暗恋曝光？魏哲鸣郑合惠子欢喜掉马。
+
+      《大侦探 第11季》和侦探们一起踏入探案世界，揭开一切真相！
+
+      《亲爱的·客栈2026》慢下来「趣」生活。
+
+      《我家那小子2026》演绎“活出彩”的热血答案。
+
+      《好好的时光》春节必看！梅婷田雨陈昊宇合家。
+
+      《你好，星期六2026》你好星期六，精彩看不够
+
+      《女神蒙上眼》以法为刃！辛芷蕾林雨申演绎精英律师。
+
+      《玉茗茶骨》甜度爆表！侯明昊古力娜扎互撩上头。
+
+      《声生不息·华流季》以华流为笔 共画同心圆。
+
+      《声鸣远扬2025》青春敢唱，一鸣惊人！
+
+      《水龙吟》视觉盛宴！罗云熙携众人一秒入江湖。
+
+      《再见爱人 第五季》催更团集结各显神通，三组爱人悬崖相见。
+
+      《向往的生活-戏如人生》带领观众走进充满人文情怀和戏剧艺术魅力的“向往的生活”。
+
+      《欢乐家长群2》喜爽升级！张嘉益陈好带娃新攻略。
+
+      《花儿与少年·同心季》经典7人姐弟团回归，在旅行中成长、治愈、照见自己。
+
+      《披荆斩棘2025》聚焰为辰，披荆斩棘！
+
+      《初入职场·中医季》中医大拿坐镇考核 12位青年学徒面试各放大招。
+
+      《锦绣芳华》花满盛唐！杨紫李现逢场作戏情愫悄生。
+
+      《歌手2025》直播再唱，山海回响！
+
+      《深情眼》姐狗恋天花板！张予曦猛撩毕雯珺。
+
+      《中餐厅·非洲创业季》前往摩洛哥展开“非比寻常”的经营之路。
+
+      《全员加速中2025》共赴加速之旅，感受中华瑰宝的无限风采！
+
+      《妻子的浪漫旅行2025》拥抱差异，才是爱的意义。
+
+      《小巷人家》闫妮李光洁郭晓冬蒋欣上演“父母爱情”。
+
+      ----------------------------------------
+
+      【提醒】
+
+
+      1、如遇系统不能联网，请尝试：打开【设置】-蜂窝移动网络-使用无线局域网与蜂窝移动的应用，找到【芒果TV】，勾选【无线局域网与蜂窝移动的应用】即可。若设置中找不到【芒果TV】，请尝试重启手机后再重试。
+
+      2、如遇到无法播放问题，建议尝试升级iOS系统至最新版本
+
+      3、打开手机"设置"-"iTunes Store与App Store"-"自动下载项目"-"更新"选项，我们会定期更新应用来新增功能，优化稳定性
+
+
+      【自动续费会员说明】
+
+      -订阅周期：1个月（连续包月会员），3个月（连续包季会员），12个月（连续包年会员）
+
+      -订阅价格：连续包月产品为每月22元，连续包季产品为每季度63元，连续包年产品为每年218元。
+
+      -付款：订阅可由用户管理，用户确认购买并付款后将支付到iTunes账户，会在订阅周期到期前24小时，自动在iTunes账户扣费并延长一个订阅周期会员有效期。
+
+      -取消续订：如需取消订阅，请在当前订阅周期到期前24小时以前，手动在“设置”―>进入“iTunes Store与App Store”―>点击"Apple
+      ID"，进入账户设置页面，选择芒果TV取消订阅即可。如未在订阅期结束的至少24小时前关闭订阅，此订阅将会自动续订。
+
+      会员服务协议：https://club.mgtv.com/act/vip_static/protocol/zh-CHS/vip.html
+
+      自动续费服务协议：https://club.mgtv.com/act/vip_static/protocol/zh-CHS/auto-renew.html
+
+      -隐私政策：https://app.mgtv.com/protocol/zh-CHS/privacy-protection-statement.html
+
+      ----------------------------------------
+
+
+      【你的吐槽我都接着】
+
+
+      亲爱的芒果小粉丝儿们：欢迎大家来芒果TV进行吐槽，不管是提意见还是提建议，我们都会认真考虑、虚己以听。然后，希望能够使用愉快，耶！
+
+      吐槽渠道：
+
+      芒果TV微信公众号：芒果TV会员
+
+      芒果TV手机产品官方QQ群：201926035
+
+      芒果TV官方微博：芒果TV(http://weibo.com/hunantv)'
+primary_key: id
+properties:
+  description: '[APP标签维表] 维表，记录应用的分类、用户特征及价值等级等标签信息。 粒度: id 核心场景: 记录应用的分类、用户特征（年龄/性别偏好）和价值等级等标签，用于应用画像和用户群体分析'
+  layer: dwd
+  topic: APP
+  granularity: id
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 id
+  unique_key_note: '元数据登记: id'
+  sub_topic: APP标签
+  cn_name: APP标签维表
+  description_raw: 维表，记录应用的分类、用户特征及价值等级等标签信息。
+  core_scene: 记录应用的分类、用户特征（年龄/性别偏好）和价值等级等标签，用于应用画像和用户群体分析
+  update_period: 不定期
+  update_mode: 增量
+  full_name: final_szlm.dwd_app_label_info

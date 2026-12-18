@@ -1,0 +1,137 @@
+{
+  "case_id": "S2-19",
+  "config": "B",
+  "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE country = '印度' AND dt BETWEEN '20261001' AND '20261030'",
+  "final_ok": true,
+  "grade": {
+    "schema": 2,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "collateral_tokens": 0,
+      "error_anchor": {
+        "positions": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "source": "hints.right",
+        "terms": [
+          "dim_did_info_parquet"
+        ]
+      },
+      "golden_similarity": 0.75,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          2,
+          20
+        ]
+      ],
+      "sequence_similarity": 0.75,
+      "similarity": 0.75,
+      "threshold": 0.6
+    },
+    "t2": {
+      "invariant_count": 15,
+      "missing_tokens": [],
+      "pass": true
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": true
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月1日至2026年10月30日的到过印度的去重设备数",
+  "rounds": [
+    {
+      "compile": {
+        "error": "relationship_not_found",
+        "hints": {
+          "available_relationships": [],
+          "left": [
+            "dwd_device_history_track_di"
+          ],
+          "right": "dim_did_info_parquet",
+          "suggestion": "请检查 relationships.yml,或改写为显式 ON"
+        },
+        "message": "dim_did_info_parquet 与作用域内其它模型没有直连关系",
+        "ok": false,
+        "phase": "expansion"
+      },
+      "feedback": null,
+      "llm": null,
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT t.did) FROM dwd_device_history_track_di t JOIN dim_did_info_parquet d WHERE t.country='印度' AND t.dt BETWEEN '20261001' AND '20261030';"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE country = '印度' AND dt BETWEEN '20261001' AND '20261030'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE country = '印度' AND dt BETWEEN '20261001' AND '20261030'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "{\n  \"error\": \"relationship_not_found\",\n  \"hints\": {\n    \"available_relationships\": [],\n    \"left\": [\n      \"dwd_device_history_track_di\"\n    ],\n    \"right\": \"dim_did_info_parquet\",\n    \"suggestion\": \"请检查 relationships.yml,或改写为显式 ON\"\n  },\n  \"message\": \"dim_did_info_parquet 与作用域内其它模型没有直连关系\",\n  \"ok\": false,\n  \"phase\": \"expansion\"\n}",
+      "llm": {
+        "config": "B",
+        "key": "9a592319c69dc34b7033d739e5656c213009e09f3140eb8940f57f2adb8f01b5",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请修复这条 SQL。\n\n{\n  \"error\": \"relationship_not_found\",\n  \"hints\": {\n    \"available_relationships\": [],\n    \"left\": [\n      \"dwd_device_history_track_di\"\n    ],\n    \"right\": \"dim_did_info_parquet\",\n    \"suggestion\": \"请检查 relationships.yml,或改写为显式 ON\"\n  },\n  \"message\": \"dim_did_info_parquet 与作用域内其它模型没有直连关系\",\n  \"ok\": false,\n  \"phase\": \"expansion\"\n}\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n问题: 查询2026年10月1日至2026年10月30日的到过印度的去重设备数\n\n上一轮 SQL:\nSELECT COUNT(DISTINCT t.did) FROM dwd_device_history_track_di t JOIN dim_did_info_parquet d WHERE t.country='印度' AND t.dt BETWEEN '20261001' AND '20261030';\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE country = '印度' AND dt BETWEEN '20261001' AND '20261030';",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE country = '印度' AND dt BETWEEN '20261001' AND '20261030'"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "official-2026-12-08-unified",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

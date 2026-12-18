@@ -1,0 +1,82 @@
+name: ads_szlm_cell18_category_did_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_szlm_cell18_category_did_mi
+cached: false
+columns:
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 月份分区(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '202605'
+    - '202605'
+    - '202605'
+  is_primary_key: true
+- name: cell_18
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: s2 cell 18网格ID(地域:地理网格)
+    sample_values:
+    - 35b58852d1
+    - 35b589aa35
+    - 36ec840f6b
+  is_primary_key: true
+- name: category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 偏好app类别
+    sample_values:
+    - VR视频类app
+    - VR视频类app
+    - 同性交友类app
+  is_primary_key: true
+- name: did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备数(整数)(可聚合)
+    sample_values:
+    - '1'
+    - '1'
+    - '1'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间戳
+    sample_values:
+    - '2026-06-06 11:18:28'
+    - '2026-06-06 11:18:28'
+    - '2026-06-06 11:18:28'
+properties:
+  description: '[区域内类别偏好设备统计表] 汇总表，按月统计不同 Cell 18 网格、不同类别下的设备数量 粒度: mt、cell_18、category
+
+    一个月内，一个cell18区域、一个分类下对应的指标 核心场景: 该表用于按月统计各S2 Cell18网格内不同 App类别偏好设备的分布情况，支持识别区域人群兴趣特征、区域画像分析等业务场景。'
+  layer: ads
+  topic: 区域/点位
+  granularity: 'mt、cell_18、category
+
+    一个月内，一个cell18区域、一个分类下对应的指标'
+  update_freq: 每月增量
+  granularity_note: '一行为一个 mt、cell_18、category
+
+    一个月内，一个cell18区域、一个分类下对应的指标'
+  unique_key_note: '元数据登记: mt+cell_18+category'
+  sub_topic: 区域统计
+  cn_name: 区域内类别偏好设备统计表
+  description_raw: 汇总表，按月统计不同 Cell 18 网格、不同类别下的设备数量
+  core_scene: 该表用于按月统计各S2 Cell18网格内不同 App类别偏好设备的分布情况，支持识别区域人群兴趣特征、区域画像分析等业务场景。
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.ads_szlm_cell18_category_did_mi

@@ -1,0 +1,111 @@
+name: dwd_android_install_list
+base_object: dwd_android_install_list
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: id_cnt
+  expression: COUNT(DISTINCT id)
+  type: BIGINT
+  properties:
+    description: id 去重数
+dimensions:
+- name: ts
+  expression: ts
+  type: TIMESTAMP
+- name: ip
+  expression: ip
+  type: VARCHAR
+- name: pkg_name
+  expression: pkg_name
+  type: VARCHAR
+- name: ctl_tag
+  expression: ctl_tag
+  type: VARCHAR
+- name: guid
+  expression: guid
+  type: VARCHAR
+- name: curtime
+  expression: curtime
+  type: VARCHAR
+- name: access_enable
+  expression: access_enable
+  type: VARCHAR
+- name: did2
+  expression: did2
+  type: VARCHAR
+- name: sdk_ver
+  expression: sdk_ver
+  type: VARCHAR
+- name: acc_pkg
+  expression: acc_pkg
+  type: VARCHAR
+- name: first_install_time
+  expression: first_install_time
+  type: VARCHAR
+- name: total_len
+  expression: total_len
+  type: VARCHAR
+- name: did1
+  expression: did1
+  type: VARCHAR
+- name: apps_len
+  expression: apps_len
+  type: VARCHAR
+- name: apkid
+  expression: apkid
+  type: VARCHAR
+- name: ver_name
+  expression: ver_name
+  type: VARCHAR
+- name: system
+  expression: system
+  type: BOOLEAN
+- name: ver_code
+  expression: ver_code
+  type: VARCHAR
+- name: app_label
+  expression: app_label
+  type: VARCHAR
+- name: did_1d
+  expression: did_1d
+  type: VARCHAR
+- name: sys_len
+  expression: sys_len
+  type: VARCHAR
+- name: did
+  expression: did
+  type: VARCHAR
+- name: alive
+  expression: alive
+  type: BOOLEAN
+- name: did3
+  expression: did3
+  type: VARCHAR
+- name: type
+  expression: type
+  type: VARCHAR
+- name: last_update_time
+  expression: last_update_time
+  type: VARCHAR
+- name: is_report
+  expression: is_report
+  type: BOOLEAN
+- name: replaced_did_2
+  expression: replaced_did_2
+  type: VARCHAR
+- name: multi_open
+  expression: multi_open
+  type: VARCHAR
+time_dimensions:
+- name: day
+  expression: day
+  type: DATE
+- name: hour
+  expression: hour
+  type: BIGINT
+properties:
+  description: '[安卓设备APP安装明细表] 配套 cube'
+  auto_generated: true

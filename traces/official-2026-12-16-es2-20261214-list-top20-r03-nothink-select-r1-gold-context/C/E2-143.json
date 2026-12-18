@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-143",
+  "config": "C",
+  "context_models": [
+    "ads_category_open_3m",
+    "aiwen_geoip_street_multi_all_sorted",
+    "aiwen_geoip_user_sorted",
+    "dim_aoi_work_type",
+    "dim_did_info_parquet",
+    "dwd_aoi_info",
+    "dwd_device_history_track_di",
+    "dwd_high_school_aoi_kudu",
+    "dwd_high_school_device_trace",
+    "dwd_industr_label",
+    "dwd_ip_risk_base_di",
+    "dwd_ip_risk_base_di_real",
+    "dwd_szlm_did_hour_di",
+    "dwd_trace_di",
+    "dws_device_work_residence_mi",
+    "dws_did_aoi_type_mi",
+    "gd_aoi_info",
+    "gw_osm_aoi_info_kudu",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT percentile_approx(cnt, 0.5) AS p50, percentile_approx(cnt, 0.9) AS p90, MAX(cnt) AS max_cnt\nFROM (SELECT did, COUNT(DISTINCT aoi_classname) AS cnt FROM aw_hive.final_szlm.dws_did_aoi_type_mi WHERE mt = '202606' GROUP BY did) t;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dws_did_aoi_type_mi"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年6月每设备到访AOI类别数的 p50/p90 与最大值",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dws_did_aoi_type_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dws_did_aoi_type_mi"
+          }
+        ],
+        "model_sql": "SELECT\n    PERCENTILE(trace_cnt, 0.5) AS p50,\n    PERCENTILE(trace_cnt, 0.9) AS p90,\n    MAX(trace_cnt) AS max_trace_cnt\nFROM dws_did_aoi_type_mi\nWHERE mt = '202606'",
+        "ok": true,
+        "physical_sql": "SELECT PERCENTILE(trace_cnt, 0.5) AS p50, PERCENTILE(trace_cnt, 0.9) AS p90, MAX(trace_cnt) AS max_trace_cnt FROM aw_hive.final_szlm.dws_did_aoi_type_mi WHERE mt = '202606'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "13e5e635a07b578c0cd1b23d186cee1392f68baab9841706e1cf1e9a5a1b36b2",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dws_did_aoi_type_mi\n  columns: aoi_classname, did, mt, trace_cnt, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dws_did_aoi_type_mi 业务信息\n  说明: [设备到访区域类别汇总表] 汇总表，根据设备的轨迹信息，按照每个设备，统计上个月时间周期内，设备到访过的区域类型，设备、区域类型维度进行汇总轨迹的次数。 粒度: did，一行did数据代表一个设备到访的区域及次数\n  中文名: 设备到访区域类别汇总表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did，一行did数据代表一个设备到访的区域及次数\n  主键: did\n  列 aoi_classname; 类型: VARCHAR; 说明: 区域类型(地域:AOI区域); 样本值: 10 | 5 | 1\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 中等教育 | 综合医院 | 教育; 主键: 是\n  列 mt; 类型: DATE; 说明: 日期分区(分区)(地域:未明确); 样本值: RBLM83DX8FI13EQ4S | BV3EGZK3QO8B494TC | 1742KEZ0TR2CRN412; 分区: 是\n  列 trace_cnt; 类型: BIGINT; 说明: 轨迹到访次数(整数)(可聚合); 样本值: 2026-06-11 14:49:00 | 2026-06-11 14:49:00 | 2026-06-11 14:49:00\n  列 update_time; 类型: VARCHAR; 说明: 数据更新时间戳; 样本值: 202605 | 202605 | 202605\n\n问题: 查询2026年6月每设备到访AOI类别数的 p50/p90 与最大值\n\n只输出一条 SELECT。\n",
+        "response": "SELECT\n    PERCENTILE(trace_cnt, 0.5) AS p50,\n    PERCENTILE(trace_cnt, 0.9) AS p90,\n    MAX(trace_cnt) AS max_trace_cnt\nFROM dws_did_aoi_type_mi\nWHERE mt = '202606'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT\n    PERCENTILE(trace_cnt, 0.5) AS p50,\n    PERCENTILE(trace_cnt, 0.9) AS p90,\n    MAX(trace_cnt) AS max_trace_cnt\nFROM dws_did_aoi_type_mi\nWHERE mt = '202606'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dws_did_aoi_type_mi"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

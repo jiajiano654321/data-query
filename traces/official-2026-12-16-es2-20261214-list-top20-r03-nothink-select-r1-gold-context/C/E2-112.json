@@ -1,0 +1,90 @@
+{
+  "case_id": "E2-112",
+  "config": "C",
+  "context_models": [
+    "ads_did_job_type",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_city_level_net_yi",
+    "dim_ap_location_in_geohash",
+    "dim_did_info_kudu",
+    "dsp_device_trace_all",
+    "dwd_aoi_info",
+    "dwd_device_history_track_di",
+    "dwd_device_network_record_di",
+    "dwd_did_wifi_conn_di",
+    "dwd_high_school_device_trace",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_overseas_trace_di",
+    "dwd_szlm_statis_di",
+    "dwd_szlm_statis_scene_di",
+    "dwd_trace_di",
+    "dwd_trace_school_di",
+    "dwd_trace_wifi_di",
+    "dws_did_wifi_conn_mi",
+    "ods_android_daa_1h",
+    "ods_harmony_dna_1h"
+  ],
+  "expected_physical_sql": "SELECT conn_type, COUNT(DISTINCT did) AS dev_cnt, SUM(conn_cnt) AS conn_total\nFROM aw_hive.final_szlm.dwd_did_wifi_conn_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY conn_type ORDER BY conn_total DESC;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_did_wifi_conn_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月23日至2026年10月29日的WIFI连接类型 conn_type 分布",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_did_wifi_conn_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_did_wifi_conn_di"
+          }
+        ],
+        "model_sql": "SELECT conn_type, COUNT(*) AS cnt FROM dwd_did_wifi_conn_di WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY conn_type",
+        "ok": true,
+        "physical_sql": "SELECT conn_type, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_did_wifi_conn_di WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY conn_type",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "8102f802958aef7d490710baa067d9e2dd3a409b5bafcce5207b3dd14233cd84",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_did_wifi_conn_di\n  columns: bssid, conn_cnt, conn_type, did, dt, ssid, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_did_wifi_conn_di 业务信息\n  说明: [设备WIFI连接行为统计表] 统计表，wifi链接信息统计表 粒度: did 核心场景: 设备粒度下的WiFi连接与触达明细记录，用于分析单个设备每日的WiFi行为轨迹。\n  中文名: 设备WIFI连接行为统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: did\n  核心场景: 设备粒度下的WiFi连接与触达明细记录，用于分析单个设备每日的WiFi行为轨迹。\n  主键: did\n  列 bssid; 类型: VARCHAR; 说明: WiFi MAC地址(地域:未明确); 样本值: 9c:f8:b8:d3:dc:24 | 6e:71:d2:d3:8d:9c | 82:1f:77:f3:84:0b\n  列 conn_cnt; 类型: BIGINT; 说明: 日连接/扫描次数(整数)(可聚合)：conn_type=0 时为连接次数，conn_type=1 时为扫描次数; 样本值: 2 | 2 | 2\n  列 conn_type; 类型: VARCHAR; 说明: 连接类型标记：0=实际连接（已连上），1=扫到（扫描到但未连接）；统计\"连接设备数/连接次数\"时必须加 conn_type='0'; 样本值: 1 | 1 | 1; 枚举值: 0=连接；1=扫到; 库内取值: 1\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识符，主键; 样本值: 98LC7K3DDXPVHU7XA | C7SNQC2RDSFIYJKWD | 0A2VYOM5SSNVFNKW1; 主键: 是\n  列 dt; 类型: DATE; 说明: 日期分区，格式YYYYMMDD(分区)(地域:未明确); 样本值: 20250623 | 20250623 | 20250623; 分区: 是\n  列 ssid; 类型: VARCHAR; 说明: WiFi名称; 样本值: CMCC-Meiyu5-1-827 | 190-5G | CMCC-D9J9_5G\n  列 update_time; 类型: VARCHAR; 说明: 数据更新时间戳; 样本值: 2025-11-17 15:56:43 | 2025-11-17 15:56:43 | 2025-11-17 15:56:43\n\n问题: 查询2026年10月23日至2026年10月29日的WIFI连接类型 conn_type 分布\n\n只输出一条 SELECT。\n",
+        "response": "SELECT conn_type, COUNT(*) AS cnt FROM dwd_did_wifi_conn_di WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY conn_type",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT conn_type, COUNT(*) AS cnt FROM dwd_did_wifi_conn_di WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY conn_type"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_did_wifi_conn_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

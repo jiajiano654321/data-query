@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(cd \"e:/trae_projects/data-query\" *)",
+      "Bash(./.venv/Scripts/python.exe -m pytest *)",
+      "Bash(.venv/Scripts/python.exe -m pytest *)",
+      "Bash(./.venv/Scripts/python.exe -c *)",
+      "Bash(.venv/Scripts/python.exe -c *)",
+      "Bash(python -c *)"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+name: dim_device_risk_level
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_device_risk_level
+cached: false
+columns:
+- name: scene
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 场景类型
+    sample_values:
+    - AT5
+    - MAT7
+    - AT7
+  is_primary_key: true
+- name: score
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险评分(整数)(可聚合)
+    sample_values:
+    - '40'
+    - '25'
+    - '10'
+- name: risk_level
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险等级
+    sample_values:
+    - L3
+    - L2
+    - L1
+primary_key: scene
+properties:
+  description: '[IP风险等级分数映射维表] 维表，存储IP风险评分与风险等级的映射关系。 粒度: scene 核心场景: 提供风险评分到风险等级的转换关系，用于IP风险评估结果标准化输出'
+  layer: dim
+  topic: IP
+  granularity: scene
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 scene
+  unique_key_note: '元数据登记: scene'
+  sub_topic: IP基础信息
+  cn_name: IP风险等级分数映射维表
+  description_raw: 维表，存储IP风险评分与风险等级的映射关系。
+  core_scene: 提供风险评分到风险等级的转换关系，用于IP风险评估结果标准化输出
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dim_device_risk_level

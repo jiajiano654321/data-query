@@ -1,0 +1,70 @@
+name: dwd_industry_label
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_industry_label
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 0308L0897B9Q4U801
+    - 043RHWN1HO1QRR4W1
+    - 05GS3RSFMV77CTTP1
+  is_primary_key: true
+- name: tag_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 标签名称
+    sample_values:
+    - 意识形态
+- name: tag_value
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 标签值
+    sample_values:
+    - 安装少数民族应用
+- name: app_pkg
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用包名
+    sample_values:
+    - com.ziipin.softkeyboard
+    - com.barmak.client.fast
+    - com.nyryswr.hazffp
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分区日期(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '20251016'
+primary_key: did
+properties:
+  description: '[高校设备标签表] 标签表，记录高校设备的标签信息及关联应用。 粒度: did 核心场景: 记录高校设备的标签名称、标签值和关联应用，用于校园设备的行业/兴趣标签分析'
+  layer: ads
+  topic: 设备
+  granularity: did
+  update_freq: 每日增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备标签
+  cn_name: 高校设备标签表
+  description_raw: 标签表，记录高校设备的标签信息及关联应用。
+  core_scene: 记录高校设备的标签名称、标签值和关联应用，用于校园设备的行业/兴趣标签分析
+  update_period: 每日
+  update_mode: 增量
+  standard_name: ads_campus_device_label_detail
+  full_name: aw_hive.final_szlm.dwd_industry_label

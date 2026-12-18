@@ -1,0 +1,44 @@
+name: dim_iphone
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_iphone
+cached: false
+columns:
+- name: in_model_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 内部型号名称
+    sample_values:
+    - iPhone3,2
+    - iPhone11,2
+    - iPhone9,2
+  is_primary_key: true
+- name: out_model_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 外部型号名称
+    sample_values:
+    - iPhone 4
+    - iPhone XS
+    - iPhone 7 Plus
+primary_key: in_model_name
+properties:
+  description: '[苹果设备内外部型号映射信息维表] 维表，存储苹果设备内外部型号的映射关系。 粒度: in_model_name 核心场景: 存储iPhone内部型号到市场名称的映射关系，用于iOS设备型号标准化'
+  layer: dim
+  topic: 设备
+  granularity: in_model_name
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 in_model_name
+  unique_key_note: '元数据登记: in_model_name'
+  sub_topic: 设备基础属性
+  cn_name: 苹果设备内外部型号映射信息维表
+  description_raw: 维表，存储苹果设备内外部型号的映射关系。
+  core_scene: 存储iPhone内部型号到市场名称的映射关系，用于iOS设备型号标准化
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dim_iphone

@@ -1,0 +1,30 @@
+name: dwd_ipv6_report_di
+base_object: dwd_ipv6_report_di
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+- name: ipv6
+  expression: ipv6
+  type: VARCHAR
+- name: manufacturer_dna
+  expression: manufacturer_dna
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: VARCHAR
+properties:
+  description: '[设备IPv6上报明细表] 配套 cube'
+  auto_generated: true

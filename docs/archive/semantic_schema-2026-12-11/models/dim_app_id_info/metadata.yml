@@ -1,0 +1,169 @@
+name: dim_app_id_info
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_app_id_info
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP 唯一标识 id
+  is_primary_key: true
+- name: p_apk
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP 包名
+- name: p_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP 名称
+- name: install_users
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装用户数（可聚合）
+- name: install_ratio
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装渗透率（可聚合）
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+- name: show_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 展示名称
+- name: category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP 一级分类
+    db_distinct_values:
+    - 跑酷闯关
+    - 刷单返利
+    - 时尚购物
+    - 个性化
+    - 模拟经营
+    - 图书阅读
+    - 休闲娱乐
+    - 聊天社交
+    - 宗教信仰
+    - 网游RPG
+    - 其他
+    - 摄影摄像
+    - ''
+    - 学习教育
+    - 格斗快打
+    - null
+    - 极端政治类app
+    - 邪教应用
+    - 居家生活
+    - 效率办公
+    - 飞行空战
+    - 赌博类APP
+    - 动作枪战
+    - 涉诈类APP
+    - 棋牌桌游
+    - 恋爱技巧
+    - 涉黄类app
+    - 战争策略
+    - 体育运动
+    - 新闻资讯
+    - 涉黄类APP
+    - 涉恐类app
+    - 赛车体育
+    - 旅行交通
+    - 休闲创意
+    - 娱乐消遣
+    - 金融理财
+    - 医疗健康
+    - VR
+    - 塔防迷宫
+    - 实用工具
+    - 影音视听
+    - 儿童益智
+- name: sec_category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP 二级分类
+    db_distinct_values:
+    - ''
+    - null
+    - 交友类APP
+    - 交友类app
+    - 借贷类应用
+    - 境外加密通信类软件
+    - 心理类APP
+    - VPN软件
+    - 同性恋软件
+    - 境外社交媒体类软件
+- name: developer
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 开发者
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 所属国家
+- name: flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 来源标记
+    db_distinct_values:
+    - ''
+    - '4'
+    - '3'
+    - null
+    - '1'
+    - '5'
+    - '2'
+- name: category_update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分类更新时间
+- name: day
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 日期分区
+primary_key: id
+properties:
+  description: '[APP标识信息维表] 维表，存储 APP 的包名、名称、分类、开发者、国家及安装用户量信息。 粒度: id（一个 APP 标识）
+    核心场景: 通过 app_id 或包名关联 APP 分类与基础信息，用于 APP 维度过滤、分类匹配和安装用户量分析'
+  layer: dim
+  topic: APP
+  sub_topic: APP基础信息
+  cn_name: APP标识信息维表
+  granularity: id（一个 APP 标识）
+  granularity_note: 一行为一个 id（一个 APP 标识）
+  unique_key_note: '元数据登记: id'
+  update_period: 每日
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dim_app_id_info

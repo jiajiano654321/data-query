@@ -1,0 +1,158 @@
+{
+  "case_id": "S2-04",
+  "config": "C",
+  "expected_physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' AND industry = '政府'",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [
+            "COUNT(*)"
+          ],
+          "golden": [
+            "COUNT(*)"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "filters": {
+          "extra": [
+            "industry = 'ZF'"
+          ],
+          "final": [
+            "country = '印度'",
+            "industry = 'ZF'"
+          ],
+          "golden": [
+            "country = '印度'",
+            "industry = '政府'"
+          ],
+          "missing": [
+            "industry = '政府'"
+          ],
+          "pass": false
+        },
+        "group_by": {
+          "extra": [],
+          "final": [],
+          "golden": [],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dwd_aoi_info"
+          ],
+          "golden": [
+            "dwd_aoi_info"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 3
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "collateral_tokens": 1,
+      "error_anchor": {
+        "positions": [
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "source": "golden_diff",
+        "terms": []
+      },
+      "golden_similarity": 0.909091,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          13,
+          18
+        ]
+      ],
+      "sequence_similarity": 0.848485,
+      "similarity": 0.848485,
+      "threshold": 0.759091
+    },
+    "t2": {
+      "invariant_count": 15,
+      "missing_tokens": [
+        "'政府'"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_aoi_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "印度 ZF（政府机关）类 AOI 点位数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_aoi_info",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_aoi_info"
+          }
+        ],
+        "model_sql": "SELECT COUNT(*) FROM dwd_aoi_info WHERE country = '印度' AND industry = 'ZF'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' AND industry = 'ZF'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "4dcd7958c91573e9562ca0b6969ec2af1fd29d430ae7073ce18443bfbbb27a22",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n\n问题: 印度 ZF（政府机关）类 AOI 点位数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(*) FROM dwd_aoi_info WHERE country = '印度' AND industry = 'ZF'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(*) FROM dwd_aoi_info WHERE country = '印度' AND industry = 'ZF'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-08-gen-names",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

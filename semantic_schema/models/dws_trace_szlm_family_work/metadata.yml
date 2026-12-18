@@ -1,0 +1,107 @@
+name: dws_trace_szlm_family_work
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dws_trace_szlm_family_work
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 0001WBI5WU5D6O061
+    - 0003D1T4WIHXFSWO1
+    - 000O3H58OL9BTHSS1
+  is_primary_key: true
+- name: cell_18
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: cell18标识(地域:地理网格)
+    sample_values:
+    - 36ae9ca0e9
+    - 88806a5bd5
+    - 341482f7c7
+- name: lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度(地域:坐标点(纬度))(字符串(坐标))
+    sample_values:
+    - '22.858894'
+    - '34.18314'
+    - '24.400206'
+- name: lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))(字符串(坐标))
+    sample_values:
+    - '110.5411'
+    - '-89.65796'
+    - '118.06673'
+- name: days_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 天数统计(整数)(可聚合)
+    sample_values:
+    - '59'
+    - '19'
+    - '2'
+- name: trace_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 轨迹记录数(整数)(可聚合)
+    sample_values:
+    - '112'
+    - '25'
+    - '22'
+- name: type
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 类型标识(整数)
+    enum_values: 1=工作;2=家庭
+    sample_values:
+    - '1'
+    - '2'
+    db_distinct_values:
+    - '1'
+    - '2'
+    db_distinct_source: aw_hive采样5000行
+  is_primary_key: true
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+    sample_values:
+    - '2025-11-03 15:00:00'
+properties:
+  description: '[境外设备工作地家庭地聚集明细表] 明细表，记录设备境外标识的家庭地址和工作地址 粒度: did 核心场景: 记录设备在境外的家庭地址和工作地址聚集信息，用于境外设备的常驻地分析'
+  layer: dws
+  topic: 设备
+  granularity: did
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did+type'
+  sub_topic: 设备轨迹
+  cn_name: 境外设备工作地家庭地聚集明细表
+  description_raw: 明细表，记录设备境外标识的家庭地址和工作地址
+  core_scene: 记录设备在境外的家庭地址和工作地址聚集信息，用于境外设备的常驻地分析
+  update_period: 不定期
+  update_mode: 增量
+  standard_name: dwd_overseas_device_work_residence_cluster
+  full_name: aw_hive.final_szlm.dws_trace_szlm_family_work

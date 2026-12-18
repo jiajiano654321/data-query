@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-135",
+  "config": "C",
+  "context_models": [
+    "ads_did_job_type",
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_cell18_mi",
+    "ads_szlm_statis_mi",
+    "ads_szlm_statis_model_mi_v2",
+    "ads_szlm_statis_vendor_mi_v2",
+    "ads_szlm_statis_yi",
+    "bds_device_work_residence_final_m",
+    "dim_did_info_parquet",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_ios_dna_info_hi",
+    "dwd_szlm_did_hour_di",
+    "dwd_szlm_statis_country_di",
+    "dws_cell_work_residence_mi",
+    "dws_device_work_residence_mi",
+    "dws_ip_seg_work_residence_mi",
+    "dws_trace_szlm_family_work",
+    "ods_android_daa_1h",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT cell_18, work_device_cnt, residence_device_cnt\nFROM aw_hive.final_szlm.dws_cell_work_residence_mi\nWHERE mt = '202605'\nORDER BY work_device_cnt DESC LIMIT 20;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dws_cell_work_residence_mi"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年5月格网职住表工作设备数 top20 格网",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dws_cell_work_residence_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dws_cell_work_residence_mi"
+          }
+        ],
+        "model_sql": "SELECT cell_18, work_device_cnt FROM dws_cell_work_residence_mi WHERE mt = '202605' ORDER BY work_device_cnt DESC LIMIT 20",
+        "ok": true,
+        "physical_sql": "SELECT cell_18, work_device_cnt FROM aw_hive.final_szlm.dws_cell_work_residence_mi WHERE mt = '202605' ORDER BY work_device_cnt DESC LIMIT 20",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "0bc6ef32aff2b9c32711f54ba4c745bb50da646ac25aa2fbde18409e8ec9e5db",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dws_cell_work_residence_mi\n  columns: cell_18, floating_device_cnt, mt, residence_device_cnt, work_device_cnt\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dws_cell_work_residence_mi 业务信息\n  说明: [网格职住设备数汇总表] 以 18 级 S2 网格编码为粒度，每个网格在单个月份分区（mt）内唯一，故以 cell_18 作为业务主键；mt 为分区字段，跨月全局唯一需结合 mt 粒度: cell_18，一行数据代表一个区域内的统计指标\n  中文名: 网格职住设备数汇总表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: cell_18，一行数据代表一个区域内的统计指标\n  主键: cell_18\n  列 cell_18; 类型: VARCHAR; 说明: S2 18级网格编码(地域:地理网格); 样本值: 002376370f | 0097004771 | 0097040dc3; 主键: 是\n  列 floating_device_cnt; 类型: BIGINT; 说明: 流动设备数(整数)(可聚合); 样本值: 1 | 1 | 1\n  列 mt; 类型: DATE; 说明: 月份分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 分区: 是\n  列 residence_device_cnt; 类型: BIGINT; 说明: 居住地设备数(整数)(可聚合); 样本值: 0 | 0 | 0\n  列 work_device_cnt; 类型: BIGINT; 说明: 工作地设备数(整数)(可聚合); 样本值: 0 | 0 | 0\n\n问题: 查询2026年5月格网职住表工作设备数 top20 格网\n\n只输出一条 SELECT。\n",
+        "response": "SELECT cell_18, work_device_cnt FROM dws_cell_work_residence_mi WHERE mt = '202605' ORDER BY work_device_cnt DESC LIMIT 20",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT cell_18, work_device_cnt FROM dws_cell_work_residence_mi WHERE mt = '202605' ORDER BY work_device_cnt DESC LIMIT 20"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dws_cell_work_residence_mi"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

@@ -1,0 +1,3473 @@
+name: ods_harmony_dna_1h
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ods_harmony_dna_1h
+cached: false
+columns:
+- name: brand
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备品牌
+    sample_values:
+    - huawei
+- name: displayversion
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备系统显示版本
+    sample_values:
+    - VDE-AL10 6.0.0.130(SP8C00E130R5P7)
+    - ALN-AL80 6.0.0.130(SP8C00E130R4P12)
+    - CLS-AL00 6.0.0.130(SP15C00E130R4P6)
+- name: plmnnumeric
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商代码
+    sample_values:
+    - '46000'
+    - '46011'
+    - '46001'
+- name: primarydns
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主DNS地址(地域:未明确)
+    sample_values:
+    - 192.168.1.1
+    - 192.168.2.1
+    - 192.168.0.100
+- name: avaiids
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 可用ID标识
+    sample_values:
+    - WSVRR2HPFGHG03TWDU0QXFTWZ6A2HXWT
+- name: isradioon
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 无线开关状态
+    enum_values: 缺失枚举值
+    sample_values:
+    - 'True'
+    db_distinct_values:
+    - null
+    - 'true'
+    db_distinct_source: aw_hive采样5000行
+- name: bootloaderver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 引导程序版本
+    sample_values:
+    - bootloader
+- name: applicationinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用信息
+- name: lastaccuracy
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最后定位精度
+    sample_values:
+    - '28.3'
+    - '19.6'
+    - '217.6'
+- name: inputmethod
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 输入法包名
+    sample_values:
+    - com.huawei.hmos.inputmethod
+    - com.baidu.input_harmony
+    - com.sogou.input
+- name: wintype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 窗口类型标识
+    sample_values:
+    - '1'
+    - '-1'
+- name: appinfoname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装应用包名
+    sample_values:
+    - com.taou.oh_neitui
+    - com.bzl.bosszhipin
+    - com.dzhmy.hmjc
+- name: connectnetinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络连接信息
+- name: osfullname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 鸿蒙操作系统全版本号
+    sample_values:
+    - OpenHarmony-6.0.2.130
+    - OpenHarmony-6.0.1.120
+    - OpenHarmony-6.0.1.125
+- name: linkwifirssi
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi信号强度值
+    sample_values:
+    - '-54'
+    - '-1'
+    - '-73'
+- name: appinfodesid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用信息描述ID
+    sample_values:
+    - '0'
+    - '620756993'
+- name: bearertypes
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络承载类型
+    sample_values:
+    - '[1]'
+    - '[0]'
+- name: statino
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 状态信息
+    sample_values:
+    - '569371'
+    - '886030'
+    - '870519'
+- name: inputdevinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 输入设备信息
+    sample_values:
+    - '[[0,"soundtrigger_input_dev"],[1,"input_mt_wrapper1"],[2,"thp_extra_object_dev"],[3,"input_mt_wrapper"],[5,"hand_status_dev"],[6,"thp_extra_object_dev"],[7,"fingerprint"],[8,"hw_fingerprint_mouse"],[9,"hisi_pmic_gpio_key"],[10,"ponkey_on"]]'
+    - '[[0,"soundtrigger_input_dev"],[1,"fingerprint"],[2,"hw_fingerprint_mouse"],[3,"input_mt_wrapper"],[4,"huawei,ts_pen"],[5,"hand_status_dev"],[6,"thp_extra_object_dev"],[7,"hisi_pmic_gpio_key"],[8,"ponkey_on"]]'
+    - '[[0,"soundtrigger_input_dev"],[1,"fingerprint"],[2,"hw_fingerprint_mouse"],[3,"input_mt_wrapper"],[4,"huawei,ts_pen"],[5,"hand_status_dev"],[6,"thp_extra_object_dev"],[7,"hisi_pmic_gpio_key"],[8,"ponkey_on"],[9,"HUAWEI
+      WATCH GT 2 Pro-B71"]]'
+- name: opername
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商名称
+    sample_values:
+    - 中国移动
+    - 中国电信
+    - 中国联通
+- name: alldisplays
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备显示信息列表
+    sample_values:
+    - '[{"scaledDensity":3,"orientation":0,"densityPixels":3,"alive":true,"rotation":0,"windowId":0,"densityDPI":480,"xDPI":399.141998,"refreshRate":90,"width":1320,"name":"UNKNOWN","state":2,"yDPI":401.850006,"height":2120}]'
+    - '[{"scaledDensity":3.25,"orientation":0,"densityPixels":3.25,"alive":true,"rotation":0,"windowId":0,"densityDPI":520,"xDPI":444.5,"refreshRate":60,"name":"UNKNOWN","width":1260,"state":2,"yDPI":442.871002,"height":2720}]'
+    - '[{"orientation":0,"scaledDensity":3.25,"densityPixels":3.25,"alive":true,"rotation":0,"windowId":0,"densityDPI":520,"xDPI":441.234009,"refreshRate":60,"width":1216,"name":"UNKNOWN","state":2,"yDPI":443.345001,"height":2688}]'
+- name: defaultvoiceslotid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 默认语音卡槽位ID
+- name: celldatatype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 蜂窝数据类型
+    enum_values: 缺失枚举值
+    sample_values:
+    - '0'
+    - '3'
+    - '-1'
+    db_distinct_values:
+    - '3'
+    - '0'
+    - '-1'
+    - '2'
+    - '1'
+    db_distinct_source: aw_hive采样5000行
+- name: syslanguage
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统语言类型
+    enum_values: 缺失枚举值
+    sample_values:
+    - zh-Hans
+    db_distinct_values:
+    - zh-Hans
+    - zh-Hans-CN
+    - zh-Hant
+    - en-Latn-US
+    db_distinct_source: aw_hive采样5000行
+- name: isbatpresent
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 电池是否存在状态
+    enum_values: 缺失枚举值
+    sample_values:
+    - 'True'
+    - 'False'
+    db_distinct_values:
+    - 'true'
+    - 'false'
+    db_distinct_source: aw_hive采样5000行
+- name: operprivileges
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商权限标识
+    sample_values:
+    - '-1'
+- name: storagefresssize
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存储剩余空间大小
+    sample_values:
+    - '344113250304'
+    - '858410455040'
+    - '406031376384'
+- name: linkwifiisrestricted
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 连接的WiFi是否受限
+- name: translit_avaiids
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备标识转换值
+    sample_values:
+    - UKCCST8MM8VJYSCSHIL30QM0KUONT5EH
+    - W4J2ZP3RQORY3NEI6JE6VHD1TKCPQAT5
+- name: statsize
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备上报数据大小
+    sample_values:
+    - '3440'
+- name: signalinfo_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 信号信息2
+    sample_values:
+    - '[{"signalLevel":5,"signalType":5,"dBm":-85}]'
+    - '[{"signalLevel":5,"signalType":5,"dBm":-91}]'
+    - '[{"signalLevel":5,"signalType":5,"dBm":-92}]'
+- name: ramconstrained
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 内存(RAM)是否受限
+- name: currentlocation
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备当前位置信息(地域:未明确)
+- name: netcapability
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络能力
+- name: simspn
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: SIM卡运营商名称
+    sample_values:
+    - CMCC
+    - 中国电信
+    - 中国广电
+- name: curdirection
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前方向
+    sample_values:
+    - '240.968643'
+    - '-1'
+- name: timezone
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 时区(地域:未明确)
+    sample_values:
+    - Asia/Shanghai
+    - Asia/Hong_Kong
+- name: isroaming_2
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 副卡(卡2)是否漫游
+- name: bdinfovername
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 鸿蒙设备版本信息
+    sample_values:
+    - 6.7.12
+    - '13.25'
+    - 1.20.3
+- name: runstability
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运行稳定性
+- name: blescanresults
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 蓝牙扫描结果
+    sample_values:
+    - '[["-1",-1]]'
+- name: appinfodes
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用描述信息
+    sample_values:
+    - $string:description_application
+- name: curspeed
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前速度
+    sample_values:
+    - '0.726662'
+    - '-1'
+- name: secondofsims
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 第二张SIM卡信息
+- name: appinfosysapp
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用是否为系统应用
+    sample_values:
+    - 'False'
+- name: distosver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 鸿蒙系统版本号
+    sample_values:
+    - 6.0.0
+    - 5.1.0
+    - 5.0.0
+- name: hardwareprofile
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 硬件画像/硬件配置
+- name: seconddns
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 备用DNS地址(地域:未明确)
+    sample_values:
+    - 192.168.0.1
+    - 0.0.0.0
+    - 240e:58:c000:1000:116:228:111:118
+- name: batterysoc
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 电池电量百分比
+    sample_values:
+    - '33'
+    - '78'
+    - '100'
+- name: curtimestamp
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前时间戳
+    sample_values:
+    - '1770321599698'
+    - '1770321601128'
+    - '1770321610830'
+- name: gateway
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网关地址(地域:未明确)
+    sample_values:
+    - 192.168.0.1
+    - 192.168.2.1
+    - 192.168.0.100
+- name: deviceinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备信息
+- name: lastspeed
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最后速度
+    sample_values:
+    - '0.726662'
+    - '-1'
+- name: signalinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 信号信息
+    sample_values:
+    - '[{"signalLevel":5,"signalType":5,"dBm":-71}]'
+    - '[{"signalLevel":5,"signalType":5,"dBm":-96}]'
+    - '[{"signalLevel":5,"signalType":5,"dBm":-75}]'
+- name: ispointervisible
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 指针是否可见(地域:POI点位)
+    sample_values:
+    - 'True'
+- name: serverip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 服务器IP地址(地域:未明确)
+    sample_values:
+    - 192.168.0.1
+    - 192.168.2.1
+    - 192.168.0.100
+- name: p2plinkedinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: P2P(WiFi Direct)连接信息
+- name: canshowfloating
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否允许显示悬浮窗
+- name: appinfoprocess
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用进程名
+    sample_values:
+    - com.taou.oh_neitui
+    - com.bzl.bosszhipin
+    - com.dzhmy.hmjc
+- name: paireddevices
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 已配对设备信息
+- name: procuptime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统运行时间（秒）
+    sample_values:
+    - '126284'
+    - '71733'
+    - '24525'
+- name: ipaddress
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IP地址(地域:未明确)
+    sample_values:
+    - 192.168.0.103
+    - 192.168.2.64
+    - 192.168.0.104
+- name: linkwifiband
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi频段标识
+    sample_values:
+    - '2'
+    - '-1'
+    - '1'
+- name: winproper
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 窗口属性
+- name: batteryinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 电池信息
+- name: bdinfouptime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 鸿蒙设备系统运行时间戳
+    sample_values:
+    - '1768993078086'
+    - '1768991343179'
+    - '1769693162906'
+- name: nsastate
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: NSA(非独立组网)网络状态
+    sample_values:
+    - '1'
+- name: networkcap
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络能力标识列表
+    sample_values:
+    - '[12,15,16]'
+- name: connect_allnets
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 已连接网络信息
+    sample_values:
+    - '[{"netId":100}]'
+    - '[{"netId":1},{"netId":101}]'
+    - '[{"netId":127}]'
+- name: mincompatvercode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最小兼容版本号
+    sample_values:
+    - '60712'
+    - '1325010'
+    - '21'
+- name: securitypatchtag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安全补丁日期标签
+    sample_values:
+    - '2026-01-01 00:00:00'
+    - '2025-12-01 00:00:00'
+    - '2025-09-01 00:00:00'
+- name: appdatasize
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用数据大小
+    sample_values:
+    - '234094592'
+    - '200183808'
+    - '42934272'
+- name: iscaactive_2
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 副卡(卡2)是否启用了CA(载波聚合)
+- name: wifimanager
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi管理器信息
+- name: roamingenable_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 漫游启用状态
+    sample_values:
+    - '-1'
+- name: batcapacitylev
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 电池容量等级(地域:市级)
+    sample_values:
+    - '3'
+    - '1'
+    - '4'
+- name: opername_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商名称
+    sample_values:
+    - 中国移动
+    - 中国电信
+    - '#NAME?'
+- name: celldatastate
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 蜂窝数据状态
+    enum_values: 缺失枚举值
+    sample_values:
+    - '0'
+    - '2'
+    - '-1'
+    db_distinct_values:
+    - '0'
+    - '2'
+    - null
+    - '-1'
+    - '1'
+    db_distinct_source: aw_hive采样5000行
+- name: defaultcellslotid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 默认蜂窝卡槽ID
+    enum_values: 缺失枚举值
+    sample_values:
+    - '0'
+    - '1'
+    - '-1'
+    db_distinct_values:
+    - '0'
+    - '1'
+    - '-1'
+    db_distinct_source: aw_hive采样5000行
+- name: curlongitude
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前经度(地域:坐标点(经度))
+    sample_values:
+    - '104.495612'
+    - '106.362014'
+    - '107.222373'
+- name: distosname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统名称
+    sample_values:
+    - HarmonyOS
+- name: isocountrysim
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: SIM卡国家代码(地域:国家级)
+    sample_values:
+    - cn
+- name: bluetoothinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 蓝牙信息
+- name: wifi_linkedinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi连接信息
+- name: localdevname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 本地设备名称
+- name: thermallevel
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备温度等级
+    sample_values:
+    - '1'
+    - '2'
+    - '3'
+- name: productmod
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备型号
+    sample_values:
+    - VDE-AL10
+    - ALN-AL80
+    - CLS-AL00
+- name: proc_hreadpriority
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 进程优先级
+    sample_values:
+    - '-10'
+    - '-20'
+- name: statgid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 状态组ID
+    sample_values:
+    - '20020217'
+    - '20020195'
+    - '20020234'
+- name: fsstat
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 文件系统状态
+    enum_values: 缺失枚举值
+    db_distinct_values:
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: cardtype_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 副卡(卡2)卡类型
+    sample_values:
+    - '20'
+- name: hasdefaultnet
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否拥有默认网络
+    enum_values: 缺失枚举值
+    sample_values:
+    - 'True'
+    db_distinct_values:
+    - 'true'
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: simstate_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: SIM卡状态
+    sample_values:
+    - '5'
+- name: featurever
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 功能版本号
+    sample_values:
+    - '2'
+    - '1'
+    - '5'
+- name: technology
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 电池类型
+    enum_values: 缺失枚举值
+    sample_values:
+    - Li-poly
+    - Li-ion
+    db_distinct_values:
+    - Li-poly
+    - null
+    - Li-ion
+    db_distinct_source: aw_hive采样5000行
+- name: lastdirection
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最后方向信息
+    sample_values:
+    - '240.968643'
+    - '-1'
+- name: conroutes
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 连接路由信息
+    sample_values:
+    - '[["wlan0",{"address":"0.0.0.0","port":0,"family":1}]]'
+    - '[["rmnet0",{"address":"0.0.0.0","port":0,"family":1}],["rmnet0",{"address":"::","port":0,"family":2}]]'
+    - '[["rmnet0",{"address":"0.0.0.0","port":0,"family":1}]]'
+- name: issimactive
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: SIM卡是否激活状态
+    sample_values:
+    - '1'
+- name: conlinkaddresses
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 连接链路地址列表(地域:未明确)
+    sample_values:
+    - '["192.168.0.103"]'
+    - '["10.82.136.16","2409:894d:c68c:1fd0:e8d2:dd6a:2619:63a4"]'
+    - '["10.37.31.129"]'
+- name: opname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主卡(卡1)运营商名称
+- name: powerisactive
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 电源是否激活
+    enum_values: 缺失枚举值
+    sample_values:
+    - 'True'
+    db_distinct_values:
+    - 'true'
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: bdinfovercode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 鸿蒙系统版本编码
+    sample_values:
+    - '60712'
+    - '1325010'
+    - '21'
+- name: radiotech
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主卡(卡1)无线接入技术(如LTE/NR)
+- name: netbytes
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络流量字节数统计
+    sample_values:
+    - '[5045925024,4287379498,-1,-1,6732010613,4972221251,83636129,12683408]'
+    - '[1044904072,65189158,-1,-1,4592381615,855191359,5852675,1268429]'
+    - '[10150954,2830244,-1,-1,669237463,73566115,63456,20802]'
+- name: plmnnumeric_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商PLMN编号
+    sample_values:
+    - '46000'
+    - '46011'
+    - '46001'
+- name: voicecapability
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 语音功能支持状态
+    enum_values: 缺失枚举值
+    sample_values:
+    - '1'
+    - '0'
+    - '-1'
+    db_distinct_values:
+    - '1'
+    - '0'
+    - null
+    - '-1'
+    db_distinct_source: aw_hive采样5000行
+- name: statuid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 用户标识
+    sample_values:
+    - '20020217'
+    - '20020195'
+    - '20020234'
+- name: coninterfacename
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络接口名称
+    sample_values:
+    - wlan0
+    - rmnet0
+    - rmnet1
+- name: abilist
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备支持的CPU架构列表
+    sample_values:
+    - arm64-v8a
+- name: buildhost
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 构建主机信息
+    sample_values:
+    - default
+- name: signatureinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 签名信息
+- name: randomuuid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据ID
+    sample_values:
+    - 0c2e0c4091334a8491c73457a38b062c
+    - 620762ff5f074e888c59daff00654192
+    - d274ceabc17d4a85bbaf27488ebe63a0
+- name: appinfoacceid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用访问ID
+    sample_values:
+    - '537889904'
+    - '537615341'
+    - '537707467'
+- name: lastlongitude
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最后经度(地域:坐标点(经度))
+    sample_values:
+    - '104.495612'
+    - '106.36194'
+    - '107.221776'
+- name: apikey
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 接口密钥
+    sample_values:
+    - MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAJVMjB4nF5gWLHFsebcGUqhf0UforqKy5gxiXWKlypv1wFGAkAgw+Ll7QO73wpHVIUEYDYv2SMzsyyu21IN4S5MCAwEAAQ==
+    - MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAJm5CIFR0L4tK0LKA61YbwUcc/TSIleipCHqnjVY8zAAVDM8OKQByovvWWPLxTqb5VALnjqSk2dPWDpPTj3YNTECAwEAAQ==
+- name: harmonyoaid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 鸿蒙设备唯一标识
+    sample_values:
+    - 9a935c7d-549b-4b01-8f81-242e8a4cd652
+    - ea79a8c7-20e1-40cc-907d-ee37c9af663d
+    - 27d3fcda-5e8c-4f70-bd74-5c7c5d308615
+- name: didcreattime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识创建时间戳
+    sample_values:
+    - '1770165900216'
+- name: linkwifilinksspeed
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi连接速度
+    sample_values:
+    - '468'
+    - '-1'
+    - '292'
+- name: lastadditionsize
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最近新增大小
+    sample_values:
+    - '1'
+    - '-1'
+    - '2'
+- name: appinfouid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用信息用户标识
+    sample_values:
+    - '20020217'
+    - '20020195'
+    - '20020234'
+- name: syslocale
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统语言区域(地域:未明确)
+    sample_values:
+    - zh-Hans-CN
+- name: winid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 窗口标识ID
+    sample_values:
+    - '1521'
+    - '228'
+    - '83'
+- name: osreleasetype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统发布类型
+    sample_values:
+    - Release
+    - Beta1
+- name: isemergency
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主卡(卡1)是否仅限紧急呼叫
+- name: nsastate_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络状态标识2
+    sample_values:
+    - '1'
+- name: procis64bit
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否为64位处理器
+    sample_values:
+    - 'True'
+- name: netmask
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 子网掩码
+    sample_values:
+    - 255.255.255.0
+    - 255.255.254.0
+- name: distosreleasetype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统发布类型
+    sample_values:
+    - Release
+    - Beta1
+- name: statctime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 状态创建时间戳
+    sample_values:
+    - '1767453259'
+    - '1767189575'
+    - '1769693529'
+- name: appinfocodepath
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用代码路径
+    sample_values:
+    - /data/app/el1/bundle/public/com.taou.oh_neitui
+    - /data/app/el1/bundle/public/com.bzl.bosszhipin
+    - /data/app/el1/bundle/public/com.dzhmy.hmjc
+- name: roamingenable
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 漫游功能状态
+    enum_values: 缺失枚举值
+    sample_values:
+    - '-1'
+    db_distinct_values:
+    - null
+    - '-1'
+    db_distinct_source: aw_hive采样5000行
+- name: cdidinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: CDID设备标识信息
+    sample_values:
+    - '{}'
+- name: procisappuid
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 进程是否为应用UID标识
+    sample_values:
+    - '1'
+- name: isocountrysim_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: SIM卡国家代码(地域:国家级)
+    sample_values:
+    - cn
+    - hk
+- name: localdevnetid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 本地设备网络ID
+- name: incrementalver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统版本增量信息
+    sample_values:
+    - 6.0.2.130
+    - 6.0.1.120
+    - 6.0.1.125
+- name: shortopername
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商简称
+    sample_values:
+    - 中国移动
+    - 中国电信
+    - 中国联通
+- name: statatim
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 状态统计时间
+    sample_values:
+    - '1767453251'
+    - '1767179864'
+    - '1769693526'
+- name: lastlocation
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最近一次定位信息(地域:未明确)
+- name: wificonnected
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi是否连接状态
+    enum_values: 缺失枚举值
+    sample_values:
+    - 'True'
+    db_distinct_values:
+    - 'true'
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: isnrsupport_2
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 副卡(卡2)是否支持NR(5G)网络
+- name: appsize
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用程序大小
+    sample_values:
+    - '242847695'
+    - '408367270'
+    - '114595883'
+- name: appmemorysize
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用内存大小（MB）
+    sample_values:
+    - '512'
+- name: cfgtech_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 副卡(卡2)配置的无线技术
+    sample_values:
+    - '9'
+- name: localdevtype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 本地设备类型
+    enum_values: 缺失枚举值
+    sample_values:
+    - '-1'
+    db_distinct_values:
+    - '-1'
+    - '14'
+    - null
+    - '17'
+    db_distinct_source: aw_hive采样5000行
+- name: customermessage
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 用户消息内容
+    sample_values:
+    - messages
+    - message
+    - leo
+- name: linkwififrequency
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi连接频率
+    sample_values:
+    - '5765'
+    - '-1'
+    - '2462'
+- name: seniorver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 长辈模式/关怀模式版本状态
+    sample_values:
+    - '0'
+    - '-1'
+    - '1'
+- name: p2pcurrentgroup
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: P2P当前组信息
+- name: opname_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 副卡(卡2)运营商名称
+- name: buildroothash
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 构建根哈希值
+    sample_values:
+    - default
+- name: countrycode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家代码(地域:国家级)
+    sample_values:
+    - CN
+    - HK
+- name: p2plocaldevice
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: P2P本地设备信息
+- name: bdinfoname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用包名
+    sample_values:
+    - com.taou.oh_neitui
+    - com.bzl.bosszhipin
+    - com.dzhmy.hmjc
+- name: transparent
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 窗口透明状态
+    sample_values:
+    - 'False'
+- name: bdinfovendor
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用供应商信息
+    sample_values:
+    - product
+    - example
+    - $string:app_vendor
+- name: lastadditions
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最近新增项
+- name: dimbehindvalue
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 窗口后方暗度值
+- name: condomains
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 关联域名
+- name: rectwidth
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 屏幕宽度像素值
+    sample_values:
+    - '1320'
+    - '1260'
+    - '1216'
+- name: keepscreenon
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 屏幕常亮状态
+    sample_values:
+    - 'False'
+    - 'True'
+- name: leaseduration
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 租约持续时间
+    sample_values:
+    - '7200'
+    - '-1'
+    - '86400'
+- name: lasttimesinceboot
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统启动后上次事件时间
+    sample_values:
+    - '174668769075345'
+    - '5531057179688'
+    - '432712047423126'
+- name: harmonyaaid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 鸿蒙应用唯一标识
+    sample_values:
+    - 5e2f5ab7-db7a-4556-a209-dadb1f1e5dfc
+    - 69329c16-2a41-4949-9d5a-4e12835b7c0c
+    - cbe47a2c-a234-488d-996a-c6b775eccf3e
+- name: battemper
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 电池温度值
+    sample_values:
+    - '320'
+    - '160'
+    - '130'
+- name: telephonyinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 可用设备列表
+- name: procuid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 进程用户ID
+    sample_values:
+    - '20020217'
+    - '20020195'
+    - '20020234'
+- name: lasttimestamp
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最后上报时间戳
+    sample_values:
+    - '1770321599698'
+    - '1770321495002'
+    - '1770318144652'
+- name: appcachesize
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用缓存大小
+    sample_values:
+    - '161383432'
+    - '165898269'
+    - '37779228'
+- name: chargingstatus
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 电池充电状态
+    enum_values: 缺失枚举值
+    sample_values:
+    - '3'
+    - '2'
+    - '1'
+    db_distinct_values:
+    - null
+    - '1'
+    - '3'
+    - '2'
+    db_distinct_source: aw_hive采样5000行
+- name: availdevlist
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 可用设备列表
+- name: appinfodistritype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用分发类型
+    enum_values: 缺失枚举值
+    sample_values:
+    - app_gallery
+    db_distinct_values:
+    - app_gallery
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: hassimcard
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否插入SIM卡
+    enum_values: 缺失枚举值
+    db_distinct_values:
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: curaccuracy
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前位置精度(地域:未明确)
+    sample_values:
+    - '28.3'
+    - '18.2'
+    - '216.8'
+- name: islocenabled
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 位置服务是否启用(地域:未明确)
+    enum_values: 缺失枚举值
+    sample_values:
+    - '1'
+    db_distinct_values:
+    - '1'
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: hassimcardfir
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否插入第一张SIM卡
+    enum_values: 缺失枚举值
+    sample_values:
+    - '1'
+    - '-1'
+    - '0'
+    db_distinct_values:
+    - '0'
+    - '1'
+    - null
+    - '-1'
+    db_distinct_source: aw_hive采样5000行
+- name: p2pinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: P2P连接信息
+    sample_values:
+    - '{}'
+- name: permissionlist
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用权限列表
+    sample_values:
+    - '[-1,0,0,0,-1,0,-1,-1,0,-1,-1,-1,-1]'
+    - '[-1,0,0,0,-1,-1,0,0,0,-1,-1,-1,-1]'
+    - '[-1,0,0,0,-1,-1,-1,-1,0,-1,-1,-1,-1]'
+- name: primaryslotid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主卡槽ID
+    sample_values:
+    - '0'
+    - '1'
+    - '-1'
+- name: curadditions
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前附加信息
+    sample_values:
+    - '["requestId:dbb324ef-3a05-49e0-80b0-42846d9e11ad"]'
+    - '["requestId:56a67278-b578-4e8e-8056-6aea2d169a91"]'
+    - '["requestId:4639986d-1914-4c5b-b3b8-f276ed92da47"]'
+- name: ipinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址信息(地域:未明确)
+- name: versionid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统版本标识信息
+    sample_values:
+    - phone/HUAWEI/HUAWEI/VDE/OpenHarmony-6.0.2.130/VDE-AL10/VDE-AL10/22/6.0.2.130/default
+    - phone/HUAWEI/HUAWEI/ALN/OpenHarmony-6.0.2.130/ALN-AL80/ALN-AL80/22/6.0.2.130/default
+    - phone/HUAWEI/HUAWEI/CLS/OpenHarmony-6.0.2.130/CLS-AL00/CLS-AL00/22/6.0.2.130/default
+- name: filehash
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 文件哈希值
+    sample_values:
+    - 085F58564672462A68D944DE1E04A9EE439419755DFFE4DA21D87863EAD8E5C6
+    - 1D3779C69B670307B8DC888AB7A99E8D3E86B44251BBCF9B451AA1A4BF0B51D4
+- name: isdefaultnetmeter
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 默认网络流量标识
+    sample_values:
+    - 'True'
+- name: netselectmod
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络选择模式
+    enum_values: 缺失枚举值
+    sample_values:
+    - '1'
+    db_distinct_values:
+    - '1'
+    - null
+    - '2'
+    db_distinct_source: aw_hive采样5000行
+- name: sdkapiver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: SDK API版本号
+    sample_values:
+    - '22'
+    - '21'
+    - '17'
+- name: procpastcputime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 进程过去CPU时间
+    sample_values:
+    - '1082'
+    - '3648'
+    - '1616'
+- name: appnetid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用网络ID
+    sample_values:
+    - '-1'
+- name: softwaremod
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备软件型号
+    sample_values:
+    - VDE-AL10
+    - ALN-AL80
+    - CLS-AL00
+- name: powerscreenon
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 亮屏状态/电源屏幕开启状态
+    enum_values: 缺失枚举值
+    db_distinct_values:
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: recttop
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 窗口/控件矩形顶部坐标(地域:未明确)
+    sample_values:
+    - '-1'
+- name: usblist
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: USB设备列表
+- name: networkstate
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络状态
+    enum_values: 缺失枚举值
+    db_distinct_values:
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: curtimesinceboot
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 开机以来当前时间戳
+    sample_values:
+    - '174668769075345'
+    - '5637183230000'
+    - '436178188922501'
+- name: winshowing
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 窗口是否显示状态
+    enum_values: 缺失枚举值
+    sample_values:
+    - '1'
+    - '-1'
+    - '0'
+    db_distinct_values:
+    - '1'
+    - '-1'
+    - '0'
+    db_distinct_source: aw_hive采样5000行
+- name: wifiscanresults
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi扫描结果信息
+    sample_values:
+    - '[{"rssi":-47,"bssid":"10:9a:46:a0:3c:0a","ssid":"CU_GEHA"},{"rssi":-49,"bssid":"84:b0:34:1f:21:45","ssid":"mylovemm"},{"rssi":-52,"bssid":"30:4c:e2:3d:96:f0","ssid":"ChinaNet-AdSy"},{"rssi":-56,"bssid":"76:a1:0a:98:0c:e5","ssid":"mylovemm_5G"},{"rssi":-58,"bssid":"40:9e:e0:7a:5e:9c","ssid":"ChinaNet-AdSy-5G"},{"rssi":-61,"bssid":"96:b8:f6:07:6f:9f","ssid":"Xiaomi_8E9F_5G"},{"rssi":-62,"bssid":"fe:ad:5e:94:b1:9a","ssid":"Xiaomi_8E9F"},{"rssi":-63,"bssid":"e2:58:a8:05:18:f2","ssid":"403"},{"rssi":-64,"bssid":"bc:d8:20:b2:1c:18","ssid":"CU_GEHA_5G"},{"rssi":-71,"bssid":"a0:3e:c7:a4:3e:17","ssid":"CU_FXa2"},{"rssi":-76,"bssid":"5a:15:6c:da:3b:6c","ssid":"CMCC-hTUf"},{"rssi":-77,"bssid":"90:1e:b2:e8:84:69","ssid":"Xiaomi_5FF5"},{"rssi":-77,"bssid":"f6:7e:db:65:e8:47","ssid":"CMCC-gFef"},{"rssi":-78,"bssid":"30:69:fe:ee:64:20","ssid":"刘向征"},{"rssi":-82,"bssid":"ea:fa:51:7b:ba:71","ssid":"包包和饭桶的取暖器"},{"rssi":-83,"bssid":"d8:b0:ce:f9:db:c1","ssid":"CU_kP9R"},{"rssi":-83,"bssid":"6e:b4:d1:2b:b3:57","ssid":""},{"rssi":-84,"bssid":"d4:dc:1c:0a:cf:8b","ssid":"Xiaomi_WiFi_2.4"},{"rssi":-92,"bssid":"86:44:4c:2c:2c:94","ssid":"Xiaomi_WiFi_5"}]'
+    - '[{"rssi":-63,"bssid":"2e:4f:cf:ab:94:a7","ssid":"Deng"},{"rssi":-67,"bssid":"64:91:55:84:34:f3","ssid":"Deng"},{"rssi":-68,"bssid":"fa:a4:25:e6:15:1e","ssid":"Free
+      Wifi"},{"rssi":-76,"bssid":"64:0b:d0:ba:57:38","ssid":"ChinaNet-WEeQ"},{"rssi":-78,"bssid":"20:d1:b4:9b:2e:7f","ssid":"ChinaNet-WEeQ-5G"},{"rssi":-81,"bssid":"a2:57:71:e2:47:04","ssid":"CMCC-123"},{"rssi":-81,"bssid":"e8:09:b3:60:48:c2","ssid":""},{"rssi":-82,"bssid":"22:ed:3e:70:a0:09","ssid":"Deng_Wi-Fi5"},{"rssi":-83,"bssid":"10:1a:14:ec:ef:b3","ssid":""},{"rssi":-84,"bssid":"14:49:eb:ca:d9:ed","ssid":""},{"rssi":-85,"bssid":"3c:b6:dd:7b:bd:d2","ssid":"Deng"},{"rssi":-85,"bssid":"f8:02:c8:5f:fa:29","ssid":"Deng_Wi-Fi5"},{"rssi":-85,"bssid":"8e:2c:5c:85:e4:a7","ssid":"Free
+      Wifi"},{"rssi":-85,"bssid":"12:e1:01:ff:e4:15","ssid":""},{"rssi":-95,"bssid":"ea:65:96:21:3c:24","ssid":"CMCC-h5z6"},{"rssi":-96,"bssid":"f2:1d:38:94:61:db","ssid":"ChinaNet-HTX"},{"rssi":-96,"bssid":"3c:49:4b:72:dd:dc","ssid":"midea_db_0027"}]'
+    - '[{"rssi":-61,"bssid":"56:10:a7:07:9f:f5","ssid":"ChinaNet-92FD"},{"rssi":-62,"bssid":"16:5e:35:45:5c:38","ssid":"User-71FCEE"},{"rssi":-71,"bssid":"b4:bb:3b:6c:13:81","ssid":"ChinaNet-Pbdr"},{"rssi":-72,"bssid":"2e:ad:2e:63:5a:d1","ssid":"iTV-Pbdr"},{"rssi":-77,"bssid":"74:51:1d:cf:51:2d","ssid":"@Ruijie-sDF96"},{"rssi":-79,"bssid":"88:5c:fb:d3:bc:4b","ssid":"FAST_8F04"},{"rssi":-82,"bssid":"ca:a4:dd:dd:9d:53","ssid":"HUAWEI-1CRZR0"},{"rssi":-84,"bssid":"7a:51:28:96:19:b9","ssid":"CU_u2w7"},{"rssi":-86,"bssid":"d4:db:fa:18:70:86","ssid":"CCN-zb0001"},{"rssi":-86,"bssid":"44:e5:72:20:bf:dd","ssid":"ZH-W4_F092F00"},{"rssi":-89,"bssid":"b6:ab:b6:81:ea:ec","ssid":"CMCC-gn6X"},{"rssi":-92,"bssid":"6c:dc:66:9b:db:37","ssid":"ChinaNet-3-1"}]'
+- name: voltage
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 电池电压值
+    sample_values:
+    - '3691079'
+    - '3786883'
+    - '4141486'
+- name: curadditionsize
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前附加信息大小
+    sample_values:
+    - '1'
+    - '-1'
+    - '2'
+- name: sessionid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 会话ID
+- name: simstate
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: SIM卡状态
+    sample_values:
+    - '5'
+    - '-1'
+- name: avaicityids
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 可用城市ID列表(地域:市级)
+    sample_values:
+    - HDNSFR0R7XRQKPW82O1R1RRARI0WHCH5
+    - DWYNR0KRYF4XNTU7UEYB7QXANVZPTQNU
+- name: sigfingerprint
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 签名指纹信息
+    sample_values:
+    - com.taou.oh_neitui_BP0HR3SBFXOam8/GRARAwdLTosL9epjtMa3h7y+FbkzdVCMLHTJL0uMAcjqxYWWCtFR2leVG0f2o1rnFh7LuPWU=
+    - com.bzl.bosszhipin_BGBEvxgG0u/1smgmusivfDNp6NlehXJQmRoek/m+darXlgqVoWTmUMdhs1t3kT9YMiyLu30qWsEKO7RR4e7lQK4=
+    - com.dzhmy.hmjc_BGojPAPjWIIwdO7G339EnSO9XnwU731BZsUEd57ZbTY9HHgBczZq7ui37cNK9/ZlmJSl++4K/MqiTUWlAR4BQqY=
+- name: linkupkbps
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上行网络速度
+    sample_values:
+    - '60000'
+    - '15000'
+    - '-1'
+- name: linkdownkbps
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 下行链路速率（kbps）
+    sample_values:
+    - '145000'
+    - '30000'
+    - '-1'
+- name: celldataenable
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 蜂窝数据启用状态
+    enum_values: 缺失枚举值
+    sample_values:
+    - '1'
+    - '0'
+    - '-1'
+    db_distinct_values:
+    - '1'
+    - '0'
+    - '-1'
+    db_distinct_source: aw_hive采样5000行
+- name: devicetype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备类型
+    enum_values: phone=手机；tablet=平板
+    sample_values:
+    - phone
+    - tablet
+    db_distinct_values:
+    - phone
+    - tablet
+    - 2in1
+    db_distinct_source: aw_hive采样5000行
+- name: isroaming
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否漫游状态
+    enum_values: TRUE=是；FALSE=否
+    sample_values:
+    - 'True'
+    db_distinct_values:
+    - null
+    - 'true'
+    db_distinct_source: aw_hive采样5000行
+- name: 24hclock
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否使用24小时制
+- name: productseries
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 产品系列
+    sample_values:
+    - VDE
+    - ALN
+    - CLS
+- name: defaultnets
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 默认网络标识
+    enum_values: 缺失枚举值
+    sample_values:
+    - '100'
+    - '101'
+    - '127'
+- name: firstofsims
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 第一张SIM卡信息
+- name: longopername
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商全称(地域:坐标点(经度))
+    sample_values:
+    - 中国移动
+    - 中国电信
+    - 中国联通
+- name: starttime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 开始时间戳
+    sample_values:
+    - '241832709807340'
+    - '174670863395136'
+    - '50122610778086'
+- name: isnrsupport
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主卡(卡1)是否支持NR(5G)网络
+- name: rectleft
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 窗口/控件矩形左侧坐标(地域:未明确)
+    sample_values:
+    - '0'
+    - '-1'
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - BOX6CE825H0BPVHTC
+    - IIEPC3FFRSNFHVRRJ
+    - 4BH2G4GSSVE33QKH5
+- name: wininfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 窗口信息
+- name: powermode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省电模式/电源模式(地域:未明确)
+    enum_values: 缺失枚举值
+    sample_values:
+    - '601'
+    - '600'
+    - '602'
+    db_distinct_values:
+    - '600'
+    - '601'
+    - null
+    - '-1'
+    - '602'
+    - '603'
+    db_distinct_source: aw_hive采样5000行
+- name: radiotech_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 副卡(卡2)无线接入技术
+- name: sigappid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用签名唯一标识
+    sample_values:
+    - 563AD65A4E40139FD7D660F8EAC963A7F60B008C6772E753775EBD572CABFFEF
+    - DC97B403F54A85752997B777B529BC5FC2CAC5917675A24BADD94D04BF40F392
+    - 846DF19D3D6F2741E9C763F2F0AD4A6C60E70D33F53815018FBE7A1E81FB3300
+- name: cdid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备标识
+    sample_values:
+    - Dhop3u3tcxYxEsQ6kA6qiVBO3no8pAtkqx7d
+    - DhB0AfEFHg2Boz3xx2tJkiuogesm_aZM9D0b
+    - DhC1sVHuDfxu3m4-uBPfE2K7AVLbsmQsJF71
+- name: lastlatitude
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上次上报纬度(地域:坐标点(纬度))
+    sample_values:
+    - '28.159161'
+    - '29.464277'
+    - '34.336115'
+- name: procstartrealtime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 进程启动时间
+    sample_values:
+    - '126282647'
+    - '68994797'
+    - '24523330'
+- name: buildver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 构建版本号
+    sample_values:
+    - '130'
+    - '120'
+    - '125'
+- name: linkwifibssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi连接的WiFi MAC地址(地域:未明确)
+    sample_values:
+    - 76:a1:0a:98:0c:e5
+    - 64:91:55:84:34:f3
+    - 16:5e:35:45:5c:38
+- name: unixtime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报时间戳
+    sample_values:
+    - '1770321601973217800'
+    - '1770321601793146400'
+    - '1770321601869103600'
+- name: rectheight
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 窗口高度
+    sample_values:
+    - '2120'
+    - '2720'
+    - '2688'
+- name: marketname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备市场名称(地域:未明确)
+    sample_values:
+    - HUAWEI Pura X 典藏版
+    - HUAWEI Mate 60 Pro
+    - HUAWEI Mate 70
+- name: firstapiver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 首次应用接口版本
+    sample_values:
+    - '1'
+    - '9'
+    - '-1'
+- name: settingsurisync
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设置URI同步信息
+- name: issimactive_2
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: SIM卡2是否激活状态
+    sample_values:
+    - '1'
+- name: sdkversion
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: SDK版本号
+    sample_values:
+    - v1.4.0
+    - v1.3.4
+    - v1.5.0
+- name: isemergency_2
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 副卡(卡2)是否仅限紧急呼叫
+- name: blestate
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 蓝牙(BLE)开启状态
+- name: gnsslocsize
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: GNSS(卫星导航)定位数量/大小
+- name: bdinfohapmodinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 鸿蒙模块信息
+    sample_values:
+    - '[{"iconId":16777343,"moduleSourceDir":"","installationFree":false,"icon":"$media:layered_launcher_icon","description":"$string:module_desc","label":"$string:entryAbility_label","type":1,"hashValue":"cd947e4af9e9f16a3eee2edbd7450daa222edb04235915d26b6ab4d0eeaaae64","descriptionId":16777249,"codePath":"/data/storage/el1/bundle/GZCarEntry.hap","deviceTypes":["phone","2in1"],"mainElementName":"EntryAbility","labelId":16777219,"name":"GZCarEntry","nativeLibraryPath":""}]'
+    - '[{"iconId":16777343,"moduleSourceDir":"","installationFree":false,"icon":"$media:layered_launcher_icon","description":"$string:module_desc","label":"$string:entryAbility_label","type":1,"hashValue":"CD947E4AF9E9F16A3EEE2EDBD7450DAA222EDB04235915D26B6AB4D0EEAAAE64","deviceTypes":["phone","2in1"],"codePath":"/data/storage/el1/bundle/GZCarEntry.hap","descriptionId":16777249,"mainElementName":"EntryAbility","labelId":16777219,"name":"GZCarEntry","nativeLibraryPath":""}]'
+    - '[{"iconId":184549379,"moduleSourceDir":"","installationFree":false,"icon":"$media:layered_image","description":"$string:EntryAbility_desc","label":"$string:EntryAbility_appName","type":1,"hashValue":"ca5efda89d4a8449871a8d43596e3ae380a5c228f12cf1cd575eba86629236e4","deviceTypes":["phone","tablet"],"descriptionId":184549382,"codePath":"/data/storage/el1/bundle/entry.hap","mainElementName":"EntryAbility","labelId":184549381,"name":"entry","nativeLibraryPath":""}]'
+- name: bdinfointime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装时间戳
+    sample_values:
+    - '1767453240207'
+    - '1767179860962'
+    - '1769693162906'
+- name: conmtu
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 连接最大传输单元
+    sample_values:
+    - '1500'
+    - '1400'
+    - '-1'
+- name: syslanguagelist
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统语言列表
+    sample_values:
+    - '["zh-Hans","en-Latn-US","zh-Hant","ar","es","ug","bo","ru","ja","ko","fr","vi"]'
+    - '["ug","bo","zh-Hant","en-Latn-US","zh-Hans"]'
+    - '["zh-Hans","en-Latn-US","zh-Hant","ar","es","ug","bo","lo","ru","ja","ko","ms","fr","th","vi","pt-PT","id","de","tr","it","my","pl"]'
+- name: iscaactive
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主卡(卡1)是否启用了CA(载波聚合)
+- name: simopernum_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商编号
+    sample_values:
+    - '46002'
+    - '46011'
+    - '46000'
+- name: procpid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 进程ID
+    sample_values:
+    - '38154'
+    - '1886'
+    - '40076'
+- name: buildtime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 构建时间戳
+    sample_values:
+    - '1768357117878'
+    - '1768356658428'
+    - '1769398329395'
+- name: connetdevices
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 已连接设备列表（疑为 connect devices 拼写错误）
+- name: keyboardtype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 键盘类型标识
+    sample_values:
+    - '[1,1,1,1,1,1,1,1,1,1]'
+    - '[1,1,1,1,1,1,1,1,1]'
+    - '[1,1,1,1,1,1,1,1,1,5]'
+- name: defaultdisplay
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 默认显示标识
+    sample_values:
+    - 3PL5DZ6EHLPN3V1IYJC3NJE3N7SBI3MX
+    - WI3ESYGQCFOCJ5QNE7VYUERVEPPZASCM
+    - 0IV5YS8PD31WRI3BVOKVQ51I1EB0GIGT
+- name: majorver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主版本号
+    sample_values:
+    - '6'
+    - '5'
+    - '-1'
+- name: winrect
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 窗口矩形区域(地域:未明确)
+- name: linkwifiishidden
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 连接的WiFi是否为隐藏网络
+- name: hassimcardsec
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否插入第二张SIM卡
+    enum_values: 缺失枚举值
+    sample_values:
+    - '0'
+    - '1'
+    - '-1'
+    db_distinct_values:
+    - '0'
+    - '1'
+    - null
+    - '-1'
+    db_distinct_source: aw_hive采样5000行
+- name: loc_countrycode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 定位国家码(地域:国家级)
+- name: totalappsize
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用总大小
+- name: p2ppeerdevices
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: P2P对端设备列表
+- name: filesdir
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用文件存储路径
+    sample_values:
+    - /data/storage/el2/base/haps/phone/files
+    - /data/storage/el2/base/haps/default/files
+    - /data/storage/el2/base/haps/app/files
+- name: activetime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 活跃时间戳
+    sample_values:
+    - '126283603867030'
+    - '71733587556241'
+    - '24524624388966'
+- name: buildtype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 构建类型
+    enum_values: 缺失枚举值
+    sample_values:
+    - default
+    db_distinct_values:
+    - default
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: runprocinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运行进程信息
+    sample_values:
+    - '[{"uid":20020217,"processName":"com.taou.oh_neitui","pid":38154,"bundleNames":["com.taou.oh_neitui"],"state":2}]'
+    - '[{"uid":20020195,"processName":"com.bzl.bosszhipin","pid":1886,"state":2,"bundleNames":["com.bzl.bosszhipin"]}]'
+    - '[{"uid":20020234,"processName":"com.bzl.bosszhipin","pid":40076,"state":2,"bundleNames":["com.bzl.bosszhipin"]}]'
+- name: devicestorageinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备存储信息
+- name: linkwifimactype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 连接WiFi的MAC地址类型(地域:未明确)
+    enum_values: 缺失枚举值
+    sample_values:
+    - '-1'
+    - '1'
+    db_distinct_values:
+    - '-1'
+    - null
+    - '1'
+    db_distinct_source: aw_hive采样5000行
+- name: statmode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 状态模式
+    enum_values: 缺失枚举值
+    sample_values:
+    - '504'
+    - '493'
+    db_distinct_values:
+    - '504'
+    - null
+    - '493'
+    db_distinct_source: aw_hive采样5000行
+- name: privacymode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 隐私模式状态
+    enum_values: 缺失枚举值
+    sample_values:
+    - 'False'
+    db_distinct_values:
+    - 'false'
+    - 'true'
+    db_distinct_source: aw_hive采样5000行
+- name: brightness
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 屏幕亮度值
+    sample_values:
+    - '-1'
+- name: wincolorspace
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 窗口色彩空间
+    sample_values:
+    - '0'
+    - '-1'
+- name: regstate_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 副卡(卡2)网络注册状态
+    sample_values:
+    - '1'
+    - '3'
+    - '2'
+- name: condnses
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: DNS服务器信息
+    sample_values:
+    - '[{"address":"192.168.1.1","port":0,"family":1},{"address":"192.168.0.1","port":0,"family":1}]'
+    - '[{"address":"111.48.8.188","port":0,"family":1},{"address":"2409:804c:0:2000::1","port":0,"family":2},{"address":"111.48.10.188","port":0,"family":1},{"address":"2409:804c:0:200a::1","port":0,"family":2}]'
+    - '[{"address":"202.103.44.150","port":0,"family":1},{"address":"202.103.24.68","port":0,"family":1}]'
+- name: curlatitude
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前纬度(地域:坐标点(纬度))
+    sample_values:
+    - '28.159161'
+    - '29.46419'
+    - '34.335977'
+- name: regstate
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前网络注册状态
+    enum_values: 缺失枚举值
+    sample_values:
+    - '1'
+    - '2'
+    - '3'
+    db_distinct_values:
+    - '1'
+    - '3'
+    - null
+    - '2'
+    db_distinct_source: aw_hive采样5000行
+- name: linkwifimacaddr
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前连接的WiFi MAC地址(地域:未明确)
+    sample_values:
+    - 72:5c:bb:51:da:a2
+    - 72:e2:87:fa:55:ea
+    - 02:b3:2e:81:c2:2e
+- name: pointerstyle
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 鼠标指针样式(地域:POI点位)
+    sample_values:
+    - '-1'
+- name: appinforemovable
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用信息是否可移动
+    enum_values: 缺失枚举值
+    sample_values:
+    - 'True'
+    db_distinct_values:
+    - 'true'
+    - null
+    - 'false'
+    db_distinct_source: aw_hive采样5000行
+- name: healthstatus
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备健康状态
+    enum_values: 缺失枚举值
+    sample_values:
+    - '1'
+    - '-1'
+    db_distinct_values:
+    - '1'
+    - '-1'
+    db_distinct_source: aw_hive采样5000行
+- name: manufacture
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备制造商
+    sample_values:
+    - huawei
+- name: pluggedtype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 充电接口类型
+    enum_values: 缺失枚举值
+    sample_values:
+    - '1'
+    - '2'
+    - '-1'
+    db_distinct_values:
+    - null
+    - '1'
+    - '-1'
+    - '2'
+    - '3'
+    db_distinct_source: aw_hive采样5000行
+- name: cardtype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主卡(卡1)卡类型
+    sample_values:
+    - '20'
+    - '-1'
+- name: lastaltitude
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上次上报海拔高度
+    sample_values:
+    - '30.094961'
+    - '-1'
+- name: settingsinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统设置信息
+- name: distosapiver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分布式操作系统API版本
+    sample_values:
+    - '60002'
+    - '60001'
+    - '50005'
+- name: storagetotalsize
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存储总容量
+    sample_values:
+    - '485597642752'
+    - '1011221528576'
+    - '495468937216'
+- name: isradioon_2
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否开启无线功能
+    enum_values: TRUE=是；FALSE=否
+    sample_values:
+    - 'True'
+    db_distinct_values:
+    - 'true'
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: builduser
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 构建用户
+    sample_values:
+    - default
+- name: operprivileges_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 副卡(卡2)运营商权限
+    sample_values:
+    - '-1'
+- name: linkwificonnstate
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi连接状态
+    enum_values: 缺失枚举值
+    sample_values:
+    - '4'
+    - '-1'
+    db_distinct_values:
+    - '-1'
+    - '4'
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: serial
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备序列号
+- name: proctid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 进程线程ID
+    sample_values:
+    - '38154'
+    - '1886'
+    - '40076'
+- name: syspasteboard
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统剪贴板内容
+- name: maxsimcount
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最大SIM卡数量
+    sample_values:
+    - '2'
+    - '0'
+    - '-1'
+- name: shortopername_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商简称2
+    sample_values:
+    - 中国移动
+    - 中国电信
+    - '#NAME?'
+- name: wifiactive
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi是否激活
+    enum_values: 缺失枚举值
+    sample_values:
+    - 'True'
+    db_distinct_values:
+    - 'true'
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: blescanmode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 蓝牙扫描模式
+- name: isocountrynet
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络国家代码(地域:国家级)
+    sample_values:
+    - cn
+    - hk
+- name: longopername_2
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商名称_2(地域:坐标点(经度))
+    sample_values:
+    - 中国移动
+    - 中国电信
+    - '#NAME?'
+- name: sysregion
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统区域代码(地域:未明确)
+    sample_values:
+    - CN
+- name: locountrytype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 定位国家类型(地域:国家级)
+    sample_values:
+    - '3'
+    - '4'
+    - '-1'
+- name: simspn_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: SIM卡运营商名称（卡2）
+    sample_values:
+    - CMCC
+    - 中国电信
+    - 中国广电
+- name: linkwifissid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前连接的WiFi名称
+    sample_values:
+    - mylovemm_5G
+    - Deng
+    - User-71FCEE
+- name: date
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 时间戳
+    sample_values:
+    - '1770321601647'
+    - '1770321600968'
+    - '1770321601526'
+- name: bundleinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用包信息
+- name: procisolatedproc
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 进程是否为隔离进程(地域:坐标点(纬度))
+    sample_values:
+    - '1'
+- name: blelocalname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 蓝牙本地名称
+- name: appinfoprovtype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用信息分发类型
+    sample_values:
+    - release
+- name: syspasteproter
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统剪贴板属性
+- name: simopernum
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商编号
+    sample_values:
+    - '46002'
+    - '46011'
+    - '46007'
+- name: cdidcreattime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: CDID创建时间
+    sample_values:
+    - '1770320629'
+    - '1770295543'
+    - '1770265979'
+- name: location
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 位置信息(地域:未明确)
+- name: bdinfotargetver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 目标版本号
+    sample_values:
+    - '60000020'
+    - '50003015'
+    - '60001021'
+- name: addrfromloc
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 地理位置信息(地域:未明确)
+    sample_values:
+    - '[{"subLocality":"筠连县","latitude":28.159386274186343,"postalCode":"","locality":"宜宾市","locale":"zh","administrativeArea":"四川省","descriptions":["0831","511527100"],"roadName":"","phoneNumber":"","subRoadName":"","addressUrl":"","countryCode":"CN","premises":"","subAdministrativeArea":"宜宾市","countryName":"中国","placeName":"四川省宜宾市筠连县江景宛B区(面霸)","descriptionsSize":2,"longitude":104.49557431756205}]'
+    - '[{"subLocality":"九龙坡区","latitude":29.46478695008976,"postalCode":"","locality":"重庆市","locale":"zh","administrativeArea":"重庆市","descriptions":["023","500107105"],"roadName":"","phoneNumber":"","subRoadName":"","addressUrl":"","countryCode":"CN","premises":"","subAdministrativeArea":"重庆市","countryName":"中国","placeName":"重庆市九龙坡区驿都路与古驿路交叉口北10米","descriptionsSize":2,"longitude":106.36136990220825}]'
+    - '[{"subLocality":"渭滨区","latitude":34.33617118309402,"postalCode":"","locality":"宝鸡市","locale":"zh","administrativeArea":"陕西省","descriptions":["0917","610302100"],"roadName":"站南大道与崇德路交叉口","phoneNumber":"","subRoadName":"","addressUrl":"","countryCode":"CN","premises":"","subAdministrativeArea":"宝鸡市","countryName":"中国","placeName":"陕西省宝鸡市渭滨区马营镇站南大道与崇德路交叉口北400米","descriptionsSize":2,"longitude":107.2220666540666}]'
+- name: networkstate_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络类型
+    enum_values: 缺失枚举值
+    db_distinct_values:
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: idiinfo
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IDI设备标识信息
+    sample_values:
+    - '{}'
+- name: opkey
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主卡(卡1)运营商Key(PLMN码)
+- name: connectproper
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 连接属性
+- name: connectbledev
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 已连接的蓝牙(BLE)设备
+- name: opkey_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 副卡(卡2)运营商Key(PLMN码)
+- name: curaltitude
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前海拔高度
+    sample_values:
+    - '30.094961'
+    - '-1'
+- name: isocountrynet_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商国家网络代码(地域:国家级)
+    sample_values:
+    - cn
+    - hk
+- name: cfgtech
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主卡(卡1)配置的无线技术
+    sample_values:
+    - '9'
+- name: netselectmod_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络选择模式
+    enum_values: 缺失枚举值
+    sample_values:
+    - '1'
+    - '2'
+    db_distinct_values:
+    - '1'
+    - null
+    - '2'
+    db_distinct_source: aw_hive采样5000行
+- name: udid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+- name: statmtime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 文件系统状态修改时间戳
+    sample_values:
+    - '1767453258'
+    - '1767189575'
+    - '1769693529'
+- name: linkwifiipaddr
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi局域网IP地址(地域:未明确)
+    sample_values:
+    - '3232235623'
+    - '-1'
+    - '3232236096'
+- name: hardwaremod
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备硬件型号
+    sample_values:
+    - HL1DJYM
+    - HL1CMSM
+    - HL1ZFTM
+- name: seconddns1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 备用DNS地址1(地域:未明确)
+- name: ipv6address
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IPv6地址信息(地域:未明确)
+    sample_values:
+    - '{}'
+- name: lipv6address
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 本地IPv6地址(地域:未明确)
+    sample_values:
+    - fe80::705c:bbff:fe51:daa2
+    - fe80::3085:cff:fea9:ccfc
+    - fe80::807d:b6ff:fe6c:d100
+- name: sysbootid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统启动唯一标识
+    sample_values:
+    - 3ec82351-b55d-42a6-ac53-3ef429d26b61
+    - 8edb98ce-0e8f-484b-9bd2-89edc7dfc99c
+    - f2c8e08f-e18b-43dc-9eab-5cf9b3d7faba
+- name: netmask1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 子网掩码1
+    sample_values:
+    - 'ffff:ffff:ffff:ffff::'
+- name: primarydns1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主DNS地址(地域:未明确)
+    sample_values:
+    - fe80::8e5a:c1ff:fe2f:504a
+    - fe80::1
+    - fe80::524f:3bff:fe10:1527
+- name: gateway1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网关地址1(地域:未明确)
+    sample_values:
+    - fe80::524f:3bff:fe10:1527
+    - fe80::a:1
+    - fe80::1
+- name: gipv6address
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 全局IPv6地址(地域:未明确)
+    sample_values:
+    - 240e:3a3:b211:5ed1:807d:b6ff:fe6c:d100
+    - 2408:823c:4e11:eead:c030:82ff:fe0c:d95f
+    - 2409:8a3c:13cb:d230:d0ea:e8ff:feab:ea28
+- name: term
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 终端类型
+    enum_values: 缺失枚举值
+    sample_values:
+    - ansi
+    db_distinct_values:
+    - ansi
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: honoroaid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 荣耀设备广告标识符
+- name: zteoaid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 中兴设备广告标识符
+- name: custompathdir
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 自定义文件存储路径
+    sample_values:
+    - /data/storage/el2/base/haps/phone/files/DuBackup/shared_prefs/
+    - /data/storage/el2/base/haps/entry/files/DuBackup/shared_prefs/
+    - /data/storage/el2/base/files/migrate/shared_prefs/
+- name: packagestate
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用包状态
+    sample_values:
+    - '2'
+    - '1'
+- name: wifienabled
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: Wi-Fi是否启用
+    enum_values: 缺失枚举值
+    sample_values:
+    - 'True'
+    db_distinct_values:
+    - 'true'
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: drmuuid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: DRM服务唯一标识
+    sample_values:
+    - '[{"name":"com.wiseplay.drm","uuid":"3d5e6d359b9a41e8b843dd3c6e72c42c"}]'
+- name: oneplusoaid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 一加设备广告标识符
+- name: googleid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 谷歌广告ID
+- name: coolpadoaid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 酷派设备广告标识符
+- name: odid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备odid标识符
+    sample_values:
+    - e0e4297a-1e8b-6ece-48a7-a0801a9647dc
+    - 412a87cd-09af-2c3f-bbb2-273040299b5e
+    - 3adcc80a-b437-26ae-c82d-85f9872bdfeb
+- name: lenovooaid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 联想 OAID标识
+- name: oppooaid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: OPPO OAID标识
+- name: meizuoaid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 魅族 OAID标识
+- name: hardware
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 硬件信息
+    sample_values:
+    - undefined
+- name: huaweioaid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 华为OAID标识
+    sample_values:
+    - 56ad4fc5-6e42-400f-ac8c-b8618e9aaf43
+    - 1bf08e1d-3f1c-411e-9ec6-92b0b7e45dfb
+    - 88bf5828-e19b-4963-9159-3813568b009b
+- name: isdebugger
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否调试模式
+    enum_values: 缺失枚举值
+    sample_values:
+    - '0'
+    db_distinct_values:
+    - '0'
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: androidpackage
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安卓应用包名
+    sample_values:
+    - com.hpbr.bosszhipin
+    - com.dzhmy.hmjc
+    - com.coolapk.market
+- name: androidaiuid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安卓应用唯一标识
+    sample_values:
+    - 1fabaae0-1752-4ae1-8a14-30612f5b5f56
+    - b78acdff-e544-47e6-9cf8-4927523bef38
+    - 98e6bbc4-ab93-4dd8-9a84-1c344e7d3f38
+- name: smscapability
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 短信功能状态
+    enum_values: 缺失枚举值
+    sample_values:
+    - '1'
+    - '-1'
+    db_distinct_values:
+    - '1'
+    - null
+    - '-1'
+    db_distinct_source: aw_hive采样5000行
+- name: locationenabled
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 位置服务是否启用(地域:未明确)
+    enum_values: TRUE=是；FALSE=否
+    sample_values:
+    - 'True'
+    db_distinct_values:
+    - 'true'
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: vivooaid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: VIVO OAID标识
+- name: defbootdevice
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 默认启动设备
+    sample_values:
+    - undefined
+- name: ismeteredhotspot
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 热点是否按流量计费
+- name: ts
+  type: TIMESTAMP
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 时间戳
+    sample_values:
+    - '2026-02-06 04:00:00'
+    - '2026-02-06 04:00:00'
+    - '2026-02-06 04:00:00'
+- name: device_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备类型标识
+    enum_values: 缺失枚举值
+    sample_values:
+    - '0'
+    db_distinct_values:
+    - null
+    - '0'
+    db_distinct_source: aw_hive采样5000行
+- name: pkg
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用包名
+    sample_values:
+    - com.taou.oh_neitui
+    - com.bzl.bosszhipin
+    - com.dzhmy.hmjc
+- name: table_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据表名称标识
+    sample_values:
+    - maimai_shuzilm_com
+    - bosszhipin_shuzilm_cn
+    - 6tc7f_shuzilm_cn
+- name: rule_no
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 规则编号
+    sample_values:
+    - did
+    - sysbootid
+    - oaid
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间戳
+    sample_values:
+    - '1768993078086'
+    - '1768991343179'
+    - '1769693162906'
+- name: install_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装时间戳
+    sample_values:
+    - '1767453240207'
+    - '1767179860962'
+    - '1769693162906'
+- name: issue_cdid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备标识
+    sample_values:
+    - Dhop3u3tcxYxEsQ6kA6qiVBO3no8pAtkqx7d
+    - DhB0AfEFHg2Boz3xx2tJkiuogesm_aZM9D0b
+    - DhC1sVHuDfxu3m4-uBPfE2K7AVLbsmQsJF71
+- name: app_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用类型标识
+    enum_values: 缺失枚举值
+    sample_values:
+    - '-1'
+    - '3'
+    - '0'
+    db_distinct_values:
+    - '-1'
+    - '3'
+    - '0'
+    - '2'
+    - '1'
+    - '-100'
+    db_distinct_source: aw_hive采样5000行
+- name: sdk_version
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: SDK版本号
+    sample_values:
+    - v1.4.0
+    - v1.3.4
+    - v1.5.0
+- name: cid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商ID
+    sample_values:
+    - '598'
+    - '619'
+    - '200498'
+- name: app_version
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用版本号
+    sample_values:
+    - 6.7.12
+    - '13.25'
+    - 1.20.3
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IP地址(地域:未明确)
+    sample_values:
+    - 111.193.132.101
+    - 223.104.123.40
+    - 111.183.33.32
+- name: issue_did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备问题标识
+    sample_values:
+    - SVZ8J53Y2UHTD1SQT
+    - 3TIUO3XTYDDPQOBC4
+    - E3Z6B4403YLB8LZBF
+- name: report_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报类型
+    sample_values:
+    - '0'
+    - '1'
+- name: day
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报日期(分区)
+    is_partition: true
+    sample_values:
+    - '20260206'
+  is_primary_key: true
+- name: hour
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报小时(分区)
+    is_partition: true
+    sample_values:
+    - '04'
+  is_primary_key: true
+properties:
+  description: '[鸿蒙设备更新上报记录明细表] 原始表，记录鸿蒙设备的系统、网络及硬件状态等更新上报信息。 粒度: day,hour 核心场景: 记录鸿蒙设备的系统信息、硬件配置、网络状态、位置信息等全量上报数据，用于鸿蒙设备画像构建和系统指纹采集'
+  layer: ods
+  topic: 设备
+  granularity: day,hour
+  update_freq: 每小时增量
+  granularity_note: 一行为一个 day,hour
+  unique_key_note: '元数据登记: day+hour'
+  sub_topic: 设备基础属性
+  cn_name: 鸿蒙设备更新上报记录明细表
+  description_raw: 原始表，记录鸿蒙设备的系统、网络及硬件状态等更新上报信息。
+  core_scene: 记录鸿蒙设备的系统信息、硬件配置、网络状态、位置信息等全量上报数据，用于鸿蒙设备画像构建和系统指纹采集
+  update_period: 每小时
+  update_mode: 增量
+  standard_name: ods_harmony_dna_hi
+  full_name: aw_hive.final_szlm.ods_harmony_dna_1h

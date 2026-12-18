@@ -1,0 +1,20 @@
+name: dim_bd_poi_type
+base_object: dim_bd_poi_type
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: second_poi_type_cnt
+  expression: COUNT(DISTINCT second_poi_type)
+  type: BIGINT
+  properties:
+    description: second_poi_type 去重数
+dimensions:
+- name: first_poi_type
+  expression: first_poi_type
+  type: VARCHAR
+properties:
+  description: '[百度POI分类维表] 配套 cube'
+  auto_generated: true

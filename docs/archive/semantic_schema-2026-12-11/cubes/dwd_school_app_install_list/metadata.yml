@@ -1,0 +1,38 @@
+name: dwd_school_app_install_list
+base_object: dwd_school_app_install_list
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+dimensions:
+- name: app_pkg
+  expression: app_pkg
+  type: VARCHAR
+- name: app_name
+  expression: app_name
+  type: VARCHAR
+- name: first_install_time
+  expression: first_install_time
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+- name: app_type
+  expression: app_type
+  type: VARCHAR
+- name: app_sub_type
+  expression: app_sub_type
+  type: VARCHAR
+- name: school_type
+  expression: school_type
+  type: VARCHAR
+properties:
+  description: '[高校设备APP安装明细表] 配套 cube'
+  auto_generated: true

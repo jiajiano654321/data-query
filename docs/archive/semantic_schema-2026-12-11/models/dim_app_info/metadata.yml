@@ -1,0 +1,44 @@
+name: dim_app_info
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_app_info
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '1'
+    - '2'
+    - '3'
+  is_primary_key: true
+- name: app_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP名称
+    sample_values:
+    - 王者荣耀
+    - 和平精英
+    - OPPO小游戏
+primary_key: id
+properties:
+  description: '[数盟APP基础维表] 维表，存储数盟APP名称及基础信息。 粒度: id 核心场景: 存储APP ID与名称的映射关系，用于APP标识标准化'
+  layer: dim
+  topic: APP
+  granularity: id
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 id
+  unique_key_note: '元数据登记: id'
+  sub_topic: APP基础信息
+  cn_name: 数盟APP基础维表
+  description_raw: 维表，存储数盟APP名称及基础信息。
+  core_scene: 存储APP ID与名称的映射关系，用于APP标识标准化
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dim_app_info

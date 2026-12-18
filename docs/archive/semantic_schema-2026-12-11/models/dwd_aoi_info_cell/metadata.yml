@@ -1,0 +1,45 @@
+name: dwd_aoi_info_cell
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_aoi_info_cell
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '2382353'
+    - '2135903'
+    - '1137921'
+  is_primary_key: true
+- name: cellid_15
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: s2网格15id(地域:地理网格)
+    sample_values:
+    - 89dd0a6bc
+    - 89e66b0b4
+    - 89e66b0bc
+primary_key: id
+properties:
+  description: '[AOI及S2网格映射明细表] 明细表，记录AOI与15位基站ID的映射关系 粒度: id 核心场景: 记录AOI与S2 15级网格的映射关系，用于空间索引和网格化地理围栏'
+  layer: dwd
+  topic: 区域/点位
+  granularity: id
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 id
+  unique_key_note: '元数据登记: id'
+  sub_topic: 区域基础信息
+  cn_name: AOI及S2网格映射明细表
+  description_raw: 明细表，记录AOI与15位基站ID的映射关系
+  core_scene: 记录AOI与S2 15级网格的映射关系，用于空间索引和网格化地理围栏
+  update_period: 不定期
+  update_mode: 增量
+  standard_name: dim_aoi_info_cell
+  full_name: aw_hive.final_szlm.dwd_aoi_info_cell

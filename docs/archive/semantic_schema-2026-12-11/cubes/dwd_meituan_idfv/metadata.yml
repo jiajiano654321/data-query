@@ -1,0 +1,20 @@
+name: dwd_meituan_idfv
+base_object: dwd_meituan_idfv
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+dimensions:
+- name: idfv
+  expression: idfv
+  type: VARCHAR
+properties:
+  description: '[苹果IDFV及设备映射明细表] 配套 cube'
+  auto_generated: true

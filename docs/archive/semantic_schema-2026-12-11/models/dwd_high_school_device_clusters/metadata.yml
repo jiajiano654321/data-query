@@ -1,0 +1,161 @@
+name: dwd_high_school_device_clusters
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_high_school_device_clusters
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 0000293MC8WR5W0B1
+    - 0000C3:BCC1F6:EE3701:0000
+    - 0001V1AKTQE6NG091
+  is_primary_key: true
+- name: cell_18
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: cell18网格单元标识(地域:地理网格)
+    sample_values:
+    - 35b276d569
+    - 34412ed87d
+    - 35b58c850d
+- name: lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度(地域:坐标点(纬度))(小数)
+    sample_values:
+    - '31.2359'
+    - '26.69314'
+    - '32.04303'
+- name: lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))(小数)
+    sample_values:
+    - '121.538605'
+    - '119.52509'
+    - '118.77646'
+- name: days_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 活跃天数(整数)(可聚合)
+    sample_values:
+    - '99'
+    - '2'
+    - '1'
+- name: trace_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 轨迹点数量(整数)(可聚合)
+    sample_values:
+    - '180'
+    - '18'
+    - '12'
+- name: type
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 聚集点类型(整数)
+    enum_values: 1=工作地；2=家庭地
+    sample_values:
+    - '2'
+    - '1'
+    db_distinct_values:
+    - '2'
+    - '1'
+    db_distinct_source: aw_hive采样5000行
+- name: in_school
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否在校园内
+    enum_values: 0=校园外；1=校园内
+    sample_values:
+    - '0'
+    - '1'
+    db_distinct_values:
+    - '0'
+    - '1'
+    db_distinct_source: aw_hive采样5000行
+- name: school_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高校唯一标识
+    sample_values:
+    - ad4a451cc9a14714924fe225b3942d86
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份信息(地域:省级)
+    sample_values:
+    - 上海市
+    - 福建省
+    - 江苏省
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+    sample_values:
+    - 上海市
+    - 宁德市
+    - 南京市
+- name: first_trace_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 首次轨迹时间
+    sample_values:
+    - '2025-07-24 22:16:00'
+    - '2026-02-22 21:48:00'
+    - '2025-06-25 12:15:00'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最后更新时间
+    sample_values:
+    - '2026-05-14 08:50:00'
+    - 2026/3/14 8:50:00.0
+    - 2026/3/18 8:50:00.0
+primary_key: did
+properties:
+  description: '[高校设备聚集点明细表] 明细表，记录高校设备的聚集点信息及轨迹统计。 粒度: did 核心场景: 记录设备在高校区域的聚集点位置、活跃天数和轨迹数量，用于校园设备聚集分析和高密度区域识别'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 每日增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备轨迹
+  cn_name: 高校设备聚集点明细表
+  description_raw: 明细表，记录高校设备的聚集点信息及轨迹统计。
+  core_scene: 记录设备在高校区域的聚集点位置、活跃天数和轨迹数量，用于校园设备聚集分析和高密度区域识别
+  update_period: 每日
+  update_mode: 增量
+  standard_name: dwd_high_school_device_clusters_di
+  full_name: aw_hive.final_szlm.dwd_high_school_device_clusters

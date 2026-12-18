@@ -1,0 +1,54 @@
+name: dim_app
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_app
+cached: false
+columns:
+- name: first_category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 一级分类
+    sample_values:
+    - 购物APP
+    - 游戏APP
+    - 游戏APP
+- name: sec_category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 二级分类
+    sample_values:
+    - 移动购物类app
+    - 综合商城类app
+    - 手机游戏类app
+- name: app_label
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用标签
+    sample_values:
+    - 天猫
+    - 王者荣耀
+    - 和平精英
+  is_primary_key: true
+primary_key: app_label
+properties:
+  description: '[数盟APP分类维表] 维表，存储应用的一级分类、二级分类及标签信息 粒度: first_category 核心场景: 存储应用的一级分类、二级分类和标签的映射关系，用于APP分类标准化'
+  layer: dim
+  topic: APP
+  granularity: first_category
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 first_category
+  unique_key_note: '元数据登记: app_label'
+  sub_topic: APP基础信息
+  cn_name: 数盟APP分类维表
+  description_raw: 维表，存储应用的一级分类、二级分类及标签信息
+  core_scene: 存储应用的一级分类、二级分类和标签的映射关系，用于APP分类标准化
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dim_app

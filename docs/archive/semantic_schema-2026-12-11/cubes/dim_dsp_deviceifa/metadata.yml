@@ -1,0 +1,38 @@
+name: dim_dsp_deviceifa
+base_object: dim_dsp_deviceifa
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: device_ifa_cnt
+  expression: COUNT(DISTINCT device_ifa)
+  type: BIGINT
+  properties:
+    description: device_ifa 去重数
+dimensions:
+- name: device_country_code
+  expression: device_country_code
+  type: VARCHAR
+- name: device_language
+  expression: device_language
+  type: VARCHAR
+- name: device_vendor
+  expression: device_vendor
+  type: VARCHAR
+- name: device_model
+  expression: device_model
+  type: VARCHAR
+- name: device_type_name
+  expression: device_type_name
+  type: VARCHAR
+- name: os
+  expression: os
+  type: VARCHAR
+- name: os_version
+  expression: os_version
+  type: VARCHAR
+properties:
+  description: '[DSP设备基础信息维表] 配套 cube'
+  auto_generated: true

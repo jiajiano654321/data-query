@@ -1,0 +1,174 @@
+{
+  "case_id": "S2-19",
+  "config": "B",
+  "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE country = '印度' AND dt BETWEEN '20261001' AND '20261030'",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [
+            "COUNT(DISTINCT did)"
+          ],
+          "golden": [
+            "COUNT(DISTINCT did)"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "filters": {
+          "extra": [
+            "country = 'India'"
+          ],
+          "final": [
+            "country = 'India'",
+            "dt BETWEEN '20261001' AND '20261030'"
+          ],
+          "golden": [
+            "country = '印度'",
+            "dt BETWEEN '20261001' AND '20261030'"
+          ],
+          "missing": [
+            "country = '印度'"
+          ],
+          "pass": false
+        },
+        "group_by": {
+          "extra": [],
+          "final": [],
+          "golden": [],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dwd_device_history_track_di"
+          ],
+          "golden": [
+            "dwd_device_history_track_di"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 3
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "collateral_tokens": 2,
+      "error_anchor": {
+        "positions": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "source": "hints.right",
+        "terms": [
+          "dim_did_info_parquet"
+        ]
+      },
+      "golden_similarity": 0.75,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          2,
+          20
+        ]
+      ],
+      "sequence_similarity": 0.6,
+      "similarity": 0.7,
+      "threshold": 0.6
+    },
+    "t2": {
+      "invariant_count": 15,
+      "missing_tokens": [
+        "'印度'"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月1日至2026年10月30日的到过印度的去重设备数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' AND country = 'India'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' AND country = 'India'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "8ebb7e734478d5b605376c93197c69afb134363f097c44f514d86ba399db95cc",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n问题: 查询2026年10月1日至2026年10月30日的到过印度的去重设备数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' AND country = 'India'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' AND country = 'India'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-08-gen-names",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

@@ -1,0 +1,113 @@
+name: dwd_szlm_all_city_level_did_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_szlm_all_city_level_did_di
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - FRFQC9A826VAP1HJG
+    - D89K2GH9PXZICCV0E
+    - TVWQB403FT8QUGNRU
+  is_primary_key: true
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家名称(地域:国家级)
+    sample_values:
+    - 中国
+    - 中国
+    - 中国
+  is_primary_key: true
+- name: city_level
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市线级(地域:城市线级)
+    sample_values:
+    - 五线
+    - 四线
+    - 三线
+  is_primary_key: true
+- name: networksubstate
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络状态
+    enum_values: MOBILE;WIFI;2G;3G;5G;4G
+    sample_values:
+    - WIFI
+    - 5G
+    - 4G
+    db_distinct_values:
+    - 4G
+    - WIFI
+    - 5G
+    - 3G
+    - MOBILE
+    db_distinct_source: aw_hive采样5000行
+  is_primary_key: true
+- name: trace_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 轨迹记录数(整数)(可聚合)
+    sample_values:
+    - '35'
+    - '2'
+    - '3'
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计日期(分区)
+    is_partition: true
+    sample_values:
+    - '20250705'
+    - '20250705'
+    - '20250705'
+properties:
+  description: '[国家城市线级设备明细表] 明细表，记录设备所属国家、城市线级及轨迹信息。 粒度: did
+
+    country
+
+    city_level
+
+    networksubstate 核心场景: 按设备、国家、城市线级和网络状态维度记录活跃轨迹数，用于城市线级维度的设备活跃分布分析'
+  layer: dwd
+  topic: 设备
+  granularity: 'did
+
+    country
+
+    city_level
+
+    networksubstate'
+  update_freq: 每日增量
+  granularity_note: '一行为一个 did
+
+    country
+
+    city_level
+
+    networksubstate'
+  unique_key_note: '元数据登记: did+country+city_level+networksubstate'
+  sub_topic: 设备统计
+  cn_name: 国家城市线级设备明细表
+  description_raw: 明细表，记录设备所属国家、城市线级及轨迹信息。
+  core_scene: 按设备、国家、城市线级和网络状态维度记录活跃轨迹数，用于城市线级维度的设备活跃分布分析
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_szlm_all_city_level_did_di

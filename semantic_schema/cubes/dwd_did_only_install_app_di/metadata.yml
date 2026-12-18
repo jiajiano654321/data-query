@@ -1,0 +1,22 @@
+name: dwd_did_only_install_app_di
+base_object: dwd_did_only_install_app_di
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+- name: app_list
+  expression: app_list
+  type: JSON
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[设备当日APP安装明细表] 配套 cube'
+  auto_generated: true

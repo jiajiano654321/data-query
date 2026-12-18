@@ -1,0 +1,100 @@
+relationships:
+- name: dwd_aoi_info_dwd_device_history_track_di
+  models:
+  - dwd_aoi_info
+  - dwd_device_history_track_di
+  join_type: MANY_TO_ONE
+  condition: dwd_aoi_info.id = dwd_device_history_track_di.aoi_id
+  properties:
+    source: result1110.json join parse
+    sql_count: 2
+- name: dws_device_industry_pref_mi_dws_szlm_open_category_did_mi
+  models:
+  - dws_device_industry_pref_mi
+  - dws_szlm_open_category_did_mi
+  join_type: MANY_TO_ONE
+  condition: dws_device_industry_pref_mi.did = dws_szlm_open_category_did_mi.did
+  properties:
+    source: result1110.json join parse
+    sql_count: 2
+- name: dwd_ip_device_base_score_di_dwd_ip_risk_device_score_di
+  models:
+  - dwd_ip_device_base_score_di
+  - dwd_ip_risk_device_score_di
+  join_type: MANY_TO_ONE
+  condition: dwd_ip_device_base_score_di.ip = dwd_ip_risk_device_score_di.ip
+  properties:
+    source: result1110.json join parse
+    sql_count: 1
+- name: dwd_aoi_info_dwd_trace_di
+  models:
+  - dwd_aoi_info
+  - dwd_trace_di
+  join_type: MANY_TO_ONE
+  condition: dwd_aoi_info.id = dwd_trace_di.aoi_id
+  properties:
+    source: result1110.json join parse
+    sql_count: 1
+- name: bds_device_work_residence_final_m_dwd_device_install_uninstall_list
+  models:
+  - bds_device_work_residence_final_m
+  - dwd_device_install_uninstall_list
+  join_type: MANY_TO_ONE
+  condition: bds_device_work_residence_final_m.did = dwd_device_install_uninstall_list.did
+  properties:
+    source: result1110.json join parse
+    sql_count: 1
+- name: dwd_device_install_uninstall_list_dim_app_category
+  models:
+  - dwd_device_install_uninstall_list
+  - dim_app_category
+  join_type: MANY_TO_ONE
+  condition: dim_app_category.pkg = dwd_device_install_uninstall_list.shang_apk
+  properties:
+    source: result1110.json join parse
+    sql_count: 1
+- name: dwd_trace_di_dim_did_info_kudu
+  models:
+  - dwd_trace_di
+  - dim_did_info_kudu
+  join_type: MANY_TO_ONE
+  condition: dim_did_info_kudu.did = dwd_trace_di.deviceifa
+  properties:
+    source: result1110.json join parse
+    sql_count: 1
+- name: dwd_trace_di_dim_app_category
+  models:
+  - dwd_trace_di
+  - dim_app_category
+  join_type: MANY_TO_ONE
+  condition: dim_app_category.name = dwd_trace_di.appname
+  properties:
+    source: result1110.json join parse
+    sql_count: 1
+- name: dwd_did_install_app_di_dwd_trace_di
+  models:
+  - dwd_did_install_app_di
+  - dwd_trace_di
+  join_type: MANY_TO_ONE
+  condition: dwd_did_install_app_di.did = dwd_trace_di.deviceifa
+  properties:
+    source: result1110.json join parse
+    sql_count: 1
+- name: device_app_install_all_dwd_device_history_track_di
+  models:
+  - device_app_install_all
+  - dwd_device_history_track_di
+  join_type: MANY_TO_ONE
+  condition: device_app_install_all.did = dwd_device_history_track_di.did
+  properties:
+    source: result1110.json join parse
+    sql_count: 1
+- name: dim_overseas_did_dwd_device_history_track_di
+  models:
+  - dim_overseas_did
+  - dwd_device_history_track_di
+  join_type: MANY_TO_ONE
+  condition: dim_overseas_did.did = dwd_device_history_track_di.did
+  properties:
+    source: result1110.json join parse
+    sql_count: 1

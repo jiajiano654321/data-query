@@ -1,0 +1,123 @@
+{
+  "case_id": "S2-04",
+  "config": "C",
+  "expected_physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' AND industry = '政府'",
+  "final_ok": true,
+  "grade": {
+    "schema": 2,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "collateral_tokens": 0,
+      "error_anchor": {
+        "positions": [
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "source": "golden_diff",
+        "terms": []
+      },
+      "golden_similarity": 0.909091,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          13,
+          18
+        ]
+      ],
+      "sequence_similarity": 0.909091,
+      "similarity": 0.909091,
+      "threshold": 0.759091
+    },
+    "t2": {
+      "invariant_count": 15,
+      "missing_tokens": [],
+      "pass": true
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": true
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_aoi_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "印度 ZF（政府机关）类 AOI 点位数",
+  "rounds": [
+    {
+      "compile": {
+        "error": "unsupported_syntax",
+        "hints": {
+          "statement_types": [
+            "Select",
+            "Select"
+          ],
+          "supported": [
+            "单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)"
+          ]
+        },
+        "message": "只支持单条语句",
+        "ok": false,
+        "phase": "parse"
+      },
+      "feedback": null,
+      "llm": null,
+      "round": 1,
+      "sql": "SELECT COUNT(*) FROM dwd_aoi_info\nWHERE country='印度' AND industry = '政府'; SELECT 1;"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_aoi_info",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_aoi_info"
+          }
+        ],
+        "model_sql": "SELECT COUNT(*) FROM dwd_aoi_info WHERE country = '印度' AND industry = '政府'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' AND industry = '政府'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "{\n  \"error\": \"unsupported_syntax\",\n  \"hints\": {\n    \"statement_types\": [\n      \"Select\",\n      \"Select\"\n    ],\n    \"supported\": [\n      \"单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)\"\n    ]\n  },\n  \"message\": \"只支持单条语句\",\n  \"ok\": false,\n  \"phase\": \"parse\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):",
+      "llm": {
+        "config": "C",
+        "key": "30dac0f81bed6b6c95196799f775bfbea5322d35db056f69f0708aff84848573",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。下面是编译器返回的结构化错误 JSON,以及按 hints 定位到的相关语义对象清单。请只修改被指出的位置,保持其余部分不变。\n\n{\n  \"error\": \"unsupported_syntax\",\n  \"hints\": {\n    \"statement_types\": [\n      \"Select\",\n      \"Select\"\n    ],\n    \"supported\": [\n      \"单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)\"\n    ]\n  },\n  \"message\": \"只支持单条语句\",\n  \"ok\": false,\n  \"phase\": \"parse\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n\n问题: 印度 ZF（政府机关）类 AOI 点位数\n\n上一轮 SQL:\nSELECT COUNT(*) FROM dwd_aoi_info\nWHERE country='印度' AND industry = '政府'; SELECT 1;\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(*) FROM dwd_aoi_info WHERE country = '印度' AND industry = '政府'",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT COUNT(*) FROM dwd_aoi_info WHERE country = '印度' AND industry = '政府'"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "official-2026-12-07-fixed",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

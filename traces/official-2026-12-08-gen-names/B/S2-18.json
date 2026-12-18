@@ -1,0 +1,187 @@
+{
+  "case_id": "S2-18",
+  "config": "B",
+  "expected_physical_sql": "SELECT COUNT(DISTINCT a.did) FROM aw_hive.final_szlm.dwd_device_app_all AS a INNER JOIN aw_hive.final_szlm.dim_app_id_info AS i ON a.id = i.id WHERE LOWER(i.p_apk) RLIKE 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [
+            "COUNT(DISTINCT did)"
+          ],
+          "golden": [
+            "COUNT(DISTINCT did)"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "filters": {
+          "extra": [
+            "p_name = '维语输入法'"
+          ],
+          "final": [
+            "p_name = '维语输入法'"
+          ],
+          "golden": [
+            "LOWER(p_apk) RLIKE 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'"
+          ],
+          "missing": [
+            "LOWER(p_apk) RLIKE 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'"
+          ],
+          "pass": false
+        },
+        "group_by": {
+          "extra": [],
+          "final": [],
+          "golden": [],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dim_app_id_info",
+            "dwd_device_app_all"
+          ],
+          "golden": [
+            "dim_app_id_info",
+            "dwd_device_app_all"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 3
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "collateral_tokens": 12,
+      "error_anchor": {
+        "positions": [
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "source": "hints.right",
+        "terms": [
+          "dim_app_id_info"
+        ]
+      },
+      "golden_similarity": 0.909091,
+      "no_rewrite": false,
+      "pass": false,
+      "repair_zone": [
+        [
+          10,
+          16
+        ]
+      ],
+      "sequence_similarity": 0.526316,
+      "similarity": 0.526316,
+      "threshold": 0.759091
+    },
+    "t2": {
+      "invariant_count": 20,
+      "missing_tokens": [
+        "'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'",
+        "(",
+        ")",
+        "a",
+        "a.did",
+        "i",
+        "i.p_apk",
+        "inner",
+        "lower",
+        "regexp"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_app_id_info",
+    "dwd_device_app_all"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "安装维语输入法的去重设备数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_app_all",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_app_all"
+          },
+          {
+            "from": "dim_app_id_info",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dim_app_id_info"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT dwd_device_app_all.did) FROM dwd_device_app_all JOIN dim_app_id_info ON dwd_device_app_all.id = dim_app_id_info.id WHERE dim_app_id_info.p_name = '维语输入法'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT dwd_device_app_all.did) FROM aw_hive.final_szlm.dwd_device_app_all JOIN aw_hive.final_szlm.dim_app_id_info ON dwd_device_app_all.id = dim_app_id_info.id WHERE dim_app_id_info.p_name = '维语输入法'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "502395f099493ebd6ddd44f7957e745290c02faa7d860ea25daa5a92438990fa",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_app_id_info\n  columns: category, category_update_time, country, day, developer, flag, id, install_ratio, install_users, p_apk, p_name, sec_category, show_name, update_time\n- model dwd_device_app_all\n  columns: app_version, did, first_install_time, id, last_install_time, update_dt\n\n问题: 安装维语输入法的去重设备数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT dwd_device_app_all.did) FROM dwd_device_app_all JOIN dim_app_id_info ON dwd_device_app_all.id = dim_app_id_info.id WHERE dim_app_id_info.p_name = '维语输入法'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT dwd_device_app_all.did) FROM dwd_device_app_all JOIN dim_app_id_info ON dwd_device_app_all.id = dim_app_id_info.id WHERE dim_app_id_info.p_name = '维语输入法'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-08-gen-names",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

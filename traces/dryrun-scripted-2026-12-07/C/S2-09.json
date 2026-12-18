@@ -1,0 +1,85 @@
+{
+  "case_id": "S2-09",
+  "config": "C",
+  "expected_physical_sql": "SELECT classname, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' GROUP BY classname ORDER BY cnt DESC",
+  "final_ok": true,
+  "model": "scripted-no-llm",
+  "models": [
+    "dwd_aoi_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 3
+  },
+  "question": "印度 AOI 的 classname 分布",
+  "rounds": [
+    {
+      "compile": {
+        "error": "column_not_found",
+        "hints": {
+          "available": [
+            "classname",
+            "name",
+            "gd_vname"
+          ],
+          "found_in": [],
+          "missing": "class_name",
+          "suggestion": "did you mean 'classname'?"
+        },
+        "message": "列 class_name 不存在",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "846fb060607cfd9d983fb536259181446b96c169c198323dbd7f345e4bb91c9f",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n\n问题: 印度 AOI 的 classname 分布\n\n只输出一条 SELECT。\n",
+        "response": "SELECT class_name, COUNT(*) AS cnt FROM dwd_aoi_info\nWHERE country='印度' GROUP BY class_name ORDER BY cnt DESC;",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT class_name, COUNT(*) AS cnt FROM dwd_aoi_info\nWHERE country='印度' GROUP BY class_name ORDER BY cnt DESC"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_aoi_info",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_aoi_info"
+          }
+        ],
+        "model_sql": "SELECT classname, COUNT(*) AS cnt FROM dwd_aoi_info\nWHERE country='印度' GROUP BY classname ORDER BY cnt DESC",
+        "ok": true,
+        "physical_sql": "SELECT classname, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' GROUP BY classname ORDER BY cnt DESC",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "{\n  \"error\": \"column_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"classname\",\n      \"name\",\n      \"gd_vname\"\n    ],\n    \"found_in\": [],\n    \"missing\": \"class_name\",\n    \"suggestion\": \"did you mean 'classname'?\"\n  },\n  \"message\": \"列 class_name 不存在\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- missing: class_name\n- available: classname, name, gd_vname\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag",
+      "llm": {
+        "config": "C",
+        "key": "9bdc88a3ab46be1a6d159e6463ec357df7936213d3984d34c7c2f7690416f699",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。下面是编译器返回的结构化错误 JSON,以及按 hints 定位到的相关语义对象清单。请只修改被指出的位置,保持其余部分不变。\n\n{\n  \"error\": \"column_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"classname\",\n      \"name\",\n      \"gd_vname\"\n    ],\n    \"found_in\": [],\n    \"missing\": \"class_name\",\n    \"suggestion\": \"did you mean 'classname'?\"\n  },\n  \"message\": \"列 class_name 不存在\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- missing: class_name\n- available: classname, name, gd_vname\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n\n问题: 印度 AOI 的 classname 分布\n\n上一轮 SQL:\nSELECT class_name, COUNT(*) AS cnt FROM dwd_aoi_info\nWHERE country='印度' GROUP BY class_name ORDER BY cnt DESC\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT classname, COUNT(*) AS cnt FROM dwd_aoi_info\nWHERE country='印度' GROUP BY classname ORDER BY cnt DESC;",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT classname, COUNT(*) AS cnt FROM dwd_aoi_info\nWHERE country='印度' GROUP BY classname ORDER BY cnt DESC"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "dryrun-scripted-2026-12-07",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

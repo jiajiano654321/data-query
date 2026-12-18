@@ -1,0 +1,60 @@
+name: dws_did_only_install_app_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dws_did_only_install_app_mi
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 0BJEO2PRMGXY3MZN1
+    - 0BZPQ1W7C0AHAY8U1
+    - 0C83MN2L5SC477YH1
+- name: app_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用名称
+    sample_values:
+    - Seetong
+    - 王者荣耀
+    - 支付宝
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装月份(分区)
+    is_partition: true
+    sample_values:
+    - '202604'
+    - '202604'
+    - '202604'
+properties:
+  description: '[设备新安装APP月度汇总表] 汇总表，记录设备每月新安装的应用信息。 粒度: did
+
+    app_name 核心场景: 按设备和应用名称聚合每月新安装的应用，用于月度应用新增趋势分析'
+  layer: dws
+  topic: APP
+  granularity: 'did
+
+    app_name'
+  update_freq: 每月增量
+  granularity_note: '一行为一个 did
+
+    app_name'
+  unique_key_note: '元数据登记: did+app_name'
+  unique_key_inferred: true
+  sub_topic: APP统计
+  cn_name: 设备新安装APP月度汇总表
+  description_raw: 汇总表，记录设备每月新安装的应用信息。
+  core_scene: 按设备和应用名称聚合每月新安装的应用，用于月度应用新增趋势分析
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dws_did_only_install_app_mi

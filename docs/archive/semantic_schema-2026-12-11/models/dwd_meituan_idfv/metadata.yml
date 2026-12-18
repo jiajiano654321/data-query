@@ -1,0 +1,44 @@
+name: dwd_meituan_idfv
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_meituan_idfv
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - GB4B96419VY7DDOQH
+    - ORGBWZUO3GO112JJP
+    - RE3HKW2X8NHMEL01S
+  is_primary_key: true
+- name: idfv
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 苹果设备唯一标识
+    sample_values:
+    - 46506742-134B-4CB2-AB64-F42E10A17804
+    - 3F82A967-CC44-4A60-B6FA-B0B01AFB3486
+    - 2076F023-1247-4130-AA17-43062F5CEC81
+primary_key: did
+properties:
+  description: '[苹果IDFV及设备映射明细表] 明细表，记录苹果设备IDFV与设备标识的对应关系。 粒度: did 核心场景: 记录苹果IDFV与设备did的映射关系，用于iOS设备标识归一化'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备基础属性
+  cn_name: 苹果IDFV及设备映射明细表
+  description_raw: 明细表，记录苹果设备IDFV与设备标识的对应关系。
+  core_scene: 记录苹果IDFV与设备did的映射关系，用于iOS设备标识归一化
+  update_period: 不定期
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_meituan_idfv

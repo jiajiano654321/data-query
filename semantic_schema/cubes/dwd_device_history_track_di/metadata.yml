@@ -1,0 +1,69 @@
+name: dwd_device_history_track_di
+base_object: dwd_device_history_track_di
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+- name: lat_sum
+  expression: SUM(lat)
+  type: DOUBLE
+- name: lat_avg
+  expression: AVG(lat)
+  type: DOUBLE
+- name: lon_sum
+  expression: SUM(lon)
+  type: DOUBLE
+- name: lon_avg
+  expression: AVG(lon)
+  type: DOUBLE
+- name: accuracy_sum
+  expression: SUM(accuracy)
+  type: DOUBLE
+- name: accuracy_avg
+  expression: AVG(accuracy)
+  type: DOUBLE
+- name: aoi_id_sum
+  expression: SUM(aoi_id)
+  type: BIGINT
+- name: aoi_id_avg
+  expression: AVG(aoi_id)
+  type: DOUBLE
+- name: ip_accuracy_sum
+  expression: SUM(ip_accuracy)
+  type: DOUBLE
+- name: ip_accuracy_avg
+  expression: AVG(ip_accuracy)
+  type: DOUBLE
+dimensions:
+- name: ts
+  expression: ts
+  type: TIMESTAMP
+- name: type
+  expression: type
+  type: VARCHAR
+- name: ip
+  expression: ip
+  type: VARCHAR
+- name: country
+  expression: country
+  type: VARCHAR
+- name: province
+  expression: province
+  type: VARCHAR
+- name: city
+  expression: city
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[设备历史轨迹明细表] 配套 cube'
+  auto_generated: true

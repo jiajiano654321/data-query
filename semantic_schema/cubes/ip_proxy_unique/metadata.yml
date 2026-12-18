@@ -1,0 +1,44 @@
+name: ip_proxy_unique
+base_object: ip_proxy_unique
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: id_sum
+  expression: SUM(id)
+  type: BIGINT
+- name: id_avg
+  expression: AVG(id)
+  type: DOUBLE
+- name: ip_cnt
+  expression: COUNT(DISTINCT ip)
+  type: BIGINT
+  properties:
+    description: ip 去重数
+- name: flag_sum
+  expression: SUM(flag)
+  type: BIGINT
+- name: flag_avg
+  expression: AVG(flag)
+  type: DOUBLE
+dimensions:
+- name: city
+  expression: city
+  type: VARCHAR
+- name: region
+  expression: region
+  type: VARCHAR
+- name: country
+  expression: country
+  type: VARCHAR
+- name: created_at
+  expression: created_at
+  type: VARCHAR
+- name: updated_at
+  expression: updated_at
+  type: VARCHAR
+properties:
+  description: '[代理IP基础信息表] 配套 cube'
+  auto_generated: true

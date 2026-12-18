@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-174",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_cell18_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_category_did_hour_mi",
+    "ads_szlm_statis_category_hour_mi",
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_yi",
+    "ads_szlm_statis_df",
+    "ads_szlm_statis_mi",
+    "ads_szlm_statis_province_df",
+    "ads_szlm_statis_yi",
+    "dim_did_info_di",
+    "dim_did_info_parquet",
+    "dwd_android_dna_info_hi",
+    "dwd_device_history_track_di",
+    "dwd_device_network_record_di",
+    "dwd_did_label_di",
+    "dwd_did_only_install_app_di",
+    "dwd_did_wifi_conn_di",
+    "dwd_szlm_statis_di",
+    "dwd_szlm_statis_province_di"
+  ],
+  "expected_physical_sql": "SELECT dt, all_cnt,\n       AVG(all_cnt) OVER (ORDER BY dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS ma7\nFROM (\n  SELECT dt, SUM(all_cnt) AS all_cnt FROM aw_hive.final_szlm.dwd_szlm_statis_di\n  WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY dt\n) t ORDER BY dt;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_szlm_statis_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月23日至2026年10月29日的每日总量趋势与7日移动平均",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_szlm_statis_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_szlm_statis_di"
+          }
+        ],
+        "model_sql": "SELECT dt, all_cnt, AVG(all_cnt) OVER (ORDER BY dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS avg_all_cnt_7d FROM dwd_szlm_statis_di WHERE dt BETWEEN '20261023' AND '20261029'",
+        "ok": true,
+        "physical_sql": "SELECT dt, all_cnt, AVG(all_cnt) OVER (ORDER BY dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS avg_all_cnt_7d FROM aw_hive.final_szlm.dwd_szlm_statis_di WHERE dt BETWEEN '20261023' AND '20261029'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "0d1b092fd3acf387543db05c45ee352b940ec7baef252181bd0522601ccdac74",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_szlm_statis_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, time_diff, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_szlm_statis_di 业务信息\n  说明: [数盟日粒度增量活跃统计表] 统计表，记录数盟每日设备活跃、轨迹及系统统计信息 粒度: dt 核心场景: 按日汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于日级数据质量监控和运营报表\n  中文名: 数盟日粒度增量活跃统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: dt\n  核心场景: 按日汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于日级数据质量监控和运营报表\n  主键: dt\n  列 all_cnt; 类型: BIGINT; 说明: 当日全量定位记录数(整数)(可聚合)：全量口径，约等于 dwd_device_history_track_di 的 COUNT(*)，含 IP 定位; 样本值: 738154290 | 725532571 | 738238399\n  列 all_did_cnt; 类型: BIGINT; 说明: 当日全量设备数(去重 did)(整数)(可聚合)：全量口径，约等于 dwd_device_history_track_di 的 COUNT(DISTINCT did)，含 IP 定位; 样本值: 134066179 | 119778762 | 110171376\n  列 android_daa_cnt; 类型: BIGINT; 说明: 安卓daa表的数据总量(整数)(可聚合); 样本值: 599859761 | 570336365 | 601583698\n  列 android_did_cnt; 类型: BIGINT; 说明: 安卓设备数量(整数)(可聚合); 样本值: 92562641 | 86614180 | 91069341\n  列 android_dna_cnt; 类型: BIGINT; 说明: 安卓dna表的数据总量(整数)(可聚合); 样本值: 37432702 | 29406433 | 27372193\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250716 | 20260305 | 20260101; 主键: 是; 分区: 是\n  列 google_did_cnt; 类型: BIGINT; 说明: 存在谷歌广告ID的设备数量(整数)(可聚合); 样本值: 26114752 | 24865781 | 27306604\n  列 idfa_did_cnt; 类型: BIGINT; 说明: 存在idfa的设备数量(整数)(可聚合); 样本值: 26181992 | 22492194 | 25987114\n  列 ios_daa_cnt; 类型: BIGINT; 说明: iOSdaa表的数据总量(整数)(可聚合); 样本值: 82236019 | 109756220 | 95238707\n  列 ios_did_cnt; 类型: BIGINT; 说明: iOS设备数量(整数)(可聚合); 样本值: 27216121 | 23557196 | 27006826\n  列 ios_dna_cnt; 类型: BIGINT; 说明: iOSdna表的数据总量(整数)(可聚合); 样本值: 18625808 | 16033553 | 14043801\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID设备数量(整数)(可聚合); 样本值: 76423151 | 73185096 | 73290777\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: OAID_IDFA_GOOGLE设备数(整数)(可聚合); 样本值: 110756183 | 102742860 | 109194643\n  列 time_diff; 类型: BIGINT; 说明: 上传时间差(整数); 样本值: 20 | 21 | 19\n  列 trace_cnt; 类型: BIGINT; 说明: 当日 GPS 轨迹点数(整数)(可聚合)：GPS 口径，约等于 dwd_device_history_track_di 加 type=gps 的 COUNT(*)，不含 IP 定位; 样本值: 88059939 | 79077096 | 66014103\n  列 trace_did_cnt; 类型: BIGINT; 说明: 当日有 GPS 轨迹的设备数(整数)(可聚合)：GPS 口径，约等于 dwd_device_history_track_di 加 type=gps 的 COUNT(DISTINCT did)，不含 IP 定位; 样本值: 29732378 | 26797354 | 22974613\n  列 trace_wifi_cnt; 类型: BIGINT; 说明: 轨迹中的WiFi数量(整数)(可聚合); 样本值: 20099960 | 17699398 | 15710756\n  列 update_time; 类型: VARCHAR; 说明: 数据更新时间; 样本值: 2025-09-23 19:20:00 | 2026-03-06 07:47:00 | 2026-01-02 16:47:00\n\n问题: 查询2026年10月23日至2026年10月29日的每日总量趋势与7日移动平均\n\n只输出一条 SELECT。\n",
+        "response": "SELECT dt, all_cnt, AVG(all_cnt) OVER (ORDER BY dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS avg_all_cnt_7d FROM dwd_szlm_statis_di WHERE dt BETWEEN '20261023' AND '20261029'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT dt, all_cnt, AVG(all_cnt) OVER (ORDER BY dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS avg_all_cnt_7d FROM dwd_szlm_statis_di WHERE dt BETWEEN '20261023' AND '20261029'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_szlm_statis_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

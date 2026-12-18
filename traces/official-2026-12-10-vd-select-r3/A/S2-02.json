@@ -1,0 +1,169 @@
+{
+  "case_id": "S2-02",
+  "config": "A",
+  "context_models": [
+    "ads_szlm_statis_city_level_net_yi",
+    "dim_cell_info",
+    "dim_cellid13_country",
+    "dwd_device_network_record_di",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_ios_dna_info_hi",
+    "dwd_risk_ip_geo_all_v3",
+    "dwd_szlm_all_city_level_did_di",
+    "dwd_szlm_all_did_di",
+    "ods_android_daa_1h",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT mcc, COUNT(*) AS cnt FROM final_szlm.dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [
+            "COUNT(*)"
+          ],
+          "golden": [
+            "COUNT(*)"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "filters": {
+          "extra": [],
+          "final": [],
+          "golden": [],
+          "missing": [],
+          "pass": true
+        },
+        "group_by": {
+          "extra": [],
+          "final": [
+            "mcc"
+          ],
+          "golden": [
+            "mcc"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dim_cell_info"
+          ],
+          "golden": [
+            "dim_cell_info"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": true,
+      "score": 4
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "collateral_tokens": 0,
+      "error_anchor": {
+        "positions": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "source": "hints.message",
+        "terms": [
+          "Line 1, Col: 61"
+        ]
+      },
+      "golden_similarity": 0.97561,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          9,
+          14
+        ]
+      ],
+      "sequence_similarity": 0.97561,
+      "similarity": 0.97561,
+      "threshold": 0.82561
+    },
+    "t2": {
+      "invariant_count": 20,
+      "missing_tokens": [],
+      "pass": true
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": true
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_cell_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询基站MCC 国家码分布 top10",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dim_cell_info",
+            "kind": "table",
+            "to": "final_szlm.dim_cell_info"
+          }
+        ],
+        "model_sql": "SELECT mcc, COUNT(*) AS cnt FROM dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10",
+        "ok": true,
+        "physical_sql": "SELECT mcc, COUNT(*) AS cnt FROM final_szlm.dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10",
+        "warnings": [
+          {
+            "code": "catalog_unresolved",
+            "message": "部分表没有 catalog,已降级为 schema.table;请确认 project.yml 的 catalog"
+          },
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "daee49fea5c0491e70f876cda3f3cd2ca8292c06395d6bbe0f04ec0ee14abc72",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n检索式上下文(说明 + 裁剪列 + 关系;不含规则全文):\n- model ads_szlm_statis_city_level_net_yi\n  columns: all_cnt, all_did_cnt, city_level, country, networksubstate, update_time, year\n  说明: [国家城市线级及网络环境维度设备年度统计表] 统计表，记录各国不同线级城市在不同网络环境下的设备统计信息 粒度: country city_level networksubstate 核心场景: 按国家、城市线级和网络类型交叉聚合设备数，用于全球网络环境与设备分布分析\n  中文名: 国家城市线级及网络环境维度设备年度统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country city_level networksubstate\n  核心场景: 按国家、城市线级和网络类型交叉聚合设备数，用于全球网络环境与设备分布分析\n  列 city_level; 类型: VARCHAR; 说明: 城市线级(地域:城市线级); 样本值: 二线 | 四线 | 一线\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 中国 | 中国 | 中国\n  列 year; 类型: BIGINT; 说明: 年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model dim_cell_info\n  columns: channel_number, ci, lac, lat, lon, mcc, mnc, nci, network_type, pci, radius, tac, update_time\n  说明: [基站基础信息维表] 维表，记录基站小区的坐标、覆盖范围与网络制式。 粒度: mcc+mnc+lac+ci（一个基站小区） 核心场景: 基站定位与移动网络分析\n  中文名: 基站基础信息维表\n  主题: 网络\n  子主题: 网络基础信息\n  粒度: mcc+mnc+lac+ci\n  核心场景: 存储基站的坐标、覆盖范围和网络类型信息，用于基站定位和移动网络分析\n  列 mcc; 类型: VARCHAR; 说明: 移动国家代码(地域:国家级); 样本值: 0; 主键: 是\n  列 mnc; 类型: VARCHAR; 说明: 移动网络代码; 样本值: 1; 主键: 是\n  列 nci; 类型: BIGINT; 说明: 5G小区标识(地域:未明确)(整数); 样本值: 0 | 38150 | 567559; 主键: 是\n  列 pci; 类型: BIGINT; 说明: 物理小区标识(地域:未明确)(整数); 样本值: 430 | 106 | 107; 主键: 是\n- model dim_cellid13_country\n  columns: cellid_10, cellid_13, cellid_6, city, country, province\n  说明: [Cell13行政区划映射信息表] 维表，存储基站ID与国家、省份、城市对应关系 粒度: cellid_13 核心场景: 存储S2 13级网格与行政区划的映射，用于网格化地理定位\n  中文名: Cell13行政区划映射信息表\n  主题: 网络\n  子主题: 网络基础信息\n  粒度: cellid_13\n  核心场景: 存储S2 13级网格与行政区划的映射，用于网格化地理定位\n  主键: cellid_13\n  列 cellid_13; 类型: VARCHAR; 说明: 13等级cell网格(地域:地理网格); 样本值: 1e8ef9ec | 3ec2bd1c | 4c9505ac; 主键: 是\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: 克拉普区市政府 | Leandro N. Alem | 纽尔宾斯基乌卢斯\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 南非 | 伊朗 | 加拿大\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 自由邦省 | 锡斯坦和俾路支斯坦省 | 魁北克\n- model dwd_device_network_record_di\n  columns: bssid, cell_infos, did, dt, event_time, ip, ip_scene, mcc, mnc, nci, network_type, pci, ssid\n  说明: [设备网络连接行为明细表] 明细表，记录设备每日网络连接类型、WiFi及IP信息。 粒度: did 核心场景: 记录设备每日网络连接类型、WiFi和IP信息，用于设备网络行为分析和网络环境画像\n  中文名: 设备网络连接行为明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did\n  核心场景: 记录设备每日网络连接类型、WiFi和IP信息，用于设备网络行为分析和网络环境画像\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 7UVQIO3O52EQNLW58 | CXXN002IMKC9VN4HD | S4FRQ4G425BJOD0AT; 主键: 是\n  列 dt; 类型: DATE; 说明: 数据上报日期(分区); 样本值: 20260313 | 20260314 | 20260315; 分区: 是\n  列 event_time; 类型: TIMESTAMP; 说明: 事件发生时间(时间); 样本值: 2026-03-13 14:24:00 | 2026-03-13 06:51:00 | 2026-03-13 15:09:00; 主键: 是\n  列 mcc; 类型: VARCHAR; 说明: 移动国家代码(地域:国家级); 样本值: 460 | 417\n- model dwd_ios_daa_bhv_hi\n  columns: alt, app_build_ver, app_display, app_ver, appname, bllist, boottime, bssid, c_bssid, c_ip, c_ssid, carrier, cdid, cdid_2, cid, cid_2, countryiso, curtime, day, device_onlyid, did, did1, didsource, eventcode, hour, icloud_cdid, idfa1, idfv1, ip, ipv6, keychain_data, lat, lng, mcc, memory, meta_plist, meta_plist_list, mnc, model, model_inner, networktype, openudid1, os_ver, public_report_idfa, rc_rules, rc_scenes, report_idfa, root, rseq, sdkver, seq, simulate_idfa1, sm_scenes, ssid, systemfiletime_plist, totalspace, ts, user_ui_agent, userdefaults_data, vpn_status, x_abroad, xcc_list, xccboottime\n  说明: [iOS设备打开行为明细表] 明细表，记录iOS设备的打开行为及设备基础信息。 粒度: did 核心场景: 记录iOS设备每小时的应用打开行为及设备上下文信息（位置、WiFi、网络等），用于iOS设备行为画像构建\n  中文名: iOS设备打开行为明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did\n  核心场景: 记录iOS设备每小时的应用打开行为及设备上下文信息（位置、WiFi、网络等），用于iOS设备行为画像构建\n  主键: did\n  列 countryiso; 类型: VARCHAR; 说明: 运营商所属国家(地域:国家级); 样本值: -- | cn | eg\n  列 day; 类型: DATE; 说明: 数据上报日期(分区); 样本值: 20250612 | 20250613 | 20250617; 分区: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 21K1VNHJPQU4RVF13 | 581YQI2O2T7YD72V6 | GP3FKL8Z2PLXEDC0H; 主键: 是\n  列 hour; 类型: BIGINT; 说明: 小时字段(分区); 样本值: 04 | 11 | 12; 分区: 是\n  列 mcc; 类型: VARCHAR; 说明: 移动国家码(地域:国家级); 样本值: 65535 | 460 | 602\n  列 rseq; 类型: BIGINT; 说明: 上报成功次数; 样本值: 295 | 10 | 26\n- model dwd_ios_dna_info_hi\n  columns: alt, app_install_status, appbuildver, appdir, appdisplay, appstore, appver, available, awdl0_ipv6, battery, bootduration, boottime, brightness, bssid, carrier, cdid, charging, cid, cid_2, countryiso, cpu_cores_count, curtime, day, destatus, device_onlyid, did, didsource, dmessagestring, dns, du_idfa, en0_broadcast, en0_ip, en0_ipv6, en0_submask, existing, f_cost, firstruntime, freespace, frida, gatewayip, gatewaymac, gen_did, gen_openudid, gen_simulateidfa, has_fingerprint, has_micphone, has_sim, height, homedir, hook, hour, icloud_cdid, idfa, idfa_first_issue, idfa_status, idfa_trusted_status, idfv, idgentime, inject, installtime, ip, ip_province, ipv4, ipv6, ismonkey, issue_idfa, isusb, kcfproxyhostnamekey, kcfproxyportnumberkey, kcfproxytypekey, languages, lat, lng, localmac, mcc, memory, message, meta_plist, model, model_inner, name, networktype, os_ver, pdp_ip0_broadcast, pdp_ip0_ip, pdp_ip0_ipv6, pdp_ip0_submask, pdp_ip1_broadcast, pdp_ip1_ip, pdp_ip1_ipv6, pdp_ip1_submask, picode, pkg_name, pnumber, ppp0_broadcast, ppp0_ip, ppp0_ipv6, ppp0_submask, rc_rules, rc_scenes, report_idfa, root, rseq, rule_no_id, rule_no_invalid, scale, scenes_class, sdk_ver, selfmd5, seq, serialnum, signturemd5, signturemd5match, sm_scenes, srt, ssid, sysname, systemfiletime, systemfiletime_plist, totalspace, ts, updatetime, used, user_name, vpn_status, weight, x_abroad, xcc_list, xccboottime\n  说明: [iOS设备dna明细表] 明细表，iOS设备dna表，在app更新或重装之后会上传一次设备的基础属性。 粒度: did 核心场景: 通过采集设备硬件信息（设备厂商、品牌、手机型号、CPU等）、软件信息（系统版本等）构建苹果专属设备画像.\n  中文名: iOS设备dna明细表\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  核心场景: 通过采集设备硬件信息（设备厂商、品牌、手机型号、CPU等）、软件信息（系统版本等）构建苹果专属设备画像.\n  主键: did\n  列 countryiso; 类型: VARCHAR; 说明: 运营商所属国家(地域:国家级); 样本值: --\n  列 day; 类型: DATE; 说明: 上报日期(分区); 样本值: 20250612 | 20250612 | 20250612; 分区: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识符; 样本值: ATUFA2OQLUSRYDCUB | 0FDL251WGTL2IA8S1 | LFS4SGW2YTAE8VA9M; 主键: 是\n  列 hour; 类型: BIGINT; 说明: 上报小时(分区); 样本值: 00 | 00 | 00; 分区: 是\n  列 ip_province; 类型: VARCHAR; 说明: ip归属省市县(地域:省级); 样本值: 中国 | 山东 | 安徽\n  列 mcc; 类型: VARCHAR; 说明: 移动国家码(地域:国家级); 样本值: 65535\n- model dwd_risk_ip_geo_all_v3\n  columns: areacode, bd_lat, bd_lon, city, continent, country, device_tags, district, dt, get_time, id, ip, isp, maxip, minip, owner, province, proxy, proxy_type, radius, risk_level, risk_tags, scene, wgs_lat, wgs_lon\n  说明: 明细表，存储 IP 段风险情报与地理位置：IP 段边界、代理/风险标签、风险等级、洲省市地理与运营商信息。 粒度: id（一个 IP 段） 核心场景: 按 dt 分区统计国家/省份/运营商维度的 IP 段分布，用于 IP 风险研判与地理归属分析\n  中文名: IP风险地理信息明细表\n  主题: 网络\n  子主题: IP风险地理\n  粒度: id（一个 IP 段）\n  主键: id\n  列 id; 类型: BIGINT; 说明: 自增id(1..N，每行代表一个IP段); 样本值: 59196807 | 59196808 | 59196809; 主键: 是\n- model dwd_szlm_all_city_level_did_di\n  columns: city_level, country, did, dt, networksubstate, trace_cnt\n  说明: [国家城市线级设备明细表] 明细表，记录设备所属国家、城市线级及轨迹信息。 粒度: did country city_level networksubstate 核心场景: 按设备、国家、城市线级和网络状态维度记录活跃轨迹数，用于城市线级维度的设备活跃分布分析\n  中文名: 国家城市线级设备明细表\n  主题: 设备\n  子主题: 设备统计\n  粒度: did country city_level networksubstate\n  核心场景: 按设备、国家、城市线级和网络状态维度记录活跃轨迹数，用于城市线级维度的设备活跃分布分析\n  列 city_level; 类型: VARCHAR; 说明: 城市线级(地域:城市线级); 样本值: 五线 | 四线 | 三线; 主键: 是\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 中国 | 中国 | 中国; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: FRFQC9A826VAP1HJG | D89K2GH9PXZICCV0E | TVWQB403FT8QUGNRU; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250705 | 20250705 | 20250705; 分区: 是\n  列 networksubstate; 类型: VARCHAR; 说明: 网络状态; 样本值: WIFI | 5G | 4G; 枚举值: MOBILE;WIFI;2G;3G;5G;4G; 库内取值: 4G | WIFI | 5G | 3G | MOBILE; 主键: 是\n- model dwd_szlm_all_did_di\n  columns: country, did, dt, province\n  说明: [数盟设备国家省份明细表] 明细表，记录设备按天所属的国家/省份 粒度: did+country+province+dt（每天每设备每地区一行） 核心场景: 设备地理归属的日级分布分析；只有天粒度的出现标记、无时间戳，不能判断先后顺序（往返/迁移先后请改用 dwd_device_history_track_di 的 MIN(ts) 比较）\n  中文名: 数盟设备国家省份明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did+country+province+dt\n  核心场景: 按设备、国家和省份维度记录设备地理归属，用于设备地理分布日级分析\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级); 样本值: 中国; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: GKL1EK:0KKL:8ERB:VV000 | P1SI4JR42ZI1Q6RNQ | 91BUO2N5XXNHME83A; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250807; 分区: 是\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 江苏省 | 上海市 | 浙江省; 主键: 是\n- model ods_android_daa_1h\n  columns: act_times, adb_enable, adb_mem, all_netinfos, altacc, android_api, android_id, app_label_dna, apps_info, arp_list, as_ads_id, battery_infos, bd_bluetooth, bd_bluetooth_addr_list, bd_bluetooth_connected_list, bd_bluetooth_name_list, blks_ads_id, bllist, blueth_name, boot_time, box, brand_dna, bssid, cell_infos, cell_strength, cellular_info, client_ip, cp_ads_id, ctl_tag, cur_netinfos, curtime, data_network_type, day, did, did1, did2, did3, did_1d, ebbk_ads_id, fm_ads_id, gateway, google_ads_id, gps_acc, gps_age_time, gps_alt, gps_brg, gps_info, gps_info_ip_gps, gps_info_result_gps, gps_info_type, gps_time, gps_type, gsm_operator_numeric2_dna, gsm_operator_numeric_dna, gsm_sim_operator_alpha_dna, guid, has_found_current_cell, hour, hr_ads_id, hw_ads_id, hw_nettype, iccid, imei1, imei2, imsi1, imsi2, init_svc_adbd, interactive, interval_time, ipv6, ipv6_without_prefix, is_multi, is_proxy, isp, lanip, lgt, light, ln_ads_id, ltt, mac_addr, mac_addr_raw, mac_p2p0, magnetic, manufacturer_dna, mbssid, mcc, mnc, mobilestate, mobilestate2, mobilestate_type, model_dna, moto_ads_id, mz_ads_id, name, neighboring_cellinfos, netmask, networkoperator, networkstate, networksubstate, nsdlist, nu_ads_id, onep_ads_id, op_ads_id, phone_state_dna, pkg_name, proxy_host, pz_ads_id, rc_scenes, report_did, ro_debuggable, root, scid, screen_on, sdk_ver, selinux, sid, simoperator, sm_scenes, srt1, ssid, ssui_ads_id, stay_on, store, su_ads_id, sys_boot_id, transports, ts, ver_code, ver_name, vo_ads_id, wifi_config, wifi_freq_list, wifi_list, wifi_mac, wifi_mac_list, wifi_mlbssid_list, wifi_name, wifi_name_list, wifi_rssi_list, wifi_state, wifi_std, wifi_tr_speed, wipv4, x_abroad, xm_ads_id, zte_ads_id, zxid\n  说明: [安卓设备打开行为明细表] 原始表，存储安卓设备每小时的活跃记录及基础信息。 粒度: did 核心场景: 记录安卓设备每小时活跃上报的完整设备指纹信息（硬件、网络、位置、WiFi等），用于安卓设备画像构建的原始数据源\n  中文名: 安卓设备打开行为明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did\n  核心场景: 记录安卓设备每小时活跃上报的完整设备指纹信息（硬件、网络、位置、WiFi等），用于安卓设备画像构建的原始数据源\n  主键: did\n  列 data_network_type; 类型: VARCHAR; 说明: 网络类型; 样本值: 20 | 0 | 13; 枚举值: 缺失枚举值; 库内取值: 0 | 3 | 20 | 13 | 18 | 10\n  列 day; 类型: DATE; 说明: 记录日期（YYYYMMDD格式）(分区); 样本值: 20250624 | 20250724 | 20250725; 分区: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 7YFAWW392KXRNGR98 | K3S8FO2PCFTOXE0EL | JFD59S3FRBD7U6YWK; 主键: 是\n  列 hour; 类型: BIGINT; 说明: 小时字段(分区); 样本值: 16 | 14 | 15; 分区: 是\n  列 mcc; 类型: VARCHAR; 说明: 移动设备国家地区代码(地域:国家级)\n  列 mobilestate; 类型: VARCHAR; 说明: 当前移动网络状态另一种获取方式；; 样本值: 13 | 20 | 15; 枚举值: 缺失枚举值; 库内取值: 20 | 13 | 15 | 2 | 18 | 10 | 6 | 1 | 8\n- model szlm_ip_risk_done_sorted_location\n  columns: bd_lat, bd_lon, city, continent, country, country_code, device_summary, district, get_time, id, isp, maxip, minip, owner, province, radius, risk_ip_tag, risk_level, risk_score, risk_tag_summary, risk_tags, scene, wgs_lat, wgs_lon\n  说明: [IP风险离线画像2.0明细表] 明细表存储IP风险评分、等级及地理位置信息，用于IP风险画像分析。 粒度: minip maxip 核心场景: 整合IP风险评分、风险标签和地理位置信息，用于离线IP风险画像查询和批量风控分析\n  中文名: IP风险离线画像2.0明细表\n  主题: IP\n  子主题: IP画像\n  粒度: minip maxip\n  核心场景: 整合IP风险评分、风险标签和地理位置信息，用于离线IP风险画像查询和批量风控分析\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: Denizli | Sehitkamil\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 土耳其 | 土耳其 | 土耳其\n  列 country_code; 类型: VARCHAR; 说明: 国家代码(地域:国家级); 样本值: TR | TR | TR\n  列 district; 类型: VARCHAR; 说明: 区县(地域:区县级)\n  列 maxip; 类型: BIGINT; 说明: IP地址最大值(地域:未明确)(整数); 样本值: 529657677 | 529657690 | 529657693; 主键: 是\n  列 minip; 类型: BIGINT; 说明: IP地址最小值(地域:未明确)(整数); 样本值: 529657676 | 529657690 | 529657693; 主键: 是\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: Denizli | Gaziantep\n- model szlm_ip_risk_done_sorted_location_real\n  columns: bd_lat, bd_lon, city, continent, country, country_code, device_summary, district, get_time, id, isp, maxip, minip, owner, province, radius, risk_ip_tag, risk_level, risk_score, risk_tag_summary, risk_tags, scene, wgs_lat, wgs_lon\n  说明: [IP风险实时画像2.0明细表] 明细表，存储IP风险评分、地理位置及标签信息，用于实时IP风险分析。 粒度: minip maxip 核心场景: 整合IP风险评分、标签和地理位置信息，用于实时IP风险画像查询和在线风控决策\n  中文名: IP风险实时画像2.0明细表\n  主题: IP\n  子主题: IP画像\n  粒度: minip maxip\n  核心场景: 整合IP风险评分、标签和地理位置信息，用于实时IP风险画像查询和在线风控决策\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: Muang Chumphon | Thalang | Kumphawapi\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 泰国 | 印度 | 马来西亚\n  列 country_code; 类型: VARCHAR; 说明: 国家代码(地域:国家级); 样本值: TH | IN | MY\n  列 district; 类型: VARCHAR; 说明: 地区信息(地域:区县级); 样本值: 土默特左旗 | 苏尼特右旗 | 扎赉特旗\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: Chumphon | Phuket | Udon Thani\n\n问题: 查询基站MCC 国家码分布 top10\n\n只输出一条 SELECT。\n",
+        "response": "SELECT mcc, COUNT(*) AS cnt FROM dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT mcc, COUNT(*) AS cnt FROM dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-10-vd-select-r3",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

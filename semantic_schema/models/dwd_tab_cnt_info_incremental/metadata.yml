@@ -1,0 +1,107 @@
+name: dwd_tab_cnt_info_incremental
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_tab_cnt_info_incremental
+cached: false
+columns:
+- name: db_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据库名称
+    sample_values:
+    - final_szlm
+    - dwd
+    - dsp
+  is_primary_key: true
+- name: tab_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 表名
+    sample_values:
+    - ip_risk_done_sorted_location
+    - dwd_network_news_rfi
+    - dwd_network_topo_2024m07_freenet_link
+  is_primary_key: true
+- name: partition_dt
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分区日期(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '20260416'
+    - '202601'
+    - '20260309'
+  is_primary_key: true
+- name: partition_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分区数量(地域:未明确)(整数)(可聚合)
+    is_partition: true
+    sample_values:
+    - '51784040'
+    - '155'
+    - '305561'
+- name: total_cnt
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 总记录数
+    sample_values:
+    - '51784040'
+    - '155'
+    - '305561'
+- name: tab_size
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 表数据总量（字节）(整数)(可聚合)
+    sample_values:
+    - '1773505526'
+    - '343450'
+    - '6237888'
+- name: tab_column_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 表字段数量(整数)(可聚合)
+    sample_values:
+    - '22'
+    - '8'
+    - '6'
+- name: create_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 表创建时间
+    sample_values:
+    - '2026-02-25 02:05:00'
+    - '2026-04-03 02:04:00'
+    - '2026-03-17 02:05:00'
+properties:
+  description: '[数据表预处理统计明细表] 明细表，记录数据库表的分区、记录数及大小等统计信息 粒度: table_name 核心场景: 记录数据库表的分区数、记录数和数据量等统计信息，用于数据表质量和增长监控'
+  layer: dwd
+  topic: 清单未说明
+  granularity: table_name
+  update_freq: 每日增量
+  granularity_note: 一行为一个 table_name
+  unique_key_note: '元数据登记: db_name+tab_name+partition_dt'
+  cn_name: 数据表预处理统计明细表
+  description_raw: 明细表，记录数据库表的分区、记录数及大小等统计信息
+  core_scene: 记录数据库表的分区数、记录数和数据量等统计信息，用于数据表质量和增长监控
+  update_period: 每日
+  update_mode: 增量
+  standard_name: dwd_tab_cnt_info_di
+  full_name: aw_hive.final_szlm.dwd_tab_cnt_info_incremental

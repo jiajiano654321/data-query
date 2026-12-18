@@ -1,0 +1,39 @@
+name: ads_szlm_statis_install_category_mi
+base_object: ads_szlm_statis_install_category_mi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: app_category_cnt
+  expression: COUNT(DISTINCT app_category)
+  type: BIGINT
+  properties:
+    description: app_category 去重数
+- name: all_did_cnt_sum
+  expression: SUM(all_did_cnt)
+  type: BIGINT
+- name: all_did_cnt_avg
+  expression: AVG(all_did_cnt)
+  type: DOUBLE
+- name: app_cnt_sum
+  expression: SUM(app_cnt)
+  type: BIGINT
+- name: app_cnt_avg
+  expression: AVG(app_cnt)
+  type: DOUBLE
+dimensions:
+- name: avg_app_cnt
+  expression: avg_app_cnt
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: mt
+  expression: mt
+  type: DATE
+properties:
+  description: '[APP分类维度安装或更新设备月度统计表] 配套 cube'
+  auto_generated: true

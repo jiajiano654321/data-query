@@ -1,0 +1,319 @@
+{
+  "case_id": "S2-28",
+  "config": "B",
+  "expected_physical_sql": "SELECT COUNT(DISTINCT c.deviceifa) FROM (SELECT DISTINCT t.deviceifa FROM aw_hive.final_szlm.dwd_trace_di AS t WHERE t.country = '中国' AND t.dt BETWEEN '20261023' AND '20261029' AND t.deviceifa IN (SELECT DISTINCT deviceifa FROM aw_hive.final_szlm.dwd_trace_di WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')) AS c INNER JOIN (SELECT DISTINCT a.did FROM aw_hive.final_szlm.dwd_device_app_all AS a INNER JOIN aw_hive.final_szlm.dim_app_id_info AS i ON a.id = i.id WHERE i.country = '中国') AS b ON c.deviceifa = b.did",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [
+            "COUNT(DISTINCT deviceifa)"
+          ],
+          "golden": [
+            "COUNT(DISTINCT deviceifa)"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "filters": {
+          "extra": [
+            "country = 'CN'",
+            "s2_token_12 = '1km'",
+            "sm_scenes = '阿斯塔纳瑟加纳克街66号'"
+          ],
+          "final": [
+            "country = 'CN'",
+            "dt BETWEEN '20261023' AND '20261029'",
+            "s2_token_12 = '1km'",
+            "sm_scenes = '阿斯塔纳瑟加纳克街66号'"
+          ],
+          "golden": [
+            "ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000",
+            "country = '中国'",
+            "country = '中国'",
+            "deviceifa IN (SELECT DISTINCT deviceifa FROM dwd_trace_di WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')",
+            "dt BETWEEN '20261023' AND '20261029'",
+            "dt BETWEEN '20261023' AND '20261029'"
+          ],
+          "missing": [
+            "ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000",
+            "country = '中国'",
+            "country = '中国'",
+            "deviceifa IN (SELECT DISTINCT deviceifa FROM dwd_trace_di WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')",
+            "dt BETWEEN '20261023' AND '20261029'"
+          ],
+          "pass": false
+        },
+        "group_by": {
+          "extra": [],
+          "final": [],
+          "golden": [],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dwd_device_app_all",
+            "dwd_trace_di"
+          ],
+          "golden": [
+            "dim_app_id_info",
+            "dwd_device_app_all",
+            "dwd_trace_di"
+          ],
+          "missing": [
+            "dim_app_id_info"
+          ],
+          "pass": false
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 2
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81
+      ],
+      "collateral_tokens": 63,
+      "error_anchor": {
+        "positions": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          30,
+          31,
+          32,
+          33,
+          34
+        ],
+        "source": "hints.missing",
+        "terms": [
+          "dwd_trace_d"
+        ]
+      },
+      "golden_similarity": 0.963415,
+      "no_rewrite": false,
+      "pass": false,
+      "repair_zone": [
+        [
+          10,
+          15
+        ],
+        [
+          30,
+          35
+        ],
+        [
+          77,
+          82
+        ]
+      ],
+      "sequence_similarity": 0.293103,
+      "similarity": 0.482759,
+      "threshold": 0.813415
+    },
+    "t2": {
+      "invariant_count": 79,
+      "missing_tokens": [
+        "'20261023'",
+        "'20261029'",
+        "'中国'",
+        "'中国'",
+        "(",
+        "(",
+        "(",
+        "(",
+        ")",
+        ")",
+        ")",
+        ")",
+        ",",
+        ",",
+        ",",
+        "1000",
+        "51.120620",
+        "71.433912",
+        "<=",
+        "a.id",
+        "and",
+        "b",
+        "b.did",
+        "between",
+        "c",
+        "c.deviceifa",
+        "deviceifa",
+        "dim_app_id_info",
+        "distinct",
+        "distinct",
+        "distinct",
+        "dt",
+        "from",
+        "from",
+        "from",
+        "i",
+        "i.country",
+        "i.id",
+        "in",
+        "inner",
+        "inner",
+        "join",
+        "lat",
+        "lon",
+        "on",
+        "select",
+        "select",
+        "select",
+        "st_distance_sphere",
+        "where",
+        "where"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_app_id_info",
+    "dwd_device_app_all",
+    "dwd_trace_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月23日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位 1km 内设备中既有中国轨迹又用中国 App 的数量",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_trace_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_trace_di AS t"
+          },
+          {
+            "from": "dwd_device_app_all",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_app_all AS a"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT t.deviceifa) FROM dwd_trace_di t JOIN dwd_device_app_all a ON t.deviceifa = a.did WHERE t.dt BETWEEN '20261023' AND '20261029' AND t.country = 'CN' AND t.sm_scenes = '阿斯塔纳瑟加纳克街66号' AND t.s2_token_12 = '1km'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT t.deviceifa) FROM aw_hive.final_szlm.dwd_trace_di AS t JOIN aw_hive.final_szlm.dwd_device_app_all AS a ON t.deviceifa = a.did WHERE t.dt BETWEEN '20261023' AND '20261029' AND t.country = 'CN' AND t.sm_scenes = '阿斯塔纳瑟加纳克街66号' AND t.s2_token_12 = '1km'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "c8cfc95d230d9ae6a4e5a7731c31ebc0e159d892df7028773e86fea5fbd06d2e",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_app_id_info\n  columns: category, category_update_time, country, day, developer, flag, id, install_ratio, install_users, p_apk, p_name, sec_category, show_name, update_time\n- model dwd_device_app_all\n  columns: app_version, did, first_install_time, id, last_install_time, update_dt\n- model dwd_trace_di\n  columns: aoi_id, aoi_id_list, appname, bssid, city, country, crawl_time, deviceifa, distance_flag, dt, ip, lat, lon, networktype, province, s2_token_12, s2_token_15, s2_token_18, sm_scenes, source_type, ssid, szzc_poi_geo_type, trace_type, type\n\n问题: 查询2026年10月23日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位 1km 内设备中既有中国轨迹又用中国 App 的数量\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT t.deviceifa) FROM dwd_trace_di t JOIN dwd_device_app_all a ON t.deviceifa = a.did WHERE t.dt BETWEEN '20261023' AND '20261029' AND t.country = 'CN' AND t.sm_scenes = '阿斯塔纳瑟加纳克街66号' AND t.s2_token_12 = '1km'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT t.deviceifa) FROM dwd_trace_di t JOIN dwd_device_app_all a ON t.deviceifa = a.did WHERE t.dt BETWEEN '20261023' AND '20261029' AND t.country = 'CN' AND t.sm_scenes = '阿斯塔纳瑟加纳克街66号' AND t.s2_token_12 = '1km'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-08-gen-names",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

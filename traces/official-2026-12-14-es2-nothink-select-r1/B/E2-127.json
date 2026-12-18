@@ -1,0 +1,70 @@
+{
+  "case_id": "E2-127",
+  "config": "B",
+  "context_models": [
+    "ads_szlm_statis_category_hour_mi",
+    "ads_szlm_statis_install_category_mi",
+    "dim_label",
+    "dwd_aoi_info_tag2",
+    "dwd_high_school_device",
+    "dwd_ip_decay_score_di",
+    "dwd_ip_device_base_score_di",
+    "dwd_ip_risk_base_di",
+    "dwd_ip_risk_device_score_di",
+    "dwd_ip_risk_score_di",
+    "dwd_overseas_device_accompany_di",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT TRUNCATE(total_risk_score / 10, 0) * 10 AS score_bucket,\n       COUNT(*) AS ip_cnt, AVG(risk_severity_score) AS avg_severity\nFROM aw_hive.final_szlm.dwd_ip_risk_score_di\nWHERE dt = '20261029'\nGROUP BY score_bucket ORDER BY score_bucket;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_ip_risk_score_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月29日总分与严重度分的关联分桶（每10分一桶的平均严重度分）",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_ip_risk_score_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_ip_risk_score_di"
+          }
+        ],
+        "model_sql": "SELECT FLOOR(total_risk_score / 10) AS score_bucket, AVG(risk_severity_score) AS avg_severity_score FROM dwd_ip_risk_score_di WHERE dt = '20261029' GROUP BY FLOOR(total_risk_score / 10)",
+        "ok": true,
+        "physical_sql": "SELECT FLOOR(total_risk_score / 10) AS score_bucket, AVG(risk_severity_score) AS avg_severity_score FROM aw_hive.final_szlm.dwd_ip_risk_score_di WHERE dt = '20261029' GROUP BY FLOOR(total_risk_score / 10)",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "7e962a748777c6e2abda51599c5a7dbdf8adfbbd7621d0716f60eb26e23ab399",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n检索式上下文(说明 + 裁剪列 + 关系;不含规则全文):\n- model ads_szlm_statis_category_hour_mi\n  columns: avg_trace_cnt, category, day_type, hour_time, mt, update_time\n  说明: [APP分类及时间周期维度轨迹活跃月度统计表] 统计表，记录各应用分类在不同时段及工作日等属性的平均活跃轨迹数。 粒度: category day_type hour_time 核心场景: 按分类、工作日/休息日和时段聚合平均轨迹数，用于不同应用场景的分时段活跃趋势分析\n  中文名: APP分类及时间周期维度轨迹活跃月度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: category day_type hour_time\n  核心场景: 按分类、工作日/休息日和时段聚合平均轨迹数，用于不同应用场景的分时段活跃趋势分析\n  列 category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 汽车服务 | 旅游出行 | 金融理财; 主键: 是\n  列 day_type; 类型: VARCHAR; 说明: 天类型; 样本值: 工作日 | 周末 | 周末; 枚举值: 周末;工作日; 库内取值: 工作日 | 周末; 主键: 是\n  列 hour_time; 类型: VARCHAR; 说明: 小时时间段; 样本值: 22-24 | 22-24 | 22-24; 主键: 是\n  列 mt; 类型: DATE; 说明: 月份标识(分区); 样本值: 202602 | 202602 | 202602; 分区: 是\n- model ads_szlm_statis_install_category_mi\n  columns: all_did_cnt, app_category, app_cnt, avg_app_cnt, mt, update_time\n  说明: [APP分类维度安装或更新设备月度统计表] 统计表，记录各应用类别每月总设备数、应用数量及平均值。 粒度: app_category 核心场景: 按应用分类聚合设备数、应用数和平均安装量，用于应用分类市场竞争分析\n  中文名: APP分类维度安装或更新设备月度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: app_category\n  核心场景: 按应用分类聚合设备数、应用数和平均安装量，用于应用分类市场竞争分析\n  主键: app_category\n  列 app_category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 数字阅读 | 新闻资讯 | 数字音乐; 主键: 是\n  列 avg_app_cnt; 类型: DOUBLE; 说明: 设备的平均应用数量(双精度小数)(可聚合); 样本值: 1.1984934467848118 | 1.2313769221847914 | 1.17944085270078\n  列 mt; 类型: DATE; 说明: 统计月份(分区); 样本值: 202508 | 202512 | 202506; 分区: 是\n- model dim_label\n  columns: app_type, id, label_name, label_type\n  说明: [标签基础信息维表] 维表，存储标签类型、名称及对应的应用分类信息。 粒度: id 核心场景: 存储标签ID、类型、名称和应用分类的映射关系，用于标签体系管理和标签关联分析\n  中文名: 标签基础信息维表\n  主题: 设备\n  子主题: 设备标签\n  粒度: id\n  核心场景: 存储标签ID、类型、名称和应用分类的映射关系，用于标签体系管理和标签关联分析\n  主键: id\n  列 id; 类型: BIGINT; 说明: 标签ID(整数); 样本值: 3 | 4 | 10; 主键: 是\n- model dwd_aoi_info_tag2\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n  说明: [小面积AOI地理信息明细表] 明细表，存储面积小于1平方千米的AOI地理信息及属性数据，该表与gd_aoi_info表区分与该表的数据量大，且范围更精细。 粒度: id 核心场景: 存储面积小于1平方千米的AOI地理信息及属性数据，用于精细化地理围栏和微观场景分析\n  中文名: 小面积AOI地理信息明细表\n  主题: 区域/点位\n  子主题: 区域基础信息\n  粒度: id\n  核心场景: 存储面积小于1平方千米的AOI地理信息及属性数据，用于精细化地理围栏和微观场景分析\n  主键: id\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: Garland | 昆明市 | Florence\n  列 country; 类型: VARCHAR; 说明: 所属国家(地域:国家级); 样本值: 美国 | 中国 | 英国\n  列 district; 类型: VARCHAR; 说明: 行政区划-区县(地域:区县级); 样本值: 五华区 | 呈贡区 | 红塔区\n  列 id; 类型: BIGINT; 说明: 主键ID(整数); 样本值: 1082228 | 1082233 | 1082234; 主键: 是\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: Texas | 云南省 | Kentucky\n- model dwd_high_school_device\n  columns: did, dt, school_id, school_name\n  说明: [高校设备归属明细表] 明细表，记录设备与高校的关联信息及归属情况。 粒度: did 核心场景: 记录设备与高校的关联关系及归属轨迹类型，用于识别校园内活跃设备和用户归属\n  中文名: 高校设备归属明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备与高校的关联关系及归属轨迹类型，用于识别校园内活跃设备和用户归属\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: L2K37TK0DRWTBS32M | 9XVSKS1SJB8UL61MA | MFJM0I83BMN83E7JN; 主键: 是\n  列 dt; 类型: DATE; 说明: 数据加工日期(分区); 样本值: 20250805 | 20250806 | 20250807; 分区: 是\n- model dwd_ip_decay_score_di\n  columns: consecutive_hit_score, dt, fading_score, ip, round_score, rounding_score\n  说明: [IP风险衰减评分中间明细表] 明细表，记录IP地址风险评分及衰减计算信息 粒度: ip 核心场景: 记录IP风险评分的衰减计算结果和连续命中评分，用于风险评分时间衰减计算和实时风控\n  中文名: IP风险衰减评分中间明细表\n  主题: IP\n  子主题: IP画像\n  粒度: ip\n  核心场景: 记录IP风险评分的衰减计算结果和连续命中评分，用于风险评分时间衰减计算和实时风控\n  主键: ip\n  列 dt; 类型: DATE; 说明: 数据日期(分区); 样本值: 20260414 | 20260415 | 20260416; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: IP地址(地域:未明确); 样本值: 1.1.1.6 | 1.1.1.238 | 1.1.1.19; 主键: 是\n- model dwd_ip_device_base_score_di\n  columns: device_cnt, device_scale_score, dt, ip, ip_num, l1_count, l2_count, l3_count, risk_device_cnt, risk_device_ratio, risk_score, risk_score_ratio, risk_severity_score, risk_tag_summary, risk_tags, scene, total_risk_score\n  说明: [IP设备基础评分明细表] 明细表，按 IP 汇总关联设备的数量、风险等级分布与基础评分（一行一个 IP）｜IP 与设备名单做交集、取基础评分用本表；最终风险评分结果用 dwd_ip_risk_device_score_di；IP 段级标签库用 dwd_ip_risk_base_di\n  中文名: IP设备风险评分明细表\n  主题: IP\n  子主题: IP画像\n  粒度: ip\n  核心场景: 按IP维度聚合关联设备的数量、风险等级分布和综合风险评分，用于IP级别风险画像构建\n  主键: ip\n  列 device_scale_score; 类型: BIGINT; 说明: 设备规模分(整数)(可聚合); 样本值: 0 | 10 | 22\n  列 dt; 类型: DATE; 说明: 数据日期(分区); 样本值: 20260416 | 20260415 | 20260510; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: IP地址(地域:未明确); 样本值: 1.0.151.175 | 1.0.155.254 | 1.0.172.25; 主键: 是\n  列 risk_severity_score; 类型: BIGINT; 说明: 风险严重程度分(整数)(可聚合); 样本值: 0 | 13 | 15\n- model dwd_ip_risk_base_di\n  columns: dt, get_time, maxip, minip, risk_score, risk_tag, scene, source\n  说明: [IP风险基础评分明细表] IP 段级风险标签库，一行一个 IP 段（minip~maxip），记录该段的标签、评分与场景｜本表不是设备/IP 汇总表；IP 与设备名单取基础评分用 dwd_ip_device_base_score_di，最终风险评分用 dwd_ip_risk_device_score_di\n  中文名: IP风险基础评分明细表\n  主题: IP\n  子主题: IP画像\n  粒度: minip~maxip\n  核心场景: 记录 IP 段的风险标签、评分和场景信息，用于 IP 库构建与离线画像；按设备 IP 的评分请用 dwd_ip_risk_device_score_di\n  列 dt; 类型: DATE; 说明: 日期标识(分区); 样本值: 20260423 | 20260423 | 20260423; 分区: 是\n  列 maxip; 类型: BIGINT; 说明: IP地址最大值(地域:未明确)(整数); 样本值: 16816200 | 16816408 | 16835371; 主键: 是\n  列 minip; 类型: BIGINT; 说明: IP地址最小值(地域:未明确)(整数); 样本值: 16816200 | 16816408 | 16835371; 主键: 是\n- model dwd_ip_risk_device_score_di\n  columns: bog, cap_type, device_risk_score, device_summary, dt, ip, risk_tag_summary, risk_tags\n  说明: [IP设备风险评分结果明细表] 明细表，一行一个 IP，记录设备的最终风险评分与标签｜要最终风险评分/评级用本表；设备基础评分（关联设备数、等级分布）用 dwd_ip_device_base_score_di；IP 段级标签库用 dwd_ip_risk_base_di\n  中文名: IP设备风险评分结果明细表\n  主题: IP\n  子主题: IP画像\n  粒度: ip\n  核心场景: 按IP维度汇总设备风险评分和标签信息，用于IP风险评级最终结果输出\n  主键: ip\n  列 device_risk_score; 类型: DOUBLE; 说明: 设备风险评分(双精度小数)(可聚合); 样本值: 10 | 10.11 | 10.08\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260416 | 20260417 | 20260418; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: IP地址(地域:未明确); 样本值: 1.0.211.220 | 1.1.251.19 | 1.10.219.4; 主键: 是\n- model dwd_ip_risk_score_di\n  columns: bog, cap_type, consecutive_hit_score, device_cnt, device_scale_score2, dt, fading_score, ip, l1_count, l2_count, l3_count, risk_device_cnt, risk_device_ratio, risk_score2, risk_score_ratio, risk_severity_score, risk_severity_score2, risk_tag_summary, risk_tags, round_score, scene, total_risk_score\n  说明: [IP设备风险评分汇总表] 汇总表，记录IP对应设备风险评分及风险标签信息。 粒度: ip 核心场景: 按IP维度汇总设备风险评分、衰减评分及连续命中评分，用于IP风险综合评级和风控策略\n  中文名: IP设备风险评分汇总表\n  主题: IP\n  子主题: IP画像\n  粒度: ip\n  核心场景: 按IP维度汇总设备风险评分、衰减评分及连续命中评分，用于IP风险综合评级和风控策略\n  主键: ip\n  列 device_scale_score2; 类型: BIGINT; 说明: 设备规模分(整数)(可聚合); 样本值: 0 | 10\n  列 dt; 类型: DATE; 说明: 日期标识(分区); 样本值: 20260421; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: IP地址(地域:未明确); 样本值: 1.0.146.54 | 1.0.153.158 | 1.0.159.210; 主键: 是\n  列 risk_severity_score; 类型: BIGINT; 说明: 风险严重程度分(整数)(可聚合); 样本值: 0\n  列 risk_severity_score2; 类型: BIGINT; 说明: 风险严重程度分2(整数)(可聚合); 样本值: 0\n- model dwd_overseas_device_accompany_di\n  columns: accompany_aoi_id, accompany_crawl_time, accompany_did, accompany_ip, accompany_lat, accompany_lon, aoi_id, crawl_time, did, dt, ip, lat, lon, rk, time_diff, total_count\n  说明: [境外设备轨迹伴随明细表] 明细表，记录设备境外的时空伴随设备id、经纬度 粒度: did 核心场景: 记录设备在境外的时空伴随设备和位置信息，用于跨境设备关联分析和伴随关系挖掘\n  中文名: 境外设备轨迹伴随明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备在境外的时空伴随设备和位置信息，用于跨境设备关联分析和伴随关系挖掘\n  列 accompany_did; 类型: VARCHAR; 说明: 伴随设备DID; 样本值: e41905b5-0b4d-429a-b5b3-d0174da72c5e | 9352b38d-8f52-4dac-9922-405ef7e8aa14 | 0bb9c619-1c96-472c-9833-240998da3865; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 0074c52d-476e-41f9-99ed-627bfefa91d8 | 00bb2188-cfc6-4d5b-b1df-74794c45b39d | 011e6fb5-7c5d-4164-b7b0-2540c1a2fcc5; 主键: 是\n  列 dt; 类型: DATE; 说明: 数据日期(分区); 样本值: 20210804; 主键: 是; 分区: 是\n  列 time_diff; 类型: BIGINT; 说明: 伴随时间差（秒）(整数); 样本值: 561 | 202 | 1069\n- model ods_android_daa_1h\n  columns: act_times, adb_enable, adb_mem, all_netinfos, altacc, android_api, android_id, app_label_dna, apps_info, arp_list, as_ads_id, battery_infos, bd_bluetooth, bd_bluetooth_addr_list, bd_bluetooth_connected_list, bd_bluetooth_name_list, blks_ads_id, bllist, blueth_name, boot_time, box, brand_dna, bssid, cell_infos, cell_strength, cellular_info, client_ip, cp_ads_id, ctl_tag, cur_netinfos, curtime, data_network_type, day, did, did1, did2, did3, did_1d, ebbk_ads_id, fm_ads_id, gateway, google_ads_id, gps_acc, gps_age_time, gps_alt, gps_brg, gps_info, gps_info_ip_gps, gps_info_result_gps, gps_info_type, gps_time, gps_type, gsm_operator_numeric2_dna, gsm_operator_numeric_dna, gsm_sim_operator_alpha_dna, guid, has_found_current_cell, hour, hr_ads_id, hw_ads_id, hw_nettype, iccid, imei1, imei2, imsi1, imsi2, init_svc_adbd, interactive, interval_time, ipv6, ipv6_without_prefix, is_multi, is_proxy, isp, lanip, lgt, light, ln_ads_id, ltt, mac_addr, mac_addr_raw, mac_p2p0, magnetic, manufacturer_dna, mbssid, mcc, mnc, mobilestate, mobilestate2, mobilestate_type, model_dna, moto_ads_id, mz_ads_id, name, neighboring_cellinfos, netmask, networkoperator, networkstate, networksubstate, nsdlist, nu_ads_id, onep_ads_id, op_ads_id, phone_state_dna, pkg_name, proxy_host, pz_ads_id, rc_scenes, report_did, ro_debuggable, root, scid, screen_on, sdk_ver, selinux, sid, simoperator, sm_scenes, srt1, ssid, ssui_ads_id, stay_on, store, su_ads_id, sys_boot_id, transports, ts, ver_code, ver_name, vo_ads_id, wifi_config, wifi_freq_list, wifi_list, wifi_mac, wifi_mac_list, wifi_mlbssid_list, wifi_name, wifi_name_list, wifi_rssi_list, wifi_state, wifi_std, wifi_tr_speed, wipv4, x_abroad, xm_ads_id, zte_ads_id, zxid\n  说明: [安卓设备打开行为明细表] 原始表，存储安卓设备每小时的活跃记录及基础信息。 粒度: did 核心场景: 记录安卓设备每小时活跃上报的完整设备指纹信息（硬件、网络、位置、WiFi等），用于安卓设备画像构建的原始数据源\n  中文名: 安卓设备打开行为明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did\n  核心场景: 记录安卓设备每小时活跃上报的完整设备指纹信息（硬件、网络、位置、WiFi等），用于安卓设备画像构建的原始数据源\n  主键: did\n  列 android_api; 类型: VARCHAR; 说明: Android api 版本; 样本值: 33 | 29 | 34\n  列 data_network_type; 类型: VARCHAR; 说明: 网络类型; 样本值: 20 | 0 | 13; 枚举值: 缺失枚举值; 库内取值: 0 | 3 | 20 | 13 | 18 | 10\n  列 day; 类型: DATE; 说明: 记录日期（YYYYMMDD格式）(分区); 样本值: 20250624 | 20250724 | 20250725; 分区: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 7YFAWW392KXRNGR98 | K3S8FO2PCFTOXE0EL | JFD59S3FRBD7U6YWK; 主键: 是\n  列 hour; 类型: BIGINT; 说明: 小时字段(分区); 样本值: 16 | 14 | 15; 分区: 是\n  列 hw_nettype; 类型: VARCHAR; 说明: 网络状态为 20 时表示 5G 网络连接; 样本值: 0 | 20; 枚举值: 缺失枚举值; 库内取值: 0 | 13 | 14 | 20\n  列 mcc; 类型: VARCHAR; 说明: 移动设备国家地区代码(地域:国家级)\n  列 mobilestate; 类型: VARCHAR; 说明: 当前移动网络状态另一种获取方式；; 样本值: 13 | 20 | 15; 枚举值: 缺失枚举值; 库内取值: 20 | 13 | 15 | 2 | 18 | 10 | 6 | 1 | 8\n  列 mobilestate2; 类型: VARCHAR; 说明: 当前移动网络状态另一种获取方式；; 样本值: 0 | 20 | 13\n- relationship dwd_ip_device_base_score_di_dwd_ip_risk_device_score_di: dwd_ip_device_base_score_di.ip = dwd_ip_risk_device_score_di.ip\n\n问题: 查询2026年10月29日总分与严重度分的关联分桶（每10分一桶的平均严重度分）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT FLOOR(total_risk_score / 10) AS score_bucket, AVG(risk_severity_score) AS avg_severity_score FROM dwd_ip_risk_score_di WHERE dt = '20261029' GROUP BY FLOOR(total_risk_score / 10)",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT FLOOR(total_risk_score / 10) AS score_bucket, AVG(risk_severity_score) AS avg_severity_score FROM dwd_ip_risk_score_di WHERE dt = '20261029' GROUP BY FLOOR(total_risk_score / 10)"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-14-es2-nothink-select-r1",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

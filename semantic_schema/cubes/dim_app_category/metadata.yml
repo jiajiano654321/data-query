@@ -1,0 +1,45 @@
+name: dim_app_category
+base_object: dim_app_category
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: id_sum
+  expression: SUM(id)
+  type: BIGINT
+- name: id_avg
+  expression: AVG(id)
+  type: DOUBLE
+dimensions:
+- name: pkg
+  expression: pkg
+  type: VARCHAR
+- name: name
+  expression: name
+  type: VARCHAR
+- name: show_name
+  expression: show_name
+  type: VARCHAR
+- name: category
+  expression: category
+  type: VARCHAR
+- name: sec_category
+  expression: sec_category
+  type: VARCHAR
+- name: developer
+  expression: developer
+  type: VARCHAR
+- name: country
+  expression: country
+  type: VARCHAR
+- name: flag
+  expression: flag
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+properties:
+  description: '[APP分类信息表] 配套 cube'
+  auto_generated: true

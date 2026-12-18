@@ -1,0 +1,197 @@
+{
+  "case_id": "S2-08",
+  "config": "A",
+  "context_models": [
+    "dsp_device_trace_all",
+    "dwd_aoi_info",
+    "dwd_device_history_track_di",
+    "dwd_did_wifi_conn_di",
+    "dwd_high_school_device_clusters",
+    "dwd_high_school_device_trace",
+    "dwd_overseas_trace_di",
+    "dwd_szlm_did_cell18_di",
+    "dwd_szlm_statis_di",
+    "dwd_trace_di",
+    "dwd_trace_wifi_di",
+    "dws_did_aoi_type_mi",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE country = '中国' AND province = '西藏自治区' AND dt BETWEEN '20261001' AND '20261030'",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [
+            "COUNT(*)"
+          ],
+          "golden": [
+            "COUNT(*)"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "filters": {
+          "extra": [
+            "province = '西藏'"
+          ],
+          "final": [
+            "dt BETWEEN '20261001' AND '20261030'",
+            "province = '西藏'"
+          ],
+          "golden": [
+            "country = '中国'",
+            "dt BETWEEN '20261001' AND '20261030'",
+            "province = '西藏自治区'"
+          ],
+          "missing": [
+            "country = '中国'",
+            "province = '西藏自治区'"
+          ],
+          "pass": false
+        },
+        "group_by": {
+          "extra": [],
+          "final": [],
+          "golden": [],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [
+            "dwd_trace_di"
+          ],
+          "final": [
+            "dwd_trace_di"
+          ],
+          "golden": [
+            "dwd_device_history_track_di"
+          ],
+          "missing": [
+            "dwd_device_history_track_di"
+          ],
+          "pass": false
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 2
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "collateral_tokens": 12,
+      "error_anchor": {
+        "positions": [
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "source": "hints.missing",
+        "terms": [
+          "provinc"
+        ]
+      },
+      "golden_similarity": 0.952381,
+      "no_rewrite": false,
+      "pass": false,
+      "repair_zone": [
+        [
+          10,
+          15
+        ]
+      ],
+      "sequence_similarity": 0.631579,
+      "similarity": 0.736842,
+      "threshold": 0.802381
+    },
+    "t2": {
+      "invariant_count": 20,
+      "missing_tokens": [
+        "'中国'",
+        "'西藏自治区'",
+        "=",
+        "and",
+        "country",
+        "dwd_device_history_track_di"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月1日至2026年10月30日的轨迹表在西藏的轨迹点数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_trace_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_trace_di"
+          }
+        ],
+        "model_sql": "SELECT COUNT(*) FROM dwd_trace_di WHERE dt BETWEEN '20261001' AND '20261030' AND province = '西藏'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dwd_trace_di WHERE dt BETWEEN '20261001' AND '20261030' AND province = '西藏'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "c5c1efee8fc09f1a7bda37dfd480f7d4db798eb5794d266588def983a75e6ca0",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dsp_device_trace_all\n  columns: app_name, campaign, connection_type, connectiontype, country, crawl_day, crawl_time, device_country_code, device_country_name, device_language, device_model, device_type_name, device_vendor, deviceifa, domain, ip, lat, locacte_time, locate_city, locate_country, locate_province, lon, os, os_version, publisher_type, ssp, szzc_poi_geo_type, szzc_poi_id, zf_ky_poi_id, zf_ky_poi_type\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n- model dwd_did_wifi_conn_di\n  columns: bssid, conn_cnt, conn_type, did, dt, ssid, update_time\n- model dwd_high_school_device_clusters\n  columns: cell_18, city, days_cnt, did, first_trace_time, in_school, lat, lon, province, school_id, trace_cnt, type, update_time\n- model dwd_high_school_device_trace\n  columns: aoi_id, aoi_id_list, appname, bssid, city, country, crawl_time, deviceifa, distance_flag, dt, ip, lat, lon, networktype, province, s2_token_12, s2_token_15, s2_token_18, school_id, sm_scenes, source_type, ssid, szzc_poi_geo_type, type\n- model dwd_overseas_trace_di\n  columns: aoi_id, aoi_id_list, appname, bssid, city, country, crawl_time, did, distance_flag, dt, flag, ip, lat, lon, networktype, province, s2_token_12, s2_token_15, s2_token_18, sm_scenes, source_type, ssid, szzc_poi_geo_type, type\n- model dwd_szlm_did_cell18_di\n  columns: cell_18, did, dt, time_period, trace_cnt, update_time\n- model dwd_szlm_statis_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, time_diff, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n- model dwd_trace_di\n  columns: aoi_id, aoi_id_list, appname, bssid, city, country, crawl_time, deviceifa, distance_flag, dt, ip, lat, lon, networktype, province, s2_token_12, s2_token_15, s2_token_18, sm_scenes, source_type, ssid, szzc_poi_geo_type, trace_type, type\n- model dwd_trace_wifi_di\n  columns: aoi_id, aoi_id_list, appname, bssid, city, country, crawl_time, deviceifa, distance_flag, dt, ip, lat, lon, networktype, province, s2_token_12, s2_token_15, s2_token_18, sm_scenes, source_type, ssid, szzc_poi_geo_type, trace_type, type\n- model dws_did_aoi_type_mi\n  columns: aoi_classname, did, mt, trace_cnt, update_time\n- model ods_android_daa_1h\n  columns: act_times, adb_enable, adb_mem, all_netinfos, altacc, android_api, android_id, app_label_dna, apps_info, arp_list, as_ads_id, battery_infos, bd_bluetooth, bd_bluetooth_addr_list, bd_bluetooth_connected_list, bd_bluetooth_name_list, blks_ads_id, bllist, blueth_name, boot_time, box, brand_dna, bssid, cell_infos, cell_strength, cellular_info, client_ip, cp_ads_id, ctl_tag, cur_netinfos, curtime, data_network_type, day, did, did1, did2, did3, did_1d, ebbk_ads_id, fm_ads_id, gateway, google_ads_id, gps_acc, gps_age_time, gps_alt, gps_brg, gps_info, gps_info_ip_gps, gps_info_result_gps, gps_info_type, gps_time, gps_type, gsm_operator_numeric2_dna, gsm_operator_numeric_dna, gsm_sim_operator_alpha_dna, guid, has_found_current_cell, hour, hr_ads_id, hw_ads_id, hw_nettype, iccid, imei1, imei2, imsi1, imsi2, init_svc_adbd, interactive, interval_time, ipv6, ipv6_without_prefix, is_multi, is_proxy, isp, lanip, lgt, light, ln_ads_id, ltt, mac_addr, mac_addr_raw, mac_p2p0, magnetic, manufacturer_dna, mbssid, mcc, mnc, mobilestate, mobilestate2, mobilestate_type, model_dna, moto_ads_id, mz_ads_id, name, neighboring_cellinfos, netmask, networkoperator, networkstate, networksubstate, nsdlist, nu_ads_id, onep_ads_id, op_ads_id, phone_state_dna, pkg_name, proxy_host, pz_ads_id, rc_scenes, report_did, ro_debuggable, root, scid, screen_on, sdk_ver, selinux, sid, simoperator, sm_scenes, srt1, ssid, ssui_ads_id, stay_on, store, su_ads_id, sys_boot_id, transports, ts, ver_code, ver_name, vo_ads_id, wifi_config, wifi_freq_list, wifi_list, wifi_mac, wifi_mac_list, wifi_mlbssid_list, wifi_name, wifi_name_list, wifi_rssi_list, wifi_state, wifi_std, wifi_tr_speed, wipv4, x_abroad, xm_ads_id, zte_ads_id, zxid\n- relationship dwd_aoi_info_dwd_device_history_track_di: dwd_aoi_info.id = dwd_device_history_track_di.aoi_id\n- relationship dwd_aoi_info_dwd_trace_di: dwd_aoi_info.id = dwd_trace_di.aoi_id\n\n问题: 查询2026年10月1日至2026年10月30日的轨迹表在西藏的轨迹点数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(*) FROM dwd_trace_di WHERE dt BETWEEN '20261001' AND '20261030' AND province = '西藏'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(*) FROM dwd_trace_di WHERE dt BETWEEN '20261001' AND '20261030' AND province = '西藏'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-10-vd-names-r3",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

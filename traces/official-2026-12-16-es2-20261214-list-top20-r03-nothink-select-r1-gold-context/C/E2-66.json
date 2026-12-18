@@ -1,0 +1,109 @@
+{
+  "case_id": "E2-66",
+  "config": "C",
+  "context_models": [
+    "ads_did_job_type",
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_mi",
+    "dim_app_id_info",
+    "dim_did_info_di",
+    "dim_did_info_kudu",
+    "dim_did_info_parquet",
+    "dim_did_mapping",
+    "dwd_android_dai_installed_hi",
+    "dwd_android_dna_info_hi",
+    "dwd_device_app_all",
+    "dwd_device_history_track_di",
+    "dwd_did_wifi_conn_di",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_ios_dna_info_hi",
+    "dws_szlm_did_ip_block_mi",
+    "dws_szlm_open_category_did_mi",
+    "ods_android_daa_1h",
+    "ods_harmony_dna_1h"
+  ],
+  "expected_physical_sql": "SELECT DISTINCT LOWER(MD5(d.oaid)) AS oaid_md5\nFROM aw_hive.final_szlm.dwd_device_app_all a\nINNER JOIN aw_hive.final_szlm.dim_app_id_info i ON a.id = i.id\nINNER JOIN aw_hive.final_szlm.dim_did_info_kudu d ON a.did = d.did\nWHERE (i.category LIKE '%社交%' OR i.sec_category LIKE '%社交%')\n  AND d.oaid IS NOT NULL AND d.oaid != ''\n  AND a.did IN (\n    SELECT did FROM (\n      SELECT did, city,\n             ROW_NUMBER() OVER (PARTITION BY did ORDER BY c DESC) AS rn\n      FROM (\n        SELECT did, city, COUNT(*) AS c\n        FROM aw_hive.final_szlm.dwd_device_history_track_di\n        WHERE country='中国' AND dt BETWEEN '20261001' AND '20261030'\n        GROUP BY did, city\n      ) x\n    ) y WHERE rn = 1 AND city = '广州市')\nLIMIT 3000000;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_app_id_info",
+    "dim_did_info_kudu",
+    "dwd_device_app_all",
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月1日至2026年10月30日的广州社交 App 设备的 OAID-MD5 样本导出（300万上限）",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_app_all",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_app_all AS a"
+          },
+          {
+            "from": "dim_app_id_info",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dim_app_id_info AS app"
+          },
+          {
+            "from": "dim_did_info_kudu",
+            "kind": "table",
+            "to": "final_szlm.dim_did_info_kudu AS d"
+          }
+        ],
+        "model_sql": "SELECT\n  MD5(d.oaid) AS oaid_md5\nFROM dwd_device_app_all a\nJOIN dim_app_id_info app ON a.id = app.id\nJOIN dim_did_info_kudu d ON a.did = d.did\nWHERE app.category = '聊天社交'\n  AND app.country = '中国'\n  AND a.update_dt BETWEEN '20261001' AND '20261030'\nLIMIT 3000000",
+        "ok": true,
+        "physical_sql": "SELECT MD5(d.oaid) AS oaid_md5 FROM aw_hive.final_szlm.dwd_device_app_all AS a JOIN aw_hive.final_szlm.dim_app_id_info AS app ON a.id = app.id JOIN final_szlm.dim_did_info_kudu AS d ON a.did = d.did WHERE app.category = '聊天社交' AND app.country = '中国' AND a.update_dt BETWEEN '20261001' AND '20261030' LIMIT 3000000",
+        "warnings": [
+          {
+            "code": "catalog_unresolved",
+            "message": "部分表没有 catalog,已降级为 schema.table;请确认 project.yml 的 catalog"
+          },
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "a4c1c986bd78fbb655efcbb198f2ae8b4a3ef6e70b46f9a5db5112e94808a3f4",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_app_id_info\n  columns: category, category_update_time, country, day, developer, flag, id, install_ratio, install_users, p_apk, p_name, sec_category, show_name, update_time\n- model dim_did_info_kudu\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n- model dwd_device_app_all\n  columns: app_version, did, first_install_time, id, last_install_time, update_dt\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dim_app_id_info 业务信息\n  说明: [APP标识信息维表] 维表，存储 APP 的包名、名称、分类、开发者、国家及安装用户量信息。 粒度: id（一个 APP 标识） 核心场景: 通过 app_id 或包名关联 APP 分类与基础信息，用于 APP 维度过滤、分类匹配和安装用户量分析\n  中文名: APP标识信息维表\n  主题: APP\n  子主题: APP基础信息\n  粒度: id（一个 APP 标识）\n  核心场景: 常见问法: 安装了某个或某类APP的去重设备数、社交类APP设备数、中国APP使用设备数、指定应用名或包名的安装设备筛选; 按category/sec_category分类或country所属国家筛APP后, 经dwd_device_app_all.id关联到设备; APP分类与基础信息关联用app_id或包名\n  主键: id\n  列 category; 类型: VARCHAR; 说明: APP 一级分类; 库内取值: 跑酷闯关 | 刷单返利 | 时尚购物 | 个性化 | 模拟经营 | 图书阅读 | 休闲娱乐 | 聊天社交 | 宗教信仰 | 网游RPG | 其他 | 摄影摄像 |  | 学习教育 | 格斗快打 | 极端政治类app | 邪教应用 | 居家生活 | 效率办公 | 飞行空战 | 赌博类APP | 动作枪战 | 涉诈类APP | 棋牌桌游 | 恋爱技巧 | 涉黄类app | 战争策略 | 体育运动 | 新闻资讯 | 涉黄类APP | 涉恐类app | 赛车体育 | 旅行交通 | 休闲创意 | 娱乐消遣 | 金融理财 | 医疗健康 | VR | 塔防迷宫 | 实用工具 | 影音视听 | 儿童益智\n  列 category_update_time; 类型: VARCHAR; 说明: 分类更新时间\n  列 country; 类型: VARCHAR; 说明: 所属国家\n  列 day; 类型: VARCHAR; 说明: 日期分区\n  列 developer; 类型: VARCHAR; 说明: 开发者\n  列 flag; 类型: VARCHAR; 说明: 来源标记; 库内取值:  | 4 | 3 | 1 | 5 | 2\n  列 id; 类型: BIGINT; 说明: APP 唯一标识 id; 主键: 是\n  列 install_ratio; 类型: DOUBLE; 说明: 安装渗透率（可聚合）\n  列 install_users; 类型: BIGINT; 说明: 安装用户数（可聚合）\n  列 p_apk; 类型: VARCHAR; 说明: APP 包名\n  列 p_name; 类型: VARCHAR; 说明: APP 名称\n  列 sec_category; 类型: VARCHAR; 说明: APP 二级分类; 库内取值:  | 交友类APP | 交友类app | 借贷类应用 | 境外加密通信类软件 | 心理类APP | VPN软件 | 同性恋软件 | 境外社交媒体类软件\n  列 show_name; 类型: VARCHAR; 说明: 展示名称\n  列 update_time; 类型: VARCHAR; 说明: 更新时间\n- model dim_did_info_kudu 业务信息\n  说明: [设备基础属性维表] 维表，存储设备基础信息及多维度标识数据。 粒度: did 核心场景: 以did为主键存储设备厂商、型号、操作系统及多源标识（IDFA/OAID/IMEI等），用于设备画像构建和跨平台标识关联；设备基础信息首选本表（最新全量），dim_did_info_parquet 为截止某日的历史备份，仅历史快照题使用\n  中文名: 设备基础属性维表\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  核心场景: 以did为主键存储设备厂商、型号、操作系统及多源标识（IDFA/OAID/IMEI等），用于设备画像构建和跨平台标识关联；设备基础信息、标识覆盖量等规模指标一律用本表，不要用 dim_did_info_parquet（历史备份，规模偏小）\n  主键: did\n  列 device_manufacturer; 类型: VARCHAR; 说明: 设备制造商; 样本值: Apple | HONOR | incar\n  列 device_model; 类型: VARCHAR; 说明: 设备型号; 样本值: iphone15,4 | ALI-AN00 | A9000\n  列 device_vendor; 类型: VARCHAR; 说明: 设备厂商名称; 样本值: Apple | HONOR | INCAR\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 00488V2RURCYRR411 | 0074374DVBGA6AK71 | 00HFCW488Z8THTIV1; 主键: 是\n  列 google_ads_id; 类型: BIGINT; 说明: 谷歌广告ID; 样本值: 00000000-0000-0000-0000-000000000000 | 6cd79233-5b3a-46f4-a568-2955c5209827 | 51e1e756-93b9-4778-8dd7-c61454e4cb37\n  列 id; 类型: BIGINT; 说明: 数据标识id(整数)(可聚合); 样本值: 1513051815 | 1513052031 | 1513052534\n  列 idfa; 类型: VARCHAR; 说明: 设备唯一标识（IDFA）; 样本值: 92327DCD-3000-42FC-80EE-12FF23311E05 | B6A02886-677B-457A-945D-03F7A6D5D4BC | 5507424E-0252-41B4-A892-ACDDF0B052E2\n  列 imei1; 类型: VARCHAR; 说明: 设备IMEI1编号; 样本值: 197136852420127 | 862260042436490 | 016871634792879\n  列 imei2; 类型: VARCHAR; 说明: 设备IMEI2编号; 样本值: 197136852420127 | 862260042436482 | 016871634792879\n  列 imsi1; 类型: VARCHAR; 说明: 设备IMSI1号码; 样本值: 468681150298423 | 460021098922180 | 310120445334084\n  列 imsi2; 类型: VARCHAR; 说明: 设备IMSI2号码; 样本值: 468681150298423 | 460021098922180 | 310120445334084\n  列 mac; 类型: VARCHAR; 说明: 设备MAC地址(地域:未明确); 样本值: ee:c1:e2:70:6f:00 | d8:9e:61:04:d1:6f | 4e:4c:bc:39:6c:e9\n  列 oaid; 类型: VARCHAR; 说明: oaid; 样本值: b27dbfe9-1719-4800-8420-978cda175c8b | 72903ac8-6170-4a0b-8b45-4cd0b30441db | 9108d90dc4f672e2a12edd6d814d6a3fc34c63836ac6e31f6f1fce289ecf49ab\n  列 os; 类型: VARCHAR; 说明: 操作系统类型; 样本值: ios | android | android\n  列 os_version; 类型: VARCHAR; 说明: 操作系统版本号; 样本值: 18.7.8 | 15 | 13\n  列 update_time; 类型: VARCHAR; 说明: 更新时间; 样本值: 2026-05-14 08:37:00 | 2026-05-14 08:37:00 | 2026-05-14 08:37:00\n- model dwd_device_app_all 业务信息\n  说明: [设备全量APP安装明细表] 明细表，记录设备的 APP 安装明细，含首次/最近安装时间与版本。 粒度: did+id（一台设备一个 APP） 核心场景: 按 id 或包名筛选安装了目标 APP 的设备集合，用于装机量统计与设备-APP 关联；某 App/关键词名单的安装设备名单用本表（关联 dim_app_id_info 按 p_apk 匹配），导出名单输出 DISTINCT did 原样（未要求 OAID-MD5 时不要 MD5）\n  中文名: 设备全量APP安装明细表\n  主题: APP\n  子主题: APP安装明细\n  粒度: did+id（一台设备一个 APP）\n  核心场景: 常见问法: 安装了社交类/中国/指定名称APP的设备集合与去重设备数、某APP的安装设备名单、与轨迹或点位围栏结果求交集的APP设备; 通过id关联dim_app_id_info取包名与分类; 查设备装了哪些APP属当前状态, 默认不加分区过滤\n  列 app_version; 类型: VARCHAR; 说明: APP 版本号\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识\n  列 first_install_time; 类型: BIGINT; 说明: 首次安装时间戳\n  列 id; 类型: INT; 说明: APP标识id（关联 dim_app_id_info.id）\n  列 last_install_time; 类型: BIGINT; 说明: 最近安装时间戳\n  列 update_dt; 类型: VARCHAR; 说明: 更新日期分区；查「设备装了哪些 APP」属当前状态，默认不加分区过滤（多次上报需对 did 去重），仅题目明确指定日期时才按分区过滤\n- model dwd_device_history_track_di 业务信息\n  说明: [设备历史轨迹明细表] 明细表，记录设备（did 维度）的全量定位记录，含 GPS 定位点以及由 wifi、IP 反推的轨迹点，带经纬度、定位方式与上报时间 ts。粒度: did 定位记录（同一设备一天多条，type=gps/wifi/ip，ip 约占 89%、精度低）。核心场景: 轨迹类问题统一用本表：题面说“纯 GPS/GPS 轨迹点”时加 type=gps（该口径与已停更的 dwd_trace_di 数据等价）；题面说“全量轨迹/含 wifi、IP”或未说明口径时不加 type 过滤。设备数必须 COUNT(DISTINCT did)\n  中文名: 设备历史轨迹明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备定位记录的经纬度、定位方式、精度与时间，用于设备轨迹回溯、日轨迹量趋势与按国家/省份统计设备；轨迹类问题统一用本表（纯 GPS 加 type=gps，与停更的 dwd_trace_di 等价；全量或未说明不加 type），需要 deviceifa 时才考虑 dwd_trace_di\n  主键: did\n  列 accuracy; 类型: DOUBLE; 说明: 定位精度（米）；ip 定位实测可达数千米; 样本值: 0 | 12.5 | 1982.5\n  列 aoi_id; 类型: BIGINT; 说明: 所属AOI区域ID(地域:AOI区域); 样本值: 3363606 | 1578614 | 1283520\n  列 city; 类型: VARCHAR; 说明: 城市(地域:市级)；说「某城市设备」默认取主城市——窗口内该设备在该城市轨迹记录数最多（ROW_NUMBER rn=1），不要直接按 city='广州市' 过滤; 样本值: 湘潭市 | 绍兴市 | 泉州市\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级); 样本值: 中国 | 中国 | 中国\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: ZG677K2SAFYFCQNO0 | 00003GEZVGETMS071 | 00003R0O5JKDQC0E1; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260120 | 20260121 | 20260122; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: 设备上报IP地址(地域:未明确); 样本值: 111.8.73.232 | 122.224.14.154 | 59.57.2.132\n  列 ip_accuracy; 类型: VARCHAR; 说明: IP 定位精度级别：街道/城市/省/区县/国家; 枚举值: 街道；城市；省；区县；国家\n  列 lat; 类型: DOUBLE; 说明: 纬度(地域:坐标点(纬度))(双精度小数); 样本值: 37.87197 | 38.94002 | 32.17738\n  列 lon; 类型: DOUBLE; 说明: 经度(地域:坐标点(经度))(双精度小数); 样本值: 112.58458 | 117.394 | 118.36432\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 湖南省 | 浙江省 | 福建省\n  列 ts; 类型: TIMESTAMP; 说明: 时间戳(时间); 样本值: 2026-01-20 22:08:00 | 2026-01-20 18:29:00 | 2026-01-20 01:25:00\n  列 type; 类型: VARCHAR; 说明: 定位方式：gps/wifi/ip（ip 约占 89%；wifi 由 BSSID+SSID 查 WiFi 库，精度约 28 米；ip 精度可达数十公里；少量 cell 视为 gps 的一种表示，可忽略）; 样本值: gps | ip | wifi; 枚举值: gps；wifi；ip\n\n问题: 查询2026年10月1日至2026年10月30日的广州社交 App 设备的 OAID-MD5 样本导出（300万上限）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT\n  MD5(d.oaid) AS oaid_md5\nFROM dwd_device_app_all a\nJOIN dim_app_id_info app ON a.id = app.id\nJOIN dim_did_info_kudu d ON a.did = d.did\nWHERE app.category = '聊天社交'\n  AND app.country = '中国'\n  AND a.update_dt BETWEEN '20261001' AND '20261030'\nLIMIT 3000000",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT\n  MD5(d.oaid) AS oaid_md5\nFROM dwd_device_app_all a\nJOIN dim_app_id_info app ON a.id = app.id\nJOIN dim_did_info_kudu d ON a.did = d.did\nWHERE app.category = '聊天社交'\n  AND app.country = '中国'\n  AND a.update_dt BETWEEN '20261001' AND '20261030'\nLIMIT 3000000"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dim_app_id_info",
+      "dim_did_info_kudu",
+      "dwd_device_app_all",
+      "dwd_device_history_track_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

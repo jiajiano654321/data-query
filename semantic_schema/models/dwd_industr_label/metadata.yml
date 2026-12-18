@@ -1,0 +1,73 @@
+name: dwd_industr_label
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_industr_label
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - P15435I96C0IBWNKQ
+    - AKBQUNEO3AYSISXVB
+    - U9A0GU:0KAE:82HM:OD000
+- name: aoiid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: AOI区域标识(地域:AOI区域)
+    sample_values:
+    - '6207'
+    - '71510'
+    - '75149'
+- name: demand_industry
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行业需求分类
+    sample_values:
+    - 教育
+    - 医疗
+    - 住宿和餐饮
+- name: cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 访问次数(整数)(可聚合)
+    sample_values:
+    - '1'
+    - '2'
+    - '4'
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据日期(分区)
+    is_partition: true
+    sample_values:
+    - '20251021'
+properties:
+  description: '[设备行业轨迹明细表] 汇总表，记录设备在不同行业AOI区域的访问次数及日期信息。 粒度: did 核心场景: 记录设备在不同行业AOI区域的访问次数，用于设备行业偏好分析和商业场景画像'
+  layer: dws
+  topic: 设备
+  granularity: did
+  update_freq: 每月增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did+aoiid'
+  unique_key_inferred: true
+  sub_topic: 设备统计
+  cn_name: 设备行业轨迹明细表
+  description_raw: 汇总表，记录设备在不同行业AOI区域的访问次数及日期信息。
+  core_scene: 记录设备在不同行业AOI区域的访问次数，用于设备行业偏好分析和商业场景画像
+  update_period: 每月
+  update_mode: 增量
+  standard_name: dws_demand_industry_trace_mi
+  full_name: aw_hive.final_szlm.dwd_industr_label

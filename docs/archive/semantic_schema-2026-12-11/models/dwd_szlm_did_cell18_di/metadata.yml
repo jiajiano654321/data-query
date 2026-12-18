@@ -1,0 +1,87 @@
+name: dwd_szlm_did_cell18_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_szlm_did_cell18_di
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 000381AODWLTWXSX1
+    - 0010GV:0KAB:4L05:ZO000
+    - 0011PT:0KAD:6G4K:JV000
+  is_primary_key: true
+- name: cell_18
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: s2 cell 18网格ID(地域:地理网格)
+    sample_values:
+    - 342ea83c59
+    - 342a07c2d1
+    - 5ef80c3a8d
+  is_primary_key: true
+- name: time_period
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 活跃时间段
+    sample_values:
+    - 06:00-11:59
+    - 18:00-23:59
+    - 00:00-05:59
+- name: trace_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 轨迹次数(整数)(可聚合)
+    sample_values:
+    - '11'
+    - '2'
+    - '15'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间戳
+    sample_values:
+    - '2026-06-09 16:08:30'
+    - '2026-06-09 16:08:30'
+    - '2026-06-09 16:08:30'
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 时间分区(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '20260501'
+    - '20260501'
+    - '20260501'
+properties:
+  description: '[设备区域活跃汇总表] 汇总表，按月汇总设备出现过的 S2 Cell 18 网格及不同时段下的轨迹次数 粒度: mt，did，cell_18，time_period，一行数据代表在一个区域下，一个设备在某个时间段的轨迹次数
+    核心场景: 基于设备、日期、S2 Cell18网格及四个预设时段，统计每个设备在各网格各时段的轨迹次数，用于设备时段活跃模式与区域分时热度分析。'
+  layer: dws
+  topic: 设备
+  granularity: mt，did，cell_18，time_period，一行数据代表在一个区域下，一个设备在某个时间段的轨迹次数
+  update_freq: 每日增量
+  granularity_note: 一行为一个 mt，did，cell_18，time_period，一行数据代表在一个区域下，一个设备在某个时间段的轨迹次数
+  unique_key_note: '元数据登记: did+cell_18'
+  sub_topic: 设备行为
+  cn_name: 设备区域活跃汇总表
+  description_raw: 汇总表，按月汇总设备出现过的 S2 Cell 18 网格及不同时段下的轨迹次数
+  core_scene: 基于设备、日期、S2 Cell18网格及四个预设时段，统计每个设备在各网格各时段的轨迹次数，用于设备时段活跃模式与区域分时热度分析。
+  update_period: 每日
+  update_mode: 增量
+  standard_name: dws_szlm_did_cell18_di
+  full_name: aw_hive.final_szlm.dwd_szlm_did_cell18_di

@@ -1,0 +1,167 @@
+name: dwd_head_app_list_new
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_head_app_list_new
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '80413461'
+    - '80413463'
+    - '80413465'
+  is_primary_key: true
+- name: p_apk
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APK名称
+    sample_values:
+    - AQxKnHazmbOKIEI.OevDLxmyTSP.FFttenEVHVOa
+    - AamaatVwPqAgAG.gKsqWEFvFXnoxTc.ODlTtrqgORumQW.DcMVrNWFEFD.FGYCCNAnIKwv.hYBHmQLvTdZoSr
+    - AolQWLsUCzzA.esNrEikiGWGSZA.MGBEjVPjYUP
+- name: p_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用名称
+    sample_values:
+    - 人工智能社区
+    - 民生保障
+    - 辉煌国际
+- name: install_users
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装用户数(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '23'
+    - '343424234'
+- name: install_ratio
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装占比(decimal(38, 16))
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+    sample_values:
+    - '20260430'
+    - '20260510'
+    - '20260130'
+- name: show_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 显示名称
+    sample_values:
+    - 91免费
+    - 美 狮 美 高 梅
+    - 微信
+- name: category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 一级分类
+    sample_values:
+    - 效率办公
+    - 实用工具
+    - 居家生活
+- name: sec_category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 二级分类
+- name: developer
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 开发者
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家(地域:国家级)
+    sample_values:
+    - 中国
+    - 美国
+    - 日本
+- name: flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分类来源
+    enum_values: 1=小米商城;2=谷歌;3=腾讯;4=大模型
+    sample_values:
+    - '1'
+    - '2'
+    - '1'
+    db_distinct_values:
+    - ''
+    - '4'
+    - '3'
+    - '1'
+    - null
+    - '5'
+    - '2'
+- name: category_update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分类更新时间
+    sample_values:
+    - '20260430'
+    - '20260430'
+    - '20260430'
+- name: day
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 日期标识(分区)
+    is_partition: true
+    sample_values:
+    - all
+    - all
+    - all
+primary_key: id
+properties:
+  description: '[APP基础分类映射信息表] 明细表，记录APP名称、分类及安装用户数等信息。 粒度: id 核心场景: 记录APP名称、分类、安装用户数及市场占比，用于APP市场覆盖率和分类分析'
+  layer: dwd
+  topic: APP
+  granularity: id
+  update_freq: 每日增量
+  granularity_note: 一行为一个 id
+  unique_key_note: '元数据登记: id'
+  sub_topic: APP基础信息
+  cn_name: APP基础分类映射信息表
+  description_raw: 明细表，记录APP名称、分类及安装用户数等信息。
+  core_scene: 记录APP名称、分类、安装用户数及市场占比，用于APP市场覆盖率和分类分析
+  update_period: 每日
+  update_mode: 增量
+  standard_name: dwd_head_app_list_di
+  full_name: aw_hive.final_szlm.dwd_head_app_list_new

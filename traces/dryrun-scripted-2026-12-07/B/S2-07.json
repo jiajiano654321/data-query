@@ -1,0 +1,86 @@
+{
+  "case_id": "S2-07",
+  "config": "B",
+  "expected_physical_sql": "SELECT type, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' GROUP BY type ORDER BY cnt DESC",
+  "final_ok": true,
+  "model": "scripted-no-llm",
+  "models": [
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 3
+  },
+  "question": "查询2026年10月1日至2026年10月30日的轨迹 type 分布",
+  "rounds": [
+    {
+      "compile": {
+        "error": "table_not_found",
+        "hints": {
+          "available": [
+            "dwd_device_history_track_di",
+            "dws_device_industry_pref_mi",
+            "dim_device_risk_tag",
+            "dwd_device_install_di_all_kudu",
+            "dsp_device_trace_all"
+          ],
+          "missing": "dwd_device_history_track",
+          "suggestion": "did you mean 'dwd_device_history_track_di'?"
+        },
+        "message": "表/模型 dwd_device_history_track 未登记",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "499bff44b2b5e8cc518f9c7771fa94bdb4f2fa3bf6ebdbe06e6f3ea1176a3651",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n问题: 查询2026年10月1日至2026年10月30日的轨迹 type 分布\n\n只输出一条 SELECT。\n",
+        "response": "SELECT type, COUNT(*) AS cnt FROM dwd_device_history_track\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY type ORDER BY cnt DESC;",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT type, COUNT(*) AS cnt FROM dwd_device_history_track\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY type ORDER BY cnt DESC"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          }
+        ],
+        "model_sql": "SELECT type, COUNT(*) AS cnt FROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY type ORDER BY cnt DESC",
+        "ok": true,
+        "physical_sql": "SELECT type, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' GROUP BY type ORDER BY cnt DESC",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "{\n  \"error\": \"table_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"dwd_device_history_track_di\",\n      \"dws_device_industry_pref_mi\",\n      \"dim_device_risk_tag\",\n      \"dwd_device_install_di_all_kudu\",\n      \"dsp_device_trace_all\"\n    ],\n    \"missing\": \"dwd_device_history_track\",\n    \"suggestion\": \"did you mean 'dwd_device_history_track_di'?\"\n  },\n  \"message\": \"表/模型 dwd_device_history_track 未登记\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}",
+      "llm": {
+        "config": "B",
+        "key": "3eb06407600aafcc4fc16b5e433aca59371fd82a09d45c841f51b5e8664fc3a0",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。下面是编译器返回的结构化错误 JSON,请根据其中的 phase / error / hints 定位问题并修复。\n\n{\n  \"error\": \"table_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"dwd_device_history_track_di\",\n      \"dws_device_industry_pref_mi\",\n      \"dim_device_risk_tag\",\n      \"dwd_device_install_di_all_kudu\",\n      \"dsp_device_trace_all\"\n    ],\n    \"missing\": \"dwd_device_history_track\",\n    \"suggestion\": \"did you mean 'dwd_device_history_track_di'?\"\n  },\n  \"message\": \"表/模型 dwd_device_history_track 未登记\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n问题: 查询2026年10月1日至2026年10月30日的轨迹 type 分布\n\n上一轮 SQL:\nSELECT type, COUNT(*) AS cnt FROM dwd_device_history_track\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY type ORDER BY cnt DESC\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT type, COUNT(*) AS cnt FROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY type ORDER BY cnt DESC;",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT type, COUNT(*) AS cnt FROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY type ORDER BY cnt DESC"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "dryrun-scripted-2026-12-07",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

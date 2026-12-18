@@ -1,0 +1,59 @@
+name: dwd_device_install_di_all_kudu
+base_object: dwd_device_install_di_all_kudu
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+- name: status_sum
+  expression: SUM(status)
+  type: BIGINT
+- name: status_avg
+  expression: AVG(status)
+  type: DOUBLE
+- name: uninstall_count_sum
+  expression: SUM(uninstall_count)
+  type: BIGINT
+- name: uninstall_count_avg
+  expression: AVG(uninstall_count)
+  type: DOUBLE
+dimensions:
+- name: pkg_name
+  expression: pkg_name
+  type: VARCHAR
+- name: shang_apk
+  expression: shang_apk
+  type: VARCHAR
+- name: app_name
+  expression: app_name
+  type: VARCHAR
+- name: shang_name
+  expression: shang_name
+  type: VARCHAR
+- name: app_version
+  expression: app_version
+  type: VARCHAR
+- name: app_type
+  expression: app_type
+  type: VARCHAR
+- name: first_install_time
+  expression: first_install_time
+  type: VARCHAR
+- name: last_install_time
+  expression: last_install_time
+  type: VARCHAR
+- name: uninstall_time
+  expression: uninstall_time
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+properties:
+  description: '[设备APP首次安装明细表] 配套 cube'
+  auto_generated: true

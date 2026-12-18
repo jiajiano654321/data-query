@@ -58,7 +58,19 @@ def _chunks() -> dict:
 def _coverage() -> set:
     sec = _section('### 2.1 phase × error 覆盖', '### 2.2 为什么设负向对照')
     pairs = set(re.findall(r'^\| `([^`]+)` \| `([^`]+)` \|', sec, re.M))
-    assert len(pairs) == 10
+    # 从「数条数」改成「钉集合」：R-018 收口后 Q15/Q16 不再 JOIN `dwd_trace_di`，
+    # `dwd_aoi_info` 只剩一条直连关系，`expansion/relationship_ambiguous` 在官方
+    # 40 例内已不可达（样本转入附录 B.3、不计分），矩阵里那一行随之去掉：10 → 9。
+    # 钉住具体集合比只数条数更严，免得再被悄悄删掉一行而不报警。
+    assert pairs == {('expansion', 'relationship_not_found'),
+                     ('layer', 'semantic_layer_error'),
+                     ('parse', 'parse_error'),
+                     ('parse', 'unsupported_syntax'),
+                     ('post_validation', 'physical_column_not_found'),
+                     ('validation', 'ambiguous_column'),
+                     ('validation', 'column_not_found'),
+                     ('validation', 'table_not_found'),
+                     ('validation', 'unsupported_syntax')}
     return pairs
 
 

@@ -1,0 +1,195 @@
+name: dwd_ip_device_base_score_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_ip_device_base_score_di
+cached: false
+columns:
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址(地域:未明确)
+    sample_values:
+    - 1.0.151.175
+    - 1.0.155.254
+    - 1.0.172.25
+  is_primary_key: true
+- name: ip_num
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址数量(地域:未明确)(整数)(可聚合)
+    sample_values:
+    - '16816047'
+    - '16817150'
+    - '16821273'
+- name: device_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备数量(整数)(可聚合)
+    sample_values:
+    - '1'
+    - '2'
+    - '5'
+- name: l3_count
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: L3风险等级设备数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '1'
+    - '2'
+- name: l2_count
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: L2风险设备数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '1'
+    - '2'
+- name: l1_count
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: L1风险设备数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '1'
+    - '2'
+- name: risk_device_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险设备数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '1'
+    - '2'
+- name: risk_device_ratio
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险设备占比(双精度小数)(可聚合)
+    sample_values:
+    - '0'
+    - '0.5'
+    - '1'
+- name: total_risk_score
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 总风险评分(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '2'
+    - '5'
+- name: risk_score_ratio
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险得分比例(双精度小数)(可聚合)
+    sample_values:
+    - '2.5'
+    - '4'
+    - '1'
+- name: scene
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 场景类型
+    sample_values:
+    - 家庭宽带
+    - 移动网络
+    - 数据中心
+- name: risk_score
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP风险评分(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '5'
+    - '23'
+- name: risk_severity_score
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险严重程度分(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '13'
+    - '15'
+- name: device_scale_score
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备规模分(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '10'
+    - '22'
+- name: risk_tag_summary
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险标签汇总
+    sample_values:
+    - 其他风险
+    - 纂改硬件
+    - 调试/开发者
+- name: risk_tags
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险标签及占比
+    sample_values:
+    - VPN:50.00%
+    - 设备安装改码软件:50.00%,无sim卡:50.00%
+    - 设备安装改码软件:100.00%
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据日期(分区)
+    is_partition: true
+    sample_values:
+    - '20260416'
+    - '20260415'
+    - '20260510'
+primary_key: ip
+properties:
+  description: '[IP设备基础评分明细表] 明细表，按 IP 汇总关联设备的数量、风险等级分布与基础评分（一行一个 IP）｜IP 与设备名单做交集、取基础评分用本表；最终风险评分结果用 dwd_ip_risk_device_score_di；IP 段级标签库用 dwd_ip_risk_base_di'
+  layer: dwd
+  topic: IP
+  granularity: ip
+  update_freq: 每日增量
+  granularity_note: 一行为一个 ip
+  unique_key_note: '元数据登记: ip'
+  sub_topic: IP画像
+  cn_name: IP设备风险评分明细表
+  description_raw: 明细表，记录IP对应设备风险评分、规模及严重程度信息
+  core_scene: 按IP维度聚合关联设备的数量、风险等级分布和综合风险评分，用于IP级别风险画像构建
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_ip_device_base_score_di

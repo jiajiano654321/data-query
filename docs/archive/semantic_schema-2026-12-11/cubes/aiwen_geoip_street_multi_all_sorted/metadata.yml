@@ -1,0 +1,78 @@
+name: aiwen_geoip_street_multi_all_sorted
+base_object: aiwen_geoip_street_multi_all_sorted
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: minip_sum
+  expression: SUM(minip)
+  type: BIGINT
+- name: minip_avg
+  expression: AVG(minip)
+  type: DOUBLE
+- name: maxip_sum
+  expression: SUM(maxip)
+  type: BIGINT
+- name: maxip_avg
+  expression: AVG(maxip)
+  type: DOUBLE
+- name: sensitive_flag_sum
+  expression: SUM(sensitive_flag)
+  type: BIGINT
+- name: sensitive_flag_avg
+  expression: AVG(sensitive_flag)
+  type: DOUBLE
+dimensions:
+- name: asnumber
+  expression: asnumber
+  type: VARCHAR
+- name: continent
+  expression: continent
+  type: VARCHAR
+- name: areacode
+  expression: areacode
+  type: VARCHAR
+- name: country
+  expression: country
+  type: VARCHAR
+- name: prov_code
+  expression: prov_code
+  type: VARCHAR
+- name: multiarea_bd
+  expression: multiarea_bd
+  type: VARCHAR
+- name: multiarea_wgs
+  expression: multiarea_wgs
+  type: VARCHAR
+- name: zipcode
+  expression: zipcode
+  type: VARCHAR
+- name: timezone
+  expression: timezone
+  type: VARCHAR
+- name: accuracy
+  expression: accuracy
+  type: VARCHAR
+- name: scene
+  expression: scene
+  type: VARCHAR
+- name: isp
+  expression: isp
+  type: VARCHAR
+- name: owner
+  expression: owner
+  type: VARCHAR
+- name: source
+  expression: source
+  type: VARCHAR
+- name: correctness
+  expression: correctness
+  type: VARCHAR
+- name: consistency
+  expression: consistency
+  type: VARCHAR
+properties:
+  description: '[IP高精地理定位信息维表] 配套 cube'
+  auto_generated: true

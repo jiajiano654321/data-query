@@ -1,0 +1,32 @@
+name: dim_cellid13_country
+base_object: dim_cellid13_country
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: cellid_13_cnt
+  expression: COUNT(DISTINCT cellid_13)
+  type: BIGINT
+  properties:
+    description: cellid_13 去重数
+dimensions:
+- name: cellid_6
+  expression: cellid_6
+  type: VARCHAR
+- name: cellid_10
+  expression: cellid_10
+  type: VARCHAR
+- name: country
+  expression: country
+  type: VARCHAR
+- name: province
+  expression: province
+  type: VARCHAR
+- name: city
+  expression: city
+  type: VARCHAR
+properties:
+  description: '[Cell13行政区划映射信息表] 配套 cube'
+  auto_generated: true

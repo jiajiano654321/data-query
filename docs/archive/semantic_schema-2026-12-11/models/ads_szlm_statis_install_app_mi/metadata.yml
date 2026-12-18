@@ -1,0 +1,65 @@
+name: ads_szlm_statis_install_app_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_szlm_statis_install_app_mi
+cached: false
+columns:
+- name: app_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用名称
+    sample_values:
+    - 51信用卡管家
+    - 715bet.com
+    - 7分钟健身
+  is_primary_key: true
+- name: all_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 总设备数量(整数)(可聚合)
+    sample_values:
+    - '5129'
+    - '154'
+    - '1166'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间
+    sample_values:
+    - '2026-01-27 09:04:00'
+    - '2026-01-27 09:04:00'
+    - '2026-01-27 09:04:00'
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计月份(分区)
+    is_partition: true
+    sample_values:
+    - '202512'
+    - '202512'
+    - '202512'
+primary_key: app_name
+properties:
+  description: '[APP维度安装或更新设备月度统计表] 统计表，记录各应用每月安装或更新的设备数量。 粒度: app_name 核心场景: 按应用名称聚合每月安装或更新的设备数量，用于APP市场渗透分析和应用生态监控'
+  layer: ads
+  topic: APP
+  granularity: app_name
+  update_freq: 每月增量
+  granularity_note: 一行为一个 app_name
+  unique_key_note: '元数据登记: app_name'
+  sub_topic: APP统计
+  cn_name: APP维度安装或更新设备月度统计表
+  description_raw: 统计表，记录各应用每月安装或更新的设备数量。
+  core_scene: 按应用名称聚合每月安装或更新的设备数量，用于APP市场渗透分析和应用生态监控
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.ads_szlm_statis_install_app_mi

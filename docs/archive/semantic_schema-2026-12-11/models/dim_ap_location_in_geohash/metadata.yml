@@ -1,0 +1,129 @@
+name: dim_ap_location_in_geohash
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_ap_location_in_geohash
+cached: false
+columns:
+- name: geohashcode
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 6位geohash，GEO算法，把经纬度转化为尽量短的URL，当前未使用，不需要关注(地域:坐标点(纬度))
+    sample_values:
+    - wtstg9g
+    - wecny04
+    - wwhh2kc
+  is_primary_key: true
+- name: ap
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: AP代表ssid+bssid组合；
+    sample_values:
+    - 78:eb:14:9f:3b:30FAST_3B30
+    - c8:cd:55:5f:9b:adLINKLOGIS FAMILY
+    - 42:60:56:aa:1b:84CMCC-MGD7_5G
+- name: centerpointstr
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 整合的string类型经纬度(地域:坐标点(纬度))
+    sample_values:
+    - 118.98646550000001,31.958538
+    - 114.173569,22.280392499999998
+    - 118.13766100000001,34.5242595
+- name: radius
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: wifi半径（米）
+    sample_values:
+    - '19'
+    - '61'
+    - '16.5'
+- name: first_day
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 出现的第一天
+- name: last_day
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 出现的最后一天
+    sample_values:
+    - '20260119'
+    - '20260123'
+    - '20260121'
+- name: appear_days
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 出现天数
+- name: mark
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: ap标识
+    enum_values: 1=单点；m=多点；d=多点搬家；b=补充数据 单点：同一个AP最终只保留了1个有效位置组 多点：同一个AP被分成了多个独立位置组。也就是“这个AP看起来在多个地方都成立”
+      多点搬家：在多点的数据里；根据规则；同一个 AP 从一个地方迁到了另一个地方；可能为搬家 补充数据：主流程没产出位置、且不是低质量 AP；根据算法补充结果
+    sample_values:
+    - b
+    - b
+    - b
+    db_distinct_values:
+    - '1'
+    - d
+    - m
+    db_distinct_source: aw_hive采样5000行
+- name: num
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分组number,没有实际意义
+- name: bigintday
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: bit位出现的实际天数，从分区天开始到128天前(地域:未明确)
+    is_partition: true
+- name: day
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分区字段(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '20260201'
+    - '20260201'
+    - '20260201'
+primary_key: geohashcode
+properties:
+  description: '[WIFI热点地理位置映射信息表] 维表，wifi地理位置明细 粒度: ap（包含ssid、bssid组成） 核心场景: 可通过设备连接或扫描到的WiFi
+    MAC地址获取其经纬度，用于设备定位的辅助之一'
+  layer: dim
+  topic: 网络
+  granularity: ap（包含ssid、bssid组成）
+  update_freq: 每月全量
+  granularity_note: 一行为一个 ap（包含ssid、bssid组成）
+  unique_key_note: '元数据登记: geohashcode'
+  sub_topic: 网络基础信息
+  cn_name: WIFI热点地理位置映射信息表
+  description_raw: 维表，wifi地理位置明细
+  core_scene: 可通过设备连接或扫描到的WiFi MAC地址获取其经纬度，用于设备定位的辅助之一
+  update_period: 每月
+  update_mode: 全量
+  standard_name: dim_ap_location_geohash
+  full_name: aw_hive.final_szlm.dim_ap_location_in_geohash

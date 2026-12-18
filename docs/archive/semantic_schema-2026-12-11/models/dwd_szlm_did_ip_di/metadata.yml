@@ -1,0 +1,110 @@
+name: dwd_szlm_did_ip_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_szlm_did_ip_di
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - QC1Q83L880F8SHHBR
+    - 8L9FVNK43006TRBN9
+    - WJE70G43MWYJR2DFX
+  is_primary_key: true
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备上报的IP地址(地域:未明确)
+    sample_values:
+    - 1.4.245.109
+    - 1.4.245.109
+    - 1.4.245.109
+- name: scene
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址的归属场景(地域:未明确)
+    sample_values:
+    - 家庭宽带
+    - 家庭宽带
+    - 家庭宽带
+- name: time_period
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 时间分区(地域:未明确)
+    enum_values: 00:00-05:59;06:00-11:59;12:00-17:59;18:00-23:59
+    is_partition: true
+    sample_values:
+    - 12:00-17:59
+    - 18:00-23:59
+    - 06:00-11:59
+    db_distinct_values:
+    - 18:00-23:59
+    - 00:00-05:59
+    - 06:00-11:59
+    - 12:00-17:59
+    db_distinct_source: aw_hive采样5000行
+- name: active_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 活跃次数(整数)(可聚合)
+    sample_values:
+    - '2'
+    - '4'
+    - '1'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间戳
+    sample_values:
+    - '2026-06-06 10:12:00'
+    - '2026-06-06 10:12:00'
+    - '2026-06-06 10:12:00'
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 日期分区(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '20260524'
+    - '20260524'
+    - '20260524'
+primary_key: did
+properties:
+  description: '[设备IP活跃汇总表] 汇总表，以did为主键，统计设备维度、IP维度、时间分区维度下的活跃次数。 粒度: did
+
+    time_period 核心场景: 统计设备在不同 IP、不同 IP 场景和不同时间段下的活跃次数，是连接设备行为明细、IP场景维表和后续IP画像加工的基础活跃汇总表'
+  layer: dws
+  topic: 设备
+  granularity: 'did
+
+    time_period'
+  update_freq: 每日增量
+  granularity_note: '一行为一个 did
+
+    time_period'
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备统计
+  cn_name: 设备IP活跃汇总表
+  description_raw: 汇总表，以did为主键，统计设备维度、IP维度、时间分区维度下的活跃次数。
+  core_scene: 统计设备在不同 IP、不同 IP场景和不同时间段下的活跃次数，是连接设备行为明细、IP场景维表和后续IP画像加工的基础活跃汇总表
+  update_period: 每日
+  update_mode: 增量
+  standard_name: dws_szlm_did_ip_di
+  full_name: aw_hive.final_szlm.dwd_szlm_did_ip_di

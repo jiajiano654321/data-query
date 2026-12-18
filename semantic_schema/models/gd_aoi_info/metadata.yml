@@ -1,0 +1,335 @@
+name: gd_aoi_info
+table_reference:
+  catalog: ''
+  schema: ''
+  table: gd_aoi_info
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '1372148'
+    - '1372149'
+    - '1372150'
+  is_primary_key: true
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份(地域:省级)
+    sample_values:
+    - 福建省
+    - 上海市
+    - 福建省
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+    sample_values:
+    - 莆田市
+    - 上海市
+    - 漳州市
+- name: district
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 区县(地域:区县级)
+    sample_values:
+    - 城厢区
+    - 浦东新区
+    - 南靖县
+- name: adcode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行政区划代码(地域:未明确)
+    sample_values:
+    - '350302'
+    - '310115'
+    - '350627'
+- name: businessid
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义(整数)
+- name: name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 名称
+    sample_values:
+    - 东圳小区
+    - 东场二村
+    - 东坂关帝庙
+- name: variety
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 类型
+    sample_values:
+    - '946'
+    - '1768'
+    - '1548'
+- name: classname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: aoi类型(地域:AOI区域)
+    sample_values:
+    - 住宅房屋建筑
+    - 社区居民自治组织
+    - 其他游览景区管理
+- name: gd_variety
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高德兴趣点类型
+- name: gd_vname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高德名称
+- name: latitude
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度(地域:坐标点(纬度))
+    sample_values:
+    - '25.45813798'
+    - '30.96025541'
+    - '24.6021435'
+- name: longitude
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))
+    sample_values:
+    - '119.02449936'
+    - '121.90768475'
+    - '117.55086034'
+- name: wgs_lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS84纬度(地域:坐标点(纬度))
+    sample_values:
+    - '25.454756'
+    - '30.956403'
+    - '24.599446'
+- name: wgs_lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS坐标经度(地域:坐标点(经度))
+    sample_values:
+    - '119.013266'
+    - '121.897155'
+    - '117.539461'
+- name: branch
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分支
+- name: address
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 地址信息(地域:未明确)
+    sample_values:
+    - 莆田市城厢区东圳西路255号
+    - 上海市浦东新区三三公路与振东路交叉口北100米
+    - 漳州市南靖县东坂村关帝庙
+- name: wgs_bounds
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 地理边界wgs坐标信息(地域:未明确)
+    sample_values:
+    - '[[[25.455402, 119.013449], [25.455176, 119.013987], [25.454723, 119.013974], [25.45435, 119.013685], [25.454353, 119.013397], [25.454755, 119.012799], [25.455402, 119.013449]]]'
+    - '[[[30.9577, 121.89648], [30.956256, 121.896535], [30.956465, 121.89973], [30.957766, 121.899442], [30.957809, 121.899103], [30.958057, 121.898953], [30.958063, 121.897801], [30.957756, 121.897729], [30.9577, 121.89648]]]'
+    - '[[[24.599603, 117.539199], [24.599067, 117.53939], [24.599209, 117.539969], [24.599684, 117.539938], [24.599603, 117.539199]]]'
+- name: bounds
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 百度边界信息
+    sample_values:
+    - '[[[25.45878756, 119.02468302], [25.45857264, 119.02522089], [25.45811934, 119.02520756], [25.45774039, 119.0249183], [25.45773749, 119.02463035], [25.45812727, 119.02403288], [25.45878756, 119.02468302]]]'
+    - '[[[30.96154315, 121.90701443], [30.96009849, 121.90706819], [30.96035643, 121.91024835], [30.96165469, 121.90996288], [30.96169244, 121.90962538], [30.96193819, 121.90947689], [30.96192687, 121.90832964], [30.96161887, 121.90825752], [30.96154315, 121.90701443]]]'
+    - '[[[24.60229929, 117.55059913], [24.60176393, 117.55078883], [24.60190726, 117.55136605], [24.60238162, 117.55133616], [24.60229929, 117.55059913]]]'
+- name: description
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 描述
+- name: gd_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高德AOI唯一标识(地域:AOI区域)
+    sample_values:
+    - 26ea0d865a4ae25333621220
+    - 171ede314e83a75f8bdb737e
+    - 4061b267c96db0a69222e09f
+- name: flag
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否可用标识(整数)
+    enum_values: flag =1:可用的， 0:不可用的（多为道路、景区等
+    sample_values:
+    - '1'
+    - '1'
+    - '0'
+    db_distinct_values:
+    - '1'
+    db_distinct_source: platform
+- name: mianji
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 面积(decimal(20, 2))
+    sample_values:
+    - '8888.76'
+    - '49564.09'
+    - '3877.51'
+- name: avg_distance
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 平均距离(decimal(20, 2))
+- name: del_flag
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 删除标记(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: circle_r
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 覆盖半径(decimal(20, 6))
+    sample_values:
+    - '0.065153'
+    - '0.168031'
+    - '0'
+- name: add_time
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 添加时间(整数)
+    sample_values:
+    - '1723444285'
+    - '1723444285'
+    - '1723444285'
+- name: xiu_flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义
+- name: new_xiu_flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义
+- name: editor
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 编辑人员
+- name: bounds_new
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 新边界信息
+- name: flag_1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义
+- name: sensitive_flag
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 敏感标识(整数)
+    sample_values:
+    - '6'
+    - '6'
+    - '6'
+- name: source
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据来源
+    sample_values:
+    - bd
+    - bd
+    - bd
+- name: industry
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行业分类
+    sample_values:
+    - 其他
+    - 其他
+    - 其他
+primary_key: id
+properties:
+  description: '[中国AOI基础信息维表] 维表，存储中国各省市的AOI信息，包括名称、分类、经纬度及边界坐标等。 粒度: id 核心场景: 存储中国各省市的AOI信息和地理边界，用于中国区域地理围栏构建'
+  layer: dim
+  topic: 区域/点位
+  granularity: id
+  update_freq: 每日增量
+  granularity_note: 一行为一个 id
+  unique_key_note: '元数据登记: id'
+  sub_topic: 区域基础信息
+  cn_name: 中国AOI基础信息维表
+  description_raw: 维表，存储中国各省市的AOI信息，包括名称、分类、经纬度及边界坐标等。
+  core_scene: 存储中国各省市的AOI信息和地理边界，用于中国区域地理围栏构建
+  update_period: 每日
+  update_mode: 增量
+  standard_name: dim_gd_aoi_info
+  full_name: aw_hive.bigworktest.gd_aoi_info

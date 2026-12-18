@@ -1,0 +1,65 @@
+name: dws_device_industry_pref_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dws_device_industry_pref_mi
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - FJT9H8EF42K7U9FFG
+    - NUTYDJPC03SFK6JZO
+    - CVI12BC16DDD1Q8CD
+  is_primary_key: true
+- name: industry_pref
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行业偏好
+    sample_values:
+    - 医疗
+    - 教育
+    - 教育
+- name: visit_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 访问次数(整数)(可聚合)
+    sample_values:
+    - '15'
+    - '49'
+    - '8'
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 月份分区(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '202605'
+    - '202605'
+    - '202605'
+primary_key: did
+properties:
+  description: '[设备行业偏好汇总表] 汇总表，以设备（did）为粒度，记录该设备访问次数最高的行业偏好及对应访问次数，用于刻画设备持有者的行业兴趣画像。
+    粒度: did,一个did一行代表设备对某行业的偏好情况'
+  layer: dws
+  topic: 设备
+  granularity: did,一个did一行代表设备对某行业的偏好情况
+  update_freq: 每月增量
+  granularity_note: 一行为一个 did,一个did一行代表设备对某行业的偏好情况
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备标签
+  cn_name: 设备行业偏好汇总表
+  description_raw: 汇总表，以设备（did）为粒度，记录该设备访问次数最高的行业偏好及对应访问次数，用于刻画设备持有者的行业兴趣画像。
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dws_device_industry_pref_mi

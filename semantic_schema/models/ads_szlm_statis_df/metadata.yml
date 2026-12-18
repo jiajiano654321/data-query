@@ -1,0 +1,185 @@
+name: ads_szlm_statis_df
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_szlm_statis_df
+cached: false
+columns:
+- name: all_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据总量(整数)(可聚合)
+    sample_values:
+    - '68994297270'
+    - '90986421578'
+    - '137163103194'
+- name: android_daa_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安卓daa表的数据总量(整数)(可聚合)
+    sample_values:
+    - '55856036486'
+    - '73784379028'
+    - '111511017725'
+- name: android_dna_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安卓dna表的数据总量(整数)(可聚合)
+    sample_values:
+    - '3479734935'
+    - '4550761305'
+    - '6510168321'
+- name: ios_daa_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: ios daa表的数据总量(整数)(可聚合)
+    sample_values:
+    - '7784090017'
+    - '10193044305'
+    - '15516247554'
+- name: ios_dna_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: ios dna表的数据总量(整数)(可聚合)
+    sample_values:
+    - '1874435832'
+    - '2458236940'
+    - '3625669594'
+- name: all_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备总量(整数)(可聚合)
+    sample_values:
+    - '919569364'
+    - '1022248937'
+    - '1197746797'
+- name: trace_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 轨迹数量(整数)(可聚合)
+    sample_values:
+    - '7848051007'
+    - '10213335819'
+    - '14675442538'
+- name: trace_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在轨迹的设备数量(整数)(可聚合)
+    sample_values:
+    - '150706007'
+    - '163864008'
+    - '186743022'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间
+    sample_values:
+    - '2025-10-13 15:04:00'
+    - '2025-11-10 17:42:00'
+    - '2026-01-15 18:09:00'
+- name: oaid_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在OAID的设备数(整数)(可聚合)
+    sample_values:
+    - '567445895'
+    - '671046065'
+    - '570178700'
+- name: idfa_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在IDFA设备数(整数)(可聚合)
+    sample_values:
+    - '262237278'
+    - '305402170'
+    - '263606104'
+- name: google_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在谷歌设备ID的设备数量(整数)(可聚合)
+    sample_values:
+    - '203036953'
+    - '264153454'
+    - '204335596'
+- name: oaid_idfa_google_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在OAID、IDFA及Google设备ID其中一个的设备数量(整数)(可聚合)
+    sample_values:
+    - '921042198'
+    - '1098434442'
+    - '926045762'
+- name: android_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安卓设备ID数量(整数)(可聚合)
+    sample_values:
+    - '744522278'
+    - '876476317'
+    - '748745745'
+- name: ios_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: iOS设备数量统计(整数)(可聚合)
+    sample_values:
+    - '277726262'
+    - '322640696'
+    - '279166615'
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计日期(分区)
+    is_partition: true
+    sample_values:
+    - '20251009'
+    - '20251109'
+    - '20260114'
+  is_primary_key: true
+primary_key: dt
+properties:
+  description: '[日全量统计表] 统计表，按日期统计szlm相关设备、轨迹及行为指标数据 粒度: dt 核心场景: 按日期汇总全平台设备总量、轨迹量及各平台（Android/iOS）活跃指标，用于全局数据质量监控和运营报表'
+  layer: ads
+  topic: 设备
+  granularity: dt
+  update_freq: 每日全量
+  granularity_note: 一行为一个 dt
+  unique_key_note: '元数据登记: dt'
+  sub_topic: 设备统计
+  cn_name: 日全量统计表
+  description_raw: 统计表，按日期统计szlm相关设备、轨迹及行为指标数据
+  core_scene: 按日期汇总全平台设备总量、轨迹量及各平台（Android/iOS）活跃指标，用于全局数据质量监控和运营报表
+  update_period: 每日
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.ads_szlm_statis_df

@@ -1,0 +1,93 @@
+name: ip_proxy_unique
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ip_proxy_unique
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '1127336'
+    - '1981180'
+    - '2863144'
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 代理IP地址(地域:未明确)
+    sample_values:
+    - 102.207.1.54
+    - 170.80.226.188
+    - 186.189.104.44
+  is_primary_key: true
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+- name: region
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 区域(地域:未明确)
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家(地域:国家级)
+- name: flag
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 无用字段(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: created_at
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 创建时间
+    sample_values:
+    - '2026-04-10 22:56:22.0'
+    - '2026-04-10 22:56:22.0'
+    - '2026-04-10 22:56:22.0'
+- name: updated_at
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+    sample_values:
+    - '2026-04-26 22:01:59.0'
+    - '2026-04-26 22:01:59.0'
+    - '2026-04-26 22:01:59.0'
+primary_key: ip
+properties:
+  description: '[代理IP基础信息表] 维表，存储代理IP地址及其所属地理位置和状态信息 粒度: ip 核心场景: 存储代理IP地址及其地理位置和状态信息，用于代理IP识别和风险标记'
+  layer: ods
+  topic: IP
+  granularity: ip
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 ip
+  unique_key_note: '元数据登记: ip'
+  sub_topic: IP基础信息
+  cn_name: 代理IP基础信息表
+  description_raw: 维表，存储代理IP地址及其所属地理位置和状态信息
+  core_scene: 存储代理IP地址及其地理位置和状态信息，用于代理IP识别和风险标记
+  update_period: 不定期
+  update_mode: 增量
+  standard_name: ods_ip_proxy_unique
+  full_name: aw_hive.final_szlm.ip_proxy_unique

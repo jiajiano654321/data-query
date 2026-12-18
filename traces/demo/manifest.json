@@ -1,0 +1,23 @@
+{
+  "case_ids": [
+    "q_device_did"
+  ],
+  "cases_sha256": "482238fbd27b7f130ebd07c2fa86a82107511e4d559f7ddd8658e6e19ba0c372",
+  "cassette_sha256": "8fcecb398fd92a56ffe865caed97e29130c04d35d68e733e085918846201fbd8",
+  "configs": [
+    "A",
+    "B",
+    "C"
+  ],
+  "mode": "replay",
+  "model": "demo-scripted",
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_rounds": 3
+  },
+  "prompts_sha256": "d276fccd42246af6f9d92327621b5381a75d35cf420f409fba3444e8bbb9ca73",
+  "run_id": "demo",
+  "semantic_root_sha256": "5aef8f24219fcaccfac7d59c363444152e9c81fd4cd0646998011ad680f7d9dc",
+  "temperature": 0.0
+}

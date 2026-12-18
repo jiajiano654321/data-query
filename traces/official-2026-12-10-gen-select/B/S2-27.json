@@ -1,0 +1,248 @@
+{
+  "case_id": "S2-27",
+  "config": "B",
+  "expected_physical_sql": "SELECT a.name_cn, a.name, COUNT(DISTINCT t.did) AS dev_cnt FROM aw_hive.final_szlm.dwd_device_history_track_di AS t INNER JOIN aw_hive.final_szlm.dwd_aoi_info AS a ON t.aoi_id = a.id WHERE a.country = '印度' AND (a.industry = '政府' OR a.industry = '军事') AND t.dt BETWEEN '20261001' AND '20261030' GROUP BY a.name_cn, a.name ORDER BY dev_cnt DESC LIMIT 20",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [
+            "COUNT(*)"
+          ],
+          "final": [
+            "COUNT(*)"
+          ],
+          "golden": [
+            "COUNT(DISTINCT did)"
+          ],
+          "missing": [
+            "COUNT(DISTINCT did)"
+          ],
+          "pass": false
+        },
+        "filters": {
+          "extra": [
+            "dt BETWEEN '2026-10-01' AND '2026-10-30'",
+            "industry IN ('军事', '政府')"
+          ],
+          "final": [
+            "country = '印度'",
+            "dt BETWEEN '2026-10-01' AND '2026-10-30'",
+            "industry IN ('军事', '政府')"
+          ],
+          "golden": [
+            "country = '印度'",
+            "dt BETWEEN '20261001' AND '20261030'",
+            "industry = '政府' OR industry = '军事'"
+          ],
+          "missing": [
+            "dt BETWEEN '20261001' AND '20261030'",
+            "industry = '政府' OR industry = '军事'"
+          ],
+          "pass": false
+        },
+        "group_by": {
+          "extra": [],
+          "final": [
+            "name"
+          ],
+          "golden": [
+            "name",
+            "name_cn"
+          ],
+          "missing": [
+            "name_cn"
+          ],
+          "pass": false
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dwd_aoi_info",
+            "dwd_device_history_track_di"
+          ],
+          "golden": [
+            "dwd_aoi_info",
+            "dwd_device_history_track_di"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 1
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        22,
+        23,
+        24,
+        25,
+        26,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52
+      ],
+      "collateral_tokens": 29,
+      "error_anchor": {
+        "positions": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "source": "hints.missing",
+        "terms": [
+          "dwd_device_history_track_d"
+        ]
+      },
+      "golden_similarity": 0.925926,
+      "no_rewrite": false,
+      "pass": false,
+      "repair_zone": [
+        [
+          0,
+          4
+        ],
+        [
+          11,
+          16
+        ],
+        [
+          22,
+          27
+        ],
+        [
+          43,
+          48
+        ]
+      ],
+      "sequence_similarity": 0.627451,
+      "similarity": 0.745098,
+      "threshold": 0.775926
+    },
+    "t2": {
+      "invariant_count": 50,
+      "missing_tokens": [
+        "'20261001'",
+        "'20261030'",
+        ",",
+        "=",
+        "=",
+        "a.industry",
+        "dev_cnt",
+        "dev_cnt",
+        "distinct",
+        "inner",
+        "or",
+        "t.did"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_aoi_info",
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月1日至2026年10月30日到访最多的印度军事或政府AOI top20",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di AS t"
+          },
+          {
+            "from": "dwd_aoi_info",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_aoi_info AS a"
+          }
+        ],
+        "model_sql": "SELECT a.name, COUNT(*) AS visit_cnt\nFROM dwd_device_history_track_di t\nJOIN dwd_aoi_info a ON t.aoi_id = a.id\nWHERE t.dt BETWEEN '2026-10-01' AND '2026-10-30'\n  AND a.country = '印度'\n  AND (a.industry IN ('军事', '政府'))\nGROUP BY a.name\nORDER BY visit_cnt DESC\nLIMIT 20",
+        "ok": true,
+        "physical_sql": "SELECT a.name, COUNT(*) AS visit_cnt FROM aw_hive.final_szlm.dwd_device_history_track_di AS t JOIN aw_hive.final_szlm.dwd_aoi_info AS a ON t.aoi_id = a.id WHERE t.dt BETWEEN '2026-10-01' AND '2026-10-30' AND a.country = '印度' AND (a.industry IN ('军事', '政府')) GROUP BY a.name ORDER BY visit_cnt DESC LIMIT 20",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "be4d81b94ccd5d512879f8aa5f416c232172919158528d9b009475a339b30ff9",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n检索式上下文(说明 + 裁剪列 + 关系;不含规则全文):\n- model dim_did_info_parquet\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n  说明: 维表，以 Parquet 形式存储设备基础信息及多维度标识数据（与 dim_did_info_kudu 同构，但为截止到某天的历史备份，did 总量少约 65%、OAID 少约 48%）。 粒度: did 核心场景: 设备属性/标识查询优先用 dim_did_info_kudu（最新全量）；本表仅在题目明确要求历史快照/固定时点口径时使用，不要用于设备总量、标识覆盖量等规模类指标\n  中文名: 设备基础属性维表（Parquet版）\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: D2s07+ZdyOGCl061pkDBduLaD0PJVBFT3WZOmSL0/UTnI27a | D2s07ogq+kErdcpuw7wvnCgslhUSJwdK90ZOmSL0/UTnI246 | D2s09EXG0plLTGLar7ZYAoS3GY/HHKm9dN2zO1NIkbShEXc1; 主键: 是\n- model dwd_android_dna_info_hi\n  columns: acc, accelerometer, adb_enable, adb_mem, age_time, aiuid, alt, altacc, android__id, android_api, apkpath, apksize, app__label, app_type, arp_list, as_ads_id, auto_time, battery__ac, battery__level, battery__usb, bd__deviceid, blks_ads_id, blueth_name, bluetooth, board, boot_time, bootloader, brand, brg, bssid, bssid_list, bt_connected_list, bt_mac_list, bt_name_list, cdid, cdid1, cell_id, cell_infos, cellular_info, cid, cid_2, client_ip, client_port, country_lang, cp_ads_id, cpu__abi, cpu__abi2, cpuinfo, ctl_tag, cur_inetaddresslist, cur_linkaddresslist, curtime, day, device, device_type, did, did1, did2, did3, display, drm_id, existing, f_cost, fake_apps, first__install__time, fm_ads_id, fme, fonts, freq_list, gateway, gateway_mac, google_ads_id, gps_time, gps_type, gsm_current_phone_type, gsm_network_type, gsm_operator_numeric, gsm_operator_numeric2, gsm_sim_operator_alpha, gsm_sim_state, gsm_version_baseband, guid, gyroscope, hardware, host, hour, hr_ads_id, hw_ads_id, hw_nettype, hwouc_hwpatch_version, iccid, iccid2, id, id_status, idgentime, imei, imei2, imei3, imsi, imsi2, init_svc_adbd, input_pkgname, ip, ipv4, ipv6, ipv6_with_prefix, ipv6_without_prefix, is_multi, ismock, issue_id1, issue_id2, lac_id, lanip, last__update__time, latitude, launcher, level, lgt, link_down, link_up, ln_ads_id, longitude, ltt, m_net_bytes, mac__addr, mac_addr_raw, mac_p2p0, mac_wlan1, magisk, manufacturer, marketing_name, mobilestate, mode_type, model, moto_ads_id, msg, mz_ads_id, na_rseq, na_seq, net_hostname, netmask, networkstate, networksubstate, nomedia_time, nu_ads_id, odm_sku, onep_ads_id, op_ads_id, opt_id, persist_radio_plmnname_2, phone, pic_md5, pic_save_id, pid, pkg_name, pkglist, ppid, pressure, product, proxy_host, proxy_port, psc, pz_ads_id, ram, rander_id, rc_rules, rc_scenes, report_ctl_tag, report_id2, ril_subscription_types, ro_adb_secure, ro_board_platform, ro_build_display_id, ro_build_fingerprint, ro_build_version_release, ro_build_version_sdk, ro_com_google_clientidbase, ro_csc_country_code, ro_debuggable, ro_kernel_qemu, ro_miui_ui_version_name, ro_opengles_version, ro_product_board, ro_product_brand, ro_product_cpu_abi, ro_product_device, ro_product_manufacturer, ro_product_model, ro_recovery_id, ro_secure, rom, root, rssi_list, rule_no, rule_no_id, scenes_class, scid, sd__cid, sdcard_time, sdid1, sdid2, sdid3, sdk__times, sdk__ver, self_id, selinux, serial, serial2, sf_md5, sid_id, signatures_md5, simoperator, sku, sm_scenes, soc_manu, soc_mod, speed, speedacc, srt, srt1, ssid, ssid_list, ssui_ads_id, store, su_ads_id, sys__boot__id, sys_usb_config, sys_uuid, system__boot__time, t_net_bytes, tags, temperature, time, trace, transports, ttid, user, ver__code, ver__name, vo_ads_id, voltage, wifi_config, wifi_state, wifi_std, wifi_tr_speed, x_abroad, x_forward_for, xm_ads_id, xp, zte_ads_id, zxid\n  说明: [安卓设备dna明细表] 明细表，记录安卓设备更新上报的系统及硬件信息 粒度: did 核心场景: 记录安卓设备每小时上报的完整设备指纹信息（硬件、系统、网络、安全状态等），用于安卓设备画像构建和反欺诈数据采集\n  中文名: 安卓设备dna明细表\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  核心场景: 记录安卓设备每小时上报的完整设备指纹信息（硬件、系统、网络、安全状态等），用于安卓设备画像构建和反欺诈数据采集\n  主键: did\n  列 android_api; 类型: VARCHAR; 说明: android版本; 样本值: 30 | 29\n  列 battery__level; 类型: VARCHAR; 说明: 电量; 样本值: 92 | 100 | 10\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 61B091:F75FC0:DE0B6F | 116E82:C5442E:790EBE | ED2ABE:814C16:124907; 主键: 是\n  列 magisk; 类型: BOOLEAN; 说明: 分别是否存在 magisk、taichi，为 1 时表示存在。任意为 1 则可能异常; 样本值: 0 | 0; 枚举值: 缺失枚举值; 库内取值: 00 | 10\n  列 mobilestate; 类型: VARCHAR; 说明: 移动网络状态; 样本值: 13; 枚举值: 缺失枚举值; 库内取值: 13 | 3 | 20 | 2 | 15 | 1 | 9 | 8 | 10\n  列 ro_build_version_release; 类型: VARCHAR; 说明: 系统版本; 样本值: 11 | 10 | 6\n  列 ro_build_version_sdk; 类型: VARCHAR; 说明: Android api 版本; 样本值: 30 | 29 | 23\n  列 xp; 类型: BOOLEAN; 说明: 是否存在注入框架。当前进程是否有 XposedBridge，为 1 时代表有，0 时表示正常。7.2 版本优化，优化后字符分为两位，第一位标识 xposed，第二位标识 frida。示例：10 表示有 xposed 但没有 frida；11 表示既有 xposed 也有 frida7.9 优化，添加检测项，任意为 1 则可能异常; 样本值: 0 | 0; 枚举值: 缺失枚举值; 库内取值: 0000 | 00 | 1001 | 0001 | 0100 | 01\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n  说明: [AOI基础信息明细表] 明细表，记录兴趣点（AOI）的名称、分类、经纬度及边界信息。 粒度: id(aoi的id) 核心场景: 存储兴趣点区域的名称、分类、坐标、边界和行业属性，用于通用地理围栏构建和POI分析\n  中文名: AOI基础信息明细表\n  主题: 区域/点位\n  子主题: 区域基础信息\n  粒度: id(aoi的id)\n  核心场景: 存储兴趣点区域的名称、分类、坐标、边界和行业属性，用于通用地理围栏构建和POI分析\n  主键: id\n  列 id; 类型: BIGINT; 说明: 主键ID(整数); 样本值: 9065565 | 9065566 | 9065567; 主键: 是\n  列 industry; 类型: VARCHAR; 说明: 行业分类; 样本值: 企业 | 政府 | 其他\n- model dwd_aoi_info_tag2\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n  说明: [小面积AOI地理信息明细表] 明细表，存储面积小于1平方千米的AOI地理信息及属性数据，该表与gd_aoi_info表区分与该表的数据量大，且范围更精细。 粒度: id 核心场景: 存储面积小于1平方千米的AOI地理信息及属性数据，用于精细化地理围栏和微观场景分析\n  中文名: 小面积AOI地理信息明细表\n  主题: 区域/点位\n  子主题: 区域基础信息\n  粒度: id\n  核心场景: 存储面积小于1平方千米的AOI地理信息及属性数据，用于精细化地理围栏和微观场景分析\n  主键: id\n  列 id; 类型: BIGINT; 说明: 主键ID(整数); 样本值: 1082228 | 1082233 | 1082234; 主键: 是\n  列 industry; 类型: VARCHAR; 说明: 行业分类; 样本值: 教育 | 企业 | 政府\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n  说明: [设备历史轨迹明细表] 明细表，记录设备（did 维度）的全量定位记录，含 GPS 定位点以及由 wifi、IP 反推的轨迹点，带经纬度、定位方式与上报时间 ts。粒度: did 定位记录（同一设备一天多条，type=gps/wifi/ip，ip 约占 89%、精度低）。核心场景: 轨迹类问题统一用本表：题面说“纯 GPS/GPS 轨迹点”时加 type=gps（该口径与已停更的 dwd_trace_di 数据等价）；题面说“全量轨迹/含 wifi、IP”或未说明口径时不加 type 过滤。设备数必须 COUNT(DISTINCT did)\n  中文名: 设备历史轨迹明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备定位记录的经纬度、定位方式、精度与时间，用于设备轨迹回溯、日轨迹量趋势与按国家/省份统计设备；轨迹类问题统一用本表（纯 GPS 加 type=gps，与停更的 dwd_trace_di 等价；全量或未说明不加 type），需要 deviceifa 时才考虑 dwd_trace_di\n  主键: did\n  列 aoi_id; 类型: BIGINT; 说明: 所属AOI区域ID(地域:AOI区域); 样本值: 3363606 | 1578614 | 1283520\n  列 city; 类型: VARCHAR; 说明: 城市(地域:市级)；说「某城市设备」默认取主城市——窗口内该设备在该城市轨迹记录数最多（ROW_NUMBER rn=1），不要直接按 city='广州市' 过滤; 样本值: 湘潭市 | 绍兴市 | 泉州市\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: ZG677K2SAFYFCQNO0 | 00003GEZVGETMS071 | 00003R0O5JKDQC0E1; 主键: 是\n- model dwd_high_school_aoi_kudu\n  columns: address, city, description, district, gao_round, gaode_lon_lat, gaode_tag, main_tag, name, parent_id, province, school_type, second_tag, status, tags, town, uid, update_time, wgs84_lon_lat, wgs_round\n  说明: [高校AOI边界明细表kudu] 明细表，存储高校AOI边界信息及地理坐标数据 粒度: uid 核心场景: 与dwd_high_school_aoi同构的Kudu版本，用于支持Kudu实时查询的校园地理围栏\n  中文名: 高校AOI边界明细表kudu\n  主题: 区域/点位\n  子主题: 区域基础信息\n  粒度: uid\n  核心场景: 与dwd_high_school_aoi同构的Kudu版本，用于支持Kudu实时查询的校园地理围栏\n  主键: uid\n  列 uid; 类型: VARCHAR; 说明: 唯一标识符; 样本值: 00019af97f1e410b8544f078897acc4b | 0009ed2a4b69470483683c6023a8f5d7 | 0010e1171fa34cc4b114d007ab431b57; 主键: 是\n- model dwd_ios_daa_bhv_hi\n  columns: alt, app_build_ver, app_display, app_ver, appname, bllist, boottime, bssid, c_bssid, c_ip, c_ssid, carrier, cdid, cdid_2, cid, cid_2, countryiso, curtime, day, device_onlyid, did, did1, didsource, eventcode, hour, icloud_cdid, idfa1, idfv1, ip, ipv6, keychain_data, lat, lng, mcc, memory, meta_plist, meta_plist_list, mnc, model, model_inner, networktype, openudid1, os_ver, public_report_idfa, rc_rules, rc_scenes, report_idfa, root, rseq, sdkver, seq, simulate_idfa1, sm_scenes, ssid, systemfiletime_plist, totalspace, ts, user_ui_agent, userdefaults_data, vpn_status, x_abroad, xcc_list, xccboottime\n  说明: [iOS设备打开行为明细表] 明细表，记录iOS设备的打开行为及设备基础信息。 粒度: did 核心场景: 记录iOS设备每小时的应用打开行为及设备上下文信息（位置、WiFi、网络等），用于iOS设备行为画像构建\n  中文名: iOS设备打开行为明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did\n  核心场景: 记录iOS设备每小时的应用打开行为及设备上下文信息（位置、WiFi、网络等），用于iOS设备行为画像构建\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 21K1VNHJPQU4RVF13 | 581YQI2O2T7YD72V6 | GP3FKL8Z2PLXEDC0H; 主键: 是\n  列 rseq; 类型: BIGINT; 说明: 上报成功次数; 样本值: 295 | 10 | 26\n- model dwd_ios_dna_info_hi\n  columns: alt, app_install_status, appbuildver, appdir, appdisplay, appstore, appver, available, awdl0_ipv6, battery, bootduration, boottime, brightness, bssid, carrier, cdid, charging, cid, cid_2, countryiso, cpu_cores_count, curtime, day, destatus, device_onlyid, did, didsource, dmessagestring, dns, du_idfa, en0_broadcast, en0_ip, en0_ipv6, en0_submask, existing, f_cost, firstruntime, freespace, frida, gatewayip, gatewaymac, gen_did, gen_openudid, gen_simulateidfa, has_fingerprint, has_micphone, has_sim, height, homedir, hook, hour, icloud_cdid, idfa, idfa_first_issue, idfa_status, idfa_trusted_status, idfv, idgentime, inject, installtime, ip, ip_province, ipv4, ipv6, ismonkey, issue_idfa, isusb, kcfproxyhostnamekey, kcfproxyportnumberkey, kcfproxytypekey, languages, lat, lng, localmac, mcc, memory, message, meta_plist, model, model_inner, name, networktype, os_ver, pdp_ip0_broadcast, pdp_ip0_ip, pdp_ip0_ipv6, pdp_ip0_submask, pdp_ip1_broadcast, pdp_ip1_ip, pdp_ip1_ipv6, pdp_ip1_submask, picode, pkg_name, pnumber, ppp0_broadcast, ppp0_ip, ppp0_ipv6, ppp0_submask, rc_rules, rc_scenes, report_idfa, root, rseq, rule_no_id, rule_no_invalid, scale, scenes_class, sdk_ver, selfmd5, seq, serialnum, signturemd5, signturemd5match, sm_scenes, srt, ssid, sysname, systemfiletime, systemfiletime_plist, totalspace, ts, updatetime, used, user_name, vpn_status, weight, x_abroad, xcc_list, xccboottime\n  说明: [iOS设备dna明细表] 明细表，iOS设备dna表，在app更新或重装之后会上传一次设备的基础属性。 粒度: did 核心场景: 通过采集设备硬件信息（设备厂商、品牌、手机型号、CPU等）、软件信息（系统版本等）构建苹果专属设备画像.\n  中文名: iOS设备dna明细表\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  核心场景: 通过采集设备硬件信息（设备厂商、品牌、手机型号、CPU等）、软件信息（系统版本等）构建苹果专属设备画像.\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识符; 样本值: ATUFA2OQLUSRYDCUB | 0FDL251WGTL2IA8S1 | LFS4SGW2YTAE8VA9M; 主键: 是\n- model dwd_trace_di\n  columns: aoi_id, aoi_id_list, appname, bssid, city, country, crawl_time, deviceifa, distance_flag, dt, ip, lat, lon, networktype, province, s2_token_12, s2_token_15, s2_token_18, sm_scenes, source_type, ssid, szzc_poi_geo_type, trace_type, type\n  说明: [设备GPS轨迹明细表] 明细表，记录设备抓取到的纯 GPS 点位（不含 wifi/IP 反推点）及关联位置属性。粒度: deviceifa 点位（同一设备一天多条，无 did 字段；deviceifa 与 did 属同一标识体系，单日交集 99.99%，可直接与其它表 did 关联）。核心场景: 本表已停止更新，且与 dwd_device_history_track_di 加 type=gps 的数据等价；纯 GPS/GPS 轨迹类问题统一改用 dwd_device_history_track_di 加 type=gps，仅当题目明确需要 deviceifa 或 GPS 抓取点原始属性（网络类型、WiFi/BSSID）时才用本表\n  中文名: 设备GPS轨迹明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: deviceifa\n  核心场景: 记录纯 GPS 抓取点位的经纬度、网络、WiFi、AOI、S2 网格等属性；本表已停止更新，与 dwd_device_history_track_di 加 type=gps 等价，纯 GPS/到访/围栏/点位类问题统一用 dwd_device_history_track_di（纯 GPS 加 type=gps，全量或未说明不加 type），不要用本表\n  列 aoi_id; 类型: BIGINT; 说明: 区域ID(地域:AOI区域)(整数); 样本值: 0 | 0 | 0\n  列 appname; 类型: VARCHAR; 说明: app名称; 样本值: Veeka | 果果世界 | 全民WiFi连\n  列 deviceifa; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: UVVH0O3XUXHBOA25V | UVVH0O3XUXHBOA25V | UVVH0O3XUXHBOA25V\n  列 networktype; 类型: VARCHAR; 说明: 网络类型（取值混合：WIFI/2G-5G/NR/LTE 与 Android 数字编码，约 74% 为字符串 'None'）; 样本值: WIFI | 20 | 18; 枚举值: WIFI；2G；3G；4G；5G；NR；LTE；EDGE；UNKNOWN；数字编码; 库内取值: 13 | 0 | 4G | LTE | NR | WIFI | 20 | 3G | 5G | EDGE | 2 | 10 | None\n- model dws_device_work_residence_mi\n  columns: active_days, active_span_days, aoi_address, aoi_classname, aoi_confidence, aoi_id, aoi_industry, aoi_lat, aoi_lon, aoi_match_distance_m, aoi_match_type, aoi_name, aoi_types, aoi_variety, category_score, center_lat, center_lon, cluster_id, confidence, dense_lat, dense_lon, did, ip_list, label, match_source, mt, poi_boost, poi_confidence, poi_id, poi_lat, poi_lon, poi_match_distance_m, poi_name, poi_type_1, poi_type_2, poi_type_3, point_count, precision_layer, proximity_score, radius_m, s2id, temporal_confidence, temporal_score, update_time, work_scene\n  说明: [设备职住聚类汇总表] 汇总表，职住识别核心结果表。以\"设备及停留聚类簇\"为粒度，记录每个停留聚类的空间属性、活跃情况、职住标签置信度及 POI/AOI 匹配明细，是网格、IP段两张汇总表的明细来源。 粒度: did,一个did一行数据代表一个簇的情况和对应的职住地分析内容\n  中文名: 设备职住聚类汇总表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did,一个did一行数据代表一个簇的情况和对应的职住地分析内容\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: QUTW2VBP9ALG6JG0R | QUTW2VBP9ALG6JG0R | QUTW2VBP9ALG6JG0R; 主键: 是\n  列 match_source; 类型: VARCHAR; 说明: 匹配来源; 样本值: aoi | aoi | aoi\n- model dws_did_aoi_type_mi\n  columns: aoi_classname, did, mt, trace_cnt, update_time\n  说明: [设备到访区域类别汇总表] 汇总表，根据设备的轨迹信息，按照每个设备，统计上个月时间周期内，设备到访过的区域类型，设备、区域类型维度进行汇总轨迹的次数。 粒度: did，一行did数据代表一个设备到访的区域及次数\n  中文名: 设备到访区域类别汇总表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did，一行did数据代表一个设备到访的区域及次数\n  主键: did\n  列 aoi_classname; 类型: VARCHAR; 说明: 区域类型(地域:AOI区域); 样本值: 10 | 5 | 1\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 中等教育 | 综合医院 | 教育; 主键: 是\n- model ods_android_daa_1h\n  columns: act_times, adb_enable, adb_mem, all_netinfos, altacc, android_api, android_id, app_label_dna, apps_info, arp_list, as_ads_id, battery_infos, bd_bluetooth, bd_bluetooth_addr_list, bd_bluetooth_connected_list, bd_bluetooth_name_list, blks_ads_id, bllist, blueth_name, boot_time, box, brand_dna, bssid, cell_infos, cell_strength, cellular_info, client_ip, cp_ads_id, ctl_tag, cur_netinfos, curtime, data_network_type, day, did, did1, did2, did3, did_1d, ebbk_ads_id, fm_ads_id, gateway, google_ads_id, gps_acc, gps_age_time, gps_alt, gps_brg, gps_info, gps_info_ip_gps, gps_info_result_gps, gps_info_type, gps_time, gps_type, gsm_operator_numeric2_dna, gsm_operator_numeric_dna, gsm_sim_operator_alpha_dna, guid, has_found_current_cell, hour, hr_ads_id, hw_ads_id, hw_nettype, iccid, imei1, imei2, imsi1, imsi2, init_svc_adbd, interactive, interval_time, ipv6, ipv6_without_prefix, is_multi, is_proxy, isp, lanip, lgt, light, ln_ads_id, ltt, mac_addr, mac_addr_raw, mac_p2p0, magnetic, manufacturer_dna, mbssid, mcc, mnc, mobilestate, mobilestate2, mobilestate_type, model_dna, moto_ads_id, mz_ads_id, name, neighboring_cellinfos, netmask, networkoperator, networkstate, networksubstate, nsdlist, nu_ads_id, onep_ads_id, op_ads_id, phone_state_dna, pkg_name, proxy_host, pz_ads_id, rc_scenes, report_did, ro_debuggable, root, scid, screen_on, sdk_ver, selinux, sid, simoperator, sm_scenes, srt1, ssid, ssui_ads_id, stay_on, store, su_ads_id, sys_boot_id, transports, ts, ver_code, ver_name, vo_ads_id, wifi_config, wifi_freq_list, wifi_list, wifi_mac, wifi_mac_list, wifi_mlbssid_list, wifi_name, wifi_name_list, wifi_rssi_list, wifi_state, wifi_std, wifi_tr_speed, wipv4, x_abroad, xm_ads_id, zte_ads_id, zxid\n  说明: [安卓设备打开行为明细表] 原始表，存储安卓设备每小时的活跃记录及基础信息。 粒度: did 核心场景: 记录安卓设备每小时活跃上报的完整设备指纹信息（硬件、网络、位置、WiFi等），用于安卓设备画像构建的原始数据源\n  中文名: 安卓设备打开行为明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did\n  核心场景: 记录安卓设备每小时活跃上报的完整设备指纹信息（硬件、网络、位置、WiFi等），用于安卓设备画像构建的原始数据源\n  主键: did\n  列 data_network_type; 类型: VARCHAR; 说明: 网络类型; 样本值: 20 | 0 | 13; 枚举值: 缺失枚举值; 库内取值: 0 | 3 | 20 | 13 | 18 | 10\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 7YFAWW392KXRNGR98 | K3S8FO2PCFTOXE0EL | JFD59S3FRBD7U6YWK; 主键: 是\n  列 gps_acc; 类型: DOUBLE; 说明: 定位精度米; 样本值: 35 | 100 | 30\n  列 hw_nettype; 类型: VARCHAR; 说明: 网络状态为 20 时表示 5G 网络连接; 样本值: 0 | 20; 枚举值: 缺失枚举值; 库内取值: 0 | 13 | 14 | 20\n  列 mobilestate; 类型: VARCHAR; 说明: 当前移动网络状态另一种获取方式；; 样本值: 13 | 20 | 15; 枚举值: 缺失枚举值; 库内取值: 20 | 13 | 15 | 2 | 18 | 10 | 6 | 1 | 8\n  列 mobilestate2; 类型: VARCHAR; 说明: 当前移动网络状态另一种获取方式；; 样本值: 0 | 20 | 13\n  列 zxid; 类型: VARCHAR; 说明: 卓信设备 ID 信息；分为五个元素，中间以 \"；\" 做分割，前四个元素单个以 “&”做分割，1 为卓信id，4为配置版本；9 为iv，10 为 key ；第五个元素是任务标识；\n- relationship dwd_aoi_info_dwd_device_history_track_di: dwd_aoi_info.id = dwd_device_history_track_di.aoi_id\n- relationship dwd_aoi_info_dwd_trace_di: dwd_aoi_info.id = dwd_trace_di.aoi_id\n\n问题: 查询2026年10月1日至2026年10月30日到访最多的印度军事或政府AOI top20\n\n只输出一条 SELECT。\n",
+        "response": "SELECT a.name, COUNT(*) AS visit_cnt\nFROM dwd_device_history_track_di t\nJOIN dwd_aoi_info a ON t.aoi_id = a.id\nWHERE t.dt BETWEEN '2026-10-01' AND '2026-10-30'\n  AND a.country = '印度'\n  AND (a.industry IN ('军事', '政府'))\nGROUP BY a.name\nORDER BY visit_cnt DESC\nLIMIT 20",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT a.name, COUNT(*) AS visit_cnt\nFROM dwd_device_history_track_di t\nJOIN dwd_aoi_info a ON t.aoi_id = a.id\nWHERE t.dt BETWEEN '2026-10-01' AND '2026-10-30'\n  AND a.country = '印度'\n  AND (a.industry IN ('军事', '政府'))\nGROUP BY a.name\nORDER BY visit_cnt DESC\nLIMIT 20"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-10-gen-select",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

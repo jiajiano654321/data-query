@@ -1,0 +1,105 @@
+name: dwd_trace_school_di
+base_object: dwd_trace_school_di
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+- name: lat_sum
+  expression: SUM(lat)
+  type: DOUBLE
+- name: lat_avg
+  expression: AVG(lat)
+  type: DOUBLE
+- name: lon_sum
+  expression: SUM(lon)
+  type: DOUBLE
+- name: lon_avg
+  expression: AVG(lon)
+  type: DOUBLE
+- name: aoi_id_sum
+  expression: SUM(aoi_id)
+  type: BIGINT
+- name: aoi_id_avg
+  expression: AVG(aoi_id)
+  type: DOUBLE
+- name: szzc_poi_geo_type_sum
+  expression: SUM(szzc_poi_geo_type)
+  type: BIGINT
+- name: szzc_poi_geo_type_avg
+  expression: AVG(szzc_poi_geo_type)
+  type: DOUBLE
+- name: school_id_sum
+  expression: SUM(school_id)
+  type: BIGINT
+- name: school_id_avg
+  expression: AVG(school_id)
+  type: DOUBLE
+dimensions:
+- name: crawl_time
+  expression: crawl_time
+  type: VARCHAR
+- name: ip
+  expression: ip
+  type: VARCHAR
+- name: type
+  expression: type
+  type: VARCHAR
+- name: appname
+  expression: appname
+  type: VARCHAR
+- name: sm_scenes
+  expression: sm_scenes
+  type: VARCHAR
+- name: ssid
+  expression: ssid
+  type: VARCHAR
+- name: bssid
+  expression: bssid
+  type: VARCHAR
+- name: networktype
+  expression: networktype
+  type: VARCHAR
+- name: distance_flag
+  expression: distance_flag
+  type: VARCHAR
+- name: aoi_id_list
+  expression: aoi_id_list
+  type: VARCHAR
+- name: country
+  expression: country
+  type: VARCHAR
+- name: province
+  expression: province
+  type: VARCHAR
+- name: city
+  expression: city
+  type: VARCHAR
+- name: s2_token_12
+  expression: s2_token_12
+  type: VARCHAR
+- name: s2_token_15
+  expression: s2_token_15
+  type: VARCHAR
+- name: s2_token_18
+  expression: s2_token_18
+  type: VARCHAR
+- name: source_type
+  expression: source_type
+  type: VARCHAR
+- name: trace_type
+  expression: trace_type
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[高校设备轨迹明细表] 配套 cube'
+  auto_generated: true

@@ -1,0 +1,213 @@
+{
+  "case_id": "S2-14",
+  "config": "C",
+  "expected_physical_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20261001' AND '20261030' GROUP BY did HAVING t_in < t_xz) AS t LEFT JOIN aw_hive.final_szlm.dim_did_info_parquet AS d ON t.did = d.did GROUP BY d.device_vendor ORDER BY dev_cnt DESC",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [
+            "COUNT(DISTINCT did)",
+            "MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END)",
+            "MIN(CASE WHEN country = '印度' THEN ts END)"
+          ],
+          "golden": [
+            "COUNT(DISTINCT did)",
+            "MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END)",
+            "MIN(CASE WHEN country = '印度' THEN ts END)"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "filters": {
+          "extra": [],
+          "final": [
+            "country = '印度' OR (country = '中国' AND province = '西藏自治区')",
+            "dt BETWEEN '20261001' AND '20261030'",
+            "t_in < t_xz"
+          ],
+          "golden": [
+            "country = '印度' OR (country = '中国' AND province = '西藏自治区')",
+            "dt BETWEEN '20261001' AND '20261030'",
+            "t_in < t_xz"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "group_by": {
+          "extra": [],
+          "final": [
+            "device_vendor",
+            "did"
+          ],
+          "golden": [
+            "device_vendor",
+            "did"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dim_did_info_parquet",
+            "dwd_device_history_track_di"
+          ],
+          "golden": [
+            "dim_did_info_parquet",
+            "dwd_device_history_track_di"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": true,
+      "score": 4
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "collateral_tokens": 0,
+      "error_anchor": {
+        "positions": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          11,
+          12,
+          13,
+          14,
+          15,
+          70,
+          71,
+          72,
+          73,
+          74,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88
+        ],
+        "source": "hints.column",
+        "terms": [
+          "did"
+        ]
+      },
+      "golden_similarity": 0.989362,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          4,
+          9
+        ]
+      ],
+      "sequence_similarity": 0.989362,
+      "similarity": 0.989362,
+      "threshold": 0.839362
+    },
+    "t2": {
+      "invariant_count": 93,
+      "missing_tokens": [],
+      "pass": true
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": true
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_did_info_parquet",
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月1日至2026年10月30日的IN→XZ 设备的厂商分布",
+  "rounds": [
+    {
+      "compile": {
+        "error": "ambiguous_column",
+        "hints": {
+          "candidates": [
+            "t.did",
+            "d.did"
+          ],
+          "column": "did",
+          "suggestion": "请加表别名限定"
+        },
+        "message": "列 did 有多个来源",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": null,
+      "llm": null,
+      "round": 1,
+      "sql": "SELECT d.device_vendor, COUNT(DISTINCT did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_parquet d ON t.did = d.did\nGROUP BY d.device_vendor ORDER BY dev_cnt DESC;"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dim_did_info_parquet",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dim_did_info_parquet AS d"
+          },
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          }
+        ],
+        "model_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_parquet d ON t.did = d.did\nGROUP BY d.device_vendor\nORDER BY dev_cnt DESC",
+        "ok": true,
+        "physical_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20261001' AND '20261030' GROUP BY did HAVING t_in < t_xz) AS t LEFT JOIN aw_hive.final_szlm.dim_did_info_parquet AS d ON t.did = d.did GROUP BY d.device_vendor ORDER BY dev_cnt DESC",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "{\n  \"error\": \"ambiguous_column\",\n  \"hints\": {\n    \"candidates\": [\n      \"t.did\",\n      \"d.did\"\n    ],\n    \"column\": \"did\",\n    \"suggestion\": \"请加表别名限定\"\n  },\n  \"message\": \"列 did 有多个来源\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- candidates: t.did, d.did",
+      "llm": {
+        "config": "C",
+        "key": "7cbce7842d43d6477f225371a290f5c72acafe6017742dbd7acf106000a42a95",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请修复这条 SQL。\n\n{\n  \"error\": \"ambiguous_column\",\n  \"hints\": {\n    \"candidates\": [\n      \"t.did\",\n      \"d.did\"\n    ],\n    \"column\": \"did\",\n    \"suggestion\": \"请加表别名限定\"\n  },\n  \"message\": \"列 did 有多个来源\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- candidates: t.did, d.did\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_did_info_parquet\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dim_did_info_parquet 业务信息\n  说明: 维表，以 Parquet 形式存储设备基础信息及多维度标识数据（与 dim_did_info_kudu 同构，但为截止到某天的历史备份，did 总量少约 65%、OAID 少约 48%）。 粒度: did 核心场景: 设备属性/标识查询优先用 dim_did_info_kudu（最新全量）；本表仅在题目明确要求历史快照/固定时点口径时使用，不要用于设备总量、标识覆盖量等规模类指标\n  中文名: 设备基础属性维表（Parquet版）\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  主键: did\n  列 device_manufacturer; 类型: VARCHAR; 说明: 设备制造商; 样本值: Apple | samsung | Xiaomi\n  列 device_model; 类型: VARCHAR; 说明: 设备型号; 样本值: iphone15,4 | iphone16,2 | iphone15,3\n  列 device_vendor; 类型: VARCHAR; 说明: 设备厂商名称; 样本值: Apple | samsung | Redmi\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: D2s07+ZdyOGCl061pkDBduLaD0PJVBFT3WZOmSL0/UTnI27a | D2s07ogq+kErdcpuw7wvnCgslhUSJwdK90ZOmSL0/UTnI246 | D2s09EXG0plLTGLar7ZYAoS3GY/HHKm9dN2zO1NIkbShEXc1; 主键: 是\n  列 google_ads_id; 类型: VARCHAR; 说明: 谷歌广告ID; 样本值: null | 4ae72a11-2d44-4aeb-b687-1241300c8e1b | 00000000-0000-0000-0000-000000000000\n  列 id; 类型: BIGINT; 说明: 数据标识id(整数)(可聚合); 样本值: 401887417 | 401887609 | 401888003\n  列 idfa; 类型: VARCHAR; 说明: 设备唯一标识（IDFA）; 样本值:  | 00000000-0000-0000-0000-000000000000 | 222D691C-F4BD-423A-B077-2D60D578A70B\n  列 imei1; 类型: VARCHAR; 说明: 设备IMEI1编号; 样本值: null |  | dummy_phone_device\n  列 imei2; 类型: VARCHAR; 说明: 设备IMEI2编号; 样本值: null | 864555036640645 | 861920044347992\n  列 imsi1; 类型: VARCHAR; 说明: 设备IMSI1号码; 样本值: null | 460003727652470 | 460006845698945\n  列 imsi2; 类型: VARCHAR; 说明: 设备IMSI2号码; 样本值: null | 414096138163386 | unknown\n  列 mac; 类型: VARCHAR; 说明: 设备MAC地址(地域:未明确); 样本值: null | 00:00:00:00:00:00 | 64:a2:00:e6:e1:d3\n  列 oaid; 类型: VARCHAR; 说明: oaid; 样本值: null | 99984c3104d81390 | 65D631B20D874183BA3F1EBF84A5282Fb9ea024fd3bfc9251385b5cff658fa9d\n  列 os; 类型: VARCHAR; 说明: 操作系统类型; 样本值: ios | android; 库内取值: ios | android\n  列 os_version; 类型: VARCHAR; 说明: 操作系统版本号; 样本值: null | 16.1.1 | 18.7.1\n  列 update_time; 类型: VARCHAR; 说明: 更新时间; 样本值: null | 2026-01-21 17:50:11 | 2025-11-23 16:34:32\n- model dwd_device_history_track_di 业务信息\n  说明: [设备历史轨迹明细表] 明细表，记录设备（did 维度）的全量定位记录，含 GPS 定位点以及由 wifi、IP 反推的轨迹点，带经纬度、定位方式与上报时间 ts。粒度: did 定位记录（同一设备一天多条，type=gps/wifi/ip，ip 约占 89%、精度低）。核心场景: 轨迹类问题统一用本表：题面说“纯 GPS/GPS 轨迹点”时加 type=gps（该口径与已停更的 dwd_trace_di 数据等价）；题面说“全量轨迹/含 wifi、IP”或未说明口径时不加 type 过滤。设备数必须 COUNT(DISTINCT did)\n  中文名: 设备历史轨迹明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备定位记录的经纬度、定位方式、精度与时间，用于设备轨迹回溯、日轨迹量趋势与按国家/省份统计设备；轨迹类问题统一用本表（纯 GPS 加 type=gps，与停更的 dwd_trace_di 等价；全量或未说明不加 type），需要 deviceifa 时才考虑 dwd_trace_di\n  主键: did\n  列 accuracy; 类型: DOUBLE; 说明: 定位精度（米）；ip 定位实测可达数千米; 样本值: 0 | 12.5 | 1982.5\n  列 aoi_id; 类型: BIGINT; 说明: 所属AOI区域ID(地域:AOI区域); 样本值: 3363606 | 1578614 | 1283520\n  列 city; 类型: VARCHAR; 说明: 城市(地域:市级)；说「某城市设备」默认取主城市——窗口内该设备在该城市轨迹记录数最多（ROW_NUMBER rn=1），不要直接按 city='广州市' 过滤; 样本值: 湘潭市 | 绍兴市 | 泉州市\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级); 样本值: 中国 | 中国 | 中国\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: ZG677K2SAFYFCQNO0 | 00003GEZVGETMS071 | 00003R0O5JKDQC0E1; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260120 | 20260121 | 20260122; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: 设备上报IP地址(地域:未明确); 样本值: 111.8.73.232 | 122.224.14.154 | 59.57.2.132\n  列 ip_accuracy; 类型: VARCHAR; 说明: IP 定位精度级别：街道/城市/省/区县/国家; 枚举值: 街道；城市；省；区县；国家\n  列 lat; 类型: DOUBLE; 说明: 纬度(地域:坐标点(纬度))(双精度小数); 样本值: 37.87197 | 38.94002 | 32.17738\n  列 lon; 类型: DOUBLE; 说明: 经度(地域:坐标点(经度))(双精度小数); 样本值: 112.58458 | 117.394 | 118.36432\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 湖南省 | 浙江省 | 福建省\n  列 ts; 类型: TIMESTAMP; 说明: 时间戳(时间); 样本值: 2026-01-20 22:08:00 | 2026-01-20 18:29:00 | 2026-01-20 01:25:00\n  列 type; 类型: VARCHAR; 说明: 定位方式：gps/wifi/ip（ip 约占 89%；wifi 由 BSSID+SSID 查 WiFi 库，精度约 28 米；ip 精度可达数十公里；少量 cell 视为 gps 的一种表示，可忽略）; 样本值: gps | ip | wifi; 枚举值: gps；wifi；ip\n- 业务规则\n  ## R-001 分区过滤强制生效\n  所有查询 `dwd_*` / `dws_*` / `ads_*` 表时，**必须** 带上分区字段过滤：\n  - 日表：`WHERE dt = 'YYYYMMDD'` 或 `dt BETWEEN 'YYYYMMDD' AND 'YYYYMMDD'`\n  - 月表：`WHERE mt = 'YYYYMM'` 或 `mt BETWEEN 'YYYYMM' AND 'YYYYMM'`\n  未加分区过滤视为查询错误，应返回提示让用户补全时间范围。\n  ## R-002 模糊匹配设备标识的统一写法\n  - IDFA / OAID / IMEI / IMSI 等**原始标识符已脱敏**，**不要** 按精确值查询\n  - 应按 `did` 或聚合维度查询\n  - 设备 ID 字段名：`did`（设备维表/轨迹表通用），部分旧表用 `deviceifa`，语义相同\n  ## R-003 IP 区间匹配禁止用 relationship\n  `global_ip_scene_sorted` 和 `aiwen_geoip_street_multi_all_sorted` 是 **IP 段区间表**\n  （字段 `minip`/`maxip` 是 IP 整数）。Wren relationship 只支持等值连接，因此：\n  \n  **NL→SQL 应生成子查询 JOIN 模式**，例如：\n  ```sql\n  SELECT d.did, scene.scene\n  FROM dwd_trace_di d\n  JOIN global_ip_scene_sorted scene\n    ON INET_ATON(d.ip) BETWEEN scene.minip AND scene.maxip\n  WHERE d.dt = '20261109'\n  ```\n  不要写成 `JOIN model_a ON ...` 形式。\n  ## R-004 风险等级含义\n  - `L1` / `L2` / `L3`：IP 风险分三级，L3 为最高风险\n  - risk_level 取值：字符串类型，可能是 `\"L1\"` / `\"L2\"` / `\"L3\"` / `\"normal\"`\n  - risk_score 范围：根据规则集变化，建议只做相对比较\n  ## R-005 中国省份 / 城市名称的写法\n  - 省份/城市维表里的名称是**完整官方名称**（如\"广东省\"\"深圳市\"），**不要** 用简称\n  - 城市线级表 dim_city_level 的 city_level 字段：`一线城市` `新一线` `二线` ...\n  ## R-006 指标的口径细节\n  - \"设备数\" = `COUNT(DISTINCT did)`，**不要** 用 `COUNT(*)`\n  - \"轨迹数\" = `COUNT(*)` 或 ADS 层 `trace_cnt`\n  - \"活跃设备\" = 有轨迹的设备（可配合 `trace_did_cnt` 或明细表过滤）\n  - 轨迹主题三张表的选型见 R-018（字段能力边界），根据查询所需的字段/能力选择。\n  - IP 相关指标优先查汇总表 `dwd_ip_risk_score_di` / `dwd_szlm_did_ip_di`，不要直接查明细\n  ## R-007 敏感信息字段禁止 SELECT\n  DNA 超宽表（android/ios/harmony dna）默认不整表暴露。2026-11-10 版仅纳入\n  `dwd_android_dna_info_hi` / `dwd_ios_dna_info_hi` 的必要列（did、brand、model、\n  android_api、idfa、ip、day），其余敏感字段未建模。\n  轨迹表中的 `bd__deviceid` / `imei` / `imsi` 等敏感字段，默认不暴露给 NL→SQL，\n  如必须查询，应走显式授权流程。\n  ## R-008 跨库连接的 catalog 占位\n  `locate_db` 和 `dsp` 库下的表在 Wren 模型里 catalog 字段暂为空字符串占位。\n  实际 wren-engine 加载时需要把 catalog 替换成真实 Hive catalog 名（见 README）。\n  ## R-009 composite primary_key 声明\n  多数 DWS / ADS 表主键是复合的（did+mt / did+label_id+mt 等），Wren 不支持\n  在 relationship 里用复合键 join。遇到这类表：\n  - 如果 join 目标只有 did 在另一端唯一（如设备维表），用 did 做 MANY_TO_ONE 可行\n  - 不要试图用复合键做 JOIN，会退化成笛卡尔 + 过滤\n  ## R-010 地理围栏距离计算\n  \"到过某点 1km/500m/100m 内\" 不能写成等值 JOIN，必须用球面距离。\n  `ST_POINT` 参数顺序是**经度在前、纬度在后**，距离单位是米：\n  ```sql\n  WHERE ST_DISTANCE_SPHERE(\n    ST_POINT(lon, lat),\n    ST_POINT({用户指定经度}, {用户指定纬度})\n  ) <= {距离阈值}\n  ```\n  - `{用户指定经度}/{纬度}` 来自用户问题描述或外部地理编码，**不要在规则里硬编码具体坐标**。\n  - 围栏与 dt 分区过滤必须同时存在。\n  - `device_history_trace` / `overseas_trace` cube 的 lat/lon 是 DOUBLE；`trace_behavior` 的 lat/lon 为字符串，需 `CAST(... AS DOUBLE)`。\n  ## R-011 驻留会话切分\n  \"驻留/停留会话/停留时长\" 需按设备 + 相邻轨迹点时间差切会话：\n  ```sql\n  WITH ordered AS (\n    SELECT did, ts,\n           LAG(ts) OVER (PARTITION BY did ORDER BY ts) AS prev_ts\n    FROM final_szlm.dwd_device_history_track_di\n    WHERE dt BETWEEN '...' AND '...'\n  )\n  SELECT did, ts,\n         SUM(CASE WHEN prev_ts IS NULL OR UNIX_TIMESTAMP(ts) - UNIX_TIMESTAMP(prev_ts) > 1800\n                  THEN 1 ELSE 0 END)\n           OVER (PARTITION BY did ORDER BY ts) AS session_id\n  FROM ordered\n  ```\n  - 30 分钟（1800 秒）为默认会话阈值；用户明确说 1 小时则改 3600。\n  - `dwd_device_history_track_di.ts` 是 TIMESTAMP，必须用它而不是 dt 做相邻点计算。\n  - 停留时长 = 同一 session 内 MAX(ts) - MIN(ts)。\n  ## R-012 分位数、移动平均与占比\n  - 分位数统一用 `PERCENTILE_APPROX(expr, p)`，p 取 0.5/0.9/0.99；cube 已内置常用 p50/p90/p99。\n  - \"7 日移动平均\" 不能在 cube measure 里二次聚合，需用窗口：\n    `AVG(SUM(device_count)) OVER (ORDER BY dt ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)`。\n  - 占比一律\"先分别求和再相除\"：`SUM(分子) / NULLIF(SUM(分母), 0)`，\n    不要对行级比例再 `AVG`。\n  - 跨期去重设备数必须回明细表 `COUNT(DISTINCT did)`；ADS 日表的 `*_did_cnt` 相加只是\"设备日累计\"。\n  ## R-013 国家与省份口径\n  - 国家维度用 `country`，省份维度用 `province`，**不要把国家名写进 province 字段**。\n    比如印度是 `country = '印度'`，不是 `province = '印度'`。\n  - **省份/城市用维表里的完整官方名称**，不要用简称或外文缩写。\n    - \"新疆\"必须写\"新疆维吾尔自治区\"，不能只写\"新疆\"\n    - \"西藏\"必须写\"西藏自治区\"，不能只写\"西藏\"\n    - 查询前若不确定值的实际写法，先用 `SELECT DISTINCT province` 或 `SELECT DISTINCT country` 确认\n  - 中国数据统一 `country = '中国'`；如遇到 `China` 英文值，以维表实际值为准，不要混用。\n  - 业务判断如\"境外设备\" = `country != '中国'`；但台湾/港澳是否算境外由业务方确认，不要固化。\n  ## R-014 APP 安装明细的 app_list 解析\n  `dwd_did_install_app_di.app_list` 是逗号分隔的应用名列表，按应用统计时必须展开：\n  ```sql\n  SELECT did, dt, app_name\n  FROM final_szlm.dwd_did_install_app_di\n  LATERAL VIEW explode_split(CAST(app_list AS STRING), ',') t AS app_name\n  WHERE dt = 'YYYYMMDD'\n  ```\n  - 已封装为视图 `view_device_install_app_daily` / cube `app_install_daily`，优先使用。\n  - 应用名是中文展示名（如\"小红书\"），不是包名；包名口径查 `dim_app_category.pkg`\n    或 `device_app_install_all.app_list`（map 包名→版本）。\n  - \"维语 APP\"等集合用 `app_name IN (...)` 或 `app_name LIKE '%维语%'`，\n    具体应用名以 `dim_app_category.name/show_name` 为准。\n  ## R-015 安装卸载 bitmap 待确认\n  `dwd_device_install_uninstall_list.install_list` / `uninstall_list` 为 varbinary\n  二进制列表，疑似 bitmap 编码，位序与包名映射未确认。\n  - 当前只做设备级计数（`COUNT(DISTINCT did)`），应用级安装/卸载次数待确认后补 view。\n  - `device_app_install_all.app_list` 是 map（包名→版本），可直接 `MAP_CONTAINS_KEY`，\n    不是 bitmap。\n  - `dwd_did_install_app_di.app_list` 的参考 SQL 使用 `CAST(app_list AS STRING)` +\n    逗号展开，见 R-014。\n  ## R-016 每设备小时数 / 标签覆盖 / 网段聚合\n  以下三类查询结构有固定模式，直接套用：\n  \n  **① 每设备上报小时数分布**：先在子查询里按设备 GROUP BY 算 `COUNT(DISTINCT hour)`，再外层 GROUP BY 这个计数做分布：\n  ```sql\n  SELECT report_hour_cnt, COUNT(*) AS device_cnt\n  FROM (\n    SELECT did, COUNT(DISTINCT hour) AS report_hour_cnt\n    FROM final_szlm.dws_did_report_hour\n    WHERE dt BETWEEN 'YYYYMMDD' AND 'YYYYMMDD'\n    GROUP BY did\n  ) t\n  GROUP BY report_hour_cnt\n  ORDER BY report_hour_cnt\n  ```\n  **② 每日标签覆盖设备数**：`SELECT dt, COUNT(DISTINCT did) ... GROUP BY dt`，\n  表 `dwd_did_label_di`，cube `device_label_daily`。\n  \n  **③ 出口 IP 的 /24 网段聚合**：先把逗号分隔的 client_ip 展开成多行，再用 `SUBSTR` 取前三段：\n  ```sql\n  SELECT SUBSTR(ip, 1, LENGTH(ip) - LENGTH(SPLIT_PART(ip, '.', 4)) - 1) AS subnet_24,\n         COUNT(DISTINCT did) AS device_cnt\n  FROM (\n    SELECT did, ip\n    FROM final_szlm.ods_android_daa_1h\n    LATERAL VIEW explode_split(client_ip, ',') t AS ip\n    WHERE day = 'YYYYMMDD'\n  ) t\n  GROUP BY SUBSTR(ip, 1, LENGTH(ip) - LENGTH(SPLIT_PART(ip, '.', 4)) - 1)\n  ORDER BY device_cnt DESC\n  ```\n  \n  **④ 全量安装 APP**：用 `device_app_install_all` 表，`app_list` 是 map 类型，\n  包名匹配用 `MAP_CONTAINS_KEY(app_list, 'pkg_name')`；或直接用视图\n  `view_device_app_install_all` + cube `app_install_all` 按 `app_pkg IN (...)` 过滤。\n  ## R-017 cube 选择优先级\n  同一主题有 ADS/DWS 汇总与 DWD 明细时：\n  1. 先看是否有对应 cube（`daily_overview`、`province_overview`、`country_overview`、\n     `app_install_monthly`、`ip_risk_summary`、`work_residence_profile` 等）；\n  2. 月度/日度趋势优先 DWS/ADS；跨期去重、分位数、会话、围栏回 DWD；\n  3. 设备属性分布优先 `device_profile`（快照）或 `device_daily_profile`（按 dt）；\n  4. 轨迹主题三张表的选型见 R-018，根据所需能力选择。\n  ## R-018 三张轨迹表的能力边界\n  语义层有三张轨迹表，各自字段集合不同，**根据查询所需的字段/能力来选表**，不是按题目选表：\n  \n  | 表 | 粒度 | 关键字段 | 能做什么 | 不能做什么 |\n  |---|---|---|---|---|\n  | **dwd_device_history_track_di** | 一行一个轨迹点 | ts（TIMESTAMP）、lat/lon（DOUBLE）、country/province/city、type、accuracy | 轨迹点数 COUNT(*)、去重设备数 COUNT(DISTINCT did)、覆盖国家/省份/AOI 数、首次到达时间比较（MIN(CASE WHEN ... ts END) + HAVING）、驻留会话切分（窗口 LAG/ts）、地理围栏（ST_DISTANCE_SPHERE） | —（字段最全的主力轨迹明细表） |\n  | **dwd_trace_di** | 一行一个 GPS 轨迹点 | deviceifa、crawl_time（VARCHAR）、lon/lat（DOUBLE）、aoi_id | 经纬度地理围栏、AOI 命中率 | **已停止更新**，且与 `dwd_device_history_track_di` 加 `type='gps'` 等价，不应再作为默认选表；**没有 ts 列**，不能做时间顺序比较（MIN/MAX ts）、会话切分、按时间分组统计轨迹数 |\n  | **dwd_szlm_trace_did_di** | 一行一个 did+country+province+dt | did、country、province、dt | 极简单表去重（如\"到过某国的去重设备数\"）——仅限不需要时间逻辑的场景 | **只有 4 列，没有 ts/lon/lat**，不能做时间顺序比较、会话切分、地理围栏、轨迹点数 |\n  \n  选型判断步骤：\n  1. 查询需要时间顺序比较、首次到达时间、会话切分吗？→ **有 ts 才能做** → 选 `dwd_device_history_track_di`\n  2. 查询需要经纬度围栏但不涉及时间逻辑吗？→ 选 `dwd_device_history_track_di` 加 `type='gps'`（与 `dwd_trace_di` 等价，后者已停止更新）\n  3. 查询只需要\"去重设备数 + 国家/省份\"且不需要时间逻辑吗？→ 选 `dwd_szlm_trace_did_di` 也行，但它的结果与主力表在同一时间范围下应一致，**建议统一用主力表**\n  \n  **物理约束**（非业务判断，是 schema 事实）：\n  - `dwd_trace_di` 没有 ts 字段（只有 crawl_time VARCHAR）\n  - `dwd_szlm_trace_did_di` 没有 ts / lon / lat 字段\n  - 这两张表做不了时间顺序比较，是**字段缺失导致能力缺失**，不是\"命令禁止\"\n  ## R-019 MIN(CASE WHEN ... ts END) + HAVING 时间比较模板\n  该模板适用于**首次到达时间比较**（A 发生在 B 之前）和**双向到访判断**（两边都到过）。\n  \n  ### 通用模板（结构固定，条件 A/B 由用户自然语言意图决定）\n  \n  ```sql\n  -- ① 单边方向比较：条件 A 首次时间 [早于/晚于] 条件 B 首次时间\n  SELECT COUNT(*) FROM (\n    SELECT did,\n           MIN(CASE WHEN [条件A] THEN ts END) AS t_a,\n           MIN(CASE WHEN [条件B] THEN ts END) AS t_b\n    FROM final_szlm.dwd_device_history_track_di\n    WHERE ([条件A 或 条件B])\n      AND dt BETWEEN 'YYYYMMDD' AND 'YYYYMMDD'\n    GROUP BY did\n    HAVING t_a [<>] t_b          -- 两边都 IS NOT NULL 自然成立\n  ) t;\n  \n  -- ② 双向到访（两边都到过，不比较时间）：用 COUNT DISTINCT CASE\n  SELECT COUNT(*) FROM (\n    SELECT did\n    FROM final_szlm.dwd_device_history_track_di\n    WHERE ([条件A 或 条件B])\n      AND dt BETWEEN 'YYYYMMDD' AND 'YYYYMMDD'\n    GROUP BY did\n    HAVING COUNT(DISTINCT CASE WHEN [条件A] THEN 1 END) = 1\n       AND COUNT(DISTINCT CASE WHEN [条件B] THEN 1 END) = 1\n  ) t;\n  ```\n  \n  ### 硬约束（由 schema 结构决定，不是业务约定）\n  - **必须用 `dwd_device_history_track_di.ts`（TIMESTAMP）**——不能用 dt（日期粒度不够），也不能用 dwd_trace_di（没有 ts）或 dwd_szlm_trace_did_di（没有 ts）\n  - WHERE 先过滤出涉及的国家/省份，减少扫描量\n  - 外层用 `COUNT(*)` 不是 `COUNT(DISTINCT did)`——内层已 GROUP BY did 去重\n  ## R-020 DID / OAID / IDFA 无效值过滤约定\n  **是否需要过滤无效值，取决于业务方的统计口径，不在规则里固化。**\n  \n  ### 各场景默认行为（供参考，实际以业务方查询意图为准）\n  \n  | 场景 | 默认行为 | 理由 |\n  |---|---|---|\n  | COUNT(DISTINCT did) | **不加 DID 过滤** | SQL 标准：COUNT DISTINCT 自动排除 NULL；空串和全零占位是否算无效由业务方决定 |\n  | COUNT(DISTINCT oaid / idfa) | **加 `IS NOT NULL AND != ''`** | 广告 ID 查询通常明确要\"有有效 ID 的设备覆盖量\" |\n  | GROUP BY did 做分布统计 | **不加 DID 过滤** | 如果要排除空值，用户自然语言里会说\"有效设备\" |\n  \n  ### 判定依据\n  - 用户问题里没说\"有效设备\"\"真实设备\"\"排除无效\" → **默认不加**\n  - 用户明确说\"有效设备\"或业务方确认口径 → 显式加 `did IS NOT NULL AND did != '' AND did != '000000000000000000000000000000000000'`\n  \n  ### 口径统一\n  - **本规则是\"是否过滤无效值\"的权威来源**，experience.md 里相关经验以本规则为准\n\n问题: 查询2026年10月1日至2026年10月30日的IN→XZ 设备的厂商分布\n\n上一轮 SQL:\nSELECT d.device_vendor, COUNT(DISTINCT did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_parquet d ON t.did = d.did\nGROUP BY d.device_vendor ORDER BY dev_cnt DESC;\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_parquet d ON t.did = d.did\nGROUP BY d.device_vendor\nORDER BY dev_cnt DESC",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_parquet d ON t.did = d.did\nGROUP BY d.device_vendor\nORDER BY dev_cnt DESC"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "official-2026-12-08-rich",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

@@ -1,0 +1,184 @@
+name: dim_did_info_parquet
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_did_info_parquet
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - D2s07+ZdyOGCl061pkDBduLaD0PJVBFT3WZOmSL0/UTnI27a
+    - D2s07ogq+kErdcpuw7wvnCgslhUSJwdK90ZOmSL0/UTnI246
+    - D2s09EXG0plLTGLar7ZYAoS3GY/HHKm9dN2zO1NIkbShEXc1
+  is_primary_key: true
+- name: device_vendor
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备厂商名称
+    sample_values:
+    - Apple
+    - samsung
+    - Redmi
+- name: device_model
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备型号
+    sample_values:
+    - iphone15,4
+    - iphone16,2
+    - iphone15,3
+- name: device_manufacturer
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备制造商
+    sample_values:
+    - Apple
+    - samsung
+    - Xiaomi
+- name: os
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统类型
+    sample_values:
+    - ios
+    - android
+    db_distinct_values:
+    - ios
+    - android
+    db_distinct_source: sample5000@full
+- name: idfa
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识（IDFA）
+    sample_values:
+    - ''
+    - 00000000-0000-0000-0000-000000000000
+    - 222D691C-F4BD-423A-B077-2D60D578A70B
+- name: mac
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备MAC地址(地域:未明确)
+    sample_values:
+    - 'null'
+    - 00:00:00:00:00:00
+    - 64:a2:00:e6:e1:d3
+- name: oaid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: oaid
+    sample_values:
+    - 'null'
+    - 99984c3104d81390
+    - 65D631B20D874183BA3F1EBF84A5282Fb9ea024fd3bfc9251385b5cff658fa9d
+- name: google_ads_id
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 谷歌广告ID
+    sample_values:
+    - 'null'
+    - 4ae72a11-2d44-4aeb-b687-1241300c8e1b
+    - 00000000-0000-0000-0000-000000000000
+- name: imei1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IMEI1编号
+    sample_values:
+    - 'null'
+    - ''
+    - dummy_phone_device
+- name: imei2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IMEI2编号
+    sample_values:
+    - 'null'
+    - '864555036640645'
+    - '861920044347992'
+- name: imsi1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IMSI1号码
+    sample_values:
+    - 'null'
+    - '460003727652470'
+    - '460006845698945'
+- name: imsi2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IMSI2号码
+    sample_values:
+    - 'null'
+    - '414096138163386'
+    - unknown
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据标识id(整数)(可聚合)
+    sample_values:
+    - '401887417'
+    - '401887609'
+    - '401888003'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+    sample_values:
+    - 'null'
+    - '2026-01-21 17:50:11'
+    - '2025-11-23 16:34:32'
+- name: os_version
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统版本号
+    sample_values:
+    - 'null'
+    - 16.1.1
+    - 18.7.1
+properties:
+  description: '维表，以 Parquet 形式存储设备基础信息及多维度标识数据（与 dim_did_info_kudu 同构，但为截止到某天的历史备份，did 总量少约 65%、OAID 少约 48%）。 粒度: did 核心场景: 设备属性/标识查询优先用 dim_did_info_kudu（最新全量）；本表仅在题目明确要求历史快照/固定时点口径时使用，不要用于设备总量、标识覆盖量等规模类指标'
+  layer: dim
+  topic: 设备
+  sub_topic: 设备基础属性
+  cn_name: 设备基础属性维表（Parquet版）
+  granularity: did
+  granularity_note: 一行为一个 did
+  update_period: 未登记
+  update_mode: 未登记
+  full_name: aw_hive.final_szlm.dim_did_info_parquet
+  source_note: '该表不在元数据平台及审核Excel中; Hive字段注释经Doris联邦读取为乱码, 描述按字段名+数据样本+金标SQL用法推断; 最新分区: 非分区表'
+primary_key: did

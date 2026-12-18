@@ -1,0 +1,88 @@
+name: dwd_tab_monitor_config
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_tab_monitor_config
+cached: false
+columns:
+- name: db_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据库名称
+    sample_values:
+    - final_szlm
+    - dsp
+    - dwd
+  is_primary_key: true
+- name: tab_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 表名
+    sample_values:
+    - dwd_android_dna_info_hi
+    - dwd_ios_dna_info_hi
+    - all_areacode_info_osm_bounds_20221205
+  is_primary_key: true
+- name: is_partitioned
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否分区表(地域:未明确)(整数)
+    enum_values: 1=是;0=否
+    is_partition: true
+    sample_values:
+    - '1'
+    - '0'
+    db_distinct_values:
+    - '0'
+    - '1'
+    db_distinct_source: aw_hive采样5000行
+- name: partition_col
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分区字段(地域:未明确)
+    is_partition: true
+    sample_values:
+    - day
+    - dt
+    - mt
+- name: partition_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分区类型(地域:未明确)
+    is_partition: true
+    sample_values:
+    - daily
+    - monthly_first
+    - monthly
+- name: is_active
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否启用(整数)
+    sample_values:
+    - '1'
+properties:
+  description: '[数据表预处理监控配置明细表] 明细表，记录大表预处理的监控配置信息 粒度: table_name 核心场景: 记录大表预处理的监控规则和配置，用于数据治理自动化'
+  layer: dwd
+  topic: 清单未说明
+  granularity: table_name
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 table_name
+  unique_key_note: '元数据登记: db_name+tab_name'
+  cn_name: 数据表预处理监控配置明细表
+  description_raw: 明细表，记录大表预处理的监控配置信息
+  core_scene: 记录大表预处理的监控规则和配置，用于数据治理自动化
+  update_period: 不定期
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_tab_monitor_config

@@ -1,0 +1,657 @@
+name: dwd_ios_daa_bhv_hi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_ios_daa_bhv_hi
+cached: false
+columns:
+- name: bssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi MAC地址(地域:未明确)
+    sample_values:
+    - b0:be:76:25:4b:98
+    - go:zk:ll:fu:nu:ah
+    - 80:ea:07:d7:3b:0b
+- name: idfv1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 供应商标识符
+    sample_values:
+    - A8AB8CFD-8ABB-42D6-B9D7-33607341C070
+    - 215CDDAC-A843-4E55-92F9-A8150053A1DC
+    - CADE3C7C-C89F-4F3A-8CC8-757D7F6ED97F
+- name: c_ssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 常用WIFI名称
+    sample_values:
+    - cheack point2,41,A,33,Abraaj-Check Point,10
+    - JMW0L,5
+    - TP-LINK_BB99CC,21
+- name: os_ver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统版本
+    sample_values:
+    - '18.5'
+    - 17.5.1
+    - 17.1.2
+- name: model
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备型号
+    sample_values:
+    - iphone14,5
+    - iphone xs max
+    - iphone14,7
+- name: xcc_list
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: xccboottime最多5个值逗号分隔
+    sample_values:
+    - '17485930125091301182913207138918992849556116709301475621588780039178147803955200'
+    - '17223974170501599743864647403007013618589231906865551705283284013985372252930048'
+    - '17469537808884098831088210252039045629761622167936941474054425016330793932292096'
+- name: rseq
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报成功次数
+    sample_values:
+    - '295'
+    - '10'
+    - '26'
+- name: ssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WIFI名称
+    sample_values:
+    - A
+    - JMW0L
+    - TP-LINK_BB99CC
+- name: meta_plist_list
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 多个Meta.plist的创建时间，更新时间（纳秒），以；分号分割
+    sample_values:
+    - (null);1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616;1716316943983685888,1716316943984015616
+    - (null);1746148587370564608,1746148587371569920;1746148587370564608,1746148587371569920;1746148587370564608,1746148587371569920;1746148587370564608,1746148587371569920;1746148587370564608,1746148587371569920;1746148587370564608,1746148587371569920;1746148587370564608,1746148587371569920;1746148587370564608,1746148587371569920;1746148587370564608,1746148587371569920;1748795867680022784,1748795867689187840;1748795867680022784,1748795867689187840
+    - (null);1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128;1659469820170565888,1659469820170832128
+- name: alt
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 海拔
+    sample_values:
+    - '27.42946'
+    - '0'
+    - '88.03056'
+- name: cid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 客户 id
+    sample_values:
+    - mq2y7_shuzilm_cn
+    - 1esxr_shuzilm_cn
+    - 66gw5_shuzilm_cn
+- name: simulate_idfa1
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: simulateIDFA(地域:坐标点(纬度))
+    sample_values:
+    - 9E32F8D9-3D86-A249-36D7-5173E362733F
+    - 8799AA52-C60F-658A-0E79-F459BDF6EA2E
+    - FF1917DD-BA48-E4E5-7076-DA2304D45C96
+- name: didsource
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: did 的来源
+    enum_values: 缺失枚举值
+    sample_values:
+    - '1'
+    - '2'
+    db_distinct_values:
+    - '1'
+    - null
+    - '7'
+    - '2'
+    - '4'
+    db_distinct_source: aw_hive采样5000行
+- name: sdkver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: sdk 版本号
+    sample_values:
+    - 3.5.4
+    - 3.8.3
+    - 3.8.7
+- name: carrier
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商
+    sample_values:
+    - --
+    - 中国电信
+    - 中国移动
+- name: mcc
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 移动国家码(地域:国家级)
+    sample_values:
+    - '65535'
+    - '460'
+    - '602'
+- name: curtime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前上报时间（秒）
+    sample_values:
+    - 2025/6/12 4:22:00.0
+    - 2025/6/12 4:22:00.0
+    - 2025/6/12 4:22:00.0
+- name: icloud_cdid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: icloud 中储存的cdid
+    sample_values:
+    - D2lUmzMfs7WTayKHhMCKenRgyVR53dTCPOylCO/7z1n6YXd1
+    - D2YJIncdcU/up7fNOE0DI/Yaf9tJ+jnvGFylCO/7z1n6YX37
+- name: systemfiletime_plist
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: systemVersion.plist创建时间，更新时间（纳秒）
+    sample_values:
+    - '17465920530000000681296550309352439808'
+    - '17158744620000000336642448683203297280'
+    - '17002840050000000779380009525097529344'
+- name: c_ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 常用ip
+- name: public_report_idfa
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: UserDefaults中存储的公开 idfa
+    sample_values:
+    - B0D45032-B32D-4B71-BA6C-C67B533C9062
+    - AD063C82-5BE0-41C8-B42B-85140408BE93
+    - 107FF9D8-444D-43A9-BC0A-62D15C486CE8
+- name: boottime
+  type: TIMESTAMP
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 系统启动时间(秒)
+    sample_values:
+    - 2025/5/30 16:16:00.0
+    - 2025/2/15 19:55:00.0
+    - 2025/6/2 0:37:00.0
+- name: c_bssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 常用WIFI MAC地址(地域:未明确)
+    sample_values:
+    - 70:4f:57:32:19:52,41,b0:be:76:25:4b:98,33,b4:b0:24:c5:ff:cc,10
+    - go:zk:ll:fu:nu:ah,5
+    - 80:ea:07:d7:3b:0b,16,80:ea:07:d7:3b:09,5
+- name: lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度(地域:坐标点(纬度))(字符串(坐标))
+    sample_values:
+    - '49.21386'
+    - '22.73022'
+    - '0'
+- name: app_build_ver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用的内部版本号
+    sample_values:
+    - '18'
+    - 10.8.0.6
+    - '13'
+- name: did1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 第一代did
+    sample_values:
+    - D2oUghdfAppl/zh2GPr6Gv2ICvClvG5isOZOmSL0/UTnI2da
+    - D2YjIgBccmVtkhCIkLw9DayrZMs3sHH3VeatS24pYP/BYXf4
+    - D2P+LEkwBQ6G7YB1O5lijq44CvClvG5isOZOmSL0/UTnI2d3
+- name: model_inner
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备内部型号
+    sample_values:
+    - D17AP
+    - D331pAP
+    - D27AP
+- name: root
+  type: BOOLEAN
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否越狱
+    enum_values: TRUE=是；FALSE=否
+    sample_values:
+    - 'False'
+    - 'True'
+    db_distinct_values:
+    - 'false'
+    - 'true'
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: idfa1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 原生，广告标识符
+    sample_values:
+    - 00000000-0000-0000-0000-000000000000
+    - 83C72032-782D-4D72-B563-D9C4D4BD8DB8
+    - AD063C82-5BE0-41C8-B42B-85140408BE93
+- name: appname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前APP名称
+    sample_values:
+    - com.royal.bingo.wealth.ios
+    - com.ganji.haoche
+    - com.yalla.yallagame
+- name: seq
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报次数
+    sample_values:
+    - '296'
+    - '11'
+    - '29'
+- name: app_display
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用显示的名称
+    sample_values:
+    - BingoRoyal
+    - GZCarApp
+    - YallaLudo
+- name: xccboottime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 微秒级系统启动时间
+    sample_values:
+    - '1748593012484641'
+    - '1739620510035003'
+    - '1748795849834961'
+- name: bllist
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上一次上报扫到的邻居蓝牙列表。蓝牙只能采扫到的，连接的有困难也能采，第一次上报sdk后第二次上报才能取到，扫描的蓝牙id也是同一蓝牙设备每个ios设备都不同。name和服务id为0是空值
+- name: app_ver
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当前APP版本
+    sample_values:
+    - 2.2.0
+    - 10.8.0
+    - 3.8.0
+- name: meta_plist
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: Meta.plist的创建时间，更新时间（纳秒）
+    sample_values:
+    - '17485930195828699001333820584364081152'
+    - '17163169439836800341088067395881271296'
+    - '17487958676800200286514824981524774912'
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 21K1VNHJPQU4RVF13
+    - 581YQI2O2T7YD72V6
+    - GP3FKL8Z2PLXEDC0H
+  is_primary_key: true
+- name: mnc
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 移动网络码
+    sample_values:
+    - '65535'
+    - '11'
+    - '00'
+- name: report_idfa
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在[1、2、3、4私有]中数盟下发的idfa
+    sample_values:
+    - A5A91090-C78F-4D27-AA2E-49CE4E3EC487
+    - 29B778BA-104B-4367-929F-A0EF8B694E0D
+    - 84650FBC-3102-41F8-826A-EDCC5497F3B8
+- name: openudid1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: OpenUDID
+    sample_values:
+    - d17005b3f5e35c08b371630167df9247b642d0c4
+    - 90c58468fc752867adbce5f5588cd335d7c1e68c
+    - a5a467f3f0edcd7a6717b107daf351e4d7cc183a
+- name: countryiso
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商所属国家(地域:国家级)
+    sample_values:
+    - --
+    - cn
+    - eg
+- name: networktype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上网方式
+    enum_values: 缺失枚举值
+    sample_values:
+    - WIFI
+    - 5G
+    - 3G
+    db_distinct_values:
+    - 5G
+    - WIFI
+    - 4G
+    - 3G
+    - None
+    - null
+    - 2G
+    db_distinct_source: aw_hive采样5000行
+- name: lng
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))(字符串(坐标))
+    sample_values:
+    - '-122.62197'
+    - '113.82108'
+    - '0'
+- name: vpn_status
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: VPN状态
+    enum_values: 缺失枚举值
+    sample_values:
+    - 'False'
+    - 'True'
+    db_distinct_values:
+    - 'false'
+    - null
+    - 'true'
+    db_distinct_source: aw_hive采样5000行
+- name: keychain_data
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 配置下发控制采集的本地Keychain数据
+- name: ipv6
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: ipv6
+    sample_values:
+    - 2605:8d80:441:84f5:a5cf:a3b2:8111:2969
+    - 240e:47c:d038:fb5c:5d2a:6c62:d6f7:dae4
+    - fd00:0:6b0:f619:80a:b17:23b3:7e9a
+- name: userdefaults_data
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 配置下发控制采集的本地UserDefaults数据
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 客户端IP
+    sample_values:
+    - 50.98.220.30
+    - 183.46.140.235
+    - 169.224.119.234
+- name: ts
+  type: TIMESTAMP
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报时间
+    sample_values:
+    - 2025/6/12 4:22:00.0
+    - 2025/6/12 4:22:00.0
+    - 2025/6/12 4:22:00.0
+- name: rc_rules
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 云端命中规则号
+    sample_values:
+    - a27_a36_a63
+    - a29_a36_a62_a63
+    - a19_a30_a36
+- name: rc_scenes
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 云端命中场景号
+    sample_values:
+    - MOT16
+    - MOT5_MOZ2
+    - MOT1_MOT5_MOT12
+- name: sm_scenes
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数盟场景号
+    sample_values:
+    - MOT1_MOT12
+    - MOT1
+- name: device_onlyid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备硬件唯一标识
+    sample_values:
+    - B5F6020837E45550823D1F8B72C6B14C748548322392A8A10A726A74735E656F@/dev/disk1s1
+    - A5D90B8F0154EF5A61BA8BA6317DCCBC608DBC4196D1DA4D546101DACD89007F@/dev/disk1s1
+    - 59A3ED4898B1C8E29D0859CE5811E1B0C882E1E57942D4A4178A773A21A23D0F@/dev/disk1s1
+- name: totalspace
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备总存储空间大小
+    sample_values:
+    - '127866785792'
+    - '255876222976'
+    - '127854202880'
+- name: memory
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备内存大小 (RAM)
+    sample_values:
+    - '3843358720'
+    - '3797893120'
+    - '3942416384'
+- name: x_abroad
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 海外标记
+    sample_values:
+    - sg
+    - cdn-sg
+- name: cid_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 客户id,云端小json顶级
+    sample_values:
+    - '200413'
+    - '200257'
+    - '200464'
+- name: user_ui_agent
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 通过创建webView控件获取的手机配置信息
+- name: eventcode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 业务点
+    sample_values:
+    - unknown
+    - C89F
+    - '04'
+- name: cdid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 客户id
+- name: cdid_2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 客户id
+    sample_values:
+    - D2oUghdfAppl/zh2GPr6Gv2ICvClvG5isOZOmSL0/UTnI2da
+    - D2YjIgBccmVtkhCIkLw9DayrZMs3sHH3VeatS24pYP/BYXf4
+    - D2P+LEkwBQ6G7YB1O5lijq44CvClvG5isOZOmSL0/UTnI2d3
+- name: day
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据上报日期(分区)
+    is_partition: true
+    sample_values:
+    - '20250612'
+    - '20250613'
+    - '20250617'
+- name: hour
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 小时字段(分区)
+    is_partition: true
+    sample_values:
+    - '04'
+    - '11'
+    - '12'
+primary_key: did
+properties:
+  description: '[iOS设备打开行为明细表] 明细表，记录iOS设备的打开行为及设备基础信息。 粒度: did 核心场景: 记录iOS设备每小时的应用打开行为及设备上下文信息（位置、WiFi、网络等），用于iOS设备行为画像构建'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 每小时增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备行为
+  cn_name: iOS设备打开行为明细表
+  description_raw: 明细表，记录iOS设备的打开行为及设备基础信息。
+  core_scene: 记录iOS设备每小时的应用打开行为及设备上下文信息（位置、WiFi、网络等），用于iOS设备行为画像构建
+  update_period: 每小时
+  update_mode: 增量
+  standard_name: dwd_ios_daa_bhv_hi
+  full_name: aw_hive.final_szlm.dwd_ios_daa_bhv_hi

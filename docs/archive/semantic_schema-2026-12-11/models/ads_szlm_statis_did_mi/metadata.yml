@@ -1,0 +1,57 @@
+name: ads_szlm_statis_did_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_szlm_statis_did_mi
+cached: false
+columns:
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 月份标识
+    is_partition: true
+    sample_values:
+    - '202604'
+    - '202604'
+    - '202604'
+- name: did_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: did类型:有匿名化ID/无匿名化ID
+    sample_values:
+    - 有匿名化ID
+    - 无匿名化ID
+    db_distinct_values:
+    - 有匿名化ID
+    - 无匿名化ID
+    db_distinct_source: full(全表仅2行)
+- name: did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: did设备数量(可聚合)
+    sample_values:
+    - '545871307'
+    - '20235798'
+primary_key: did_type
+properties:
+  description: '[设备ID类型维度月度统计表] 统计表，记录不同设备ID类型在各月份的设备数量统计信息 粒度: did_type 核心场景: 按ID类型统计设备数量，用于设备标识体系覆盖率月度监控'
+  layer: ads
+  topic: 设备
+  granularity: did_type
+  update_freq: 每月增量
+  granularity_note: 一行为一个 did_type
+  unique_key_note: '元数据登记: did_type'
+  sub_topic: 设备统计
+  cn_name: 设备ID类型维度月度统计表
+  description_raw: 统计表，记录不同设备ID类型在各月份的设备数量统计信息
+  core_scene: 按ID类型统计设备数量，用于设备标识体系覆盖率月度监控
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.ads_szlm_statis_did_mi
+  column_note: '2026-11-13 按真实DDL补列: 该列在库中存在但原模型漏抽取: did_type,did_cnt'

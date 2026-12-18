@@ -1,0 +1,174 @@
+name: dim_did_info_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_did_info_di
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 000003JHT1JABK0U1
+    - 000025L3YBF9C0071
+    - 00002JBKL8QY0AO71
+  is_primary_key: true
+- name: device_vendor
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备厂商名称
+    sample_values:
+    - HONOR
+    - HUAWEI
+    - POCO
+- name: device_model
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备型号
+    sample_values:
+    - CMA-AN00
+    - CRT-AN00
+    - TAS-AN00
+- name: device_manufacturer
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备制造商
+    sample_values:
+    - HONOR
+    - HUAWEI
+    - Xiaomi
+- name: os
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统类型
+    sample_values:
+    - android
+    - ios
+- name: idfa
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IDFA标识符
+    sample_values:
+    - 0A85AFDA-FC2F-4E99-B37C-5FBF4E83E0BA
+    - DE2E9D5B-94C2-412B-B38D-DB2DC3CF1727
+    - 9ACC3491-52B1-4BC4-867D-0925D0E154B3
+- name: mac
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备MAC地址(地域:未明确)
+    sample_values:
+    - e2:1e:f4:f4:1e:33
+    - 62:f6:d7:d7:89:00
+    - 34:79:16:e4:b1:31
+- name: oaid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备OAID标识
+    sample_values:
+    - 3d068db5-993c-4f30-9d83-04db035ac3b2
+    - 1bc291d6-4e65-47c0-808b-6d15bdb299ae
+    - 27b04b76-e3fe-48c9-8e28-adf1dc8c0940
+- name: google_ads_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 谷歌广告ID
+    sample_values:
+    - 3c60db61-6221-46c0-9158-4889816548d6
+    - 0a444770-2726-4c56-b8cc-dabfe34b8c87
+    - 19c4c9b4-1bcf-4f1c-93b6-29be22a8046e
+- name: imei1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识IMEI1
+    sample_values:
+    - '197136852420127'
+    - '862260042436490'
+    - 016871634792879
+- name: imei2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IMEI2编号
+    sample_values:
+    - '197136852420127'
+    - '862260042436482'
+    - 016871634792879
+- name: imsi1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IMSI1号码
+    sample_values:
+    - '468681150298423'
+    - '460021098922180'
+    - '310120445334084'
+- name: imsi2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备的第二个国际移动用户识别码
+    sample_values:
+    - '468681150298423'
+    - '460021098922180'
+    - '310120445334084'
+- name: os_version
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统版本
+    sample_values:
+    - '10.2'
+    - '10.2'
+    - '10.2'
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计日期(分区)
+    is_partition: true
+    sample_values:
+    - '20260115'
+    - '20260115'
+    - '20260115'
+primary_key: did
+properties:
+  description: '[每日出现设备基础维表] 维表，存储每日设备基础信息及多标识关联数据。 粒度: did 核心场景: 按日快照存储设备基础属性和多标识信息，用于每日设备画像更新'
+  layer: dim
+  topic: 设备
+  granularity: did
+  update_freq: 每日增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备基础属性
+  cn_name: 每日出现设备基础维表
+  description_raw: 维表，存储每日设备基础信息及多标识关联数据。
+  core_scene: 按日快照存储设备基础属性和多标识信息，用于每日设备画像更新
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dim_did_info_di

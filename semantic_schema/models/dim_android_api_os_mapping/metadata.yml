@@ -1,0 +1,45 @@
+name: dim_android_api_os_mapping
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_android_api_os_mapping
+cached: false
+columns:
+- name: api_level
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安卓API等级
+    sample_values:
+    - '1'
+    - '7'
+    - '8'
+  is_primary_key: true
+- name: os_version
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安卓系统版本号
+    sample_values:
+    - '1'
+    - '2.1'
+    - '2.2'
+primary_key: api_level
+properties:
+  description: '[安卓API等级系统版本映射信息表] 维表，记录安卓API等级与系统版本的对应关系。 粒度: api_level 核心场景: 提供安卓API
+    Level到系统版本的转换关系，用于设备系统版本标准化分析'
+  layer: dim
+  topic: 设备
+  granularity: api_level
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 api_level
+  unique_key_note: '元数据登记: api_level'
+  sub_topic: 设备基础属性
+  cn_name: 安卓API等级系统版本映射信息表
+  description_raw: 维表，记录安卓API等级与系统版本的对应关系。
+  core_scene: 提供安卓API Level到系统版本的转换关系，用于设备系统版本标准化分析
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dim_android_api_os_mapping

@@ -1,0 +1,30 @@
+name: dwd_did_label_di
+base_object: dwd_did_label_di
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+- name: label_id_sum
+  expression: SUM(label_id)
+  type: BIGINT
+- name: label_id_avg
+  expression: AVG(label_id)
+  type: DOUBLE
+dimensions:
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[设备标签明细表] 配套 cube'
+  auto_generated: true

@@ -1,0 +1,23 @@
+name: ads_szlm_statis_model_mi_v2
+base_object: ads_szlm_statis_model_mi_v2
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: device_model_cnt
+  expression: COUNT(DISTINCT device_model)
+  type: BIGINT
+  properties:
+    description: device_model 去重数
+- name: did_cnt_sum
+  expression: SUM(did_cnt)
+  type: BIGINT
+- name: did_cnt_avg
+  expression: AVG(did_cnt)
+  type: DOUBLE
+dimensions: []
+properties:
+  description: '[设备型号TOP21维度月度统计表] 配套 cube'
+  auto_generated: true

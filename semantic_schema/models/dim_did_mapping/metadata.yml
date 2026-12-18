@@ -1,0 +1,207 @@
+name: dim_did_mapping
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_did_mapping
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '1391845629'
+    - '1391845630'
+    - '1391845631'
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 000261dd-3ff0-4607-98e0-bd117e3e60e8
+    - 00077aa9-877a-4c8b-a213-b1303ecdb7ac
+    - 0007C5E8-6E89-4A72-8165-DE94BD3B18DE
+  is_primary_key: true
+- name: device_country_code
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备所属国家代码(地域:国家级)
+    sample_values:
+    - idn
+    - jpn
+    - ind
+- name: device_language
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备语言代码
+    sample_values:
+    - ja
+    - en
+    - in
+- name: device_vendor
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备品牌
+    sample_values:
+    - xiaomi
+    - Apple
+    - vivo
+- name: device_model
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备型号
+    sample_values:
+    - m2006c3lg
+    - iPhone 15
+    - iPhone10,3
+- name: device_type_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备类型名称
+    sample_values:
+    - Phone
+    - Mobile/Tablet
+- name: os
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统类型
+    sample_values:
+    - android
+    - ios
+- name: os_version
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统版本
+    sample_values:
+    - '2.3'
+    - '10'
+    - 26.1.0
+- name: idfa
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IDFA标识符
+    sample_values:
+    - 000261dd-3ff0-4607-98e0-bd117e3e60e8
+    - 00077aa9-877a-4c8b-a213-b1303ecdb7ac
+    - 0007C5E8-6E89-4A72-8165-DE94BD3B18DE
+- name: mac
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备MAC地址(地域:未明确)
+    sample_values:
+    - 88:40:3b:43:1b:c3
+    - 00:06:5b:d8:b4:f9
+    - 50:3d:c6:3a:1f:2f
+- name: oaid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: OAID标识符
+    sample_values:
+    - fbef77ee-e3dd-550a-fdef-dff9f6bf12e9
+    - a6bca479-1812-4c9a-a479-4613ddfdf98f
+    - a6bca479-1812-4c9a-a479-4613ddfdf98f
+- name: google_ads_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备广告ID
+    sample_values:
+    - 80970316-f2cb-4c72-bc85-d07f869081da
+    - 477dac82-0880-46dc-812a-231978757d3e
+    - 477dac82-0880-46dc-812a-231978757d3e
+- name: source_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据来源类型
+    enum_values: 缺失枚举值
+    sample_values:
+    - dsp
+    - szlm
+    - szlm
+    db_distinct_values:
+    - dsp
+    db_distinct_source: aw_hive采样5000行
+- name: imei1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识IMEI1
+    sample_values:
+    - '197136852420127'
+    - '862260042436490'
+    - 016871634792879
+- name: imei2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IMEI2编号
+    sample_values:
+    - '197136852420127'
+    - '862260042436482'
+    - 016871634792879
+- name: imsi1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IMSI1号码
+    sample_values:
+    - '468681150298423'
+    - '460021098922180'
+    - '310120445334084'
+- name: imsi2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备的第二个国际移动用户识别码
+    sample_values:
+    - '468681150298423'
+    - '460021098922180'
+    - '310120445334084'
+primary_key: did
+properties:
+  description: '[多源设备标识映射维表] 维表，存储设备基础信息及多源标识映射关系。 粒度: did 核心场景: 存储设备did与多源标识（IDFA/OAID/IMEI/MAC等）的映射关系，用于跨平台设备标识归一化和设备合并'
+  layer: dim
+  topic: 设备
+  granularity: did
+  update_freq: 每日增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备基础属性
+  cn_name: 多源设备标识映射维表
+  description_raw: 维表，存储设备基础信息及多源标识映射关系。
+  core_scene: 存储设备did与多源标识（IDFA/OAID/IMEI/MAC等）的映射关系，用于跨平台设备标识归一化和设备合并
+  update_period: 每日
+  update_mode: 增量
+  standard_name: dim_did_mapping_di
+  full_name: aw_hive.final_szlm.dim_did_mapping

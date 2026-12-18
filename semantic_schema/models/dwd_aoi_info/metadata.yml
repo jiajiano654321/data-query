@@ -1,0 +1,381 @@
+name: dwd_aoi_info
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_aoi_info
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '9065565'
+    - '9065566'
+    - '9065567'
+  is_primary_key: true
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家名称(地域:国家级)
+    sample_values:
+    - 智利
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份信息(地域:省级)
+    sample_values:
+    - Region Metropolitana de Santiago
+    - Region de la Araucania
+    - Region de Arica y Parinacota
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+    sample_values:
+    - Maipu
+    - Lautaro
+    - Arica
+- name: district
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行政区划-区县(地域:区县级)
+- name: adcode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行政区划代码(地域:未明确)
+- name: businessid
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义(整数)
+- name: name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: AOI名称(地域:AOI区域)
+    sample_values:
+    - Correos Chile
+    - Correos de Chile
+    - Correos de Chile (Centro de Distribución)
+- name: name_en
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 英文名称
+    sample_values:
+    - Chilean Post Office
+    - Chilean Post Office (Distribution Center)
+    - CorreosChile
+- name: name_cn
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 中文名称
+    sample_values:
+    - 智利邮政局
+    - 智利邮政局（配送中心）
+    - 智利邮政
+- name: variety
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 类别代码
+    sample_values:
+    - '1239'
+    - '1241'
+    - '1735'
+- name: classname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分类名称
+    sample_values:
+    - 邮政业
+    - 快递服务
+    - 人民法院
+- name: gd_variety
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高德类型
+- name: gd_vname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高德名称
+- name: latitude
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度坐标(地域:坐标点(纬度))
+    sample_values:
+    - '-33.506658'
+    - '-38.534028'
+    - '-18.469148'
+- name: longitude
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))
+    sample_values:
+    - '-70.757083'
+    - '-72.435878'
+    - '-70.30161'
+- name: wgs_lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS84纬度(地域:坐标点(纬度))
+    sample_values:
+    - '-33.506658'
+    - '-38.534028'
+    - '-18.469148'
+- name: wgs_lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS84经度(地域:坐标点(经度))
+    sample_values:
+    - '-70.757083'
+    - '-72.435878'
+    - '-70.30161'
+- name: branch
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分支机构信息
+- name: address
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 地址信息(地域:未明确)
+- name: wgs_bounds
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS坐标边界信息(地域:未明确)
+    sample_values:
+    - '[[[-33.506758, -70.757143], [-33.506758, -70.757022], [-33.506557, -70.757022],
+      [-33.506557, -70.757143], [-33.506758, -70.757143]]]'
+    - '[[[-38.534034, -72.436047], [-38.534115, -72.435751], [-38.534021, -72.435709],
+      [-38.533941, -72.436005], [-38.534034, -72.436047]]]'
+    - '[[[-18.469055, -70.301949], [-18.469449, -70.301459], [-18.469227, -70.301279],
+      [-18.468853, -70.301758], [-18.469055, -70.301949]]]'
+- name: bounds
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 地理边界坐标(地域:未明确)
+    sample_values:
+    - '[[[-33.506758, -70.757143], [-33.506758, -70.757022], [-33.506557, -70.757022],
+      [-33.506557, -70.757143], [-33.506758, -70.757143]]]'
+    - '[[[-38.534034, -72.436047], [-38.534115, -72.435751], [-38.534021, -72.435709],
+      [-38.533941, -72.436005], [-38.534034, -72.436047]]]'
+    - '[[[-18.469055, -70.301949], [-18.469449, -70.301459], [-18.469227, -70.301279],
+      [-18.468853, -70.301758], [-18.469055, -70.301949]]]'
+- name: description
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 描述信息
+    sample_values:
+    - '{"amenity": "post_office", "building": "yes", "operator": "Correos de Chile"}'
+    - '{"way": "1050", "amenity": "post_depot"}'
+    - '{"amenity": "post_office", "operator": "Estatal"}'
+- name: gd_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高德ID
+- name: flag
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 状态标识(整数)
+    enum_values: 缺失枚举值
+    sample_values:
+    - '1'
+    db_distinct_values:
+    - '1'
+    db_distinct_source: aw_hive采样5000行
+- name: mianji
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 面积(双精度小数)
+    sample_values:
+    - '251.3'
+    - '301.05'
+    - '2044.52'
+- name: avg_distance
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 平均距离(双精度小数)
+- name: del_flag
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 删除标记(整数)
+    sample_values:
+    - '0'
+    - '1'
+- name: circle_r
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 圆形半径(双精度小数)
+    sample_values:
+    - '0.0125'
+    - '0.0147'
+    - '0.0368'
+- name: add_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 添加时间
+    sample_values:
+    - '06:04.0'
+- name: xiu_flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义
+- name: new_xiu_flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义
+- name: editor
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 画边界人员
+- name: bounds_new
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义
+- name: flag_1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义
+- name: sensitive_flag
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 敏感标记(整数)
+    enum_values: 缺失枚举值
+    sample_values:
+    - '6'
+    - '1'
+    db_distinct_values:
+    - '6'
+    - '1'
+    db_distinct_source: aw_hive采样5000行
+- name: source
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据来源
+    enum_values: 缺失枚举值
+    sample_values:
+    - osm_polygon_20240906_chile
+    db_distinct_values:
+    - osm_polygon_20240906_japan
+    - osm_polygon_20240906_france
+    db_distinct_source: aw_hive采样5000行
+- name: industrial_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行业ID，对应的industry_proj_dic_poi_types 行业表id  ，直接用 industry 字段就行(地域:POI点位)(整数)
+- name: industry
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行业分类
+    sample_values:
+    - 企业
+    - 政府
+    - 其他
+- name: osm_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: OSM记录唯一标识(整数)
+    sample_values:
+    - '550895061'
+    - '779174315'
+    - '335250218'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+primary_key: id
+properties:
+  description: '[AOI基础信息明细表] 明细表，记录兴趣点（AOI）的名称、分类、经纬度及边界信息。 粒度: id(aoi的id) 核心场景: 存储兴趣点区域的名称、分类、坐标、边界和行业属性，用于通用地理围栏构建和POI分析'
+  layer: dwd
+  topic: 区域/点位
+  granularity: id(aoi的id)
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 id(aoi的id)
+  unique_key_note: '元数据登记: id'
+  sub_topic: 区域基础信息
+  cn_name: AOI基础信息明细表
+  description_raw: 明细表，记录兴趣点（AOI）的名称、分类、经纬度及边界信息。
+  core_scene: 存储兴趣点区域的名称、分类、坐标、边界和行业属性，用于通用地理围栏构建和POI分析
+  update_period: 不定期
+  update_mode: 增量
+  standard_name: dim_aoi_info
+  full_name: aw_hive.final_szlm.dwd_aoi_info

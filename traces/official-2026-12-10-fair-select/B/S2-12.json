@@ -1,0 +1,173 @@
+{
+  "case_id": "S2-12",
+  "config": "B",
+  "context_models": [
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_country_yi",
+    "ads_szlm_statis_mi",
+    "dwd_android_dna_info_hi",
+    "dwd_device_history_track_di",
+    "dwd_did_wifi_conn_di",
+    "dwd_szlm_did_hour_di",
+    "dwd_szlm_statis_di",
+    "dws_szlm_did_ip_block_mi",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE country = '印度' AND dt BETWEEN '20261001' AND '20261030'",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [
+            "COUNT(DISTINCT did)"
+          ],
+          "golden": [
+            "COUNT(DISTINCT did)"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "filters": {
+          "extra": [],
+          "final": [
+            "country = '印度'",
+            "dt BETWEEN '20261001' AND '20261030'"
+          ],
+          "golden": [
+            "country = '印度'",
+            "dt BETWEEN '20261001' AND '20261030'"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "group_by": {
+          "extra": [],
+          "final": [],
+          "golden": [],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dwd_device_history_track_di"
+          ],
+          "golden": [
+            "dwd_device_history_track_di"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": true,
+      "score": 4
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "collateral_tokens": 6,
+      "error_anchor": {
+        "positions": [
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "source": "hints.missing",
+        "terms": [
+          "country_name"
+        ]
+      },
+      "golden_similarity": 0.944444,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          7,
+          12
+        ]
+      ],
+      "sequence_similarity": 0.777778,
+      "similarity": 0.944444,
+      "threshold": 0.794444
+    },
+    "t2": {
+      "invariant_count": 17,
+      "missing_tokens": [],
+      "pass": true
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": true
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月1日至2026年10月30日的到过印度的去重设备数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' AND country = '印度'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' AND country = '印度'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "a9c633b85af691287dfef97444aee5fb1f8add2b712f1933dfcf76875f376e10",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n检索式上下文(说明 + 裁剪列 + 关系;不含规则全文):\n- model ads_szlm_ip_block_category_mi\n  columns: category, did_cnt, maxip, minip, mt, num_ip3, update_time\n  说明: [IP段类别偏好设备统计表] 汇总表，按IP段和类别统计设备规模，将IP段设备集合与did类别偏好结果关联，形成面向IP段类别画像/标签应用的统计结果。 粒度: minip maxip 一个IP段对应其内的设备应用类别偏好分布数量 核心场景: 主要用于按月统计 /24IP段下不同 APP 类别偏好的设备规模。该表通过关联IP段设备集合表与设备APP类别偏好结果表，统计每个IP段在不同应用内容类别下的去重设备数量，用于识别该IP段覆盖设备群体的兴趣偏好分布。该表主要服务于IP段画像、IP 标签加工、人群兴趣分析和数据服务输出等场景，可支撑判断某个IP段下设备群体更偏好哪些APP类别，为后续IP圈选、区域人群洞察及画像标签应用提供统计依据。\n  中文名: IP段类别偏好设备统计表\n  主题: IP\n  子主题: IP统计\n  粒度: minip maxip 一个IP段对应其内的设备应用类别偏好分布数量\n  核心场景: 主要用于按月统计 /24IP段下不同 APP 类别偏好的设备规模。该表通过关联IP段设备集合表与设备APP类别偏好结果表，统计每个IP段在不同应用内容类别下的去重设备数量，用于识别该IP段覆盖设备群体的兴趣偏好分布。该表主要服务于IP段画像、IP 标签加工、人群兴趣分析和数据服务输出等场景，可支撑判断某个IP段下设备群体更偏好哪些APP类别，为后续IP圈选、区域人群洞察及画像标签应用提供统计依据。\n  列 category; 类型: VARCHAR; 说明: 偏好app类别; 样本值: 微博博客类app | 性能优化类app | 汽车养护类app; 主键: 是\n  列 did_cnt; 类型: BIGINT; 说明: 设备数(整数)(可聚合); 样本值: 1 | 1 | 1\n  列 maxip; 类型: BIGINT; 说明: IP段结束值(整数); 样本值: 2045444607 | 611416063 | 1881573375; 主键: 是\n  列 minip; 类型: BIGINT; 说明: IP段起始值(整数); 样本值: 2045444352 | 611415808 | 1881573120; 主键: 是\n  列 num_ip3; 类型: BIGINT; 说明: /24 IP地址整数值(地域:未明确)(整数)(可聚合); 样本值: 2045444352 | 611415808 | 1881573120; 主键: 是\n- model ads_szlm_statis_country_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n  说明: [国家维度日全量统计表] 统计表，国家粒度的szlm相关指标统计全量统计表 粒度: country 核心场景: 按国家维度聚合统计设备数量、活跃数、轨迹量及各平台数据量，用于监控全球设备覆盖和活跃趋势\n  中文名: 国家维度日全量统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家维度聚合统计设备数量、活跃数、轨迹量及各平台数据量，用于监控全球设备覆盖和活跃趋势\n  列 android_did_cnt; 类型: BIGINT; 说明: 安卓设备数量(整数)(可聚合); 样本值: 3368386 | 26700979 | 12252757\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 84941 | 4007103 | 232259; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260101 | 20260102 | 20260103; 主键: 是; 分区: 是\n  列 google_did_cnt; 类型: BIGINT; 说明: 谷歌框架设备数(可聚合); 样本值: 136 | 14624 | 149515\n  列 idfa_did_cnt; 类型: BIGINT; 说明: 存在IDFA设备数(整数)(可聚合); 样本值: 12572586 | 158053438 | 43117075\n  列 ios_did_cnt; 类型: BIGINT; 说明: iOS设备数量统计(整数)(可聚合); 样本值: 2026-01-02 17:57:19 | 2026-01-02 17:57:19 | 2026-01-02 17:57:19\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID的设备数(整数)(可聚合); 样本值: 4261 | 100711 | 7517\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: oaid或idfa或谷歌框架设备数(可聚合); 样本值: 149 | 24687 | 284515\n  列 trace_did_cnt; 类型: BIGINT; 说明: 存在轨迹的设备数量(整数)(可聚合); 样本值: 7036 | 57427 | 17672\n- model ads_szlm_statis_country_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, mt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n  说明: [国家维度月度活跃统计表] 统计表，记录各国设备总数、活跃数及去重信息。 粒度: country 核心场景: 按国家聚合设备总量、活跃量和各平台数据量，用于全球设备覆盖月度监控\n  中文名: 国家维度月度活跃统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家聚合设备总量、活跃量和各平台数据量，用于全球设备覆盖月度监控\n  主键: country\n  列 all_cnt; 类型: BIGINT; 说明: 总设备数(整数)(可聚合); 样本值: 66083 | 1117655 | 218485\n  列 android_did_cnt; 类型: BIGINT; 说明: 安卓设备数(可聚合); 样本值: 5 | 1479 | 13766\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 葡萄牙 | 法国 | 荷兰; 主键: 是\n  列 google_did_cnt; 类型: BIGINT; 说明: 谷歌框架设备数(可聚合); 样本值: 4 | 1232 | 11987\n  列 idfa_did_cnt; 类型: BIGINT; 说明: 存在IDFA设备数(整数)(可聚合); 样本值: 928 | 18736 | 1699\n  列 ios_did_cnt; 类型: BIGINT; 说明: iOS设备数量统计(整数)(可聚合); 样本值: 995 | 19754 | 1989\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID的设备数(整数)(可聚合); 样本值: 841 | 4513 | 1540\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: oaid或idfa或谷歌框架设备数(可聚合); 样本值: 6 | 2038 | 19390\n  列 trace_did_cnt; 类型: BIGINT; 说明: 存在轨迹的设备数量(整数)(可聚合); 样本值: 3103 | 37030 | 7200\n- model ads_szlm_statis_country_yi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, ios_daa_cnt, ios_dna_cnt, trace_cnt, trace_did_cnt, update_time, year\n  说明: [国家维度年度活跃统计表] 统计表，记录各国设备总量、活跃数及行为轨迹统计信息 粒度: country 核心场景: 按国家聚合设备总量、各平台活跃数和轨迹数据，用于全球设备覆盖年度趋势分析\n  中文名: 国家维度年度活跃统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家聚合设备总量、各平台活跃数和轨迹数据，用于全球设备覆盖年度趋势分析\n  主键: country\n  列 android_daa_cnt; 类型: BIGINT; 说明: 安卓活跃设备数(整数)(可聚合); 样本值: 78432297 | 1256478385 | 181942481\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 突尼斯 | 沙特阿拉伯 | 墨西哥; 主键: 是\n  列 ios_daa_cnt; 类型: BIGINT; 说明: iOS活跃设备数(整数)(可聚合); 样本值: 1681762 | 601818345 | 15756096\n  列 ios_dna_cnt; 类型: BIGINT; 说明: iOS设备去重数量(整数)(可聚合); 样本值: 182293 | 8189403 | 704898\n  列 trace_did_cnt; 类型: BIGINT; 说明: 有轨迹设备数(整数)(可聚合); 样本值: 244490 | 1023407 | 64352\n- model ads_szlm_statis_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, mt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n  说明: [设备月度活跃统计表] 统计表，记录月度设备活跃、去重及轨迹等核心指标数据。 粒度: mt 核心场景: 按月汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于月度运营报表和趋势分析\n  中文名: 设备月度活跃统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: mt\n  核心场景: 按月汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于月度运营报表和趋势分析\n  主键: mt\n  列 all_did_cnt; 类型: BIGINT; 说明: 总设备数量(整数)(可聚合); 样本值: 467677737 | 466992663 | 525042460\n  列 mt; 类型: DATE; 说明: 统计月份标识(分区); 样本值: 202512 | 202604 | 202508; 主键: 是; 分区: 是\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: 存在OAID、IDFA及Google设备数量(整数)(可聚合); 样本值: 382061588 | 432776039 | 487532548\n  列 trace_did_cnt; 类型: BIGINT; 说明: 有轨迹设备数(整数)(可聚合); 样本值: 80118944 | 83419296 | 87343919\n- model dwd_android_dna_info_hi\n  columns: acc, accelerometer, adb_enable, adb_mem, age_time, aiuid, alt, altacc, android__id, android_api, apkpath, apksize, app__label, app_type, arp_list, as_ads_id, auto_time, battery__ac, battery__level, battery__usb, bd__deviceid, blks_ads_id, blueth_name, bluetooth, board, boot_time, bootloader, brand, brg, bssid, bssid_list, bt_connected_list, bt_mac_list, bt_name_list, cdid, cdid1, cell_id, cell_infos, cellular_info, cid, cid_2, client_ip, client_port, country_lang, cp_ads_id, cpu__abi, cpu__abi2, cpuinfo, ctl_tag, cur_inetaddresslist, cur_linkaddresslist, curtime, day, device, device_type, did, did1, did2, did3, display, drm_id, existing, f_cost, fake_apps, first__install__time, fm_ads_id, fme, fonts, freq_list, gateway, gateway_mac, google_ads_id, gps_time, gps_type, gsm_current_phone_type, gsm_network_type, gsm_operator_numeric, gsm_operator_numeric2, gsm_sim_operator_alpha, gsm_sim_state, gsm_version_baseband, guid, gyroscope, hardware, host, hour, hr_ads_id, hw_ads_id, hw_nettype, hwouc_hwpatch_version, iccid, iccid2, id, id_status, idgentime, imei, imei2, imei3, imsi, imsi2, init_svc_adbd, input_pkgname, ip, ipv4, ipv6, ipv6_with_prefix, ipv6_without_prefix, is_multi, ismock, issue_id1, issue_id2, lac_id, lanip, last__update__time, latitude, launcher, level, lgt, link_down, link_up, ln_ads_id, longitude, ltt, m_net_bytes, mac__addr, mac_addr_raw, mac_p2p0, mac_wlan1, magisk, manufacturer, marketing_name, mobilestate, mode_type, model, moto_ads_id, msg, mz_ads_id, na_rseq, na_seq, net_hostname, netmask, networkstate, networksubstate, nomedia_time, nu_ads_id, odm_sku, onep_ads_id, op_ads_id, opt_id, persist_radio_plmnname_2, phone, pic_md5, pic_save_id, pid, pkg_name, pkglist, ppid, pressure, product, proxy_host, proxy_port, psc, pz_ads_id, ram, rander_id, rc_rules, rc_scenes, report_ctl_tag, report_id2, ril_subscription_types, ro_adb_secure, ro_board_platform, ro_build_display_id, ro_build_fingerprint, ro_build_version_release, ro_build_version_sdk, ro_com_google_clientidbase, ro_csc_country_code, ro_debuggable, ro_kernel_qemu, ro_miui_ui_version_name, ro_opengles_version, ro_product_board, ro_product_brand, ro_product_cpu_abi, ro_product_device, ro_product_manufacturer, ro_product_model, ro_recovery_id, ro_secure, rom, root, rssi_list, rule_no, rule_no_id, scenes_class, scid, sd__cid, sdcard_time, sdid1, sdid2, sdid3, sdk__times, sdk__ver, self_id, selinux, serial, serial2, sf_md5, sid_id, signatures_md5, simoperator, sku, sm_scenes, soc_manu, soc_mod, speed, speedacc, srt, srt1, ssid, ssid_list, ssui_ads_id, store, su_ads_id, sys__boot__id, sys_usb_config, sys_uuid, system__boot__time, t_net_bytes, tags, temperature, time, trace, transports, ttid, user, ver__code, ver__name, vo_ads_id, voltage, wifi_config, wifi_state, wifi_std, wifi_tr_speed, x_abroad, x_forward_for, xm_ads_id, xp, zte_ads_id, zxid\n  说明: [安卓设备dna明细表] 明细表，记录安卓设备更新上报的系统及硬件信息 粒度: did 核心场景: 记录安卓设备每小时上报的完整设备指纹信息（硬件、系统、网络、安全状态等），用于安卓设备画像构建和反欺诈数据采集\n  中文名: 安卓设备dna明细表\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  核心场景: 记录安卓设备每小时上报的完整设备指纹信息（硬件、系统、网络、安全状态等），用于安卓设备画像构建和反欺诈数据采集\n  主键: did\n  列 android_api; 类型: VARCHAR; 说明: android版本; 样本值: 30 | 29\n  列 battery__level; 类型: VARCHAR; 说明: 电量; 样本值: 92 | 100 | 10\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 61B091:F75FC0:DE0B6F | 116E82:C5442E:790EBE | ED2ABE:814C16:124907; 主键: 是\n  列 fake_apps; 类型: VARCHAR; 说明: 设备内作弊 app 安装情况，字段每一位代表一个 app，单个为 1 时表示已安装，目前包含 8 个 app 逐次是 magisk/xposed/edxposed/lsposed/substrate/008k/wiping/uwish任意为 1 则可能异常; 样本值: 0 | 0; 枚举值: 缺失枚举值; 库内取值: 00000000 | 2,0 | 01000000 | 10100000 | 10000000 | 00000001 | 00010000\n  列 magisk; 类型: BOOLEAN; 说明: 分别是否存在 magisk、taichi，为 1 时表示存在。任意为 1 则可能异常; 样本值: 0 | 0; 枚举值: 缺失枚举值; 库内取值: 00 | 10\n  列 mobilestate; 类型: VARCHAR; 说明: 移动网络状态; 样本值: 13; 枚举值: 缺失枚举值; 库内取值: 13 | 3 | 20 | 2 | 15 | 1 | 9 | 8 | 10\n  列 ro_build_version_release; 类型: VARCHAR; 说明: 系统版本; 样本值: 11 | 10 | 6\n  列 ro_build_version_sdk; 类型: VARCHAR; 说明: Android api 版本; 样本值: 30 | 29 | 23\n  列 xp; 类型: BOOLEAN; 说明: 是否存在注入框架。当前进程是否有 XposedBridge，为 1 时代表有，0 时表示正常。7.2 版本优化，优化后字符分为两位，第一位标识 xposed，第二位标识 frida。示例：10 表示有 xposed 但没有 frida；11 表示既有 xposed 也有 frida7.9 优化，添加检测项，任意为 1 则可能异常; 样本值: 0 | 0; 枚举值: 缺失枚举值; 库内取值: 0000 | 00 | 1001 | 0001 | 0100 | 01\n  列 zxid; 类型: VARCHAR; 说明: 卓信设备 ID 信息；1 为卓信id4为配置版本；9 为iv10 为 key; 枚举值: 缺失枚举值\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n  说明: [设备历史轨迹明细表] 明细表，记录设备（did 维度）的全量定位记录，含 GPS 定位点以及由 wifi、IP 反推的轨迹点，带经纬度、定位方式与上报时间 ts。粒度: did 定位记录（同一设备一天多条，type=gps/wifi/ip，ip 约占 89%、精度低）。核心场景: 轨迹类问题统一用本表：题面说“纯 GPS/GPS 轨迹点”时加 type=gps（该口径与已停更的 dwd_trace_di 数据等价）；题面说“全量轨迹/含 wifi、IP”或未说明口径时不加 type 过滤。设备数必须 COUNT(DISTINCT did)\n  中文名: 设备历史轨迹明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备定位记录的经纬度、定位方式、精度与时间，用于设备轨迹回溯、日轨迹量趋势与按国家/省份统计设备；轨迹类问题统一用本表（纯 GPS 加 type=gps，与停更的 dwd_trace_di 等价；全量或未说明不加 type），需要 deviceifa 时才考虑 dwd_trace_di\n  主键: did\n  列 aoi_id; 类型: BIGINT; 说明: 所属AOI区域ID(地域:AOI区域); 样本值: 3363606 | 1578614 | 1283520\n  列 city; 类型: VARCHAR; 说明: 城市(地域:市级)；说「某城市设备」默认取主城市——窗口内该设备在该城市轨迹记录数最多（ROW_NUMBER rn=1），不要直接按 city='广州市' 过滤; 样本值: 湘潭市 | 绍兴市 | 泉州市\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: ZG677K2SAFYFCQNO0 | 00003GEZVGETMS071 | 00003R0O5JKDQC0E1; 主键: 是\n- model dwd_did_wifi_conn_di\n  columns: bssid, conn_cnt, conn_type, did, dt, ssid, update_time\n  说明: [设备WIFI连接行为统计表] 统计表，wifi链接信息统计表 粒度: did 核心场景: 设备粒度下的WiFi连接与触达明细记录，用于分析单个设备每日的WiFi行为轨迹。\n  中文名: 设备WIFI连接行为统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: did\n  核心场景: 设备粒度下的WiFi连接与触达明细记录，用于分析单个设备每日的WiFi行为轨迹。\n  主键: did\n  列 conn_type; 类型: VARCHAR; 说明: 连接类型标记：0=实际连接（已连上），1=扫到（扫描到但未连接）；统计\"连接设备数/连接次数\"时必须加 conn_type='0'; 样本值: 1 | 1 | 1; 枚举值: 0=连接；1=扫到; 库内取值: 1\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识符，主键; 样本值: 98LC7K3DDXPVHU7XA | C7SNQC2RDSFIYJKWD | 0A2VYOM5SSNVFNKW1; 主键: 是\n- model dwd_szlm_did_hour_di\n  columns: all_cnt, day_type, did, dt, hour_time, update_time\n  说明: [设备分时活跃明细表] 明细表，记录设备在各时段的活跃次数 粒度: did+hour_time（每设备每时段一行） 核心场景: 按设备、工作日/休息日与时段统计活跃次数，用于分时活跃画像；题目出现\"24小时活跃设备曲线\"\"分时活跃曲线\"时一律用 SUM(all_cnt)（活跃次数口径），不要因\"设备\"二字改为 COUNT(DISTINCT did)，只有明确要\"设备数/去重设备数\"时才用 COUNT(DISTINCT did)\n  中文名: 设备分时活跃明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did+hour_time\n  核心场景: 按设备、工作日/休息日和时段维度记录活跃次数，用于设备分时活跃行为画像；活跃曲线用 SUM(all_cnt)，设备数才用 COUNT(DISTINCT did)\n  列 all_cnt; 类型: BIGINT; 说明: 时段活跃次数(整数)(可聚合)：是活跃次数不是设备数；分时/24小时活跃曲线默认 SUM(all_cnt)，只有明确要\"设备数\"时才用 COUNT(DISTINCT did); 样本值: 3 | 9 | 12\n  列 day_type; 类型: VARCHAR; 说明: 星期类型：周一~周日（单个分区内通常只有当天一个值）; 样本值: 周二 | 周二 | 周二; 枚举值: 周一；周二；周三；周四；周五；周六；周日; 库内取值: 周二; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: XHSCS3QGMRLQ2R5WY | DTXR43L81KXE2PV1E | 0503LROGHYAL6AOK1; 主键: 是\n  列 hour_time; 类型: VARCHAR; 说明: 小时时间段; 样本值: 0-2 | 0-2 | 0-2; 主键: 是\n- model dwd_szlm_statis_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, time_diff, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n  说明: [数盟日粒度增量活跃统计表] 统计表，记录数盟每日设备活跃、轨迹及系统统计信息 粒度: dt 核心场景: 按日汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于日级数据质量监控和运营报表\n  中文名: 数盟日粒度增量活跃统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: dt\n  核心场景: 按日汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于日级数据质量监控和运营报表\n  主键: dt\n  列 all_did_cnt; 类型: BIGINT; 说明: 当日全量设备数(去重 did)(整数)(可聚合)：全量口径，约等于 dwd_device_history_track_di 的 COUNT(DISTINCT did)，含 IP 定位; 样本值: 134066179 | 119778762 | 110171376\n  列 android_did_cnt; 类型: BIGINT; 说明: 安卓设备数量(整数)(可聚合); 样本值: 92562641 | 86614180 | 91069341\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250716 | 20260305 | 20260101; 主键: 是; 分区: 是\n  列 google_did_cnt; 类型: BIGINT; 说明: 存在谷歌广告ID的设备数量(整数)(可聚合); 样本值: 26114752 | 24865781 | 27306604\n  列 idfa_did_cnt; 类型: BIGINT; 说明: 存在idfa的设备数量(整数)(可聚合); 样本值: 26181992 | 22492194 | 25987114\n  列 ios_did_cnt; 类型: BIGINT; 说明: iOS设备数量(整数)(可聚合); 样本值: 27216121 | 23557196 | 27006826\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID设备数量(整数)(可聚合); 样本值: 76423151 | 73185096 | 73290777\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: OAID_IDFA_GOOGLE设备数(整数)(可聚合); 样本值: 110756183 | 102742860 | 109194643\n  列 time_diff; 类型: BIGINT; 说明: 上传时间差(整数); 样本值: 20 | 21 | 19\n  列 trace_did_cnt; 类型: BIGINT; 说明: 当日有 GPS 轨迹的设备数(整数)(可聚合)：GPS 口径，约等于 dwd_device_history_track_di 加 type=gps 的 COUNT(DISTINCT did)，不含 IP 定位; 样本值: 29732378 | 26797354 | 22974613\n- model dws_szlm_did_ip_block_mi\n  columns: did, maxip, minip, mt, num_ip3, update_time\n  说明: [设备行为IP段汇总表] 汇总表，该表用于沉淀每个IP段在统计窗口内出现过的设备集合，是IP了标签统计的人群基座表。例如月度分区下统计月末往前30天在该IP段下出现过的设备。 粒度: did，minip，maxip，一行数据代表一个设备在最近30天上报过的IP段信息 核心场景: 用于沉淀统计周期内各IP段下出现过的设备集合。该表基于设备 IP 活跃数据 dwd_szlm_did_ip_di 加工生成，将设备上报 IP 归一到对应 IP 段，并按照月份、IP 段和设备维度进行去重，保留每个 did 在指定月份内命中过的 IP 段关系,该表主要服务于IP段人群统计、IP画像标签加工、IP段设备规模分析和下游 ADS 指标加工等业务场景。\n  中文名: 设备行为IP段汇总表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did，minip，maxip，一行数据代表一个设备在最近30天上报过的IP段信息\n  核心场景: 用于沉淀统计周期内各IP段下出现过的设备集合。该表基于设备 IP 活跃数据 dwd_szlm_did_ip_di 加工生成，将设备上报 IP 归一到对应 IP 段，并按照月份、IP 段和设备维度进行去重，保留每个 did 在指定月份内命中过的 IP 段关系,该表主要服务于IP段人群统计、IP画像标签加工、IP段设备规模分析和下游 ADS 指标加工等业务场景。\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: E5XRXS43RRZ4O8KRF | 3Q843AWD4ZY44S504 | SLUSMC2JBOKYWITDT; 主键: 是\n  列 maxip; 类型: BIGINT; 说明: IP段结束值(整数); 样本值: 19224319 | 19224319 | 22064895; 主键: 是\n  列 minip; 类型: BIGINT; 说明: IP段起始值(整数); 样本值: 19224064 | 19224064 | 22064640; 主键: 是\n  列 mt; 类型: DATE; 说明: 时间分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 主键: 是; 分区: 是\n  列 num_ip3; 类型: BIGINT; 说明: IP地址（整数），IP地址转化的整数(地域:未明确)(整数)(可聚合); 样本值: 19224064 | 19224064 | 22064640; 主键: 是\n- model ods_android_daa_1h\n  columns: act_times, adb_enable, adb_mem, all_netinfos, altacc, android_api, android_id, app_label_dna, apps_info, arp_list, as_ads_id, battery_infos, bd_bluetooth, bd_bluetooth_addr_list, bd_bluetooth_connected_list, bd_bluetooth_name_list, blks_ads_id, bllist, blueth_name, boot_time, box, brand_dna, bssid, cell_infos, cell_strength, cellular_info, client_ip, cp_ads_id, ctl_tag, cur_netinfos, curtime, data_network_type, day, did, did1, did2, did3, did_1d, ebbk_ads_id, fm_ads_id, gateway, google_ads_id, gps_acc, gps_age_time, gps_alt, gps_brg, gps_info, gps_info_ip_gps, gps_info_result_gps, gps_info_type, gps_time, gps_type, gsm_operator_numeric2_dna, gsm_operator_numeric_dna, gsm_sim_operator_alpha_dna, guid, has_found_current_cell, hour, hr_ads_id, hw_ads_id, hw_nettype, iccid, imei1, imei2, imsi1, imsi2, init_svc_adbd, interactive, interval_time, ipv6, ipv6_without_prefix, is_multi, is_proxy, isp, lanip, lgt, light, ln_ads_id, ltt, mac_addr, mac_addr_raw, mac_p2p0, magnetic, manufacturer_dna, mbssid, mcc, mnc, mobilestate, mobilestate2, mobilestate_type, model_dna, moto_ads_id, mz_ads_id, name, neighboring_cellinfos, netmask, networkoperator, networkstate, networksubstate, nsdlist, nu_ads_id, onep_ads_id, op_ads_id, phone_state_dna, pkg_name, proxy_host, pz_ads_id, rc_scenes, report_did, ro_debuggable, root, scid, screen_on, sdk_ver, selinux, sid, simoperator, sm_scenes, srt1, ssid, ssui_ads_id, stay_on, store, su_ads_id, sys_boot_id, transports, ts, ver_code, ver_name, vo_ads_id, wifi_config, wifi_freq_list, wifi_list, wifi_mac, wifi_mac_list, wifi_mlbssid_list, wifi_name, wifi_name_list, wifi_rssi_list, wifi_state, wifi_std, wifi_tr_speed, wipv4, x_abroad, xm_ads_id, zte_ads_id, zxid\n  说明: [安卓设备打开行为明细表] 原始表，存储安卓设备每小时的活跃记录及基础信息。 粒度: did 核心场景: 记录安卓设备每小时活跃上报的完整设备指纹信息（硬件、网络、位置、WiFi等），用于安卓设备画像构建的原始数据源\n  中文名: 安卓设备打开行为明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did\n  核心场景: 记录安卓设备每小时活跃上报的完整设备指纹信息（硬件、网络、位置、WiFi等），用于安卓设备画像构建的原始数据源\n  主键: did\n  列 data_network_type; 类型: VARCHAR; 说明: 网络类型; 样本值: 20 | 0 | 13; 枚举值: 缺失枚举值; 库内取值: 0 | 3 | 20 | 13 | 18 | 10\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 7YFAWW392KXRNGR98 | K3S8FO2PCFTOXE0EL | JFD59S3FRBD7U6YWK; 主键: 是\n  列 gps_acc; 类型: DOUBLE; 说明: 定位精度米; 样本值: 35 | 100 | 30\n  列 hw_nettype; 类型: VARCHAR; 说明: 网络状态为 20 时表示 5G 网络连接; 样本值: 0 | 20; 枚举值: 缺失枚举值; 库内取值: 0 | 13 | 14 | 20\n  列 mobilestate; 类型: VARCHAR; 说明: 当前移动网络状态另一种获取方式；; 样本值: 13 | 20 | 15; 枚举值: 缺失枚举值; 库内取值: 20 | 13 | 15 | 2 | 18 | 10 | 6 | 1 | 8\n  列 mobilestate2; 类型: VARCHAR; 说明: 当前移动网络状态另一种获取方式；; 样本值: 0 | 20 | 13\n  列 zxid; 类型: VARCHAR; 说明: 卓信设备 ID 信息；分为五个元素，中间以 \"；\" 做分割，前四个元素单个以 “&”做分割，1 为卓信id，4为配置版本；9 为iv，10 为 key ；第五个元素是任务标识；\n\n问题: 查询2026年10月1日至2026年10月30日的到过印度的去重设备数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' AND country = '印度'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' AND country = '印度'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-10-fair-select",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

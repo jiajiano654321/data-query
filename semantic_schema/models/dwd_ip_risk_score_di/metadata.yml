@@ -1,0 +1,242 @@
+name: dwd_ip_risk_score_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_ip_risk_score_di
+cached: false
+columns:
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址(地域:未明确)
+    sample_values:
+    - 1.0.146.54
+    - 1.0.153.158
+    - 1.0.159.210
+  is_primary_key: true
+- name: device_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备数量(整数)(可聚合)
+    sample_values:
+    - '2'
+    - '1'
+    - '4'
+- name: l3_count
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: L3风险设备数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '1'
+- name: l2_count
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: L2风险等级设备数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '1'
+- name: l1_count
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: L1风险等级设备数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '1'
+    - '2'
+- name: risk_device_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险设备数量(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '1'
+    - '2'
+- name: risk_device_ratio
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险设备占比(双精度小数)(可聚合)
+    sample_values:
+    - '0'
+    - '1'
+    - '0.5'
+- name: total_risk_score
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 总风险评分(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '1'
+    - '4'
+- name: risk_severity_score
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险严重程度分(整数)(可聚合)
+    sample_values:
+    - '0'
+- name: risk_score_ratio
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险评分比例(双精度小数)(可聚合)
+    sample_values:
+    - '1'
+    - '4'
+    - '2.5'
+- name: scene
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 场景类型
+    sample_values:
+    - 家庭宽带
+    - 移动网络
+    - 数据中心
+- name: risk_score2
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险评分2(整数)(可聚合)
+    sample_values:
+    - '0'
+- name: risk_severity_score2
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险严重程度分2(整数)(可聚合)
+    sample_values:
+    - '0'
+- name: device_scale_score2
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备规模分(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '10'
+- name: fading_score
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 衰减分数(双精度小数)(可聚合)
+    sample_values:
+    - '0.3'
+    - '0.27'
+    - '0.4'
+- name: consecutive_hit_score
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 连续命中评分(整数)(可聚合)
+    sample_values:
+    - '0'
+- name: round_score
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 连续命中得分(双精度小数)(可聚合)
+    sample_values:
+    - '0'
+    - '0.06'
+    - '0.05'
+- name: cap_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 封顶类型
+    enum_values: 缺失枚举值
+    sample_values:
+    - H
+    - A
+    - B
+    db_distinct_values:
+    - H
+    - C
+    - B
+    db_distinct_source: aw_hive采样5000行
+- name: bog
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 是否封顶(整数)
+    enum_values: 0：不封顶  1：封顶
+    sample_values:
+    - '0'
+    - '1'
+    db_distinct_values:
+    - '1'
+    - '0'
+    db_distinct_source: aw_hive采样5000行
+- name: risk_tag_summary
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险标签汇总
+    sample_values:
+    - 设备异常聚集
+    - 其他风险
+    - 纂改硬件
+- name: risk_tags
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险标签及占比
+    sample_values:
+    - 数据中心网络:100.00%
+    - 无sim卡:50.00%
+    - 设备安装改码软件:50.00%
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 日期标识(分区)
+    is_partition: true
+    sample_values:
+    - '20260421'
+primary_key: ip
+properties:
+  description: '[IP设备风险评分汇总表] 汇总表，记录IP对应设备风险评分及风险标签信息。 粒度: ip 核心场景: 按IP维度汇总设备风险评分、衰减评分及连续命中评分，用于IP风险综合评级和风控策略'
+  layer: dwd
+  topic: IP
+  granularity: ip
+  update_freq: 每日增量
+  granularity_note: 一行为一个 ip
+  unique_key_note: '元数据登记: ip'
+  sub_topic: IP画像
+  cn_name: IP设备风险评分汇总表
+  description_raw: 汇总表，记录IP对应设备风险评分及风险标签信息。
+  core_scene: 按IP维度汇总设备风险评分、衰减评分及连续命中评分，用于IP风险综合评级和风控策略
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_ip_risk_score_di

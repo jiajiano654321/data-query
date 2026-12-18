@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-103",
+  "config": "C",
+  "context_models": [
+    "ads_did_job_type",
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_install_app_mi",
+    "ads_szlm_statis_install_app_yi",
+    "ads_szlm_statis_install_category_mf",
+    "ads_szlm_statis_install_category_mi",
+    "ads_szlm_statis_install_category_yi",
+    "ads_szlm_statis_mi",
+    "ads_szlm_statis_only_install_app_yi",
+    "dim_app_id_info",
+    "dwd_android_dai_installed_hi",
+    "dwd_android_dna_info_hi",
+    "dwd_device_app_all",
+    "dwd_device_history_track_di",
+    "dwd_device_install_uninstall_list",
+    "dwd_did_only_install_app_di",
+    "dws_did_install_app_mi",
+    "dws_did_only_install_app_mi",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT did FROM aw_hive.final_szlm.dws_did_install_app_mi WHERE mt = '202609'\n  GROUP BY did HAVING COUNT(*) = 1\n) t;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dws_did_install_app_mi"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年9月只安装过1个APP的去重设备数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dws_did_install_app_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dws_did_install_app_mi"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT did) FROM dws_did_install_app_mi WHERE mt = '202609' GROUP BY did HAVING COUNT(DISTINCT app_name) = 1",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dws_did_install_app_mi WHERE mt = '202609' GROUP BY did HAVING COUNT(DISTINCT app_name) = 1",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "c678916d833f5c18fdce40456cc45b69ac9d872175662c0267090a09c4a24797",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dws_did_install_app_mi\n  columns: app_name, did, mt\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dws_did_install_app_mi 业务信息\n  说明: [设备APP安装或更新月度汇总表] 汇总表，记录设备每月安装或更新的应用信息。 粒度: did app_name 核心场景: 按设备和应用名称聚合每月安装更新的应用，用于月度应用安装趋势分析\n  中文名: 设备APP安装或更新月度汇总表\n  主题: APP\n  子主题: APP统计\n  粒度: did app_name\n  核心场景: 按设备和应用名称聚合每月安装更新的应用，用于月度应用安装趋势分析\n  列 app_name; 类型: VARCHAR; 说明: 应用名称; 样本值: 蛋花免费小说 | 蛋花免费小说 | 蛋花免费小说; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 唯一设备标识; 样本值: 0011PT:0KAE:C2CQ:NO000 | 0011PT:0KAE:DNWJ:RU000 | 002G2RCLBA5HKOW11; 主键: 是\n  列 mt; 类型: DATE; 说明: 分区字段(分区); 样本值: 202508 | 202508 | 202508; 分区: 是\n\n问题: 查询2026年9月只安装过1个APP的去重设备数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT did) FROM dws_did_install_app_mi WHERE mt = '202609' GROUP BY did HAVING COUNT(DISTINCT app_name) = 1",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT did) FROM dws_did_install_app_mi WHERE mt = '202609' GROUP BY did HAVING COUNT(DISTINCT app_name) = 1"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dws_did_install_app_mi"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

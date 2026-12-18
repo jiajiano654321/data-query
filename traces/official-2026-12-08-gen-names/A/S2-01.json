@@ -1,0 +1,183 @@
+{
+  "case_id": "S2-01",
+  "config": "A",
+  "expected_physical_sql": "SELECT scene, SUM(active_cnt) AS total_active_cnt FROM aw_hive.final_szlm.dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY scene ORDER BY total_active_cnt DESC LIMIT 10",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [
+            "COUNT(*)"
+          ],
+          "final": [
+            "COUNT(*)"
+          ],
+          "golden": [
+            "SUM(active_cnt)"
+          ],
+          "missing": [
+            "SUM(active_cnt)"
+          ],
+          "pass": false
+        },
+        "filters": {
+          "extra": [],
+          "final": [
+            "dt BETWEEN '20260731' AND '20260806'"
+          ],
+          "golden": [
+            "dt BETWEEN '20260731' AND '20260806'"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "group_by": {
+          "extra": [
+            "ip"
+          ],
+          "final": [
+            "ip",
+            "scene"
+          ],
+          "golden": [
+            "scene"
+          ],
+          "missing": [],
+          "pass": false
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dwd_szlm_did_ip_di"
+          ],
+          "golden": [
+            "dwd_szlm_did_ip_di"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 2
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "collateral_tokens": 16,
+      "error_anchor": {
+        "positions": [
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "source": "hints.message",
+        "terms": [
+          "Line 1, Col: 50"
+        ]
+      },
+      "golden_similarity": 0.961538,
+      "no_rewrite": false,
+      "pass": false,
+      "repair_zone": [
+        [
+          7,
+          12
+        ]
+      ],
+      "sequence_similarity": 0.75,
+      "similarity": 0.75,
+      "threshold": 0.811538
+    },
+    "t2": {
+      "invariant_count": 25,
+      "missing_tokens": [
+        "active_cnt",
+        "sum",
+        "total_active_cnt",
+        "total_active_cnt"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_szlm_did_ip_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年7月31日至2026年8月6日的 IP 场景（ip_scene）分布 top10",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_szlm_did_ip_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_szlm_did_ip_di"
+          }
+        ],
+        "model_sql": "SELECT ip, scene, COUNT(*) AS cnt FROM dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY ip, scene ORDER BY cnt DESC LIMIT 10",
+        "ok": true,
+        "physical_sql": "SELECT ip, scene, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY ip, scene ORDER BY cnt DESC LIMIT 10",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "26a4345071baaacaa4c8a06ca7b2c0fd803339d860c31511214d18bac9ebc373",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_szlm_did_ip_di\n  columns: active_cnt, did, dt, ip, scene, time_period, update_time\n\n问题: 查询2026年7月31日至2026年8月6日的 IP 场景（ip_scene）分布 top10\n\n只输出一条 SELECT。\n",
+        "response": "SELECT ip, scene, COUNT(*) AS cnt FROM dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY ip, scene ORDER BY cnt DESC LIMIT 10",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT ip, scene, COUNT(*) AS cnt FROM dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY ip, scene ORDER BY cnt DESC LIMIT 10"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-08-gen-names",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

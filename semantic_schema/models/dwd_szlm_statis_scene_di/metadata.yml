@@ -1,0 +1,75 @@
+name: dwd_szlm_statis_scene_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_szlm_statis_scene_di
+cached: false
+columns:
+- name: scene
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 场景类型
+    sample_values:
+    - 基础设施
+    - 保留IP
+    - 专用出口
+  is_primary_key: true
+- name: all_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 总设备数(整数)(可聚合)
+    sample_values:
+    - '28636'
+    - '12334'
+    - '2973769'
+- name: ip_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP数量(整数)(可聚合)
+    sample_values:
+    - '3658'
+    - '12303'
+    - '159969'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+    sample_values:
+    - '2026-03-27 11:42:00'
+    - '2026-02-21 09:00:00'
+    - '2026-04-19 12:51:00'
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计日期(分区)
+    is_partition: true
+    sample_values:
+    - '20260326'
+    - '20260220'
+    - '20260418'
+primary_key: scene
+properties:
+  description: '[场景设备及IP统计明细表] 明细表，记录不同场景下的设备数量及IP统计信息 粒度: scene 核心场景: 按场景维度统计设备数量和IP数量，用于不同网络场景的设备分布分析'
+  layer: dwd
+  topic: 区域/点位
+  granularity: scene
+  update_freq: 每日增量
+  granularity_note: 一行为一个 scene
+  unique_key_note: '元数据登记: scene'
+  sub_topic: 区域统计
+  cn_name: 场景设备及IP统计明细表
+  description_raw: 明细表，记录不同场景下的设备数量及IP统计信息
+  core_scene: 按场景维度统计设备数量和IP数量，用于不同网络场景的设备分布分析
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_szlm_statis_scene_di

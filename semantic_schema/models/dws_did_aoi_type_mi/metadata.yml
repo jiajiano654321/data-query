@@ -1,0 +1,75 @@
+name: dws_did_aoi_type_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dws_did_aoi_type_mi
+cached: false
+columns:
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 日期分区(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - RBLM83DX8FI13EQ4S
+    - BV3EGZK3QO8B494TC
+    - 1742KEZ0TR2CRN412
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 中等教育
+    - 综合医院
+    - 教育
+  is_primary_key: true
+- name: aoi_classname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 区域类型(地域:AOI区域)
+    sample_values:
+    - '10'
+    - '5'
+    - '1'
+- name: trace_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 轨迹到访次数(整数)(可聚合)
+    sample_values:
+    - '2026-06-11 14:49:00'
+    - '2026-06-11 14:49:00'
+    - '2026-06-11 14:49:00'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间戳
+    sample_values:
+    - '202605'
+    - '202605'
+    - '202605'
+primary_key: did
+properties:
+  description: '[设备到访区域类别汇总表] 汇总表，根据设备的轨迹信息，按照每个设备，统计上个月时间周期内，设备到访过的区域类型，设备、区域类型维度进行汇总轨迹的次数。
+    粒度: did，一行did数据代表一个设备到访的区域及次数'
+  layer: dws
+  topic: 设备
+  granularity: did，一行did数据代表一个设备到访的区域及次数
+  update_freq: 每月增量
+  granularity_note: 一行为一个 did，一行did数据代表一个设备到访的区域及次数
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备轨迹
+  cn_name: 设备到访区域类别汇总表
+  description_raw: 汇总表，根据设备的轨迹信息，按照每个设备，统计上个月时间周期内，设备到访过的区域类型，设备、区域类型维度进行汇总轨迹的次数。
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dws_did_aoi_type_mi

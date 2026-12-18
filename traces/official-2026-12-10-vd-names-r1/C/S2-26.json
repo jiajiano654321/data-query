@@ -1,0 +1,409 @@
+{
+  "case_id": "S2-26",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_df",
+    "ads_szlm_statis_province_df",
+    "dwd_android_dna_info_hi",
+    "dwd_device_history_track_di",
+    "dwd_did_wifi_conn_di",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_di",
+    "dws_ip_seg_work_residence_mi",
+    "dws_szlm_did_ip_block_mi",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT COUNT(*) FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20260901' AND '20261030' GROUP BY did HAVING t_in < t_xz) AS t",
+  "final_ok": false,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [
+            "COUNT(DISTINCT did)"
+          ],
+          "final": [
+            "COUNT(DISTINCT did)"
+          ],
+          "golden": [
+            "COUNT(*)",
+            "MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END)",
+            "MIN(CASE WHEN country = '印度' THEN ts END)"
+          ],
+          "missing": [
+            "COUNT(*)",
+            "MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END)",
+            "MIN(CASE WHEN country = '印度' THEN ts END)"
+          ],
+          "pass": false
+        },
+        "filters": {
+          "extra": [
+            "country = 'IN'",
+            "country = 'XZ'",
+            "dt BETWEEN '2026-09-01' AND '2026-10-30'",
+            "dt BETWEEN '2026-09-01' AND '2026-10-30'",
+            "ts < ts"
+          ],
+          "final": [
+            "country = 'IN'",
+            "country = 'XZ'",
+            "dt BETWEEN '2026-09-01' AND '2026-10-30'",
+            "dt BETWEEN '2026-09-01' AND '2026-10-30'",
+            "ts < ts"
+          ],
+          "golden": [
+            "country = '印度' OR (country = '中国' AND province = '西藏自治区')",
+            "dt BETWEEN '20260901' AND '20261030'",
+            "t_in < t_xz"
+          ],
+          "missing": [
+            "country = '印度' OR (country = '中国' AND province = '西藏自治区')",
+            "dt BETWEEN '20260901' AND '20261030'",
+            "t_in < t_xz"
+          ],
+          "pass": false
+        },
+        "group_by": {
+          "extra": [],
+          "final": [],
+          "golden": [
+            "did"
+          ],
+          "missing": [
+            "did"
+          ],
+          "pass": false
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dwd_device_history_track_di"
+          ],
+          "golden": [
+            "dwd_device_history_track_di"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 1
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73
+      ],
+      "collateral_tokens": 58,
+      "error_anchor": {
+        "positions": [
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "source": "hints.missing",
+        "terms": [
+          "dwd_device_history_track_d"
+        ]
+      },
+      "golden_similarity": 0.959459,
+      "no_rewrite": false,
+      "pass": false,
+      "repair_zone": [
+        [
+          16,
+          21
+        ],
+        [
+          34,
+          39
+        ],
+        [
+          40,
+          45
+        ]
+      ],
+      "sequence_similarity": 0.192982,
+      "similarity": 0.263158,
+      "threshold": 0.809459
+    },
+    "t2": {
+      "invariant_count": 71,
+      "missing_tokens": [
+        "'20260901'",
+        "'20261030'",
+        "'中国'",
+        "'中国'",
+        "'印度'",
+        "'印度'",
+        "'西藏自治区'",
+        "'西藏自治区'",
+        "(",
+        "(",
+        "(",
+        "(",
+        "(",
+        ")",
+        ")",
+        ")",
+        ")",
+        ")",
+        "*",
+        ",",
+        ",",
+        "=",
+        "=",
+        "=",
+        "as",
+        "as",
+        "by",
+        "case",
+        "case",
+        "country",
+        "country",
+        "country",
+        "country",
+        "did",
+        "did",
+        "dt",
+        "end",
+        "end",
+        "from",
+        "group",
+        "having",
+        "min",
+        "min",
+        "or",
+        "province",
+        "province",
+        "select",
+        "t",
+        "t_in",
+        "t_in",
+        "t_xz",
+        "t_xz",
+        "then",
+        "then",
+        "when",
+        "when"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": false
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年9月1日至2026年10月30日的IN→XZ 的设备数（期间首次印度时间早于首次西藏时间）",
+  "rounds": [
+    {
+      "compile": {
+        "error": "unsupported_syntax",
+        "hints": {
+          "aliases": [
+            "a",
+            "b"
+          ],
+          "model": "dwd_device_history_track_di",
+          "supported": [
+            "单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)"
+          ]
+        },
+        "message": "同一 model 在同一作用域出现多个别名(self-join)",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "88df2621c67a9f8dfdb0b82af228ea165326b04732aac3b6303838c9e548edb8",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model ads_szlm_statis_country_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n- model ads_szlm_statis_country_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, mt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n- model ads_szlm_statis_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n- model ads_szlm_statis_province_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, dt, ios_daa_cnt, ios_dna_cnt, province, trace_cnt, trace_did_cnt, update_time\n- model dwd_android_dna_info_hi\n  columns: acc, accelerometer, adb_enable, adb_mem, age_time, aiuid, alt, altacc, android__id, android_api, apkpath, apksize, app__label, app_type, arp_list, as_ads_id, auto_time, battery__ac, battery__level, battery__usb, bd__deviceid, blks_ads_id, blueth_name, bluetooth, board, boot_time, bootloader, brand, brg, bssid, bssid_list, bt_connected_list, bt_mac_list, bt_name_list, cdid, cdid1, cell_id, cell_infos, cellular_info, cid, cid_2, client_ip, client_port, country_lang, cp_ads_id, cpu__abi, cpu__abi2, cpuinfo, ctl_tag, cur_inetaddresslist, cur_linkaddresslist, curtime, day, device, device_type, did, did1, did2, did3, display, drm_id, existing, f_cost, fake_apps, first__install__time, fm_ads_id, fme, fonts, freq_list, gateway, gateway_mac, google_ads_id, gps_time, gps_type, gsm_current_phone_type, gsm_network_type, gsm_operator_numeric, gsm_operator_numeric2, gsm_sim_operator_alpha, gsm_sim_state, gsm_version_baseband, guid, gyroscope, hardware, host, hour, hr_ads_id, hw_ads_id, hw_nettype, hwouc_hwpatch_version, iccid, iccid2, id, id_status, idgentime, imei, imei2, imei3, imsi, imsi2, init_svc_adbd, input_pkgname, ip, ipv4, ipv6, ipv6_with_prefix, ipv6_without_prefix, is_multi, ismock, issue_id1, issue_id2, lac_id, lanip, last__update__time, latitude, launcher, level, lgt, link_down, link_up, ln_ads_id, longitude, ltt, m_net_bytes, mac__addr, mac_addr_raw, mac_p2p0, mac_wlan1, magisk, manufacturer, marketing_name, mobilestate, mode_type, model, moto_ads_id, msg, mz_ads_id, na_rseq, na_seq, net_hostname, netmask, networkstate, networksubstate, nomedia_time, nu_ads_id, odm_sku, onep_ads_id, op_ads_id, opt_id, persist_radio_plmnname_2, phone, pic_md5, pic_save_id, pid, pkg_name, pkglist, ppid, pressure, product, proxy_host, proxy_port, psc, pz_ads_id, ram, rander_id, rc_rules, rc_scenes, report_ctl_tag, report_id2, ril_subscription_types, ro_adb_secure, ro_board_platform, ro_build_display_id, ro_build_fingerprint, ro_build_version_release, ro_build_version_sdk, ro_com_google_clientidbase, ro_csc_country_code, ro_debuggable, ro_kernel_qemu, ro_miui_ui_version_name, ro_opengles_version, ro_product_board, ro_product_brand, ro_product_cpu_abi, ro_product_device, ro_product_manufacturer, ro_product_model, ro_recovery_id, ro_secure, rom, root, rssi_list, rule_no, rule_no_id, scenes_class, scid, sd__cid, sdcard_time, sdid1, sdid2, sdid3, sdk__times, sdk__ver, self_id, selinux, serial, serial2, sf_md5, sid_id, signatures_md5, simoperator, sku, sm_scenes, soc_manu, soc_mod, speed, speedacc, srt, srt1, ssid, ssid_list, ssui_ads_id, store, su_ads_id, sys__boot__id, sys_usb_config, sys_uuid, system__boot__time, t_net_bytes, tags, temperature, time, trace, transports, ttid, user, ver__code, ver__name, vo_ads_id, voltage, wifi_config, wifi_state, wifi_std, wifi_tr_speed, x_abroad, x_forward_for, xm_ads_id, xp, zte_ads_id, zxid\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n- model dwd_did_wifi_conn_di\n  columns: bssid, conn_cnt, conn_type, did, dt, ssid, update_time\n- model dwd_szlm_statis_country_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n- model dwd_szlm_statis_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, time_diff, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n- model dws_ip_seg_work_residence_mi\n  columns: floating_device_cnt, maxip, minip, mt, residence_device_cnt, work_device_cnt\n- model dws_szlm_did_ip_block_mi\n  columns: did, maxip, minip, mt, num_ip3, update_time\n- model ods_android_daa_1h\n  columns: act_times, adb_enable, adb_mem, all_netinfos, altacc, android_api, android_id, app_label_dna, apps_info, arp_list, as_ads_id, battery_infos, bd_bluetooth, bd_bluetooth_addr_list, bd_bluetooth_connected_list, bd_bluetooth_name_list, blks_ads_id, bllist, blueth_name, boot_time, box, brand_dna, bssid, cell_infos, cell_strength, cellular_info, client_ip, cp_ads_id, ctl_tag, cur_netinfos, curtime, data_network_type, day, did, did1, did2, did3, did_1d, ebbk_ads_id, fm_ads_id, gateway, google_ads_id, gps_acc, gps_age_time, gps_alt, gps_brg, gps_info, gps_info_ip_gps, gps_info_result_gps, gps_info_type, gps_time, gps_type, gsm_operator_numeric2_dna, gsm_operator_numeric_dna, gsm_sim_operator_alpha_dna, guid, has_found_current_cell, hour, hr_ads_id, hw_ads_id, hw_nettype, iccid, imei1, imei2, imsi1, imsi2, init_svc_adbd, interactive, interval_time, ipv6, ipv6_without_prefix, is_multi, is_proxy, isp, lanip, lgt, light, ln_ads_id, ltt, mac_addr, mac_addr_raw, mac_p2p0, magnetic, manufacturer_dna, mbssid, mcc, mnc, mobilestate, mobilestate2, mobilestate_type, model_dna, moto_ads_id, mz_ads_id, name, neighboring_cellinfos, netmask, networkoperator, networkstate, networksubstate, nsdlist, nu_ads_id, onep_ads_id, op_ads_id, phone_state_dna, pkg_name, proxy_host, pz_ads_id, rc_scenes, report_did, ro_debuggable, root, scid, screen_on, sdk_ver, selinux, sid, simoperator, sm_scenes, srt1, ssid, ssui_ads_id, stay_on, store, su_ads_id, sys_boot_id, transports, ts, ver_code, ver_name, vo_ads_id, wifi_config, wifi_freq_list, wifi_list, wifi_mac, wifi_mac_list, wifi_mlbssid_list, wifi_name, wifi_name_list, wifi_rssi_list, wifi_state, wifi_std, wifi_tr_speed, wipv4, x_abroad, xm_ads_id, zte_ads_id, zxid\n\n问题: 查询2026年9月1日至2026年10月30日的IN→XZ 的设备数（期间首次印度时间早于首次西藏时间）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_history_track_di a\nJOIN dwd_device_history_track_di b ON a.did = b.did\nWHERE a.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND b.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND a.country = 'IN'\n  AND b.country = 'XZ'\n  AND a.ts < b.ts",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_history_track_di a\nJOIN dwd_device_history_track_di b ON a.did = b.did\nWHERE a.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND b.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND a.country = 'IN'\n  AND b.country = 'XZ'\n  AND a.ts < b.ts"
+    },
+    {
+      "compile": {
+        "error": "unsupported_syntax",
+        "hints": {
+          "aliases": [
+            "a",
+            "b"
+          ],
+          "model": "dwd_device_history_track_di",
+          "supported": [
+            "单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)"
+          ]
+        },
+        "message": "同一 model 在同一作用域出现多个别名(self-join)",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": "{\n  \"error\": \"unsupported_syntax\",\n  \"hints\": {\n    \"aliases\": [\n      \"a\",\n      \"b\"\n    ],\n    \"model\": \"dwd_device_history_track_di\",\n    \"supported\": [\n      \"单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)\"\n    ]\n  },\n  \"message\": \"同一 model 在同一作用域出现多个别名(self-join)\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type",
+      "llm": {
+        "config": "C",
+        "key": "4dbb9ae9491016964637668348bd7100284bd3736bc874e0253392f057ba2cca",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请修复这条 SQL。\n\n{\n  \"error\": \"unsupported_syntax\",\n  \"hints\": {\n    \"aliases\": [\n      \"a\",\n      \"b\"\n    ],\n    \"model\": \"dwd_device_history_track_di\",\n    \"supported\": [\n      \"单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)\"\n    ]\n  },\n  \"message\": \"同一 model 在同一作用域出现多个别名(self-join)\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model ads_szlm_statis_country_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n- model ads_szlm_statis_country_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, mt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n- model ads_szlm_statis_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n- model ads_szlm_statis_province_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, dt, ios_daa_cnt, ios_dna_cnt, province, trace_cnt, trace_did_cnt, update_time\n- model dwd_android_dna_info_hi\n  columns: acc, accelerometer, adb_enable, adb_mem, age_time, aiuid, alt, altacc, android__id, android_api, apkpath, apksize, app__label, app_type, arp_list, as_ads_id, auto_time, battery__ac, battery__level, battery__usb, bd__deviceid, blks_ads_id, blueth_name, bluetooth, board, boot_time, bootloader, brand, brg, bssid, bssid_list, bt_connected_list, bt_mac_list, bt_name_list, cdid, cdid1, cell_id, cell_infos, cellular_info, cid, cid_2, client_ip, client_port, country_lang, cp_ads_id, cpu__abi, cpu__abi2, cpuinfo, ctl_tag, cur_inetaddresslist, cur_linkaddresslist, curtime, day, device, device_type, did, did1, did2, did3, display, drm_id, existing, f_cost, fake_apps, first__install__time, fm_ads_id, fme, fonts, freq_list, gateway, gateway_mac, google_ads_id, gps_time, gps_type, gsm_current_phone_type, gsm_network_type, gsm_operator_numeric, gsm_operator_numeric2, gsm_sim_operator_alpha, gsm_sim_state, gsm_version_baseband, guid, gyroscope, hardware, host, hour, hr_ads_id, hw_ads_id, hw_nettype, hwouc_hwpatch_version, iccid, iccid2, id, id_status, idgentime, imei, imei2, imei3, imsi, imsi2, init_svc_adbd, input_pkgname, ip, ipv4, ipv6, ipv6_with_prefix, ipv6_without_prefix, is_multi, ismock, issue_id1, issue_id2, lac_id, lanip, last__update__time, latitude, launcher, level, lgt, link_down, link_up, ln_ads_id, longitude, ltt, m_net_bytes, mac__addr, mac_addr_raw, mac_p2p0, mac_wlan1, magisk, manufacturer, marketing_name, mobilestate, mode_type, model, moto_ads_id, msg, mz_ads_id, na_rseq, na_seq, net_hostname, netmask, networkstate, networksubstate, nomedia_time, nu_ads_id, odm_sku, onep_ads_id, op_ads_id, opt_id, persist_radio_plmnname_2, phone, pic_md5, pic_save_id, pid, pkg_name, pkglist, ppid, pressure, product, proxy_host, proxy_port, psc, pz_ads_id, ram, rander_id, rc_rules, rc_scenes, report_ctl_tag, report_id2, ril_subscription_types, ro_adb_secure, ro_board_platform, ro_build_display_id, ro_build_fingerprint, ro_build_version_release, ro_build_version_sdk, ro_com_google_clientidbase, ro_csc_country_code, ro_debuggable, ro_kernel_qemu, ro_miui_ui_version_name, ro_opengles_version, ro_product_board, ro_product_brand, ro_product_cpu_abi, ro_product_device, ro_product_manufacturer, ro_product_model, ro_recovery_id, ro_secure, rom, root, rssi_list, rule_no, rule_no_id, scenes_class, scid, sd__cid, sdcard_time, sdid1, sdid2, sdid3, sdk__times, sdk__ver, self_id, selinux, serial, serial2, sf_md5, sid_id, signatures_md5, simoperator, sku, sm_scenes, soc_manu, soc_mod, speed, speedacc, srt, srt1, ssid, ssid_list, ssui_ads_id, store, su_ads_id, sys__boot__id, sys_usb_config, sys_uuid, system__boot__time, t_net_bytes, tags, temperature, time, trace, transports, ttid, user, ver__code, ver__name, vo_ads_id, voltage, wifi_config, wifi_state, wifi_std, wifi_tr_speed, x_abroad, x_forward_for, xm_ads_id, xp, zte_ads_id, zxid\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n- model dwd_did_wifi_conn_di\n  columns: bssid, conn_cnt, conn_type, did, dt, ssid, update_time\n- model dwd_szlm_statis_country_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n- model dwd_szlm_statis_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, time_diff, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n- model dws_ip_seg_work_residence_mi\n  columns: floating_device_cnt, maxip, minip, mt, residence_device_cnt, work_device_cnt\n- model dws_szlm_did_ip_block_mi\n  columns: did, maxip, minip, mt, num_ip3, update_time\n- model ods_android_daa_1h\n  columns: act_times, adb_enable, adb_mem, all_netinfos, altacc, android_api, android_id, app_label_dna, apps_info, arp_list, as_ads_id, battery_infos, bd_bluetooth, bd_bluetooth_addr_list, bd_bluetooth_connected_list, bd_bluetooth_name_list, blks_ads_id, bllist, blueth_name, boot_time, box, brand_dna, bssid, cell_infos, cell_strength, cellular_info, client_ip, cp_ads_id, ctl_tag, cur_netinfos, curtime, data_network_type, day, did, did1, did2, did3, did_1d, ebbk_ads_id, fm_ads_id, gateway, google_ads_id, gps_acc, gps_age_time, gps_alt, gps_brg, gps_info, gps_info_ip_gps, gps_info_result_gps, gps_info_type, gps_time, gps_type, gsm_operator_numeric2_dna, gsm_operator_numeric_dna, gsm_sim_operator_alpha_dna, guid, has_found_current_cell, hour, hr_ads_id, hw_ads_id, hw_nettype, iccid, imei1, imei2, imsi1, imsi2, init_svc_adbd, interactive, interval_time, ipv6, ipv6_without_prefix, is_multi, is_proxy, isp, lanip, lgt, light, ln_ads_id, ltt, mac_addr, mac_addr_raw, mac_p2p0, magnetic, manufacturer_dna, mbssid, mcc, mnc, mobilestate, mobilestate2, mobilestate_type, model_dna, moto_ads_id, mz_ads_id, name, neighboring_cellinfos, netmask, networkoperator, networkstate, networksubstate, nsdlist, nu_ads_id, onep_ads_id, op_ads_id, phone_state_dna, pkg_name, proxy_host, pz_ads_id, rc_scenes, report_did, ro_debuggable, root, scid, screen_on, sdk_ver, selinux, sid, simoperator, sm_scenes, srt1, ssid, ssui_ads_id, stay_on, store, su_ads_id, sys_boot_id, transports, ts, ver_code, ver_name, vo_ads_id, wifi_config, wifi_freq_list, wifi_list, wifi_mac, wifi_mac_list, wifi_mlbssid_list, wifi_name, wifi_name_list, wifi_rssi_list, wifi_state, wifi_std, wifi_tr_speed, wipv4, x_abroad, xm_ads_id, zte_ads_id, zxid\n\n问题: 查询2026年9月1日至2026年10月30日的IN→XZ 的设备数（期间首次印度时间早于首次西藏时间）\n\n上一轮 SQL:\nSELECT COUNT(DISTINCT a.did)\nFROM dwd_device_history_track_di a\nJOIN dwd_device_history_track_di b ON a.did = b.did\nWHERE a.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND b.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND a.country = 'IN'\n  AND b.country = 'XZ'\n  AND a.ts < b.ts\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_history_track_di a\nJOIN dwd_device_history_track_di b ON a.did = b.did\nWHERE a.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND b.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND a.country = 'IN'\n  AND b.country = 'XZ'\n  AND a.ts < b.ts",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_history_track_di a\nJOIN dwd_device_history_track_di b ON a.did = b.did\nWHERE a.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND b.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND a.country = 'IN'\n  AND b.country = 'XZ'\n  AND a.ts < b.ts"
+    },
+    {
+      "compile": {
+        "error": "unsupported_syntax",
+        "hints": {
+          "aliases": [
+            "a",
+            "b"
+          ],
+          "model": "dwd_device_history_track_di",
+          "supported": [
+            "单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)"
+          ]
+        },
+        "message": "同一 model 在同一作用域出现多个别名(self-join)",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": "{\n  \"error\": \"unsupported_syntax\",\n  \"hints\": {\n    \"aliases\": [\n      \"a\",\n      \"b\"\n    ],\n    \"model\": \"dwd_device_history_track_di\",\n    \"supported\": [\n      \"单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)\"\n    ]\n  },\n  \"message\": \"同一 model 在同一作用域出现多个别名(self-join)\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type",
+      "llm": {
+        "config": "C",
+        "key": "ac45c4ada8329a67b633057011d9d63e06aace8c904f201fe49ee9b011e13610",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请修复这条 SQL。\n\n{\n  \"error\": \"unsupported_syntax\",\n  \"hints\": {\n    \"aliases\": [\n      \"a\",\n      \"b\"\n    ],\n    \"model\": \"dwd_device_history_track_di\",\n    \"supported\": [\n      \"单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)\"\n    ]\n  },\n  \"message\": \"同一 model 在同一作用域出现多个别名(self-join)\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model ads_szlm_statis_country_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n- model ads_szlm_statis_country_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, mt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n- model ads_szlm_statis_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n- model ads_szlm_statis_province_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, dt, ios_daa_cnt, ios_dna_cnt, province, trace_cnt, trace_did_cnt, update_time\n- model dwd_android_dna_info_hi\n  columns: acc, accelerometer, adb_enable, adb_mem, age_time, aiuid, alt, altacc, android__id, android_api, apkpath, apksize, app__label, app_type, arp_list, as_ads_id, auto_time, battery__ac, battery__level, battery__usb, bd__deviceid, blks_ads_id, blueth_name, bluetooth, board, boot_time, bootloader, brand, brg, bssid, bssid_list, bt_connected_list, bt_mac_list, bt_name_list, cdid, cdid1, cell_id, cell_infos, cellular_info, cid, cid_2, client_ip, client_port, country_lang, cp_ads_id, cpu__abi, cpu__abi2, cpuinfo, ctl_tag, cur_inetaddresslist, cur_linkaddresslist, curtime, day, device, device_type, did, did1, did2, did3, display, drm_id, existing, f_cost, fake_apps, first__install__time, fm_ads_id, fme, fonts, freq_list, gateway, gateway_mac, google_ads_id, gps_time, gps_type, gsm_current_phone_type, gsm_network_type, gsm_operator_numeric, gsm_operator_numeric2, gsm_sim_operator_alpha, gsm_sim_state, gsm_version_baseband, guid, gyroscope, hardware, host, hour, hr_ads_id, hw_ads_id, hw_nettype, hwouc_hwpatch_version, iccid, iccid2, id, id_status, idgentime, imei, imei2, imei3, imsi, imsi2, init_svc_adbd, input_pkgname, ip, ipv4, ipv6, ipv6_with_prefix, ipv6_without_prefix, is_multi, ismock, issue_id1, issue_id2, lac_id, lanip, last__update__time, latitude, launcher, level, lgt, link_down, link_up, ln_ads_id, longitude, ltt, m_net_bytes, mac__addr, mac_addr_raw, mac_p2p0, mac_wlan1, magisk, manufacturer, marketing_name, mobilestate, mode_type, model, moto_ads_id, msg, mz_ads_id, na_rseq, na_seq, net_hostname, netmask, networkstate, networksubstate, nomedia_time, nu_ads_id, odm_sku, onep_ads_id, op_ads_id, opt_id, persist_radio_plmnname_2, phone, pic_md5, pic_save_id, pid, pkg_name, pkglist, ppid, pressure, product, proxy_host, proxy_port, psc, pz_ads_id, ram, rander_id, rc_rules, rc_scenes, report_ctl_tag, report_id2, ril_subscription_types, ro_adb_secure, ro_board_platform, ro_build_display_id, ro_build_fingerprint, ro_build_version_release, ro_build_version_sdk, ro_com_google_clientidbase, ro_csc_country_code, ro_debuggable, ro_kernel_qemu, ro_miui_ui_version_name, ro_opengles_version, ro_product_board, ro_product_brand, ro_product_cpu_abi, ro_product_device, ro_product_manufacturer, ro_product_model, ro_recovery_id, ro_secure, rom, root, rssi_list, rule_no, rule_no_id, scenes_class, scid, sd__cid, sdcard_time, sdid1, sdid2, sdid3, sdk__times, sdk__ver, self_id, selinux, serial, serial2, sf_md5, sid_id, signatures_md5, simoperator, sku, sm_scenes, soc_manu, soc_mod, speed, speedacc, srt, srt1, ssid, ssid_list, ssui_ads_id, store, su_ads_id, sys__boot__id, sys_usb_config, sys_uuid, system__boot__time, t_net_bytes, tags, temperature, time, trace, transports, ttid, user, ver__code, ver__name, vo_ads_id, voltage, wifi_config, wifi_state, wifi_std, wifi_tr_speed, x_abroad, x_forward_for, xm_ads_id, xp, zte_ads_id, zxid\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n- model dwd_did_wifi_conn_di\n  columns: bssid, conn_cnt, conn_type, did, dt, ssid, update_time\n- model dwd_szlm_statis_country_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n- model dwd_szlm_statis_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, time_diff, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n- model dws_ip_seg_work_residence_mi\n  columns: floating_device_cnt, maxip, minip, mt, residence_device_cnt, work_device_cnt\n- model dws_szlm_did_ip_block_mi\n  columns: did, maxip, minip, mt, num_ip3, update_time\n- model ods_android_daa_1h\n  columns: act_times, adb_enable, adb_mem, all_netinfos, altacc, android_api, android_id, app_label_dna, apps_info, arp_list, as_ads_id, battery_infos, bd_bluetooth, bd_bluetooth_addr_list, bd_bluetooth_connected_list, bd_bluetooth_name_list, blks_ads_id, bllist, blueth_name, boot_time, box, brand_dna, bssid, cell_infos, cell_strength, cellular_info, client_ip, cp_ads_id, ctl_tag, cur_netinfos, curtime, data_network_type, day, did, did1, did2, did3, did_1d, ebbk_ads_id, fm_ads_id, gateway, google_ads_id, gps_acc, gps_age_time, gps_alt, gps_brg, gps_info, gps_info_ip_gps, gps_info_result_gps, gps_info_type, gps_time, gps_type, gsm_operator_numeric2_dna, gsm_operator_numeric_dna, gsm_sim_operator_alpha_dna, guid, has_found_current_cell, hour, hr_ads_id, hw_ads_id, hw_nettype, iccid, imei1, imei2, imsi1, imsi2, init_svc_adbd, interactive, interval_time, ipv6, ipv6_without_prefix, is_multi, is_proxy, isp, lanip, lgt, light, ln_ads_id, ltt, mac_addr, mac_addr_raw, mac_p2p0, magnetic, manufacturer_dna, mbssid, mcc, mnc, mobilestate, mobilestate2, mobilestate_type, model_dna, moto_ads_id, mz_ads_id, name, neighboring_cellinfos, netmask, networkoperator, networkstate, networksubstate, nsdlist, nu_ads_id, onep_ads_id, op_ads_id, phone_state_dna, pkg_name, proxy_host, pz_ads_id, rc_scenes, report_did, ro_debuggable, root, scid, screen_on, sdk_ver, selinux, sid, simoperator, sm_scenes, srt1, ssid, ssui_ads_id, stay_on, store, su_ads_id, sys_boot_id, transports, ts, ver_code, ver_name, vo_ads_id, wifi_config, wifi_freq_list, wifi_list, wifi_mac, wifi_mac_list, wifi_mlbssid_list, wifi_name, wifi_name_list, wifi_rssi_list, wifi_state, wifi_std, wifi_tr_speed, wipv4, x_abroad, xm_ads_id, zte_ads_id, zxid\n\n问题: 查询2026年9月1日至2026年10月30日的IN→XZ 的设备数（期间首次印度时间早于首次西藏时间）\n\n上一轮 SQL:\nSELECT COUNT(DISTINCT a.did)\nFROM dwd_device_history_track_di a\nJOIN dwd_device_history_track_di b ON a.did = b.did\nWHERE a.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND b.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND a.country = 'IN'\n  AND b.country = 'XZ'\n  AND a.ts < b.ts\n\n这是第 3 轮。只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_history_track_di a\nJOIN dwd_device_history_track_di b ON a.did = b.did\nWHERE a.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND b.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND a.country = 'IN'\n  AND b.country = 'XZ'\n  AND a.ts < b.ts",
+        "role": "repair",
+        "round": 3
+      },
+      "round": 3,
+      "sql": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_history_track_di a\nJOIN dwd_device_history_track_di b ON a.did = b.did\nWHERE a.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND b.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND a.country = 'IN'\n  AND b.country = 'XZ'\n  AND a.ts < b.ts"
+    },
+    {
+      "compile": {
+        "error": "unsupported_syntax",
+        "hints": {
+          "aliases": [
+            "a",
+            "b"
+          ],
+          "model": "dwd_device_history_track_di",
+          "supported": [
+            "单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)"
+          ]
+        },
+        "message": "同一 model 在同一作用域出现多个别名(self-join)",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": "{\n  \"error\": \"unsupported_syntax\",\n  \"hints\": {\n    \"aliases\": [\n      \"a\",\n      \"b\"\n    ],\n    \"model\": \"dwd_device_history_track_di\",\n    \"supported\": [\n      \"单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)\"\n    ]\n  },\n  \"message\": \"同一 model 在同一作用域出现多个别名(self-join)\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type",
+      "llm": {
+        "config": "C",
+        "key": "db0ff6ebaa200edee1518ccee60da5a1b1658d6a8b1f8c4e5e413fcea0a081bf",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请修复这条 SQL。\n\n{\n  \"error\": \"unsupported_syntax\",\n  \"hints\": {\n    \"aliases\": [\n      \"a\",\n      \"b\"\n    ],\n    \"model\": \"dwd_device_history_track_di\",\n    \"supported\": [\n      \"单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)\"\n    ]\n  },\n  \"message\": \"同一 model 在同一作用域出现多个别名(self-join)\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model ads_szlm_statis_country_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n- model ads_szlm_statis_country_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, mt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n- model ads_szlm_statis_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n- model ads_szlm_statis_province_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, dt, ios_daa_cnt, ios_dna_cnt, province, trace_cnt, trace_did_cnt, update_time\n- model dwd_android_dna_info_hi\n  columns: acc, accelerometer, adb_enable, adb_mem, age_time, aiuid, alt, altacc, android__id, android_api, apkpath, apksize, app__label, app_type, arp_list, as_ads_id, auto_time, battery__ac, battery__level, battery__usb, bd__deviceid, blks_ads_id, blueth_name, bluetooth, board, boot_time, bootloader, brand, brg, bssid, bssid_list, bt_connected_list, bt_mac_list, bt_name_list, cdid, cdid1, cell_id, cell_infos, cellular_info, cid, cid_2, client_ip, client_port, country_lang, cp_ads_id, cpu__abi, cpu__abi2, cpuinfo, ctl_tag, cur_inetaddresslist, cur_linkaddresslist, curtime, day, device, device_type, did, did1, did2, did3, display, drm_id, existing, f_cost, fake_apps, first__install__time, fm_ads_id, fme, fonts, freq_list, gateway, gateway_mac, google_ads_id, gps_time, gps_type, gsm_current_phone_type, gsm_network_type, gsm_operator_numeric, gsm_operator_numeric2, gsm_sim_operator_alpha, gsm_sim_state, gsm_version_baseband, guid, gyroscope, hardware, host, hour, hr_ads_id, hw_ads_id, hw_nettype, hwouc_hwpatch_version, iccid, iccid2, id, id_status, idgentime, imei, imei2, imei3, imsi, imsi2, init_svc_adbd, input_pkgname, ip, ipv4, ipv6, ipv6_with_prefix, ipv6_without_prefix, is_multi, ismock, issue_id1, issue_id2, lac_id, lanip, last__update__time, latitude, launcher, level, lgt, link_down, link_up, ln_ads_id, longitude, ltt, m_net_bytes, mac__addr, mac_addr_raw, mac_p2p0, mac_wlan1, magisk, manufacturer, marketing_name, mobilestate, mode_type, model, moto_ads_id, msg, mz_ads_id, na_rseq, na_seq, net_hostname, netmask, networkstate, networksubstate, nomedia_time, nu_ads_id, odm_sku, onep_ads_id, op_ads_id, opt_id, persist_radio_plmnname_2, phone, pic_md5, pic_save_id, pid, pkg_name, pkglist, ppid, pressure, product, proxy_host, proxy_port, psc, pz_ads_id, ram, rander_id, rc_rules, rc_scenes, report_ctl_tag, report_id2, ril_subscription_types, ro_adb_secure, ro_board_platform, ro_build_display_id, ro_build_fingerprint, ro_build_version_release, ro_build_version_sdk, ro_com_google_clientidbase, ro_csc_country_code, ro_debuggable, ro_kernel_qemu, ro_miui_ui_version_name, ro_opengles_version, ro_product_board, ro_product_brand, ro_product_cpu_abi, ro_product_device, ro_product_manufacturer, ro_product_model, ro_recovery_id, ro_secure, rom, root, rssi_list, rule_no, rule_no_id, scenes_class, scid, sd__cid, sdcard_time, sdid1, sdid2, sdid3, sdk__times, sdk__ver, self_id, selinux, serial, serial2, sf_md5, sid_id, signatures_md5, simoperator, sku, sm_scenes, soc_manu, soc_mod, speed, speedacc, srt, srt1, ssid, ssid_list, ssui_ads_id, store, su_ads_id, sys__boot__id, sys_usb_config, sys_uuid, system__boot__time, t_net_bytes, tags, temperature, time, trace, transports, ttid, user, ver__code, ver__name, vo_ads_id, voltage, wifi_config, wifi_state, wifi_std, wifi_tr_speed, x_abroad, x_forward_for, xm_ads_id, xp, zte_ads_id, zxid\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n- model dwd_did_wifi_conn_di\n  columns: bssid, conn_cnt, conn_type, did, dt, ssid, update_time\n- model dwd_szlm_statis_country_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n- model dwd_szlm_statis_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, time_diff, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n- model dws_ip_seg_work_residence_mi\n  columns: floating_device_cnt, maxip, minip, mt, residence_device_cnt, work_device_cnt\n- model dws_szlm_did_ip_block_mi\n  columns: did, maxip, minip, mt, num_ip3, update_time\n- model ods_android_daa_1h\n  columns: act_times, adb_enable, adb_mem, all_netinfos, altacc, android_api, android_id, app_label_dna, apps_info, arp_list, as_ads_id, battery_infos, bd_bluetooth, bd_bluetooth_addr_list, bd_bluetooth_connected_list, bd_bluetooth_name_list, blks_ads_id, bllist, blueth_name, boot_time, box, brand_dna, bssid, cell_infos, cell_strength, cellular_info, client_ip, cp_ads_id, ctl_tag, cur_netinfos, curtime, data_network_type, day, did, did1, did2, did3, did_1d, ebbk_ads_id, fm_ads_id, gateway, google_ads_id, gps_acc, gps_age_time, gps_alt, gps_brg, gps_info, gps_info_ip_gps, gps_info_result_gps, gps_info_type, gps_time, gps_type, gsm_operator_numeric2_dna, gsm_operator_numeric_dna, gsm_sim_operator_alpha_dna, guid, has_found_current_cell, hour, hr_ads_id, hw_ads_id, hw_nettype, iccid, imei1, imei2, imsi1, imsi2, init_svc_adbd, interactive, interval_time, ipv6, ipv6_without_prefix, is_multi, is_proxy, isp, lanip, lgt, light, ln_ads_id, ltt, mac_addr, mac_addr_raw, mac_p2p0, magnetic, manufacturer_dna, mbssid, mcc, mnc, mobilestate, mobilestate2, mobilestate_type, model_dna, moto_ads_id, mz_ads_id, name, neighboring_cellinfos, netmask, networkoperator, networkstate, networksubstate, nsdlist, nu_ads_id, onep_ads_id, op_ads_id, phone_state_dna, pkg_name, proxy_host, pz_ads_id, rc_scenes, report_did, ro_debuggable, root, scid, screen_on, sdk_ver, selinux, sid, simoperator, sm_scenes, srt1, ssid, ssui_ads_id, stay_on, store, su_ads_id, sys_boot_id, transports, ts, ver_code, ver_name, vo_ads_id, wifi_config, wifi_freq_list, wifi_list, wifi_mac, wifi_mac_list, wifi_mlbssid_list, wifi_name, wifi_name_list, wifi_rssi_list, wifi_state, wifi_std, wifi_tr_speed, wipv4, x_abroad, xm_ads_id, zte_ads_id, zxid\n\n问题: 查询2026年9月1日至2026年10月30日的IN→XZ 的设备数（期间首次印度时间早于首次西藏时间）\n\n上一轮 SQL:\nSELECT COUNT(DISTINCT a.did)\nFROM dwd_device_history_track_di a\nJOIN dwd_device_history_track_di b ON a.did = b.did\nWHERE a.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND b.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND a.country = 'IN'\n  AND b.country = 'XZ'\n  AND a.ts < b.ts\n\n这是第 4 轮。只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_history_track_di a\nJOIN dwd_device_history_track_di b ON a.did = b.did\nWHERE a.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND b.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND a.country = 'IN'\n  AND b.country = 'XZ'\n  AND a.ts < b.ts",
+        "role": "repair",
+        "round": 4
+      },
+      "round": 4,
+      "sql": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_history_track_di a\nJOIN dwd_device_history_track_di b ON a.did = b.did\nWHERE a.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND b.dt BETWEEN '2026-09-01' AND '2026-10-30'\n  AND a.country = 'IN'\n  AND b.country = 'XZ'\n  AND a.ts < b.ts"
+    }
+  ],
+  "rounds_used": 4,
+  "run_id": "official-2026-12-10-vd-names-r1",
+  "stop_reason": "max_rounds",
+  "temperature": 0.0
+}

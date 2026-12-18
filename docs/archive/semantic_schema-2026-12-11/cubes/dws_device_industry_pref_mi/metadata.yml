@@ -1,0 +1,30 @@
+name: dws_device_industry_pref_mi
+base_object: dws_device_industry_pref_mi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+- name: visit_cnt_sum
+  expression: SUM(visit_cnt)
+  type: BIGINT
+- name: visit_cnt_avg
+  expression: AVG(visit_cnt)
+  type: DOUBLE
+dimensions:
+- name: industry_pref
+  expression: industry_pref
+  type: VARCHAR
+time_dimensions:
+- name: mt
+  expression: mt
+  type: DATE
+properties:
+  description: '[设备行业偏好汇总表] 配套 cube'
+  auto_generated: true

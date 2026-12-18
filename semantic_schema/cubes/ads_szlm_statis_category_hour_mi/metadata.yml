@@ -1,0 +1,31 @@
+name: ads_szlm_statis_category_hour_mi
+base_object: ads_szlm_statis_category_hour_mi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+dimensions:
+- name: category
+  expression: category
+  type: VARCHAR
+- name: day_type
+  expression: day_type
+  type: VARCHAR
+- name: hour_time
+  expression: hour_time
+  type: VARCHAR
+- name: avg_trace_cnt
+  expression: avg_trace_cnt
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: mt
+  expression: mt
+  type: DATE
+properties:
+  description: '[APP分类及时间周期维度轨迹活跃月度统计表] 配套 cube'
+  auto_generated: true

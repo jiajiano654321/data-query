@@ -1,0 +1,394 @@
+name: gw_osm_aoi_info_kudu
+table_reference:
+  catalog: ''
+  schema: ''
+  table: gw_osm_aoi_info_kudu
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '5135493'
+    - '5135572'
+    - '5135799'
+  is_primary_key: true
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 所属国家(地域:国家级)
+    sample_values:
+    - 德国
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份(地域:省级)
+    sample_values:
+    - North Rhine-Westphalia
+    - Bavaria
+    - Baden-Wurttemberg
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+    sample_values:
+    - District of Recklinghausen
+    - Wurzburg District
+    - Landshut District
+- name: district
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 县区(地域:区县级)
+- name: adcode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行政区划代码(地域:未明确)
+- name: businessid
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义(整数)
+- name: name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 名称
+    sample_values:
+    - Auguste Victoria Schacht 3 (Stillgelegt 2015)
+    - Augustinerkirche
+    - Auloh Kirche
+- name: name_en
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 英文名称
+    sample_values:
+    - Auguste Victoria Shaft 3 (closed in 2015)
+    - Augustinerkirche
+    - Auloh Kirche
+- name: name_cn
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 中文名称
+    sample_values:
+    - 奥古斯特维多利亚 3 号竖井（2015 年关闭）
+    - 奥古斯丁教堂
+    - 奥洛教堂
+- name: variety
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 类别代码
+    sample_values:
+    - '1539'
+    - '1764'
+    - '1703'
+- name: classname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 类别名称
+    sample_values:
+    - 公共设施管理业
+    - 宗教组织
+    - 娱乐业
+- name: gd_variety
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高德类型
+- name: gd_vname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高德名称
+- name: latitude
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度(地域:坐标点(纬度))
+    sample_values:
+    - '51.686364'
+    - '49.796098'
+    - '48.565227'
+- name: longitude
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))
+    sample_values:
+    - '7.111817'
+    - '9.931757'
+    - '12.20554'
+- name: wgs_lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS84纬度(地域:坐标点(纬度))
+    sample_values:
+    - '51.686364'
+    - '49.796098'
+    - '48.565227'
+- name: wgs_lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS坐标经度(地域:坐标点(经度))
+    sample_values:
+    - '7.111817'
+    - '9.931757'
+    - '12.20554'
+- name: branch
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分支
+- name: address
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 地址信息(地域:未明确)
+- name: wgs_bounds
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS坐标边界信息(地域:未明确)
+    sample_values:
+    - '[[[51.686379, 7.111569], [51.686338, 7.111689], [51.686245, 7.111645], [51.686331,
+      7.111773], [51.686361, 7.111915], [51.686349, 7.112076], [51.686396, 7.111959],
+      [51.686469, 7.112001], [51.686408, 7.111885], [51.68638, 7.111746], [51.686379,
+      7.111569]]]'
+    - '[[[49.79616, 9.931332], [49.796131, 9.931335], [49.796095, 9.931337], [49.796061,
+      9.93134], [49.796, 9.931344], [49.796016, 9.931886], [49.796018, 9.93195], [49.79607,
+      9.93194], [49.796074, 9.93222], [49.796062, 9.932236], [49.796063, 9.932247],
+      [49.796077, 9.932234], [49.796103, 9.932265], [49.796099, 9.932291], [49.796108,
+      9.932294], [49.796113, 9.932269], [49.796146, 9.932269], [49.796153, 9.932288],
+      [49.79616, 9.932281], [49.796152, 9.932262], [49.79618, 9.93222], [49.796179,
+      9.932194], [49.796175, 9.932088], [49.79617, 9.93195], [49.796181, 9.931828],
+      [49.796175, 9.931801], [49.796166, 9.931522], [49.79616, 9.931332]]]'
+    - '[[[48.564836, 12.205284], [48.56509, 12.205934], [48.565608, 12.205571], [48.565548,
+      12.205308], [48.565206, 12.20531], [48.565098, 12.205315], [48.565035, 12.205316],
+      [48.564836, 12.205284]]]'
+- name: bounds
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 边界坐标(地域:未明确)
+    sample_values:
+    - '[[[51.686379, 7.111569], [51.686338, 7.111689], [51.686245, 7.111645], [51.686331,
+      7.111773], [51.686361, 7.111915], [51.686349, 7.112076], [51.686396, 7.111959],
+      [51.686469, 7.112001], [51.686408, 7.111885], [51.68638, 7.111746], [51.686379,
+      7.111569]]]'
+    - '[[[49.79616, 9.931332], [49.796131, 9.931335], [49.796095, 9.931337], [49.796061,
+      9.93134], [49.796, 9.931344], [49.796016, 9.931886], [49.796018, 9.93195], [49.79607,
+      9.93194], [49.796074, 9.93222], [49.796062, 9.932236], [49.796063, 9.932247],
+      [49.796077, 9.932234], [49.796103, 9.932265], [49.796099, 9.932291], [49.796108,
+      9.932294], [49.796113, 9.932269], [49.796146, 9.932269], [49.796153, 9.932288],
+      [49.79616, 9.932281], [49.796152, 9.932262], [49.79618, 9.93222], [49.796179,
+      9.932194], [49.796175, 9.932088], [49.79617, 9.93195], [49.796181, 9.931828],
+      [49.796175, 9.931801], [49.796166, 9.931522], [49.79616, 9.931332]]]'
+    - '[[[48.564836, 12.205284], [48.56509, 12.205934], [48.565608, 12.205571], [48.565548,
+      12.205308], [48.565206, 12.20531], [48.565098, 12.205315], [48.565035, 12.205316],
+      [48.564836, 12.205284]]]'
+- name: description
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 描述信息
+    sample_values:
+    - '{"building": "yes", "layer": "1", "man_made": "mineshaft", "access": 100}'
+    - '{"way": "2", "amenity": "place_of_worship", "building": "church", "denomination":
+      "roman_catholic", "religion": "christian"}'
+    - '{"z_order": "yes", "leisure": "playground", "operator": "Stadt Landshut"}'
+- name: gd_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高德id
+- name: flag
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 状态标识(整数)
+    sample_values:
+    - '1'
+- name: mianji
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 面积(无单位)(双精度小数)
+    sample_values:
+    - '191.11'
+    - '1041.41'
+    - '2452.86'
+- name: avg_distance
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 平均距离(双精度小数)
+- name: del_flag
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 删除标记(整数)
+    enum_values: 1=删除;0=未删除
+    sample_values:
+    - '1'
+    - '0'
+    db_distinct_values:
+    - '1'
+    - '0'
+- name: circle_r
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 半径(双精度小数)
+    sample_values:
+    - '0.0176'
+    - '0.035'
+    - '0.0443'
+- name: add_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 添加时间
+    sample_values:
+    - '06:04.0'
+- name: xiu_flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义
+- name: new_xiu_flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义
+- name: editor
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 画边界人员
+- name: bounds_new
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义
+- name: flag_1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义
+- name: sensitive_flag
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 敏感标识(整数)
+    enum_values: 缺失枚举值
+    sample_values:
+    - '6'
+    - '1'
+    db_distinct_values:
+    - '1'
+    - '6'
+- name: source
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据来源
+    sample_values:
+    - osm_polygon_20240906_germany
+- name: industrial_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 对应的  industry_proj_dic_poi_types 行业表id  ，直接用 industry 字段就行(地域:POI点位)(整数)
+- name: industry
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行业分类
+    sample_values:
+    - 其他
+    - 企业
+    - 教育
+- name: osm_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: OSM唯一标识(整数)
+    sample_values:
+    - '643048648'
+    - '240799444'
+    - '794500067'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+primary_key: id
+properties:
+  description: '[全球AOI基础信息维表] 维表，存储全球AOI信息，包括名称、经纬度、分类及边界坐标 粒度: id 核心场景: 存储全球AOI信息和地理边界，用于全球地理围栏构建'
+  layer: dim
+  topic: 区域/点位
+  granularity: id
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 id
+  unique_key_note: '元数据登记: id'
+  sub_topic: 区域基础信息
+  cn_name: 全球AOI基础信息维表
+  description_raw: 维表，存储全球AOI信息，包括名称、经纬度、分类及边界坐标
+  core_scene: 存储全球AOI信息和地理边界，用于全球地理围栏构建
+  update_period: 不定期
+  update_mode: 增量
+  standard_name: dim_gw_osm_aoi_info_kudu
+  full_name: platform.gw_osm_aoi_info_kudu

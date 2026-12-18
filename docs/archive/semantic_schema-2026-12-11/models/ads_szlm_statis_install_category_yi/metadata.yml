@@ -1,0 +1,86 @@
+name: ads_szlm_statis_install_category_yi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_szlm_statis_install_category_yi
+cached: false
+columns:
+- name: app_category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用分类名称
+    sample_values:
+    - 电话通讯
+    - 教育学习
+    - 金融理财
+  is_primary_key: true
+- name: all_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当年安装或更新设备总数(整数)(可聚合)
+    sample_values:
+    - '104791319'
+    - '201475290'
+    - '440427654'
+- name: app_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分类下应用数量(整数)(可聚合)
+    sample_values:
+    - '34'
+    - '95'
+    - '131'
+- name: avg_did_app_cnt
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 每应用平均设备数(双精度小数)(可聚合)
+    sample_values:
+    - '1.1191209073339368'
+    - '1.8302720894458075'
+    - '2.5824540731495484'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+    sample_values:
+    - '2026-01-27 14:30:00'
+    - '2026-01-27 14:30:00'
+    - '2026-01-27 14:30:00'
+- name: year
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计年份(分区)
+    is_partition: true
+    sample_values:
+    - '2025'
+    - '2025'
+    - '2025'
+primary_key: app_category
+properties:
+  description: '[APP分类维度安装更新年度统计表] 统计表，记录各应用分类在当年的安装或更新设备数及应用数量。 粒度: category 核心场景:
+    按分类聚合年度设备数和应用数，用于应用分类年度市场分析'
+  layer: ads
+  topic: APP
+  granularity: category
+  update_freq: 每年增量
+  granularity_note: 一行为一个 category
+  unique_key_note: '元数据登记: app_category'
+  sub_topic: APP统计
+  cn_name: APP分类维度安装更新年度统计表
+  description_raw: 统计表，记录各应用分类在当年的安装或更新设备数及应用数量。
+  core_scene: 按分类聚合年度设备数和应用数，用于应用分类年度市场分析
+  update_period: 每年
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.ads_szlm_statis_install_category_yi

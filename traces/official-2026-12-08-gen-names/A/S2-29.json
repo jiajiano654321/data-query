@@ -1,0 +1,299 @@
+{
+  "case_id": "S2-29",
+  "config": "A",
+  "expected_physical_sql": "SELECT COUNT(*) FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20260901' AND '20261030' GROUP BY did HAVING t_xz < t_in) AS t",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [
+            "COUNT(DISTINCT did)"
+          ],
+          "final": [
+            "COUNT(DISTINCT did)"
+          ],
+          "golden": [
+            "COUNT(*)",
+            "MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END)",
+            "MIN(CASE WHEN country = '印度' THEN ts END)"
+          ],
+          "missing": [
+            "COUNT(*)",
+            "MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END)",
+            "MIN(CASE WHEN country = '印度' THEN ts END)"
+          ],
+          "pass": false
+        },
+        "filters": {
+          "extra": [
+            "province = '西藏' OR country = '印度'"
+          ],
+          "final": [
+            "dt BETWEEN '20260901' AND '20261030'",
+            "province = '西藏' OR country = '印度'"
+          ],
+          "golden": [
+            "country = '印度' OR (country = '中国' AND province = '西藏自治区')",
+            "dt BETWEEN '20260901' AND '20261030'",
+            "t_xz < t_in"
+          ],
+          "missing": [
+            "country = '印度' OR (country = '中国' AND province = '西藏自治区')",
+            "t_xz < t_in"
+          ],
+          "pass": false
+        },
+        "group_by": {
+          "extra": [],
+          "final": [],
+          "golden": [
+            "did"
+          ],
+          "missing": [
+            "did"
+          ],
+          "pass": false
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dwd_device_history_track_di"
+          ],
+          "golden": [
+            "dwd_device_history_track_di"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 1
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73
+      ],
+      "collateral_tokens": 62,
+      "error_anchor": {
+        "positions": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          52,
+          53,
+          54,
+          55,
+          56
+        ],
+        "source": "hints.missing",
+        "terms": [
+          "provinc"
+        ]
+      },
+      "golden_similarity": 0.972973,
+      "no_rewrite": false,
+      "pass": false,
+      "repair_zone": [
+        [
+          30,
+          35
+        ],
+        [
+          52,
+          57
+        ]
+      ],
+      "sequence_similarity": 0.265306,
+      "similarity": 0.428571,
+      "threshold": 0.822973
+    },
+    "t2": {
+      "invariant_count": 72,
+      "missing_tokens": [
+        "'中国'",
+        "'中国'",
+        "'印度'",
+        "'西藏自治区'",
+        "'西藏自治区'",
+        "(",
+        "(",
+        "(",
+        "(",
+        ")",
+        ")",
+        ")",
+        ")",
+        "*",
+        ",",
+        ",",
+        "<",
+        "=",
+        "=",
+        "=",
+        "=",
+        "and",
+        "and",
+        "as",
+        "as",
+        "by",
+        "case",
+        "case",
+        "country",
+        "country",
+        "country",
+        "did",
+        "end",
+        "end",
+        "from",
+        "group",
+        "having",
+        "min",
+        "min",
+        "select",
+        "t",
+        "t_in",
+        "t_in",
+        "t_xz",
+        "t_xz",
+        "then",
+        "then",
+        "ts",
+        "ts",
+        "when",
+        "when"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年9月1日至2026年10月30日的西藏到印度 的设备数（期间首次西藏时间早于首次印度时间）",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20260901' AND '20261030' AND (province = '西藏' OR country = '印度')",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE dt BETWEEN '20260901' AND '20261030' AND (province = '西藏' OR country = '印度')",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "dd9810f33c122c125fd49d2c2f150a719cef9b1395d187bfe2cccb140413ec88",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n问题: 查询2026年9月1日至2026年10月30日的西藏到印度 的设备数（期间首次西藏时间早于首次印度时间）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20260901' AND '20261030' AND (province = '西藏' OR country = '印度')",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20260901' AND '20261030' AND (province = '西藏' OR country = '印度')"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-08-gen-names",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

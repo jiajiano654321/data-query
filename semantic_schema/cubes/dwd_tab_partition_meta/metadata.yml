@@ -1,0 +1,43 @@
+name: dwd_tab_partition_meta
+base_object: dwd_tab_partition_meta
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+dimensions:
+- name: stat_time
+  expression: stat_time
+  type: VARCHAR
+time_dimensions:
+- name: partition_col
+  expression: partition_col
+  type: VARCHAR
+- name: partition_value
+  expression: partition_value
+  type: VARCHAR
+- name: partition_cnt
+  expression: partition_cnt
+  type: BIGINT
+- name: partition_size_b
+  expression: partition_size_b
+  type: BIGINT
+- name: file_count
+  expression: file_count
+  type: BIGINT
+- name: hdfs_modify_time
+  expression: hdfs_modify_time
+  type: VARCHAR
+- name: is_valid
+  expression: is_valid
+  type: BIGINT
+- name: db_name
+  expression: db_name
+  type: VARCHAR
+- name: tab_name
+  expression: tab_name
+  type: VARCHAR
+properties:
+  description: '[数据表分区元信息明细表] 配套 cube'
+  auto_generated: true

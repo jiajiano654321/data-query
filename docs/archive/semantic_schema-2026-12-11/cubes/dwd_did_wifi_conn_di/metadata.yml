@@ -1,0 +1,42 @@
+name: dwd_did_wifi_conn_di
+base_object: dwd_did_wifi_conn_di
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+- name: conn_type_sum
+  expression: SUM(conn_type)
+  type: BIGINT
+- name: conn_type_avg
+  expression: AVG(conn_type)
+  type: DOUBLE
+- name: conn_cnt_sum
+  expression: SUM(conn_cnt)
+  type: BIGINT
+- name: conn_cnt_avg
+  expression: AVG(conn_cnt)
+  type: DOUBLE
+dimensions:
+- name: ssid
+  expression: ssid
+  type: VARCHAR
+- name: bssid
+  expression: bssid
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[设备WIFI连接行为统计表] 配套 cube'
+  auto_generated: true

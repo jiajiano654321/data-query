@@ -1,0 +1,30 @@
+name: dwd_industry_label
+base_object: dwd_industry_label
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+dimensions:
+- name: tag_name
+  expression: tag_name
+  type: VARCHAR
+- name: tag_value
+  expression: tag_value
+  type: VARCHAR
+- name: app_pkg
+  expression: app_pkg
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[高校设备标签表] 配套 cube'
+  auto_generated: true

@@ -1,0 +1,17 @@
+name: dim_overseas_did
+base_object: dim_overseas_did
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+dimensions: []
+properties:
+  description: '[境外出现设备明细表] 配套 cube'
+  auto_generated: true

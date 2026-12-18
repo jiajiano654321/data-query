@@ -1,0 +1,205 @@
+{
+  "case_id": "S2-01",
+  "config": "B",
+  "context_models": [
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_ip_block_mi",
+    "dwd_android_dna_info_hi",
+    "dwd_device_network_record_di",
+    "dwd_ip_device_base_score_di",
+    "dwd_ip_risk_base_di_real",
+    "dwd_risk_ip_geo_all_v3",
+    "dwd_szlm_did_ip_di",
+    "dwd_szlm_statis_scene_di",
+    "global_ip_scene_sorted",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT scene, SUM(active_cnt) AS total_active_cnt FROM aw_hive.final_szlm.dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY scene ORDER BY total_active_cnt DESC LIMIT 10",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [
+            "COUNT(DISTINCT did)"
+          ],
+          "final": [
+            "COUNT(DISTINCT did)"
+          ],
+          "golden": [
+            "SUM(active_cnt)"
+          ],
+          "missing": [
+            "SUM(active_cnt)"
+          ],
+          "pass": false
+        },
+        "filters": {
+          "extra": [],
+          "final": [
+            "dt BETWEEN '20260731' AND '20260806'"
+          ],
+          "golden": [
+            "dt BETWEEN '20260731' AND '20260806'"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "group_by": {
+          "extra": [
+            "ip_scene"
+          ],
+          "final": [
+            "ip_scene"
+          ],
+          "golden": [
+            "scene"
+          ],
+          "missing": [
+            "scene"
+          ],
+          "pass": false
+        },
+        "tables": {
+          "extra": [
+            "dwd_device_network_record_di"
+          ],
+          "final": [
+            "dwd_device_network_record_di"
+          ],
+          "golden": [
+            "dwd_szlm_did_ip_di"
+          ],
+          "missing": [
+            "dwd_szlm_did_ip_di"
+          ],
+          "pass": false
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 1
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "collateral_tokens": 16,
+      "error_anchor": {
+        "positions": [
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "source": "hints.message",
+        "terms": [
+          "Line 1, Col: 50"
+        ]
+      },
+      "golden_similarity": 0.961538,
+      "no_rewrite": false,
+      "pass": false,
+      "repair_zone": [
+        [
+          7,
+          12
+        ]
+      ],
+      "sequence_similarity": 0.679245,
+      "similarity": 0.679245,
+      "threshold": 0.811538
+    },
+    "t2": {
+      "invariant_count": 25,
+      "missing_tokens": [
+        "active_cnt",
+        "dwd_szlm_did_ip_di",
+        "scene",
+        "scene",
+        "sum",
+        "total_active_cnt",
+        "total_active_cnt"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_szlm_did_ip_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年7月31日至2026年8月6日的 IP 场景（ip_scene）分布 top10",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_network_record_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_network_record_di"
+          }
+        ],
+        "model_sql": "SELECT ip_scene, COUNT(DISTINCT did) AS did_cnt FROM dwd_device_network_record_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY ip_scene ORDER BY did_cnt DESC LIMIT 10",
+        "ok": true,
+        "physical_sql": "SELECT ip_scene, COUNT(DISTINCT did) AS did_cnt FROM aw_hive.final_szlm.dwd_device_network_record_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY ip_scene ORDER BY did_cnt DESC LIMIT 10",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "017f946a3cca6b2b0012025d4aefad14a75082fbba0b7291f954a01270b3e40f",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model ads_szlm_ip_block_category_mi\n  columns: category, did_cnt, maxip, minip, mt, num_ip3, update_time\n- model ads_szlm_ip_block_mi\n  columns: active_cnt, active_cnt_00_05, active_cnt_06_11, active_cnt_12_17, active_cnt_18_23, did_cnt, entry_did_cnt, high_did_cnt, maxip, mid_did_cnt, minip, mt, num_ip3, premium_did_cnt, unknown_did_cnt, update_time\n- model dwd_android_dna_info_hi\n  columns: acc, accelerometer, adb_enable, adb_mem, age_time, aiuid, alt, altacc, android__id, android_api, apkpath, apksize, app__label, app_type, arp_list, as_ads_id, auto_time, battery__ac, battery__level, battery__usb, bd__deviceid, blks_ads_id, blueth_name, bluetooth, board, boot_time, bootloader, brand, brg, bssid, bssid_list, bt_connected_list, bt_mac_list, bt_name_list, cdid, cdid1, cell_id, cell_infos, cellular_info, cid, cid_2, client_ip, client_port, country_lang, cp_ads_id, cpu__abi, cpu__abi2, cpuinfo, ctl_tag, cur_inetaddresslist, cur_linkaddresslist, curtime, day, device, device_type, did, did1, did2, did3, display, drm_id, existing, f_cost, fake_apps, first__install__time, fm_ads_id, fme, fonts, freq_list, gateway, gateway_mac, google_ads_id, gps_time, gps_type, gsm_current_phone_type, gsm_network_type, gsm_operator_numeric, gsm_operator_numeric2, gsm_sim_operator_alpha, gsm_sim_state, gsm_version_baseband, guid, gyroscope, hardware, host, hour, hr_ads_id, hw_ads_id, hw_nettype, hwouc_hwpatch_version, iccid, iccid2, id, id_status, idgentime, imei, imei2, imei3, imsi, imsi2, init_svc_adbd, input_pkgname, ip, ipv4, ipv6, ipv6_with_prefix, ipv6_without_prefix, is_multi, ismock, issue_id1, issue_id2, lac_id, lanip, last__update__time, latitude, launcher, level, lgt, link_down, link_up, ln_ads_id, longitude, ltt, m_net_bytes, mac__addr, mac_addr_raw, mac_p2p0, mac_wlan1, magisk, manufacturer, marketing_name, mobilestate, mode_type, model, moto_ads_id, msg, mz_ads_id, na_rseq, na_seq, net_hostname, netmask, networkstate, networksubstate, nomedia_time, nu_ads_id, odm_sku, onep_ads_id, op_ads_id, opt_id, persist_radio_plmnname_2, phone, pic_md5, pic_save_id, pid, pkg_name, pkglist, ppid, pressure, product, proxy_host, proxy_port, psc, pz_ads_id, ram, rander_id, rc_rules, rc_scenes, report_ctl_tag, report_id2, ril_subscription_types, ro_adb_secure, ro_board_platform, ro_build_display_id, ro_build_fingerprint, ro_build_version_release, ro_build_version_sdk, ro_com_google_clientidbase, ro_csc_country_code, ro_debuggable, ro_kernel_qemu, ro_miui_ui_version_name, ro_opengles_version, ro_product_board, ro_product_brand, ro_product_cpu_abi, ro_product_device, ro_product_manufacturer, ro_product_model, ro_recovery_id, ro_secure, rom, root, rssi_list, rule_no, rule_no_id, scenes_class, scid, sd__cid, sdcard_time, sdid1, sdid2, sdid3, sdk__times, sdk__ver, self_id, selinux, serial, serial2, sf_md5, sid_id, signatures_md5, simoperator, sku, sm_scenes, soc_manu, soc_mod, speed, speedacc, srt, srt1, ssid, ssid_list, ssui_ads_id, store, su_ads_id, sys__boot__id, sys_usb_config, sys_uuid, system__boot__time, t_net_bytes, tags, temperature, time, trace, transports, ttid, user, ver__code, ver__name, vo_ads_id, voltage, wifi_config, wifi_state, wifi_std, wifi_tr_speed, x_abroad, x_forward_for, xm_ads_id, xp, zte_ads_id, zxid\n- model dwd_device_network_record_di\n  columns: bssid, cell_infos, did, dt, event_time, ip, ip_scene, mcc, mnc, nci, network_type, pci, ssid\n- model dwd_ip_device_base_score_di\n  columns: device_cnt, device_scale_score, dt, ip, ip_num, l1_count, l2_count, l3_count, risk_device_cnt, risk_device_ratio, risk_score, risk_score_ratio, risk_severity_score, risk_tag_summary, risk_tags, scene, total_risk_score\n- model dwd_ip_risk_base_di_real\n  columns: get_time, maxip, minip, risk_score, risk_tag, scene, source\n- model dwd_risk_ip_geo_all_v3\n  columns: areacode, bd_lat, bd_lon, city, continent, country, device_tags, district, dt, get_time, id, ip, isp, maxip, minip, owner, province, proxy, proxy_type, radius, risk_level, risk_tags, scene, wgs_lat, wgs_lon\n- model dwd_szlm_did_ip_di\n  columns: active_cnt, did, dt, ip, scene, time_period, update_time\n- model dwd_szlm_statis_scene_di\n  columns: all_did_cnt, dt, ip_cnt, scene, update_time\n- model global_ip_scene_sorted\n  columns: areacode, maxip, minip, reliable_datacenter, scene, scene_en\n- model szlm_ip_risk_done_sorted_location\n  columns: bd_lat, bd_lon, city, continent, country, country_code, device_summary, district, get_time, id, isp, maxip, minip, owner, province, radius, risk_ip_tag, risk_level, risk_score, risk_tag_summary, risk_tags, scene, wgs_lat, wgs_lon\n- model szlm_ip_risk_done_sorted_location_real\n  columns: bd_lat, bd_lon, city, continent, country, country_code, device_summary, district, get_time, id, isp, maxip, minip, owner, province, radius, risk_ip_tag, risk_level, risk_score, risk_tag_summary, risk_tags, scene, wgs_lat, wgs_lon\n\n问题: 查询2026年7月31日至2026年8月6日的 IP 场景（ip_scene）分布 top10\n\n只输出一条 SELECT。\n",
+        "response": "SELECT ip_scene, COUNT(DISTINCT did) AS did_cnt FROM dwd_device_network_record_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY ip_scene ORDER BY did_cnt DESC LIMIT 10",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT ip_scene, COUNT(DISTINCT did) AS did_cnt FROM dwd_device_network_record_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY ip_scene ORDER BY did_cnt DESC LIMIT 10"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-10-vd-names-r2",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

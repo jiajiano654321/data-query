@@ -1,0 +1,81 @@
+name: ads_did_label_mi_bitmap
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_did_label_mi_bitmap
+cached: false
+columns:
+- name: did_id_list
+  type: JSON
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备ID列表(二进制)
+- name: label_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 标签id(整数)
+    sample_values:
+    - '13'
+    - '19311'
+    - '8278'
+  is_primary_key: true
+- name: label_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 标签名称
+    sample_values:
+    - 使用物联网卡
+    - '12'
+    - '55'
+- name: label_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 标签类型
+    sample_values:
+    - 不良行为
+    - 教育平台类app
+    - 婚恋交友类app
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+    sample_values:
+    - '2026-01-12 19:12:30'
+    - '2026-02-03 03:06:14'
+    - '2026-04-03 03:42:28'
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 月份(分区)
+    is_partition: true
+    sample_values:
+    - '202603'
+    - '202601'
+    - '202602'
+  is_primary_key: true
+properties:
+  description: '[设备标签表] 设备标签表，每个标签在一个月对应的设备列表，设备列表以bitmap方式存储 粒度: label_id 核心场景: 按标签维度聚合存储设备ID列表（bitmap格式），用于设备标签的快速批量检索和圈人场景'
+  layer: ads
+  topic: 设备
+  granularity: label_id
+  update_freq: 每月增量
+  granularity_note: 一行为一个 label_id
+  unique_key_note: '元数据登记: label_id+mt'
+  sub_topic: 设备标签
+  cn_name: 设备标签表
+  description_raw: 设备标签表，每个标签在一个月对应的设备列表，设备列表以bitmap方式存储
+  core_scene: 按标签维度聚合存储设备ID列表（bitmap格式），用于设备标签的快速批量检索和圈人场景
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.ads_did_label_mi_bitmap

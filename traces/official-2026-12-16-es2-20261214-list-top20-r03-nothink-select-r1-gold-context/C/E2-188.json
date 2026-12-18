@@ -1,0 +1,90 @@
+{
+  "case_id": "E2-188",
+  "config": "C",
+  "context_models": [
+    "ads_did_job_type",
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_cell18_mi",
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_df",
+    "ads_szlm_statis_model_mi",
+    "ads_szlm_statis_province_df",
+    "ads_szlm_statis_province_yi",
+    "dwd_android_dna_info_hi",
+    "dwd_aoi_info",
+    "dwd_device_app_all",
+    "dwd_device_history_track_di",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_di",
+    "dwd_szlm_statis_province_di",
+    "dwd_trace_di",
+    "dwd_trace_school_di",
+    "dws_ip_seg_work_residence_mi",
+    "dws_szlm_open_category_did_mi",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT network_type, COUNT(DISTINCT did) AS dev_cnt, COUNT(*) AS rec_cnt\nFROM aw_hive.final_szlm.dwd_device_network_record_di\nWHERE dt BETWEEN '20260731' AND '20260806' and network_type = 'gps'\nGROUP BY network_type ORDER BY rec_cnt DESC;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_device_network_record_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年7月31日至2026年8月6日gps轨迹的network_type分类对应的设备数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_network_record_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_network_record_di"
+          }
+        ],
+        "model_sql": "SELECT network_type, COUNT(DISTINCT did) AS device_count FROM dwd_device_network_record_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY network_type",
+        "ok": true,
+        "physical_sql": "SELECT network_type, COUNT(DISTINCT did) AS device_count FROM aw_hive.final_szlm.dwd_device_network_record_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY network_type",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "db17acd30d586d7eac71c839baff5d8da6250648c2acf84986440b539b9a65c6",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_network_record_di\n  columns: bssid, cell_infos, did, dt, event_time, ip, ip_scene, mcc, mnc, nci, network_type, pci, ssid\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_device_network_record_di 业务信息\n  说明: [设备网络连接行为明细表] 明细表，记录设备每日网络连接类型、WiFi及IP信息。 粒度: did 核心场景: 记录设备每日网络连接类型、WiFi和IP信息，用于设备网络行为分析和网络环境画像\n  中文名: 设备网络连接行为明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did\n  核心场景: 记录设备每日网络连接类型、WiFi和IP信息，用于设备网络行为分析和网络环境画像\n  列 bssid; 类型: VARCHAR; 说明: WiFi MAC地址(地域:未明确); 样本值: e0:c6:3c:b3:4f:f1 | f8:e3:5f:fa:91:02 | f0:7a:55:93:69:2e\n  列 cell_infos; 类型: VARCHAR; 说明: 原始cell信息(当设备同时连接多个基站的时候存在); 样本值: {\"1\":{\"timeStamp\":1203001729,\"isConnected\":1,\"past_time\":\"1232567.963942250\",\"signal_strength\":{\"rssi\":-51,\"rsrq\":-8,\"TimingAdvance\":1,\"Level\":4,\"rsrp\":-75,\"Dbm\":-75,\"AsuLevel\":65},\"type\":\"lte\",\"cell_identity\":{\"Earfcn\":1650,\"mccString\":\"460\",\"mncString\":\"01\",\"Bwth\":20000,\"Ci\":78700831,\"Pci\":338,\"Tac\":1805,\"mno\":\"46001\"},\"con_status\":0},\"2\":{\"isConnected\":2,\"signal_strength\":{\"rssi\":-55,\"rsrq\":-15,\"Level\":4,\"rsrp\":-79,\"Dbm\":-79,\"AsuLevel\":61},\"type\":\"lte\",\"cell_identity\":{\"Earfcn\":1650,\"Pci\":337},\"con_status\":0},\"3\":{\"isConnected\":2,\"signal_strength\":{\"rssi\":-63,\"rsrq\":-11,\"Level\":4,\"rsrp\":-82,\"Dbm\":-82,\"AsuLevel\":58},\"type\":\"lte\",\"cell_identity\":{\"Earfcn\":1650,\"Pci\":58},\"con_status\":0},\"4\":{\"isConnected\":2,\"signal_strength\":{\"rssi\":-53,\"rsrq\":-18,\"Level\":4,\"rsrp\":-79,\"Dbm\":-79,\"AsuLevel\":61},\"type\":\"lte\",\"cell_identity\":{\"Earfcn\":1650,\"Pci\":169},\"con_status\":0},\"5\":{\"timeStamp\":1232561560,\"isConnected\":1,\"past_time\":\"1232567.963942250\",\"signal_strength\":{\"SsRsrp\":-88,\"SsSinr\":14,\"Level\":2,\"SsRsrq\":-10,\"Dbm\":-88,\"AsuLevel\":52},\"type\":\"nr\",\"cell_identity\":{\"mccString\":\"460\",\"mncString\":\"01\",\"ChannelNumber\":633984,\"Nci\":2188513544,\"Pci\":400,\"Tac\":535053},\"con_status\":0}} | {\"1\":{\"timeStamp\":10542791,\"isConnected\":1,\"past_time\":\"10635.441552235\",\"signal_strength\":{\"SsRsrp\":-68,\"SsSinr\":23,\"Level\":3,\"SsRsrq\":-11,\"Dbm\":-68,\"AsuLevel\":72},\"type\":\"nr\",\"cell_identity\":{\"mccString\":\"460\",\"mncString\":\"00\",\"ChannelNumber\":504990,\"Nci\":52088504411,\"Pci\":767,\"Tac\":1315151},\"con_status\":0},\"2\":{\"timeStamp\":46307,\"isConnected\":1,\"past_time\":\"10635.441552235\",\"signal_strength\":{\"SsRsrp\":-85,\"SsSinr\":13,\"Level\":2,\"SsRsrq\":-11,\"Dbm\":-85,\"AsuLevel\":55},\"type\":\"nr\",\"cell_identity\":{\"mccString\":\"460\",\"mncString\":\"01\",\"ChannelNumber\":627264,\"Nci\":34637922304,\"Pci\":60,\"Tac\":8462339},\"con_status\":0}} | {\"1\":{\"timeStamp\":611078239,\"isConnected\":1,\"past_time\":\"611080.33511515\",\"signal_strength\":{\"SsRsrp\":-100,\"SsSinr\":6,\"Level\":4,\"SsRsrq\":-12,\"Dbm\":-100,\"AsuLevel\":40},\"type\":\"nr\",\"cell_identity\":{\"mccString\":\"460\",\"mncString\":\"01\",\"ChannelNumber\":627264,\"Nci\":34899456002,\"Pci\":203,\"Tac\":8519680},\"con_status\":1},\"2\":{\"isConnected\":2,\"signal_strength\":{\"SsRsrp\":-107,\"SsSinr\":4,\"Level\":3,\"SsRsrq\":-12,\"Dbm\":-107,\"AsuLevel\":33},\"type\":\"nr\",\"cell_identity\":{\"ChannelNumber\":627264,\"Nci\":268435455,\"Pci\":180},\"con_status\":0},\"3\":{\"isConnected\":2,\"signal_strength\":{\"SsRsrp\":-108,\"SsSinr\":-6,\"Level\":3,\"SsRsrq\":-18,\"Dbm\":-108,\"AsuLevel\":32},\"type\":\"nr\",\"cell_identity\":{\"ChannelNumber\":627264,\"Nci\":268435455,\"Pci\":201},\"con_status\":0},\"4\":{\"isConnected\":2,\"signal_strength\":{\"SsRsrp\":-115,\"SsSinr\":-10,\"Level\":3,\"SsRsrq\":-20,\"Dbm\":-115,\"AsuLevel\":25},\"type\":\"nr\",\"cell_identity\":{\"ChannelNumber\":627264,\"Nci\":268435455,\"Pci\":202},\"con_status\":0},\"5\":{\"timeStamp\":611078232,\"isConnected\":1,\"past_time\":\"611080.33511515\",\"signal_strength\":{\"SsRsrp\":-100,\"SsSinr\":14,\"Level\":4,\"SsRsrq\":-11,\"Dbm\":-100,\"AsuLevel\":40},\"type\":\"nr\",\"cell_identity\":{\"mccString\":\"460\",\"mncString\":\"01\",\"ChannelNumber\":627264,\"Nci\":34899456002,\"Pci\":203,\"Tac\":8519680},\"con_status\":1},\"6\":{\"isConnected\":2,\"signal_strength\":{\"SsRsrp\":-108,\"SsSinr\":-2,\"Level\":3,\"SsRsrq\":-15,\"Dbm\":-108,\"AsuLevel\":32},\"type\":\"nr\",\"cell_identity\":{\"ChannelNumber\":627264,\"Nci\":268435455,\"Pci\":201},\"con_status\":0},\"7\":{\"isConnected\":2,\"signal_strength\":{\"SsRsrp\":-109,\"SsSinr\":-2,\"Level\":3,\"SsRsrq\":-14,\"Dbm\":-109,\"AsuLevel\":31},\"type\":\"nr\",\"cell_identity\":{\"ChannelNumber\":627264,\"Nci\":268435455,\"Pci\":180},\"con_status\":0},\"8\":{\"isConnected\":2,\"signal_strength\":{\"SsRsrp\":-116,\"SsSinr\":-10,\"Level\":2,\"SsRsrq\":-20,\"Dbm\":-116,\"AsuLevel\":24},\"type\":\"nr\",\"cell_identity\":{\"ChannelNumber\":627264,\"Nci\":268435455,\"Pci\":202},\"con_status\":0}}\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 7UVQIO3O52EQNLW58 | CXXN002IMKC9VN4HD | S4FRQ4G425BJOD0AT; 主键: 是\n  列 dt; 类型: DATE; 说明: 数据上报日期(分区); 样本值: 20260313 | 20260314 | 20260315; 分区: 是\n  列 event_time; 类型: TIMESTAMP; 说明: 事件发生时间(时间); 样本值: 2026-03-13 14:24:00 | 2026-03-13 06:51:00 | 2026-03-13 15:09:00; 主键: 是\n  列 ip; 类型: VARCHAR; 说明: IP地址(地域:未明确); 样本值: 1.80.145.20 | 39.162.245.26 | 223.246.123.133\n  列 ip_scene; 类型: VARCHAR; 说明: IP 使用场景（按 IP 库分类，家庭宽带+移动网络约 86%）; 样本值: 家庭宽带 | 移动网络 | 企业专线; 枚举值: 家庭宽带；移动网络；专用出口；企业专线；数据中心；组织机构；保留IP；卫星通信；WLAN热点；学校单位；基础设施；CDN；Anycast；None; 库内取值: 家庭宽带 | 移动网络 | 专用出口 | 企业专线 | 组织机构 | 数据中心 | 卫星通信 | 已分配-未路由 | WLAN热点 | 已路由-未使用 | 学校单位 | 基础设施\n  列 mcc; 类型: VARCHAR; 说明: 移动国家代码(地域:国家级); 样本值: 460 | 417\n  列 mnc; 类型: VARCHAR; 说明: 移动网络代码; 样本值: 11 | 01 | 00\n  列 nci; 类型: VARCHAR; 说明: NR小区标识(地域:未明确); 样本值: 0 | 1438277634 | 78700831\n  列 network_type; 类型: VARCHAR; 说明: 网络类型（WIFI/MOBILE/2G-5G/Ethernet/Bluetooth Tethering 等；取值大小写与 'None' 不统一）; 样本值: WIFI | MOBILE; 枚举值: WIFI；MOBILE；2G；3G；4G；5G；Ethernet；Bluetooth Tethering；VPN；COMPANION_PROXY；None; 库内取值: WIFI | MOBILE | Ethernet\n  列 pci; 类型: VARCHAR; 说明: 物理小区标识(地域:未明确); 样本值: 0 | 946 | 338\n  列 ssid; 类型: VARCHAR; 说明: WiFi名称; 样本值: ZZS | CMCC-腾帆-5G | CMCC-hP6h\n\n问题: 查询2026年7月31日至2026年8月6日gps轨迹的network_type分类对应的设备数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT network_type, COUNT(DISTINCT did) AS device_count FROM dwd_device_network_record_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY network_type",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT network_type, COUNT(DISTINCT did) AS device_count FROM dwd_device_network_record_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY network_type"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_device_network_record_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

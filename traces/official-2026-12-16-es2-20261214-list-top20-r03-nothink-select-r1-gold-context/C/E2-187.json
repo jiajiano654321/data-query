@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-187",
+  "config": "C",
+  "context_models": [
+    "ads_did_label_mi",
+    "ads_szlm_cell18_mi",
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_category_did_hour_mi",
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_country_yi",
+    "ads_szlm_statis_df",
+    "ads_szlm_statis_did_mi",
+    "ads_szlm_statis_did_type_mi",
+    "dim_did_info_kudu",
+    "dim_did_info_parquet",
+    "dwd_did_label_di",
+    "dwd_did_wifi_conn_di",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_di",
+    "dws_ip_seg_work_residence_mi",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT dt, COUNT(DISTINCT did) AS dev_cnt, COUNT(DISTINCT label_id) AS label_cnt\nFROM aw_hive.final_szlm.dwd_did_label_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY dt ORDER BY dt;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_did_label_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月23日至2026年10月29日的每日标签覆盖设备数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_did_label_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_did_label_di"
+          }
+        ],
+        "model_sql": "SELECT dt, COUNT(DISTINCT did) AS device_count FROM dwd_did_label_di WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY dt",
+        "ok": true,
+        "physical_sql": "SELECT dt, COUNT(DISTINCT did) AS device_count FROM aw_hive.final_szlm.dwd_did_label_di WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY dt",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "a0741ac31963c1a8a7980ccda21de2a06d94aea401d93137af7a0e002bd8a1cf",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_did_label_di\n  columns: did, dt, label_id, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_did_label_di 业务信息\n  说明: [设备标签明细表] 明细表，记录设备每日标签标识及更新时间信息 粒度: did 核心场景: 记录设备每日的标签标识，用于设备标签日级快照和标签变更追踪\n  中文名: 设备标签明细表\n  主题: 设备\n  子主题: 设备标签\n  粒度: did\n  核心场景: 记录设备每日的标签标识，用于设备标签日级快照和标签变更追踪\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: F2BSSXDS2754RA4JG | MPVV335G8LAH20WEN | LZPNK2XNF0LUMX71M; 主键: 是\n  列 dt; 类型: DATE; 说明: 数据日期(分区); 样本值: 20250701 | 20250701 | 20250701; 分区: 是\n  列 label_id; 类型: BIGINT; 说明: 设备标签标识(整数); 样本值: 23701 | 23701 | 23701\n  列 update_time; 类型: VARCHAR; 说明: 标签更新时间; 样本值: 2026-04-01 13:38:00 | 2026-04-01 13:38:00 | 2026-04-01 13:38:00\n\n问题: 查询2026年10月23日至2026年10月29日的每日标签覆盖设备数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT dt, COUNT(DISTINCT did) AS device_count FROM dwd_did_label_di WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY dt",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT dt, COUNT(DISTINCT did) AS device_count FROM dwd_did_label_di WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY dt"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_did_label_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

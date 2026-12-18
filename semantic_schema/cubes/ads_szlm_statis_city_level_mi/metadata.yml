@@ -1,0 +1,37 @@
+name: ads_szlm_statis_city_level_mi
+base_object: ads_szlm_statis_city_level_mi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: all_cnt_sum
+  expression: SUM(all_cnt)
+  type: BIGINT
+- name: all_cnt_avg
+  expression: AVG(all_cnt)
+  type: DOUBLE
+- name: all_did_cnt_sum
+  expression: SUM(all_did_cnt)
+  type: BIGINT
+- name: all_did_cnt_avg
+  expression: AVG(all_did_cnt)
+  type: DOUBLE
+dimensions:
+- name: country
+  expression: country
+  type: VARCHAR
+- name: city_level
+  expression: city_level
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: mt
+  expression: mt
+  type: DATE
+properties:
+  description: '[城市线级维度月度统计表] 配套 cube'
+  auto_generated: true

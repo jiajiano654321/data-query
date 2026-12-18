@@ -1,0 +1,202 @@
+name: ads_szlm_ip_block_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_szlm_ip_block_mi
+cached: false
+columns:
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 时间分区(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '202605'
+    - '202605'
+    - '202605'
+  is_primary_key: true
+- name: num_ip3
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: /24 IP地址整数值(地域:未明确)(整数)(可聚合)
+    sample_values:
+    - '16828928'
+    - '16948992'
+    - '18381824'
+  is_primary_key: true
+- name: minip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP段起始值(整数)
+    sample_values:
+    - '16828928'
+    - '16948992'
+    - '18381824'
+  is_primary_key: true
+- name: maxip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP段结束值(整数)
+    sample_values:
+    - '16829183'
+    - '16949247'
+    - '18382079'
+  is_primary_key: true
+- name: did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备数(整数)(可聚合)
+    sample_values:
+    - '57'
+    - '130'
+    - '21'
+- name: premium_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 旗舰档设备数(整数)(可聚合)
+    sample_values:
+    - '11'
+    - '4'
+    - '7'
+- name: high_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高端档设备数(整数)(可聚合)
+    sample_values:
+    - '1'
+    - '3'
+    - '3'
+- name: mid_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 中端档设备数(整数)(可聚合)
+    sample_values:
+    - '2'
+    - '0'
+    - '2'
+- name: entry_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 入门档设备数(整数)(可聚合)
+    sample_values:
+    - '1'
+    - '0'
+    - '5'
+- name: unknown_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 未知设备数(整数)(可聚合)
+    sample_values:
+    - '42'
+    - '123'
+    - '4'
+- name: active_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 活跃次数(整数)(可聚合)
+    sample_values:
+    - '363'
+    - '342'
+    - '56'
+- name: active_cnt_00_05
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 00:00-05:59活跃次数(整数)(可聚合)
+    sample_values:
+    - '29'
+    - '29'
+    - '6'
+- name: active_cnt_06_11
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 06:00-11:59活跃次数(整数)(可聚合)
+    sample_values:
+    - '73'
+    - '68'
+    - '29'
+- name: active_cnt_12_17
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 12:00-17:59活跃次数(整数)(可聚合)
+    sample_values:
+    - '172'
+    - '125'
+    - '10'
+- name: active_cnt_18_23
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 18:00-23:59活跃次数(整数)(可聚合)
+    sample_values:
+    - '89'
+    - '120'
+    - '11'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间戳
+    sample_values:
+    - '2026-06-06 11:42:10'
+    - '2026-06-06 11:42:10'
+    - '2026-06-06 11:42:10'
+properties:
+  description: '[IP段设备画像统计表] 汇总表，按IP段统计设备数、连接次数、不同价格档位设备数及不同时间窗口指标 粒度: minip
+
+    maxip
+
+    一个IP段对应其内的设备标签分布数量 核心场景: 主要用于按月沉淀/24IP段维度下的设备规模、活跃行为及设备价格档位分布情况。该表基于设备在IP段下的活跃明细数据进行聚合，并结合品牌型号、iPhone
+    型号映射及设备基础属性信息，对IP段内出现过的设备进行去重统计和画像补充，形成面向IP段的人群画像指标结果，该表主要服务于IP段画像分析、IP标签加工、IP人群质量评估和数据服务输出等业务场景。'
+  layer: dws
+  topic: IP
+  granularity: 'minip
+
+    maxip
+
+    一个IP段对应其内的设备标签分布数量'
+  update_freq: 每月增量
+  granularity_note: '一行为一个 minip
+
+    maxip
+
+    一个IP段对应其内的设备标签分布数量'
+  unique_key_note: '元数据登记: mt+num_ip3+minip+maxip'
+  sub_topic: IP统计
+  cn_name: IP段设备画像统计表
+  description_raw: 汇总表，按IP段统计设备数、连接次数、不同价格档位设备数及不同时间窗口指标
+  core_scene: 主要用于按月沉淀/24IP段维度下的设备规模、活跃行为及设备价格档位分布情况。该表基于设备在IP段下的活跃明细数据进行聚合，并结合品牌型号、iPhone
+    型号映射及设备基础属性信息，对IP段内出现过的设备进行去重统计和画像补充，形成面向IP段的人群画像指标结果，该表主要服务于IP段画像分析、IP标签加工、IP人群质量评估和数据服务输出等业务场景。
+  update_period: 每月
+  update_mode: 增量
+  standard_name: dws_szlm_ip_block_mi
+  full_name: aw_hive.final_szlm.ads_szlm_ip_block_mi

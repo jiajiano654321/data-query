@@ -1,0 +1,71 @@
+name: dwd_app_label_info
+base_object: dwd_app_label_info
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: id_cnt
+  expression: COUNT(DISTINCT id)
+  type: BIGINT
+  properties:
+    description: id 去重数
+- name: install_users_sum
+  expression: SUM(install_users)
+  type: BIGINT
+- name: install_users_avg
+  expression: AVG(install_users)
+  type: DOUBLE
+dimensions:
+- name: p_apk
+  expression: p_apk
+  type: VARCHAR
+- name: p_name
+  expression: p_name
+  type: VARCHAR
+- name: sm_fir_category
+  expression: sm_fir_category
+  type: VARCHAR
+- name: sm_sec_category
+  expression: sm_sec_category
+  type: VARCHAR
+- name: xm_fir_category
+  expression: xm_fir_category
+  type: VARCHAR
+- name: xm_sec_category
+  expression: xm_sec_category
+  type: VARCHAR
+- name: hot_level
+  expression: hot_level
+  type: VARCHAR
+- name: consume_type
+  expression: consume_type
+  type: VARCHAR
+- name: value_level
+  expression: value_level
+  type: VARCHAR
+- name: brand_level
+  expression: brand_level
+  type: VARCHAR
+- name: payment_type
+  expression: payment_type
+  type: VARCHAR
+- name: age_group
+  expression: age_group
+  type: VARCHAR
+- name: age_rating
+  expression: age_rating
+  type: VARCHAR
+- name: gender_prefer
+  expression: gender_prefer
+  type: VARCHAR
+- name: is_official
+  expression: is_official
+  type: BOOLEAN
+- name: description
+  expression: description
+  type: VARCHAR
+properties:
+  description: '[APP标签维表] 配套 cube'
+  auto_generated: true

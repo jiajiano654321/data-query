@@ -1,0 +1,231 @@
+name: bds_device_work_residence_final_m
+table_reference:
+  catalog: ''
+  schema: ''
+  table: bds_device_work_residence_final_m
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - GUOGCJBQW2LEWZWTH
+    - A451VF:0KAG:DBJI:LX000
+    - 3BAWG3EV92FV4KNK4
+  is_primary_key: true
+- name: work_lng
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 工作地经度(地域:坐标点(经度))(双精度小数)
+    sample_values:
+    - '0'
+    - '120.39469909667969'
+    - '108.37266540527344'
+- name: work_lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 工作地纬度(地域:坐标点(纬度))(双精度小数)
+    sample_values:
+    - '0'
+    - '33.048837661743164'
+    - '15.83285903930664'
+- name: work_province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 工作地省份代码(地域:省级)
+    sample_values:
+    - '11'
+    - '9'
+    - '28'
+- name: work_city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 工作城市代码(地域:市级)
+    sample_values:
+    - '117'
+    - '97'
+    - '104'
+- name: work_county
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 工作地县级行政区代码(地域:区县级)
+    sample_values:
+    - '1226'
+    - '1032'
+    - '1093'
+- name: work_score
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 工作地置信度得分
+    sample_values:
+    - '0'
+    - '10'
+- name: residence_lng
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 常住地经度(地域:坐标点(经度))(双精度小数)
+    sample_values:
+    - '0'
+    - '117.67200050000001'
+    - '120.39456939697266'
+- name: residence_lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 常住地纬度(地域:坐标点(纬度))(双精度小数)
+    sample_values:
+    - '0'
+    - '24.526459799999994'
+    - '33.04899978637695'
+- name: residence_province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 常住地省份代码(地域:省级)
+    sample_values:
+    - '14'
+    - '11'
+    - '16'
+- name: residence_city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 常住地城市代码(地域:市级)
+    sample_values:
+    - '155'
+    - '117'
+    - '178'
+- name: residence_county
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 常住地县级行政区代码(地域:区县级)
+    sample_values:
+    - '1508'
+    - '1226'
+    - '1738'
+- name: residence_score
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 常住地置信度得分
+    sample_values:
+    - '0'
+    - '10'
+- name: activity_lng
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 活跃地经度(地域:坐标点(经度))(双精度小数)
+    sample_values:
+    - '120.27894592285156'
+    - '0'
+    - '118.0904769897461'
+- name: activity_lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 活跃地纬度(地域:坐标点(纬度))(双精度小数)
+    sample_values:
+    - '31.609054565429688'
+    - '0'
+    - '24.511268615722656'
+- name: activity_province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 活跃地省份代码(地域:省级)
+    sample_values:
+    - '11'
+    - '14'
+    - '15'
+- name: activity_city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 活跃地城市代码(地域:市级)
+    sample_values:
+    - '110'
+    - '151'
+    - '112'
+- name: activity_county
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 活跃地县级行政区代码(地域:区县级)
+    sample_values:
+    - '1154'
+    - '1469'
+    - '1180'
+- name: activity_score
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 活跃地得分
+    sample_values:
+    - '10'
+    - '0'
+- name: month_from
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计月份范围起始值
+    sample_values:
+    - '202110'
+    - '202207'
+    - '202505'
+- name: month
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计月份(分区)
+    is_partition: true
+    sample_values:
+    - '202604'
+primary_key: did
+properties:
+  description: '[设备常驻地工作地活跃地信息表] 业务表，记录设备常住地、工作地及活跃地信息 粒度: did 核心场景: 记录设备的常住地、工作地和活跃地经纬度及行政区划，用于设备画像中的地理位置标签和时空行为分析'
+  layer: ods
+  topic: 设备
+  granularity: did
+  update_freq: 每月全量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备轨迹
+  cn_name: 设备常驻地工作地活跃地信息表
+  description_raw: 业务表，记录设备常住地、工作地及活跃地信息
+  core_scene: 记录设备的常住地、工作地和活跃地经纬度及行政区划，用于设备画像中的地理位置标签和时空行为分析
+  update_period: 每月
+  update_mode: 全量
+  standard_name: ods_device_work_residence_mf
+  full_name: aw_hive.final_szlm.bds_device_work_residence_final_m

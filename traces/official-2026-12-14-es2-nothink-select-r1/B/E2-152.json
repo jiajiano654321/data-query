@@ -1,0 +1,75 @@
+{
+  "case_id": "E2-152",
+  "config": "B",
+  "context_models": [
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_country_yi",
+    "dim_overseas_did",
+    "dwd_device_history_track_di",
+    "dwd_overseas_device_accompany_di",
+    "dwd_overseas_trace_di",
+    "dwd_szlm_statis_country_di",
+    "dws_did_aoi_type_mi",
+    "dws_trace_szlm_family_work",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT COUNT(*) FROM (\n  SELECT did FROM aw_hive.final_szlm.dwd_overseas_trace_di\n  WHERE dt BETWEEN '20251023' AND '20251029'\n  GROUP BY did HAVING COUNT(DISTINCT country) >= 2\n) t;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_overseas_trace_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2025年10月23日至2025年10月29日到访不少于2个国家的境外设备数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di AS t"
+          },
+          {
+            "from": "dim_overseas_did",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dim_overseas_did AS d"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT t.did) FROM dwd_device_history_track_di t JOIN dim_overseas_did d ON t.did = d.did WHERE t.dt BETWEEN '20251023' AND '20251029' GROUP BY t.did HAVING COUNT(DISTINCT t.country) >= 2",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT t.did) FROM aw_hive.final_szlm.dwd_device_history_track_di AS t JOIN aw_hive.final_szlm.dim_overseas_did AS d ON t.did = d.did WHERE t.dt BETWEEN '20251023' AND '20251029' GROUP BY t.did HAVING COUNT(DISTINCT t.country) >= 2",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "8eecffd237a0ccf3cb0d2c8e83a7656194ba1651a684fc6133a4772094f0685e",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n检索式上下文(说明 + 裁剪列 + 关系;不含规则全文):\n- model ads_szlm_statis_country_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n  说明: [国家维度日全量统计表] 统计表，国家粒度的szlm相关指标统计全量统计表 粒度: country 核心场景: 按国家维度聚合统计设备数量、活跃数、轨迹量及各平台数据量，用于监控全球设备覆盖和活跃趋势\n  中文名: 国家维度日全量统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家维度聚合统计设备数量、活跃数、轨迹量及各平台数据量，用于监控全球设备覆盖和活跃趋势\n  列 android_did_cnt; 类型: BIGINT; 说明: 安卓设备数量(整数)(可聚合); 样本值: 3368386 | 26700979 | 12252757\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 84941 | 4007103 | 232259; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260101 | 20260102 | 20260103; 主键: 是; 分区: 是\n  列 google_did_cnt; 类型: BIGINT; 说明: 谷歌框架设备数(可聚合); 样本值: 136 | 14624 | 149515\n  列 idfa_did_cnt; 类型: BIGINT; 说明: 存在IDFA设备数(整数)(可聚合); 样本值: 12572586 | 158053438 | 43117075\n  列 ios_did_cnt; 类型: BIGINT; 说明: iOS设备数量统计(整数)(可聚合); 样本值: 2026-01-02 17:57:19 | 2026-01-02 17:57:19 | 2026-01-02 17:57:19\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID的设备数(整数)(可聚合); 样本值: 4261 | 100711 | 7517\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: oaid或idfa或谷歌框架设备数(可聚合); 样本值: 149 | 24687 | 284515\n  列 trace_did_cnt; 类型: BIGINT; 说明: 存在轨迹的设备数量(整数)(可聚合); 样本值: 7036 | 57427 | 17672\n- model ads_szlm_statis_country_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, mt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n  说明: [国家维度月度活跃统计表] 统计表，记录各国设备总数、活跃数及去重信息。 粒度: country 核心场景: 按国家聚合设备总量、活跃量和各平台数据量，用于全球设备覆盖月度监控\n  中文名: 国家维度月度活跃统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家聚合设备总量、活跃量和各平台数据量，用于全球设备覆盖月度监控\n  主键: country\n  列 all_cnt; 类型: BIGINT; 说明: 总设备数(整数)(可聚合); 样本值: 66083 | 1117655 | 218485\n  列 android_did_cnt; 类型: BIGINT; 说明: 安卓设备数(可聚合); 样本值: 5 | 1479 | 13766\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 葡萄牙 | 法国 | 荷兰; 主键: 是\n  列 google_did_cnt; 类型: BIGINT; 说明: 谷歌框架设备数(可聚合); 样本值: 4 | 1232 | 11987\n  列 idfa_did_cnt; 类型: BIGINT; 说明: 存在IDFA设备数(整数)(可聚合); 样本值: 928 | 18736 | 1699\n  列 ios_did_cnt; 类型: BIGINT; 说明: iOS设备数量统计(整数)(可聚合); 样本值: 995 | 19754 | 1989\n  列 mt; 类型: DATE; 说明: 统计月份标识(分区); 样本值: 202510 | 202510 | 202510; 分区: 是\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID的设备数(整数)(可聚合); 样本值: 841 | 4513 | 1540\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: oaid或idfa或谷歌框架设备数(可聚合); 样本值: 6 | 2038 | 19390\n  列 trace_did_cnt; 类型: BIGINT; 说明: 存在轨迹的设备数量(整数)(可聚合); 样本值: 3103 | 37030 | 7200\n- model ads_szlm_statis_country_yi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, ios_daa_cnt, ios_dna_cnt, trace_cnt, trace_did_cnt, update_time, year\n  说明: [国家维度年度活跃统计表] 统计表，记录各国设备总量、活跃数及行为轨迹统计信息 粒度: country 核心场景: 按国家聚合设备总量、各平台活跃数和轨迹数据，用于全球设备覆盖年度趋势分析\n  中文名: 国家维度年度活跃统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家聚合设备总量、各平台活跃数和轨迹数据，用于全球设备覆盖年度趋势分析\n  主键: country\n  列 android_daa_cnt; 类型: BIGINT; 说明: 安卓活跃设备数(整数)(可聚合); 样本值: 78432297 | 1256478385 | 181942481\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 突尼斯 | 沙特阿拉伯 | 墨西哥; 主键: 是\n  列 ios_daa_cnt; 类型: BIGINT; 说明: iOS活跃设备数(整数)(可聚合); 样本值: 1681762 | 601818345 | 15756096\n  列 trace_did_cnt; 类型: BIGINT; 说明: 有轨迹设备数(整数)(可聚合); 样本值: 244490 | 1023407 | 64352\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model dim_overseas_did\n  columns: did\n  说明: [境外出现设备明细表] 明细表，记录在境外出现过的设备 粒度: did 核心场景: 记录在境外出现过的设备did，用于境外设备识别和跨境行为分析\n  中文名: 境外出现设备明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录在境外出现过的设备did，用于境外设备识别和跨境行为分析\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: EHDCQLE8C3KGL2LXF | AN5QI3BMYEO49S0AB | AR3G8K3ACLOHHG3PB; 主键: 是\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n  说明: [设备历史轨迹明细表] 明细表，记录设备（did 维度）的全量定位记录，含 GPS 定位点以及由 wifi、IP 反推的轨迹点，带经纬度、定位方式与上报时间 ts。粒度: did 定位记录（同一设备一天多条，type=gps/wifi/ip，ip 约占 89%、精度低）。核心场景: 轨迹类问题统一用本表：题面说“纯 GPS/GPS 轨迹点”时加 type=gps（该口径与已停更的 dwd_trace_di 数据等价）；题面说“全量轨迹/含 wifi、IP”或未说明口径时不加 type 过滤。设备数必须 COUNT(DISTINCT did)\n  中文名: 设备历史轨迹明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备定位记录的经纬度、定位方式、精度与时间，用于设备轨迹回溯、日轨迹量趋势与按国家/省份统计设备；轨迹类问题统一用本表（纯 GPS 加 type=gps，与停更的 dwd_trace_di 等价；全量或未说明不加 type），需要 deviceifa 时才考虑 dwd_trace_di\n  主键: did\n  列 aoi_id; 类型: BIGINT; 说明: 所属AOI区域ID(地域:AOI区域); 样本值: 3363606 | 1578614 | 1283520\n  列 city; 类型: VARCHAR; 说明: 城市(地域:市级)；说「某城市设备」默认取主城市——窗口内该设备在该城市轨迹记录数最多（ROW_NUMBER rn=1），不要直接按 city='广州市' 过滤; 样本值: 湘潭市 | 绍兴市 | 泉州市\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级); 样本值: 中国 | 中国 | 中国\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: ZG677K2SAFYFCQNO0 | 00003GEZVGETMS071 | 00003R0O5JKDQC0E1; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260120 | 20260121 | 20260122; 分区: 是\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 湖南省 | 浙江省 | 福建省\n- model dwd_overseas_device_accompany_di\n  columns: accompany_aoi_id, accompany_crawl_time, accompany_did, accompany_ip, accompany_lat, accompany_lon, aoi_id, crawl_time, did, dt, ip, lat, lon, rk, time_diff, total_count\n  说明: [境外设备轨迹伴随明细表] 明细表，记录设备境外的时空伴随设备id、经纬度 粒度: did 核心场景: 记录设备在境外的时空伴随设备和位置信息，用于跨境设备关联分析和伴随关系挖掘\n  中文名: 境外设备轨迹伴随明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备在境外的时空伴随设备和位置信息，用于跨境设备关联分析和伴随关系挖掘\n  列 accompany_did; 类型: VARCHAR; 说明: 伴随设备DID; 样本值: e41905b5-0b4d-429a-b5b3-d0174da72c5e | 9352b38d-8f52-4dac-9922-405ef7e8aa14 | 0bb9c619-1c96-472c-9833-240998da3865; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 0074c52d-476e-41f9-99ed-627bfefa91d8 | 00bb2188-cfc6-4d5b-b1df-74794c45b39d | 011e6fb5-7c5d-4164-b7b0-2540c1a2fcc5; 主键: 是\n  列 dt; 类型: DATE; 说明: 数据日期(分区); 样本值: 20210804; 主键: 是; 分区: 是\n  列 time_diff; 类型: BIGINT; 说明: 伴随时间差（秒）(整数); 样本值: 561 | 202 | 1069\n- model dwd_overseas_trace_di\n  columns: aoi_id, aoi_id_list, appname, bssid, city, country, crawl_time, did, distance_flag, dt, flag, ip, lat, lon, networktype, province, s2_token_12, s2_token_15, s2_token_18, sm_scenes, source_type, ssid, szzc_poi_geo_type, type\n  说明: [境外设备轨迹明细表] 明细表，记录设备在境外轨迹信息 粒度: did 核心场景: 本表已停止更新，仅覆盖历史境外抓取点，不再作为境外轨迹的默认口径；境外/海外/非中国轨迹问题统一用 dwd_device_history_track_di 并过滤 country 不等于“中国”（含 wifi/IP 全量轨迹），只有题目时间窗落在本表历史覆盖范围内且明确要求境外专表时才用\n  中文名: 境外设备轨迹明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备在境外的历史轨迹信息；本表已停止更新，境外轨迹问题统一改用 dwd_device_history_track_di 过滤 country 不等于“中国”，不要用本表\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: 滨松市 | Bekasi | 诗都阿佐\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 日本 | 印度尼西亚 | 美国\n  列 crawl_time; 类型: VARCHAR; 说明: 抓取时间; 样本值: 2021-08-09 23:05:00 | 2021-08-09 07:21:00 | 2021-08-09 07:45:00; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 47E4CF43-69F6-4C3E-8404-BB81FA2D4A8C | b121d75f-5093-42df-84f6-b7b6104bb336 | 9cf71806-ad44-41f7-8e97-05ca2a4a950f; 主键: 是\n  列 dt; 类型: DATE; 说明: 数据日期(分区); 样本值: 20210809 | 20250809 | 20251009; 主键: 是; 分区: 是\n  列 networktype; 类型: VARCHAR; 说明: 网络类型; 样本值: WIFI | 20 | 18; 枚举值: 缺失枚举值\n  列 province; 类型: VARCHAR; 说明: 省份信息(地域:省级); 样本值: 静冈县 | 中爪哇省 | Jawa Barat\n- model dwd_szlm_statis_country_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n  说明: [国家活跃统计明细表] 明细表，记录各国设备数量、活跃情况及轨迹统计信息 粒度: country 核心场景: 按国家维度日粒度统计设备数量、活跃量和轨迹数据，用于全球设备覆盖日级监控\n  中文名: 国家活跃统计明细表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家维度日粒度统计设备数量、活跃量和轨迹数据，用于全球设备覆盖日级监控\n  主键: country\n  列 android_did_cnt; 类型: BIGINT; 说明: 安卓设备数(可聚合); 样本值: 240 | 1134 | 477\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 葡萄牙 | 法国 | 荷兰; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250812 | 20250812 | 20250812; 分区: 是\n  列 google_did_cnt; 类型: BIGINT; 说明: 谷歌框架设备数(可聚合); 样本值: 193 | 946 | 393\n  列 idfa_did_cnt; 类型: BIGINT; 说明: 存在IDFA设备数(整数)(可聚合); 样本值: 1684 | 3039 | 177\n  列 ios_did_cnt; 类型: BIGINT; 说明: iOS设备数量统计(整数)(可聚合); 样本值: 494 | 25409 | 1122\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID的设备数(整数)(可聚合); 样本值: 196 | 12859 | 29561\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: oaid或idfa或谷歌框架设备数(可聚合); 样本值: 337 | 5865 | 890\n  列 trace_did_cnt; 类型: BIGINT; 说明: 存在轨迹的设备数量(整数)(可聚合); 样本值: 494 | 10553 | 1122\n- model dws_did_aoi_type_mi\n  columns: aoi_classname, did, mt, trace_cnt, update_time\n  说明: [设备到访区域类别汇总表] 汇总表，根据设备的轨迹信息，按照每个设备，统计上个月时间周期内，设备到访过的区域类型，设备、区域类型维度进行汇总轨迹的次数。 粒度: did，一行did数据代表一个设备到访的区域及次数\n  中文名: 设备到访区域类别汇总表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did，一行did数据代表一个设备到访的区域及次数\n  主键: did\n  列 aoi_classname; 类型: VARCHAR; 说明: 区域类型(地域:AOI区域); 样本值: 10 | 5 | 1\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 中等教育 | 综合医院 | 教育; 主键: 是\n  列 mt; 类型: DATE; 说明: 日期分区(分区)(地域:未明确); 样本值: RBLM83DX8FI13EQ4S | BV3EGZK3QO8B494TC | 1742KEZ0TR2CRN412; 分区: 是\n- model dws_trace_szlm_family_work\n  columns: cell_18, days_cnt, did, lat, lon, trace_cnt, type, update_time\n  说明: [境外设备工作地家庭地聚集明细表] 明细表，记录设备境外标识的家庭地址和工作地址 粒度: did 核心场景: 记录设备在境外的家庭地址和工作地址聚集信息，用于境外设备的常驻地分析\n  中文名: 境外设备工作地家庭地聚集明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备在境外的家庭地址和工作地址聚集信息，用于境外设备的常驻地分析\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 0001WBI5WU5D6O061 | 0003D1T4WIHXFSWO1 | 000O3H58OL9BTHSS1; 主键: 是\n  列 trace_cnt; 类型: BIGINT; 说明: 轨迹记录数(整数)(可聚合); 样本值: 112 | 25 | 22\n  列 type; 类型: BIGINT; 说明: 类型标识(整数); 样本值: 1 | 2; 枚举值: 1=工作;2=家庭; 库内取值: 1 | 2; 主键: 是\n- model szlm_ip_risk_done_sorted_location\n  columns: bd_lat, bd_lon, city, continent, country, country_code, device_summary, district, get_time, id, isp, maxip, minip, owner, province, radius, risk_ip_tag, risk_level, risk_score, risk_tag_summary, risk_tags, scene, wgs_lat, wgs_lon\n  说明: [IP风险离线画像2.0明细表] 明细表存储IP风险评分、等级及地理位置信息，用于IP风险画像分析。 粒度: minip maxip 核心场景: 整合IP风险评分、风险标签和地理位置信息，用于离线IP风险画像查询和批量风控分析\n  中文名: IP风险离线画像2.0明细表\n  主题: IP\n  子主题: IP画像\n  粒度: minip maxip\n  核心场景: 整合IP风险评分、风险标签和地理位置信息，用于离线IP风险画像查询和批量风控分析\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: Denizli | Sehitkamil\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 土耳其 | 土耳其 | 土耳其\n  列 country_code; 类型: VARCHAR; 说明: 国家代码(地域:国家级); 样本值: TR | TR | TR\n  列 device_summary; 类型: VARCHAR; 说明: 设备数量及风险等级统计; 样本值: 5台/1黑(L3:0,L2:1,L1:0) | 4台/0黑(L3:0,L2:0,L1:0) | 4台/2黑(L3:2,L2:0,L1:0)\n  列 district; 类型: VARCHAR; 说明: 区县(地域:区县级)\n  列 maxip; 类型: BIGINT; 说明: IP地址最大值(地域:未明确)(整数); 样本值: 529657677 | 529657690 | 529657693; 主键: 是\n  列 minip; 类型: BIGINT; 说明: IP地址最小值(地域:未明确)(整数); 样本值: 529657676 | 529657690 | 529657693; 主键: 是\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: Denizli | Gaziantep\n- model szlm_ip_risk_done_sorted_location_real\n  columns: bd_lat, bd_lon, city, continent, country, country_code, device_summary, district, get_time, id, isp, maxip, minip, owner, province, radius, risk_ip_tag, risk_level, risk_score, risk_tag_summary, risk_tags, scene, wgs_lat, wgs_lon\n  说明: [IP风险实时画像2.0明细表] 明细表，存储IP风险评分、地理位置及标签信息，用于实时IP风险分析。 粒度: minip maxip 核心场景: 整合IP风险评分、标签和地理位置信息，用于实时IP风险画像查询和在线风控决策\n  中文名: IP风险实时画像2.0明细表\n  主题: IP\n  子主题: IP画像\n  粒度: minip maxip\n  核心场景: 整合IP风险评分、标签和地理位置信息，用于实时IP风险画像查询和在线风控决策\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: Muang Chumphon | Thalang | Kumphawapi\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 泰国 | 印度 | 马来西亚\n  列 country_code; 类型: VARCHAR; 说明: 国家代码(地域:国家级); 样本值: TH | IN | MY\n  列 device_summary; 类型: VARCHAR; 说明: 设备数量及风险等级统计; 样本值: 4台/0黑(L3:0,L2:0,L1:0) | 4台/2黑(L3:0,L2:1,L1:1) | 4台/2黑(L3:0,L2:0,L1:2)\n  列 district; 类型: VARCHAR; 说明: 地区信息(地域:区县级); 样本值: 土默特左旗 | 苏尼特右旗 | 扎赉特旗\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: Chumphon | Phuket | Udon Thani\n- relationship dim_overseas_did_dwd_device_history_track_di: dim_overseas_did.did = dwd_device_history_track_di.did\n\n问题: 查询2025年10月23日至2025年10月29日到访不少于2个国家的境外设备数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT t.did) FROM dwd_device_history_track_di t JOIN dim_overseas_did d ON t.did = d.did WHERE t.dt BETWEEN '20251023' AND '20251029' GROUP BY t.did HAVING COUNT(DISTINCT t.country) >= 2",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT t.did) FROM dwd_device_history_track_di t JOIN dim_overseas_did d ON t.did = d.did WHERE t.dt BETWEEN '20251023' AND '20251029' GROUP BY t.did HAVING COUNT(DISTINCT t.country) >= 2"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-14-es2-nothink-select-r1",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

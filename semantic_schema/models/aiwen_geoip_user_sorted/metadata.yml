@@ -1,0 +1,81 @@
+name: aiwen_geoip_user_sorted
+table_reference:
+  catalog: ''
+  schema: ''
+  table: aiwen_geoip_user_sorted
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '1'
+    - '2'
+    - '3'
+- name: minip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址最小值(地域:未明确)(整数)
+    sample_values:
+    - '0'
+    - '16845585'
+    - '16845586'
+  is_primary_key: true
+- name: maxip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址最大值(地域:未明确)(整数)
+    sample_values:
+    - '16845584'
+    - '16845585'
+    - '16845680'
+  is_primary_key: true
+- name: type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP用途类型
+    sample_values:
+    - 园区管理服务
+    - 住宅房屋建筑
+    - 商务服务业
+- name: user
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP使用者名称
+    sample_values:
+    - 锦荣衣天下(锦荣服装创意园)
+    - 桐林人家
+    - 新区港龙城
+properties:
+  description: '[IP使用者映射信息表] 明细表，记录IP地址区间及其使用者信息 粒度: minip
+
+    maxip 核心场景: 记录IP地址段与使用者名称的映射关系，用于IP归属方识别和企业级网络分析'
+  layer: dwd
+  topic: IP
+  granularity: 'minip
+
+    maxip'
+  update_freq: 每日全量
+  granularity_note: '一行为一个 minip
+
+    maxip'
+  unique_key_note: '元数据登记: minip+maxip'
+  sub_topic: IP基础信息
+  cn_name: IP使用者映射信息表
+  description_raw: 明细表，记录IP地址区间及其使用者信息
+  core_scene: 记录IP地址段与使用者名称的映射关系，用于IP归属方识别和企业级网络分析
+  update_period: 每日
+  update_mode: 全量
+  standard_name: dwd_geoip_user_sorted_df
+  full_name: aw_hive.locate_db.aiwen_geoip_user_sorted

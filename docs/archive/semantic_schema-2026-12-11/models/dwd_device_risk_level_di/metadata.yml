@@ -1,0 +1,123 @@
+name: dwd_device_risk_level_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_device_risk_level_di
+cached: false
+columns:
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址(地域:未明确)
+    sample_values:
+    - 183.136.91.122
+    - 157.32.195.187
+    - 116.162.94.8
+  is_primary_key: true
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - MAES0IY29CPWV5OON
+    - G47TBAG26RFCAUKLH
+    - 371FK2866J87B4RX4
+- name: tag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险标签
+    sample_values:
+    - MAT17
+    - MAT19
+    - MAT18
+- name: tag_value
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 标签值
+    sample_values:
+    - 远程控制
+    - 隐私空间
+    - 云手机
+- name: show_tag_value
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 展示标签值
+    sample_values:
+    - 调试/开发者
+    - 其他风险
+    - 云手机
+- name: sort_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 排序ID
+    sample_values:
+    - '7'
+    - '11'
+    - '2'
+- name: last_day
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计日期
+    sample_values:
+    - '20260409'
+    - '20260408'
+    - '20260406'
+- name: diff_dt
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 天数差异(双精度小数)(可聚合)
+    sample_values:
+    - '3.9324'
+    - '4.0391'
+    - '6.4073'
+- name: risk_level
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险等级
+    sample_values:
+    - L2
+    - L0
+    - L1
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计日期(分区)
+    is_partition: true
+    sample_values:
+    - '20260412'
+primary_key: ip
+properties:
+  description: '[IP风险设备标签明细表] 明细表，记录设备风险标签、等级及统计日期信息 粒度: ip 核心场景: 按IP维度记录设备的风险标签、风险等级及活跃天数，用于IP风险设备画像和风控决策'
+  layer: dwd
+  topic: IP
+  granularity: ip
+  update_freq: 每日增量
+  granularity_note: 一行为一个 ip
+  unique_key_note: '元数据登记: ip'
+  sub_topic: IP画像
+  cn_name: IP风险设备标签明细表
+  description_raw: 明细表，记录设备风险标签、等级及统计日期信息
+  core_scene: 按IP维度记录设备的风险标签、风险等级及活跃天数，用于IP风险设备画像和风控决策
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_device_risk_level_di

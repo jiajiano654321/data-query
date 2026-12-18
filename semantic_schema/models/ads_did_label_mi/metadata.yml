@@ -1,0 +1,90 @@
+name: ads_did_label_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_did_label_mi
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 0M432BESGZCO5CG61
+    - 0NAI02CPCIW2A3OT1
+    - 0XY1PT:0KB0:LTKT:QD000
+  is_primary_key: true
+- name: label_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 标签id(整数)
+    sample_values:
+    - '23695'
+    - '34'
+    - '10'
+  is_primary_key: true
+- name: label_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 标签类型
+    sample_values:
+    - 学风学纪
+    - 意识形态
+    - 不良行为
+- name: label_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 标签名称
+    sample_values:
+    - 疑似逃课学生
+    - 宗教信仰
+    - 赌博类APP
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 标签更新时间
+    sample_values:
+    - '2026-01-26 14:28:00'
+    - '2026-01-21 13:43:41'
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 月份标记(分区)
+    is_partition: true
+    sample_values:
+    - '202511'
+    - '202512'
+    - '202512'
+properties:
+  description: '[设备标签表] 统计表，记录设备标签信息，包括设备ID、标签ID、标签类型、名称及更新时间等。 粒度: did
+
+    label_id 核心场景: 按设备和标签维度存储标签ID、类型和名称，用于设备标签的月度快照和标签体系管理'
+  layer: ads
+  topic: 设备
+  granularity: 'did
+
+    label_id'
+  update_freq: 每月增量
+  granularity_note: '一行为一个 did
+
+    label_id'
+  unique_key_note: '元数据登记: did+label_id'
+  sub_topic: 设备标签
+  cn_name: 设备标签表
+  description_raw: 统计表，记录设备标签信息，包括设备ID、标签ID、标签类型、名称及更新时间等。
+  core_scene: 按设备和标签维度存储标签ID、类型和名称，用于设备标签的月度快照和标签体系管理
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.ads_did_label_mi

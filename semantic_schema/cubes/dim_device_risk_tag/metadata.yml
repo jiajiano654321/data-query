@@ -1,0 +1,32 @@
+name: dim_device_risk_tag
+base_object: dim_device_risk_tag
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: tag_cnt
+  expression: COUNT(DISTINCT tag)
+  type: BIGINT
+  properties:
+    description: tag 去重数
+- name: sort_id_sum
+  expression: SUM(sort_id)
+  type: BIGINT
+- name: sort_id_avg
+  expression: AVG(sort_id)
+  type: DOUBLE
+dimensions:
+- name: risk_level
+  expression: risk_level
+  type: VARCHAR
+- name: show_tag_value
+  expression: show_tag_value
+  type: VARCHAR
+- name: tag_value
+  expression: tag_value
+  type: VARCHAR
+properties:
+  description: '[IP风险标签映射维表] 配套 cube'
+  auto_generated: true

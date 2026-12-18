@@ -1,0 +1,171 @@
+name: ads_szlm_cell18_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_szlm_cell18_mi
+cached: false
+columns:
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 月份分区(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '202605'
+    - '202605'
+    - '202605'
+  is_primary_key: true
+- name: cell_18
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: S2 Cell 18 网格ID(地域:地理网格)
+    sample_values:
+    - 00970fb5ff
+    - 00990a8445
+    - 009956e565
+  is_primary_key: true
+- name: did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备数(整数)(可聚合)
+    sample_values:
+    - '91'
+    - '3'
+    - '134'
+- name: premium_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 旗舰档设备数(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: high_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高端档设备数(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: mid_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 中端档设备数(整数)(可聚合)
+    sample_values:
+    - '2'
+    - '0'
+    - '1'
+- name: entry_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 入门档设备数(整数)(可聚合)
+    sample_values:
+    - '10'
+    - '0'
+    - '20'
+- name: unknown_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 未知设备数(整数)(可聚合)
+    sample_values:
+    - '79'
+    - '3'
+    - '113'
+- name: trace_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 轨迹次数(整数)(可聚合)
+    sample_values:
+    - '1458'
+    - '29'
+    - '1780'
+- name: trace_cnt_00_05
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 00:00-05:59轨迹次数(整数)(可聚合)
+    sample_values:
+    - '573'
+    - '1'
+    - '750'
+- name: trace_cnt_06_11
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 06:00-11:59轨迹次数(整数)(可聚合)
+    sample_values:
+    - '416'
+    - '15'
+    - '562'
+- name: trace_cnt_12_17
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 12:00-17:59轨迹次数(整数)(可聚合)
+    sample_values:
+    - '172'
+    - '8'
+    - '129'
+- name: trace_cnt_18_23
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 18:00-23:59轨迹次数(整数)(可聚合)
+    sample_values:
+    - '297'
+    - '5'
+    - '339'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间戳
+    sample_values:
+    - '2026-06-06 11:18:28'
+    - '2026-06-06 11:18:28'
+    - '2026-06-06 11:18:28'
+properties:
+  description: '[区域内设备画像统计表] 汇总表，按月统计 Cell 18 网格下设备数量、轨迹次数、不同价格档位设备数及分时段轨迹次数 粒度: mt、cell_18
+
+    一个月内，一个cell18区域对应的统计指标 核心场景: 基于按月统计的S2_Cell18网格，计算各价格档位设备数量与分时段轨迹次数，用于区域设备画像与人群活跃时段分析。'
+  layer: dws
+  topic: 区域/点位
+  granularity: 'mt、cell_18
+
+    一个月内，一个cell18区域对应的统计指标'
+  update_freq: 每月增量
+  granularity_note: '一行为一个 mt、cell_18
+
+    一个月内，一个cell18区域对应的统计指标'
+  unique_key_note: '元数据登记: mt+cell_18'
+  sub_topic: 区域统计
+  cn_name: 区域内设备画像统计表
+  description_raw: 汇总表，按月统计 Cell 18 网格下设备数量、轨迹次数、不同价格档位设备数及分时段轨迹次数
+  core_scene: 基于按月统计的S2_Cell18网格，计算各价格档位设备数量与分时段轨迹次数，用于区域设备画像与人群活跃时段分析。
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.ads_szlm_cell18_mi

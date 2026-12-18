@@ -1,0 +1,39 @@
+name: dwd_student_gather_trace
+base_object: dwd_student_gather_trace
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+- name: lat_sum
+  expression: SUM(lat)
+  type: DOUBLE
+- name: lat_avg
+  expression: AVG(lat)
+  type: DOUBLE
+- name: lon_sum
+  expression: SUM(lon)
+  type: DOUBLE
+- name: lon_avg
+  expression: AVG(lon)
+  type: DOUBLE
+dimensions:
+- name: crawl_time
+  expression: crawl_time
+  type: VARCHAR
+- name: s2_token_15
+  expression: s2_token_15
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[高校学生聚集点轨迹明细表] 配套 cube'
+  auto_generated: true

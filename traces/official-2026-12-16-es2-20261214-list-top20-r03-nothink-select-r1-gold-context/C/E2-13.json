@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-13",
+  "config": "C",
+  "context_models": [
+    "aiwen_geoip_street_multi_all_sorted",
+    "dim_aoi_work_type",
+    "dim_gj_aoi_info",
+    "dwd_aoi_info",
+    "dwd_aoi_info_cell",
+    "dwd_aoi_info_tag2",
+    "dwd_device_history_track_di",
+    "dwd_high_school_aoi",
+    "dwd_high_school_aoi_cell",
+    "dwd_high_school_aoi_kudu",
+    "dwd_high_school_aoi_staging",
+    "dwd_high_school_device_trace",
+    "dwd_overseas_trace_di",
+    "dwd_trace_di",
+    "dwd_trace_school_di",
+    "dwd_trace_wifi_di",
+    "dws_device_work_residence_mi",
+    "gd_aoi_info",
+    "gw_osm_aoi_info_kudu",
+    "ods_harmony_dna_1h"
+  ],
+  "expected_physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dwd_aoi_info\nWHERE country='印度' AND industry = '军事';",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_aoi_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "印度 JY（军事基地）类 AOI 点位数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_aoi_info",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_aoi_info"
+          }
+        ],
+        "model_sql": "SELECT COUNT(id) AS cnt\nFROM dwd_aoi_info\nWHERE country = '印度'\n  AND industry = 'JY'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(id) AS cnt FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' AND industry = 'JY'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "78c9d1431b7c656db61b7fee3308d40d5c8c9d2856742c0d50a623eb8d5d18b6",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_aoi_info 业务信息\n  说明: [AOI基础信息明细表] 明细表，记录兴趣点（AOI）的名称、分类、经纬度及边界信息。 粒度: id(aoi的id) 核心场景: 存储兴趣点区域的名称、分类、坐标、边界和行业属性，用于通用地理围栏构建和POI分析\n  中文名: AOI基础信息明细表\n  主题: 区域/点位\n  子主题: 区域基础信息\n  粒度: id(aoi的id)\n  核心场景: 存储兴趣点区域的名称、分类、坐标、边界和行业属性，用于通用地理围栏构建和POI分析\n  主键: id\n  列 adcode; 类型: VARCHAR; 说明: 行政区划代码(地域:未明确)\n  列 add_time; 类型: VARCHAR; 说明: 添加时间; 样本值: 06:04.0\n  列 address; 类型: VARCHAR; 说明: 地址信息(地域:未明确)\n  列 avg_distance; 类型: DOUBLE; 说明: 平均距离(双精度小数)\n  列 bounds; 类型: VARCHAR; 说明: 地理边界坐标(地域:未明确); 样本值: [[[-33.506758, -70.757143], [-33.506758, -70.757022], [-33.506557, -70.757022], [-33.506557, -70.757143], [-33.506758, -70.757143]]] | [[[-38.534034, -72.436047], [-38.534115, -72.435751], [-38.534021, -72.435709], [-38.533941, -72.436005], [-38.534034, -72.436047]]] | [[[-18.469055, -70.301949], [-18.469449, -70.301459], [-18.469227, -70.301279], [-18.468853, -70.301758], [-18.469055, -70.301949]]]\n  列 bounds_new; 类型: VARCHAR; 说明: 临时字段，没有实际业务含义\n  列 branch; 类型: VARCHAR; 说明: 分支机构信息\n  列 businessid; 类型: BIGINT; 说明: 临时字段，没有实际业务含义(整数)\n  列 circle_r; 类型: DOUBLE; 说明: 圆形半径(双精度小数); 样本值: 0.0125 | 0.0147 | 0.0368\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: Maipu | Lautaro | Arica\n  列 classname; 类型: VARCHAR; 说明: 分类名称; 样本值: 邮政业 | 快递服务 | 人民法院\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 智利\n  列 del_flag; 类型: BIGINT; 说明: 删除标记(整数); 样本值: 0 | 1\n  列 description; 类型: VARCHAR; 说明: 描述信息; 样本值: {\"amenity\": \"post_office\", \"building\": \"yes\", \"operator\": \"Correos de Chile\"} | {\"way\": \"1050\", \"amenity\": \"post_depot\"} | {\"amenity\": \"post_office\", \"operator\": \"Estatal\"}\n  列 district; 类型: VARCHAR; 说明: 行政区划-区县(地域:区县级)\n  列 editor; 类型: VARCHAR; 说明: 画边界人员\n  列 flag; 类型: BIGINT; 说明: 状态标识(整数); 样本值: 1; 枚举值: 缺失枚举值; 库内取值: 1\n  列 flag_1; 类型: VARCHAR; 说明: 临时字段，没有实际业务含义\n  列 gd_id; 类型: BIGINT; 说明: 高德ID\n  列 gd_variety; 类型: VARCHAR; 说明: 高德类型\n  列 gd_vname; 类型: VARCHAR; 说明: 高德名称\n  列 id; 类型: BIGINT; 说明: 主键ID(整数); 样本值: 9065565 | 9065566 | 9065567; 主键: 是\n  列 industrial_id; 类型: BIGINT; 说明: 行业ID，对应的industry_proj_dic_poi_types 行业表id ，直接用 industry 字段就行(地域:POI点位)(整数)\n  列 industry; 类型: VARCHAR; 说明: 行业分类; 样本值: 企业 | 政府 | 其他\n  列 latitude; 类型: DOUBLE; 说明: 纬度坐标(地域:坐标点(纬度)); 样本值: -33.506658 | -38.534028 | -18.469148\n  列 longitude; 类型: DOUBLE; 说明: 经度(地域:坐标点(经度)); 样本值: -70.757083 | -72.435878 | -70.30161\n  列 mianji; 类型: DOUBLE; 说明: 面积(双精度小数); 样本值: 251.3 | 301.05 | 2044.52\n  列 name; 类型: VARCHAR; 说明: AOI名称(地域:AOI区域); 样本值: Correos Chile | Correos de Chile | Correos de Chile (Centro de Distribución)\n  列 name_cn; 类型: VARCHAR; 说明: 中文名称; 样本值: 智利邮政局 | 智利邮政局（配送中心） | 智利邮政\n  列 name_en; 类型: VARCHAR; 说明: 英文名称; 样本值: Chilean Post Office | Chilean Post Office (Distribution Center) | CorreosChile\n  列 new_xiu_flag; 类型: VARCHAR; 说明: 临时字段，没有实际业务含义\n  列 osm_id; 类型: BIGINT; 说明: OSM记录唯一标识(整数); 样本值: 550895061 | 779174315 | 335250218\n  列 province; 类型: VARCHAR; 说明: 省份信息(地域:省级); 样本值: Region Metropolitana de Santiago | Region de la Araucania | Region de Arica y Parinacota\n  列 sensitive_flag; 类型: BIGINT; 说明: 敏感标记(整数); 样本值: 6 | 1; 枚举值: 缺失枚举值; 库内取值: 6 | 1\n  列 source; 类型: VARCHAR; 说明: 数据来源; 样本值: osm_polygon_20240906_chile; 枚举值: 缺失枚举值; 库内取值: osm_polygon_20240906_japan | osm_polygon_20240906_france\n  列 update_time; 类型: VARCHAR; 说明: 更新时间\n  列 variety; 类型: VARCHAR; 说明: 类别代码; 样本值: 1239 | 1241 | 1735\n  列 wgs_bounds; 类型: VARCHAR; 说明: WGS坐标边界信息(地域:未明确); 样本值: [[[-33.506758, -70.757143], [-33.506758, -70.757022], [-33.506557, -70.757022], [-33.506557, -70.757143], [-33.506758, -70.757143]]] | [[[-38.534034, -72.436047], [-38.534115, -72.435751], [-38.534021, -72.435709], [-38.533941, -72.436005], [-38.534034, -72.436047]]] | [[[-18.469055, -70.301949], [-18.469449, -70.301459], [-18.469227, -70.301279], [-18.468853, -70.301758], [-18.469055, -70.301949]]]\n  列 wgs_lat; 类型: DOUBLE; 说明: WGS84纬度(地域:坐标点(纬度)); 样本值: -33.506658 | -38.534028 | -18.469148\n  列 wgs_lon; 类型: DOUBLE; 说明: WGS84经度(地域:坐标点(经度)); 样本值: -70.757083 | -72.435878 | -70.30161\n  列 xiu_flag; 类型: VARCHAR; 说明: 临时字段，没有实际业务含义\n\n问题: 印度 JY（军事基地）类 AOI 点位数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(id) AS cnt\nFROM dwd_aoi_info\nWHERE country = '印度'\n  AND industry = 'JY'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(id) AS cnt\nFROM dwd_aoi_info\nWHERE country = '印度'\n  AND industry = 'JY'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_aoi_info"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

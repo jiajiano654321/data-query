@@ -1,0 +1,39 @@
+name: dwd_ip_risk_device_score_di
+base_object: dwd_ip_risk_device_score_di
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: ip_cnt
+  expression: COUNT(DISTINCT ip)
+  type: BIGINT
+  properties:
+    description: ip 去重数
+dimensions:
+- name: device_risk_score
+  expression: device_risk_score
+  type: VARCHAR
+- name: cap_type
+  expression: cap_type
+  type: VARCHAR
+- name: bog
+  expression: bog
+  type: BOOLEAN
+- name: risk_tag_summary
+  expression: risk_tag_summary
+  type: VARCHAR
+- name: risk_tags
+  expression: risk_tags
+  type: VARCHAR
+- name: device_summary
+  expression: device_summary
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[IP设备风险评分结果明细表] 配套 cube'
+  auto_generated: true

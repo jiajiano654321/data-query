@@ -1,0 +1,52 @@
+name: dws_did_wifi_conn_mi
+base_object: dws_did_wifi_conn_mi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: conn_type_sum
+  expression: SUM(conn_type)
+  type: BIGINT
+- name: conn_type_avg
+  expression: AVG(conn_type)
+  type: DOUBLE
+- name: conn_cnt_sum
+  expression: SUM(conn_cnt)
+  type: BIGINT
+- name: conn_cnt_avg
+  expression: AVG(conn_cnt)
+  type: DOUBLE
+- name: conn_day_cnt_sum
+  expression: SUM(conn_day_cnt)
+  type: BIGINT
+- name: conn_day_cnt_avg
+  expression: AVG(conn_day_cnt)
+  type: DOUBLE
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+- name: ssid
+  expression: ssid
+  type: VARCHAR
+- name: bssid
+  expression: bssid
+  type: VARCHAR
+- name: first_dt
+  expression: first_dt
+  type: VARCHAR
+- name: last_dt
+  expression: last_dt
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: mt
+  expression: mt
+  type: DATE
+properties:
+  description: '[设备WIFI连接月度汇总表] 配套 cube'
+  auto_generated: true

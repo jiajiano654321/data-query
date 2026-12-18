@@ -1,0 +1,103 @@
+{
+  "case_id": "S2-28",
+  "config": "B",
+  "expected_physical_sql": "SELECT COUNT(DISTINCT c.deviceifa) FROM (SELECT DISTINCT t.deviceifa FROM aw_hive.final_szlm.dwd_trace_di AS t WHERE t.country = '中国' AND t.dt BETWEEN '20261023' AND '20261029' AND t.deviceifa IN (SELECT DISTINCT deviceifa FROM aw_hive.final_szlm.dwd_trace_di WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')) AS c INNER JOIN (SELECT DISTINCT a.did FROM aw_hive.final_szlm.dwd_device_app_all AS a INNER JOIN aw_hive.final_szlm.dim_app_id_info AS i ON a.id = i.id WHERE i.country = '中国') AS b ON c.deviceifa = b.did",
+  "final_ok": true,
+  "model": "scripted-no-llm",
+  "models": [
+    "dim_app_id_info",
+    "dwd_device_app_all",
+    "dwd_trace_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 3
+  },
+  "question": "查询2026年10月23日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位 1km 内设备中既有中国轨迹又用中国 App 的数量",
+  "rounds": [
+    {
+      "compile": {
+        "error": "table_not_found",
+        "hints": {
+          "available": [
+            "dwd_trace_di",
+            "dwd_trace_wifi_di",
+            "dwd_trace_school_di",
+            "dwd_szlm_trace_did_di",
+            "dwd_overseas_trace_di"
+          ],
+          "missing": "dwd_trace_d",
+          "suggestion": "did you mean 'dwd_trace_di'?"
+        },
+        "message": "表/模型 dwd_trace_d 未登记",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "791ea59141da56e35c822acfe4466955e87f454e20e41ee57111d93370aae74e",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_app_id_info\n  columns: category, category_update_time, country, day, developer, flag, id, install_ratio, install_users, p_apk, p_name, sec_category, show_name, update_time\n- model dwd_device_app_all\n  columns: app_version, did, first_install_time, id, last_install_time, update_dt\n- model dwd_trace_di\n  columns: aoi_id, aoi_id_list, appname, bssid, city, country, crawl_time, deviceifa, distance_flag, dt, ip, lat, lon, networktype, province, s2_token_12, s2_token_15, s2_token_18, sm_scenes, source_type, ssid, szzc_poi_geo_type, trace_type, type\n\n问题: 查询2026年10月23日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位 1km 内设备中既有中国轨迹又用中国 App 的数量\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT c.deviceifa) FROM (\n  SELECT DISTINCT t.deviceifa FROM dwd_trace_d t\n  WHERE t.country='中国' AND t.dt BETWEEN '20261023' AND '20261029'\n    AND t.deviceifa IN (\n      SELECT DISTINCT deviceifa FROM dwd_trace_d\n      WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')\n) c\nINNER JOIN (\n  SELECT DISTINCT a.did FROM dwd_device_app_all a\n  INNER JOIN dim_app_id_info i ON a.id = i.id\n  WHERE i.country='中国'\n) b ON c.device_id = b.did;",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT c.deviceifa) FROM (\n  SELECT DISTINCT t.deviceifa FROM dwd_trace_d t\n  WHERE t.country='中国' AND t.dt BETWEEN '20261023' AND '20261029'\n    AND t.deviceifa IN (\n      SELECT DISTINCT deviceifa FROM dwd_trace_d\n      WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')\n) c\nINNER JOIN (\n  SELECT DISTINCT a.did FROM dwd_device_app_all a\n  INNER JOIN dim_app_id_info i ON a.id = i.id\n  WHERE i.country='中国'\n) b ON c.device_id = b.did"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_trace_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_trace_di AS t"
+          },
+          {
+            "from": "dwd_device_app_all",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_app_all AS a"
+          },
+          {
+            "from": "dim_app_id_info",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dim_app_id_info AS i"
+          },
+          {
+            "from": "dwd_trace_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_trace_di"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT c.deviceifa) FROM (\n  SELECT DISTINCT t.deviceifa FROM dwd_trace_di t\n  WHERE t.country='中国' AND t.dt BETWEEN '20261023' AND '20261029'\n    AND t.deviceifa IN (\n      SELECT DISTINCT deviceifa FROM dwd_trace_di\n      WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')\n) c\nINNER JOIN (\n  SELECT DISTINCT a.did FROM dwd_device_app_all a\n  INNER JOIN dim_app_id_info i ON a.id = i.id\n  WHERE i.country='中国'\n) b ON c.deviceifa = b.did",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT c.deviceifa) FROM (SELECT DISTINCT t.deviceifa FROM aw_hive.final_szlm.dwd_trace_di AS t WHERE t.country = '中国' AND t.dt BETWEEN '20261023' AND '20261029' AND t.deviceifa IN (SELECT DISTINCT deviceifa FROM aw_hive.final_szlm.dwd_trace_di WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')) AS c INNER JOIN (SELECT DISTINCT a.did FROM aw_hive.final_szlm.dwd_device_app_all AS a INNER JOIN aw_hive.final_szlm.dim_app_id_info AS i ON a.id = i.id WHERE i.country = '中国') AS b ON c.deviceifa = b.did",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "{\n  \"error\": \"table_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"dwd_trace_di\",\n      \"dwd_trace_wifi_di\",\n      \"dwd_trace_school_di\",\n      \"dwd_szlm_trace_did_di\",\n      \"dwd_overseas_trace_di\"\n    ],\n    \"missing\": \"dwd_trace_d\",\n    \"suggestion\": \"did you mean 'dwd_trace_di'?\"\n  },\n  \"message\": \"表/模型 dwd_trace_d 未登记\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}",
+      "llm": {
+        "config": "B",
+        "key": "d0a4ea688eeb520ca8d972fc278c57acc76b71060b9a165a6e75ca1577b8fded",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。下面是编译器返回的结构化错误 JSON,请根据其中的 phase / error / hints 定位问题并修复。\n\n{\n  \"error\": \"table_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"dwd_trace_di\",\n      \"dwd_trace_wifi_di\",\n      \"dwd_trace_school_di\",\n      \"dwd_szlm_trace_did_di\",\n      \"dwd_overseas_trace_di\"\n    ],\n    \"missing\": \"dwd_trace_d\",\n    \"suggestion\": \"did you mean 'dwd_trace_di'?\"\n  },\n  \"message\": \"表/模型 dwd_trace_d 未登记\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_app_id_info\n  columns: category, category_update_time, country, day, developer, flag, id, install_ratio, install_users, p_apk, p_name, sec_category, show_name, update_time\n- model dwd_device_app_all\n  columns: app_version, did, first_install_time, id, last_install_time, update_dt\n- model dwd_trace_di\n  columns: aoi_id, aoi_id_list, appname, bssid, city, country, crawl_time, deviceifa, distance_flag, dt, ip, lat, lon, networktype, province, s2_token_12, s2_token_15, s2_token_18, sm_scenes, source_type, ssid, szzc_poi_geo_type, trace_type, type\n\n问题: 查询2026年10月23日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位 1km 内设备中既有中国轨迹又用中国 App 的数量\n\n上一轮 SQL:\nSELECT COUNT(DISTINCT c.deviceifa) FROM (\n  SELECT DISTINCT t.deviceifa FROM dwd_trace_d t\n  WHERE t.country='中国' AND t.dt BETWEEN '20261023' AND '20261029'\n    AND t.deviceifa IN (\n      SELECT DISTINCT deviceifa FROM dwd_trace_d\n      WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')\n) c\nINNER JOIN (\n  SELECT DISTINCT a.did FROM dwd_device_app_all a\n  INNER JOIN dim_app_id_info i ON a.id = i.id\n  WHERE i.country='中国'\n) b ON c.device_id = b.did\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT c.deviceifa) FROM (\n  SELECT DISTINCT t.deviceifa FROM dwd_trace_di t\n  WHERE t.country='中国' AND t.dt BETWEEN '20261023' AND '20261029'\n    AND t.deviceifa IN (\n      SELECT DISTINCT deviceifa FROM dwd_trace_di\n      WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')\n) c\nINNER JOIN (\n  SELECT DISTINCT a.did FROM dwd_device_app_all a\n  INNER JOIN dim_app_id_info i ON a.id = i.id\n  WHERE i.country='中国'\n) b ON c.deviceifa = b.did;",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT COUNT(DISTINCT c.deviceifa) FROM (\n  SELECT DISTINCT t.deviceifa FROM dwd_trace_di t\n  WHERE t.country='中国' AND t.dt BETWEEN '20261023' AND '20261029'\n    AND t.deviceifa IN (\n      SELECT DISTINCT deviceifa FROM dwd_trace_di\n      WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')\n) c\nINNER JOIN (\n  SELECT DISTINCT a.did FROM dwd_device_app_all a\n  INNER JOIN dim_app_id_info i ON a.id = i.id\n  WHERE i.country='中国'\n) b ON c.deviceifa = b.did"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "dryrun-scripted-2026-12-07",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

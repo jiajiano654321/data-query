@@ -1,0 +1,39 @@
+name: global_ip_scene_sorted
+base_object: global_ip_scene_sorted
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: minip_sum
+  expression: SUM(minip)
+  type: BIGINT
+- name: minip_avg
+  expression: AVG(minip)
+  type: DOUBLE
+- name: maxip_sum
+  expression: SUM(maxip)
+  type: BIGINT
+- name: maxip_avg
+  expression: AVG(maxip)
+  type: DOUBLE
+- name: reliable_datacenter_sum
+  expression: SUM(reliable_datacenter)
+  type: BIGINT
+- name: reliable_datacenter_avg
+  expression: AVG(reliable_datacenter)
+  type: DOUBLE
+dimensions:
+- name: areacode
+  expression: areacode
+  type: VARCHAR
+- name: scene
+  expression: scene
+  type: VARCHAR
+- name: scene_en
+  expression: scene_en
+  type: VARCHAR
+properties:
+  description: '[IP场景维表] 配套 cube'
+  auto_generated: true

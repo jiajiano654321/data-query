@@ -1,0 +1,34 @@
+name: dwd_szlm_did_hour_di
+base_object: dwd_szlm_did_hour_di
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: all_cnt_sum
+  expression: SUM(all_cnt)
+  type: BIGINT
+- name: all_cnt_avg
+  expression: AVG(all_cnt)
+  type: DOUBLE
+dimensions:
+- name: day_type
+  expression: day_type
+  type: VARCHAR
+- name: hour_time
+  expression: hour_time
+  type: VARCHAR
+- name: did
+  expression: did
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[设备分时活跃明细表] 配套 cube'
+  auto_generated: true

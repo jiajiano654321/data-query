@@ -1,0 +1,101 @@
+name: global_ip_scene_sorted
+table_reference:
+  catalog: ''
+  schema: ''
+  table: global_ip_scene_sorted
+cached: false
+columns:
+- name: minip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP段起始值(整数)
+    sample_values:
+    - '34617600'
+    - '34718720'
+    - '34719488'
+  is_primary_key: true
+- name: maxip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP段结束值(整数)
+    sample_values:
+    - '34617855'
+    - '34719231'
+    - '34719743'
+  is_primary_key: true
+- name: areacode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家/地区编码，IP地址段所属的国家或地区编码，通常为两位国家/地区代码，如 IL 表示以色列。(地域:国家级)
+    sample_values:
+    - CO
+    - BE
+    - BE
+- name: scene
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 场景类型
+    sample_values:
+    - 数据中心
+    - 数据中心
+    - 数据中心
+  is_primary_key: true
+- name: scene_en
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 场景类型（英文）
+    sample_values:
+    - Hosting
+    - Hosting
+    - Hosting
+  is_primary_key: true
+- name: reliable_datacenter
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 可信数据中心标识(整数)(可聚合)
+    sample_values:
+    - '1'
+    - '1'
+    - '1'
+properties:
+  description: '[IP场景维表] 维表，存储IP段和IP使用场景的维度信息。 粒度: minip
+
+    maxip
+
+    一个IP段对应唯一的一个场景信息 核心场景: 该表主要服务于 IP画像、IP场景识别、IP标签加工和ADS层宽表关联 等场景。在数据加工过程中，可将明细表中的
+    IP 地址转换为数值型 IP 后，与本表的 minip、maxip 区间进行匹配，从而补充 IP 段的场景信息，为后续分析 IP 的使用属性、网络环境、行业场景和风险特征提供基础维度。'
+  layer: dim
+  topic: IP
+  granularity: 'minip
+
+    maxip
+
+    一个IP段对应唯一的一个场景信息'
+  update_freq: 每日全量
+  granularity_note: '一行为一个 minip
+
+    maxip
+
+    一个IP段对应唯一的一个场景信息'
+  unique_key_note: '元数据登记: minip+maxip'
+  sub_topic: IP基础信息
+  cn_name: IP场景维表
+  description_raw: 维表，存储IP段和IP使用场景的维度信息。
+  core_scene: 该表主要服务于 IP画像、IP场景识别、IP标签加工和ADS层宽表关联 等场景。在数据加工过程中，可将明细表中的 IP 地址转换为数值型
+    IP 后，与本表的 minip、maxip 区间进行匹配，从而补充 IP 段的场景信息，为后续分析 IP 的使用属性、网络环境、行业场景和风险特征提供基础维度。
+  update_period: 每日
+  update_mode: 全量
+  standard_name: dim_global_ip_scene_sorted
+  full_name: aw_hive.locate_db.global_ip_scene_sorted

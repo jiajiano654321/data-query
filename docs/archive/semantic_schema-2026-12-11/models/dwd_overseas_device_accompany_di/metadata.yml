@@ -1,0 +1,179 @@
+name: dwd_overseas_device_accompany_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_overseas_device_accompany_di
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 0074c52d-476e-41f9-99ed-627bfefa91d8
+    - 00bb2188-cfc6-4d5b-b1df-74794c45b39d
+    - 011e6fb5-7c5d-4164-b7b0-2540c1a2fcc5
+  is_primary_key: true
+- name: accompany_did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 伴随设备DID
+    sample_values:
+    - e41905b5-0b4d-429a-b5b3-d0174da72c5e
+    - 9352b38d-8f52-4dac-9922-405ef7e8aa14
+    - 0bb9c619-1c96-472c-9833-240998da3865
+  is_primary_key: true
+- name: crawl_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据抓取时间
+    sample_values:
+    - '2021-08-04 02:54:00'
+    - '2021-08-04 09:04:00'
+    - '2021-08-04 07:28:00'
+- name: accompany_crawl_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 伴随抓取时间
+    sample_values:
+    - '2021-08-04 02:45:00'
+    - '2021-08-04 09:08:00'
+    - '2021-08-04 07:45:00'
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址(地域:未明确)
+    sample_values:
+    - 114.4.212.111
+    - 114.79.23.149
+    - 114.79.32.153
+- name: accompany_ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 伴随IP地址(地域:未明确)
+    sample_values:
+    - 114.4.212.3
+    - 114.79.23.20
+    - 114.79.32.185
+- name: aoi_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 区域ID(地域:AOI区域)(整数)
+    sample_values:
+    - '0'
+- name: accompany_aoi_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 伴随区域ID(地域:AOI区域)(整数)
+    sample_values:
+    - '0'
+- name: lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度(地域:坐标点(纬度))(字符串(坐标))
+    sample_values:
+    - '-6.63'
+    - '-6.708'
+    - '-7.5333'
+- name: lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))(字符串(坐标))
+    sample_values:
+    - '106.292'
+    - '111.635'
+    - '109.1997'
+- name: accompany_lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 伴随纬度(地域:坐标点(纬度))
+    sample_values:
+    - '-6.63'
+    - '-6.708'
+    - '-7.5333'
+- name: accompany_lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 伴随经度(地域:坐标点(经度))
+    sample_values:
+    - '106.292'
+    - '111.635'
+    - '109.1997'
+- name: time_diff
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 伴随时间差（秒）(整数)
+    sample_values:
+    - '561'
+    - '202'
+    - '1069'
+- name: rk
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 排序序号(整数)
+    sample_values:
+    - '1'
+- name: total_count
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 总记录数(整数)(可聚合)
+    sample_values:
+    - '1'
+    - '2'
+    - '5'
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据日期(分区)
+    is_partition: true
+    sample_values:
+    - '20210804'
+  is_primary_key: true
+properties:
+  description: '[境外设备轨迹伴随明细表] 明细表，记录设备境外的时空伴随设备id、经纬度 粒度: did 核心场景: 记录设备在境外的时空伴随设备和位置信息，用于跨境设备关联分析和伴随关系挖掘'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did+accompany_did+dt'
+  sub_topic: 设备轨迹
+  cn_name: 境外设备轨迹伴随明细表
+  description_raw: 明细表，记录设备境外的时空伴随设备id、经纬度
+  core_scene: 记录设备在境外的时空伴随设备和位置信息，用于跨境设备关联分析和伴随关系挖掘
+  update_period: 不定期
+  update_mode: 增量
+  standard_name: dwd_overseas_device_accompany
+  full_name: aw_hive.final_szlm.dwd_overseas_device_accompany_di

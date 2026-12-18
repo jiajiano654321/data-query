@@ -1,0 +1,213 @@
+{
+  "case_id": "S2-25",
+  "config": "C",
+  "expected_physical_sql": "SELECT network_type, COUNT(*) AS cell_cnt, ROUND(SUM(CASE WHEN NOT lat IS NULL AND lat <> 0 AND NOT lon IS NULL AND lon <> 0 THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS has_coord_pct FROM final_szlm.dim_cell_info GROUP BY network_type ORDER BY cell_cnt DESC",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [
+            "SUM(CASE WHEN NOT lat IS NULL AND NOT lon IS NULL THEN 1 ELSE 0 END)",
+            "SUM(CASE WHEN NOT lat IS NULL AND NOT lon IS NULL THEN 1 ELSE 0 END)"
+          ],
+          "final": [
+            "COUNT(*)",
+            "COUNT(*)",
+            "SUM(CASE WHEN NOT lat IS NULL AND NOT lon IS NULL THEN 1 ELSE 0 END)",
+            "SUM(CASE WHEN NOT lat IS NULL AND NOT lon IS NULL THEN 1 ELSE 0 END)"
+          ],
+          "golden": [
+            "COUNT(*)",
+            "COUNT(*)",
+            "SUM(CASE WHEN NOT lat IS NULL AND lat <> 0 AND NOT lon IS NULL AND lon <> 0 THEN 1 ELSE 0 END)"
+          ],
+          "missing": [
+            "SUM(CASE WHEN NOT lat IS NULL AND lat <> 0 AND NOT lon IS NULL AND lon <> 0 THEN 1 ELSE 0 END)"
+          ],
+          "pass": false
+        },
+        "filters": {
+          "extra": [],
+          "final": [],
+          "golden": [],
+          "missing": [],
+          "pass": true
+        },
+        "group_by": {
+          "extra": [],
+          "final": [
+            "network_type"
+          ],
+          "golden": [
+            "network_type"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dim_cell_info"
+          ],
+          "golden": [
+            "dim_cell_info"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 3
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "collateral_tokens": 34,
+      "error_anchor": {
+        "positions": [
+          50,
+          51,
+          52,
+          53,
+          54
+        ],
+        "source": "hints.missing",
+        "terms": [
+          "dim_cell_info"
+        ]
+      },
+      "golden_similarity": 0.983333,
+      "no_rewrite": false,
+      "pass": false,
+      "repair_zone": [
+        [
+          50,
+          55
+        ]
+      ],
+      "sequence_similarity": 0.65625,
+      "similarity": 0.71875,
+      "threshold": 0.833333
+    },
+    "t2": {
+      "invariant_count": 59,
+      "missing_tokens": [
+        "!=",
+        "!=",
+        "*",
+        "0",
+        "100",
+        "2",
+        "and",
+        "by",
+        "cell_cnt",
+        "cell_cnt",
+        "desc",
+        "has_coord_pct",
+        "order"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_cell_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "基站维表中 2G/3G/4G/5G 各制式的基站分别有多少个？其中有多少比例的基站有经纬度坐标（可用于定位）？",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dim_cell_info",
+            "kind": "table",
+            "to": "final_szlm.dim_cell_info"
+          }
+        ],
+        "model_sql": "SELECT network_type, COUNT(*) AS base_station_count, SUM(CASE WHEN lat IS NOT NULL AND lon IS NOT NULL THEN 1 ELSE 0 END) AS has_coordinates_count, ROUND(SUM(CASE WHEN lat IS NOT NULL AND lon IS NOT NULL THEN 1 ELSE 0 END) / COUNT(*), 4) AS coordinate_ratio FROM dim_cell_info GROUP BY network_type",
+        "ok": true,
+        "physical_sql": "SELECT network_type, COUNT(*) AS base_station_count, SUM(CASE WHEN NOT lat IS NULL AND NOT lon IS NULL THEN 1 ELSE 0 END) AS has_coordinates_count, ROUND(SUM(CASE WHEN NOT lat IS NULL AND NOT lon IS NULL THEN 1 ELSE 0 END) / COUNT(*), 4) AS coordinate_ratio FROM final_szlm.dim_cell_info GROUP BY network_type",
+        "warnings": [
+          {
+            "code": "catalog_unresolved",
+            "message": "部分表没有 catalog,已降级为 schema.table;请确认 project.yml 的 catalog"
+          },
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "5e8fecc72f93bed47f458ed7e012985a7442aae524ce83c3359192b32d6a3517",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_cell_info\n  columns: channel_number, ci, lac, lat, lon, mcc, mnc, nci, network_type, pci, radius, tac, update_time\n\n问题: 基站维表中 2G/3G/4G/5G 各制式的基站分别有多少个？其中有多少比例的基站有经纬度坐标（可用于定位）？\n\n只输出一条 SELECT。\n",
+        "response": "SELECT network_type, COUNT(*) AS base_station_count, SUM(CASE WHEN lat IS NOT NULL AND lon IS NOT NULL THEN 1 ELSE 0 END) AS has_coordinates_count, ROUND(SUM(CASE WHEN lat IS NOT NULL AND lon IS NOT NULL THEN 1 ELSE 0 END) / COUNT(*), 4) AS coordinate_ratio FROM dim_cell_info GROUP BY network_type",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT network_type, COUNT(*) AS base_station_count, SUM(CASE WHEN lat IS NOT NULL AND lon IS NOT NULL THEN 1 ELSE 0 END) AS has_coordinates_count, ROUND(SUM(CASE WHEN lat IS NOT NULL AND lon IS NOT NULL THEN 1 ELSE 0 END) / COUNT(*), 4) AS coordinate_ratio FROM dim_cell_info GROUP BY network_type"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-08-gen-names",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

@@ -1,0 +1,86 @@
+name: dim_poi_work_type
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_poi_work_type
+cached: false
+columns:
+- name: work_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 工作类型
+    sample_values:
+    - 教育类型
+    - 教育类型
+    - 教育类型
+- name: first_poi_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 一级POI类型(地域:POI点位)
+    sample_values:
+    - 科教文化服务
+    - 科教文化服务
+    - 科教文化服务
+- name: second_poi_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 二级POI类型(地域:POI点位)
+    sample_values:
+    - 学校
+    - 学校
+    - 学校
+- name: third_poi_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 三级POI类型(地域:POI点位)
+    sample_values:
+    - 幼儿园
+    - 小学
+    - 中学
+properties:
+  description: '[POI工作类型维度表] 存储POI（兴趣点）工作类型与三级POI类别的层级映射关系，用于POI数据多级分类管理 粒度: work_type
+
+    first_poi_type
+
+    second_poi_type
+
+    third_poi_type
+
+    一行数据代表一个工作地类型在poi点位上的三级分类映射'
+  layer: dim
+  topic: 区域/点位
+  granularity: 'work_type
+
+    first_poi_type
+
+    second_poi_type
+
+    third_poi_type
+
+    一行数据代表一个工作地类型在poi点位上的三级分类映射'
+  update_freq: 不定期全量
+  granularity_note: '一行为一个 work_type
+
+    first_poi_type
+
+    second_poi_type
+
+    third_poi_type
+
+    一行数据代表一个工作地类型在poi点位上的三级分类映射'
+  unique_key_note: '元数据登记: work_type+first_poi_type+second_poi_type+third_poi_type'
+  unique_key_inferred: true
+  sub_topic: 区域基础信息
+  cn_name: POI工作类型维度表
+  description_raw: 存储POI（兴趣点）工作类型与三级POI类别的层级映射关系，用于POI数据多级分类管理
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dim_poi_work_type

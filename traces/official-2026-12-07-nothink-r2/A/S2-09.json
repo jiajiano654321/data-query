@@ -1,0 +1,56 @@
+{
+  "case_id": "S2-09",
+  "config": "A",
+  "expected_physical_sql": "SELECT classname, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' GROUP BY classname ORDER BY cnt DESC",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_aoi_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 3
+  },
+  "question": "印度 AOI 的 classname 分布",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_aoi_info",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_aoi_info"
+          }
+        ],
+        "model_sql": "SELECT classname, COUNT(*) AS cnt FROM dwd_aoi_info WHERE country = '印度' GROUP BY classname",
+        "ok": true,
+        "physical_sql": "SELECT classname, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' GROUP BY classname",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "4198cfebf51a2f07b4a3fb328fa2f97db79c0dcf2c791019ea4c41cd96d6bea8",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n\n问题: 印度 AOI 的 classname 分布\n\n只输出一条 SELECT。\n",
+        "response": "SELECT classname, COUNT(*) AS cnt FROM dwd_aoi_info WHERE country = '印度' GROUP BY classname",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT classname, COUNT(*) AS cnt FROM dwd_aoi_info WHERE country = '印度' GROUP BY classname"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-07-nothink-r2",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

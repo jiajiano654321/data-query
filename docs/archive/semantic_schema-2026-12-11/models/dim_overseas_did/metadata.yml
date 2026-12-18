@@ -1,0 +1,35 @@
+name: dim_overseas_did
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_overseas_did
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - EHDCQLE8C3KGL2LXF
+    - AN5QI3BMYEO49S0AB
+    - AR3G8K3ACLOHHG3PB
+  is_primary_key: true
+primary_key: did
+properties:
+  description: '[境外出现设备明细表] 明细表，记录在境外出现过的设备 粒度: did 核心场景: 记录在境外出现过的设备did，用于境外设备识别和跨境行为分析'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备轨迹
+  cn_name: 境外出现设备明细表
+  description_raw: 明细表，记录在境外出现过的设备
+  core_scene: 记录在境外出现过的设备did，用于境外设备识别和跨境行为分析
+  update_period: 不定期
+  update_mode: 增量
+  standard_name: dwd_overseas_did
+  full_name: aw_hive.final_szlm.dim_overseas_did

@@ -1,0 +1,55 @@
+{
+  "A": {
+    "cases": 31,
+    "failed_cases": [
+      "S2-11"
+    ],
+    "final_ok": 30,
+    "first_round_errors": 31,
+    "grade": {
+      "t1_pass": 28,
+      "t2_pass": 20,
+      "targeted_ok": 20
+    },
+    "ok_at_round": {
+      "1": 0,
+      "2": 30,
+      "3": 0,
+      "4": 0
+    }
+  },
+  "B": {
+    "cases": 31,
+    "failed_cases": [],
+    "final_ok": 31,
+    "first_round_errors": 31,
+    "grade": {
+      "t1_pass": 30,
+      "t2_pass": 28,
+      "targeted_ok": 28
+    },
+    "ok_at_round": {
+      "1": 0,
+      "2": 31,
+      "3": 0,
+      "4": 0
+    }
+  },
+  "C": {
+    "cases": 31,
+    "failed_cases": [],
+    "final_ok": 31,
+    "first_round_errors": 31,
+    "grade": {
+      "t1_pass": 30,
+      "t2_pass": 28,
+      "targeted_ok": 28
+    },
+    "ok_at_round": {
+      "1": 0,
+      "2": 31,
+      "3": 0,
+      "4": 0
+    }
+  }
+}

@@ -3,6 +3,9 @@
 # 迭代 3 第二步:确定性检索缓存。假 embed / 假 rerank 全离线,不碰端点。
 # ---------------------------------------------------------------------------
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -10,6 +13,7 @@ import pytest
 from repair_lab.endpoints import EndpointConfig
 from repair_lab.metadata import ColumnMeta, MetadataIndex, ModelMeta, load_metadata
 from repair_lab.retrieval_index import (
+    DEFAULT_DESC_BUDGET, NO_COMPRESSION, WIDE_DOC_THRESHOLD, RetrievalIndex,
     build_documents, build_index, candidate_models, collect_questions, cosine,
     literal_scores, load_index, pack_floats, parse_questions, unpack_floats,
     write_index,
@@ -70,14 +74,98 @@ def _poster(url, payload, api_key, timeout):
 def test_real_corpus_is_deterministic_and_single_line():
     metadata = load_metadata(REAL)
     layer = __import__('sql_compiler').load_layer(REAL).layer
-    first = build_documents(metadata, layer)
-    second = build_documents(metadata, layer)
+    # -1 = 关掉宽表压缩,拿全文语料检查「不截长度」的口径。
+    first = build_documents(metadata, layer, NO_COMPRESSION)
+    second = build_documents(metadata, layer, NO_COMPRESSION)
     assert first == second
     assert len(first.models) == 170
     assert len(first.documents) == 170
     assert list(first.models) == sorted(first.models)
-    assert all(doc and '\n' not in doc and len(doc) <= 800 for doc in first.documents)
+    assert all(doc and '\n' not in doc for doc in first.documents)
+    # 取消 800 字符截断:真实语料确实有超长文档,末尾的列说明不能被砍掉。
+    assert max(len(doc) for doc in first.documents) > 800
+    name, longest = max(zip(first.models, first.documents), key=lambda pair: len(pair[1]))
+    last_column = sorted(metadata.models[name].columns)[-1]
+    description = metadata.models[name].columns[last_column].description
+    assert last_column in longest
+    if description:
+        assert ' '.join(description.split()) in longest
     assert len(first.sha256) == 64
+
+
+def test_wide_document_compression_is_switchable_and_deterministic():
+    """默认 800 只压 5 份宽表:列名全留、列说明按 IDF 挑,其余 165 份一字不动。"""
+    metadata = load_metadata(REAL)
+    layer = __import__('sql_compiler').load_layer(REAL).layer
+    full = build_documents(metadata, layer, NO_COMPRESSION)
+    compressed = build_documents(metadata, layer)
+    assert compressed == build_documents(metadata, layer)
+    assert compressed.models == full.models
+    assert compressed.sha256 != full.sha256 and len(compressed.sha256) == 64
+    # 8192 字符级的那张表被压到 5496,但列名一个都没丢。
+    long_name, long_text = max(zip(full.models, full.documents), key=lambda p: len(p[1]))
+    assert long_name == 'ods_harmony_dna_1h' and len(long_text) == 8235
+    i = full.models.index(long_name)
+    assert len(compressed.documents[i]) == 5496
+    for column_name in sorted(metadata.models[long_name].columns):
+        assert column_name in compressed.documents[i]
+    assert sum(1 for a, b in zip(full.documents, compressed.documents) if a == b) == 165
+    assert sum(1 for doc in full.documents if len(doc) > WIDE_DOC_THRESHOLD) == 5
+    assert max(map(len, compressed.documents)) == 5496
+    # 2026-12-11 语义层两处 metadata 改动（`dim_did_info_parquet`、`dwd_szlm_did_ip_di`）
+    # 让压缩后语料总字符少 1：94898 → 94897。这条常量跟着语料内容走，
+    # 宽表压缩本身没变（最长文档仍 5496、仍有 165 份原样）。
+    assert sum(map(len, compressed.documents)) == 94897
+    assert DEFAULT_DESC_BUDGET == 800
+    assert all(doc and '\n' not in doc for doc in compressed.documents)
+    # 0 = 列说明一条不留(4698 字符),-2 等同 -1 的全文口径。
+    assert len(build_documents(metadata, layer, 0).documents[i]) == 4698
+    assert build_documents(metadata, layer, -2) == full
+    # 预算越大,语料越长,指纹也跟着变:改预算就是改语料。
+    assert len(build_documents(metadata, layer, 1600).documents[i]) == 6298
+    assert build_documents(metadata, layer, 1600).sha256 != compressed.sha256
+
+
+def test_compressed_corpus_is_stable_across_python_hash_seeds():
+    """换 hash 种子重建语料必须逐字节一致;否则 load_index() 会误报「请重建」。"""
+    script = (
+        'from repair_lab.metadata import load_metadata; '
+        'from repair_lab.retrieval_index import build_documents; '
+        'from sql_compiler import load_layer; '
+        'print(build_documents(load_metadata("semantic_schema"), '
+        'load_layer("semantic_schema").layer).sha256)'
+    )
+
+    def digest(seed):
+        env = dict(os.environ, PYTHONHASHSEED=str(seed))
+        return subprocess.check_output([sys.executable, '-c', script], cwd=ROOT,
+                                       env=env, text=True).strip()
+
+    metadata = load_metadata(REAL)
+    layer = __import__('sql_compiler').load_layer(REAL).layer
+    assert digest(1) == digest(2) == build_documents(metadata, layer).sha256
+
+
+def test_load_index_checks_the_same_document_budget(tmp_path):
+    """用真实宽表语料造一份 budget=0 的假缓存:换预算读就过不了指纹关卡。"""
+    metadata = load_metadata(REAL)
+    layer = __import__('sql_compiler').load_layer(REAL).layer
+    corpus = build_documents(metadata, layer, 0)
+    index = RetrievalIndex(
+        models=corpus.models, documents=corpus.documents,
+        vectors=((1.0,),) * len(corpus.models), question_vectors={}, rerank_scores={},
+        embed_model='fake-embed', rerank_model='fake-rerank',
+        corpus_sha256=corpus.sha256, candidate_k=40,
+    )
+    path = tmp_path / 'index.json'
+    write_index(path, index)
+    assert load_index(path, metadata, layer, 0) == index
+    with pytest.raises(ValueError, match='当前语义层语料不符'):
+        load_index(path, metadata, layer)                 # 默认 800,语料不同
+    with pytest.raises(ValueError, match='当前语义层语料不符'):
+        load_index(path, metadata, layer, NO_COMPRESSION)  # 全文也不同
+    # 不传 metadata / layer 时只校验缓存自指纹,诊断脚本仍可纯读盘。
+    assert load_index(path).corpus_sha256 == corpus.sha256
 
 
 def test_float32_round_trip():

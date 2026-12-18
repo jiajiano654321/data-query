@@ -1,0 +1,169 @@
+{
+  "case_id": "S2-02",
+  "config": "A",
+  "context_models": [
+    "ads_szlm_statis_city_level_net_yi",
+    "dim_cell_info",
+    "dim_cellid13_country",
+    "dwd_device_network_record_di",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_ios_dna_info_hi",
+    "dwd_risk_ip_geo_all_v3",
+    "dwd_szlm_all_city_level_did_di",
+    "dwd_szlm_all_did_di",
+    "ods_android_daa_1h",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT mcc, COUNT(*) AS cnt FROM final_szlm.dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [
+            "COUNT(*)"
+          ],
+          "golden": [
+            "COUNT(*)"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "filters": {
+          "extra": [],
+          "final": [],
+          "golden": [],
+          "missing": [],
+          "pass": true
+        },
+        "group_by": {
+          "extra": [],
+          "final": [
+            "mcc"
+          ],
+          "golden": [
+            "mcc"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dim_cell_info"
+          ],
+          "golden": [
+            "dim_cell_info"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": true,
+      "score": 4
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "collateral_tokens": 0,
+      "error_anchor": {
+        "positions": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "source": "hints.message",
+        "terms": [
+          "Line 1, Col: 61"
+        ]
+      },
+      "golden_similarity": 0.97561,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          9,
+          14
+        ]
+      ],
+      "sequence_similarity": 0.97561,
+      "similarity": 0.97561,
+      "threshold": 0.82561
+    },
+    "t2": {
+      "invariant_count": 20,
+      "missing_tokens": [],
+      "pass": true
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": true
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_cell_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询基站MCC 国家码分布 top10",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dim_cell_info",
+            "kind": "table",
+            "to": "final_szlm.dim_cell_info"
+          }
+        ],
+        "model_sql": "SELECT mcc, COUNT(*) AS cnt FROM dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10",
+        "ok": true,
+        "physical_sql": "SELECT mcc, COUNT(*) AS cnt FROM final_szlm.dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10",
+        "warnings": [
+          {
+            "code": "catalog_unresolved",
+            "message": "部分表没有 catalog,已降级为 schema.table;请确认 project.yml 的 catalog"
+          },
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "cbcf0ba630ed544211954f2a2aae89ba1ce18847b15a55df70c0caf6bcbea0ba",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model ads_szlm_statis_city_level_net_yi\n  columns: all_cnt, all_did_cnt, city_level, country, networksubstate, update_time, year\n- model dim_cell_info\n  columns: channel_number, ci, lac, lat, lon, mcc, mnc, nci, network_type, pci, radius, tac, update_time\n- model dim_cellid13_country\n  columns: cellid_10, cellid_13, cellid_6, city, country, province\n- model dwd_device_network_record_di\n  columns: bssid, cell_infos, did, dt, event_time, ip, ip_scene, mcc, mnc, nci, network_type, pci, ssid\n- model dwd_ios_daa_bhv_hi\n  columns: alt, app_build_ver, app_display, app_ver, appname, bllist, boottime, bssid, c_bssid, c_ip, c_ssid, carrier, cdid, cdid_2, cid, cid_2, countryiso, curtime, day, device_onlyid, did, did1, didsource, eventcode, hour, icloud_cdid, idfa1, idfv1, ip, ipv6, keychain_data, lat, lng, mcc, memory, meta_plist, meta_plist_list, mnc, model, model_inner, networktype, openudid1, os_ver, public_report_idfa, rc_rules, rc_scenes, report_idfa, root, rseq, sdkver, seq, simulate_idfa1, sm_scenes, ssid, systemfiletime_plist, totalspace, ts, user_ui_agent, userdefaults_data, vpn_status, x_abroad, xcc_list, xccboottime\n- model dwd_ios_dna_info_hi\n  columns: alt, app_install_status, appbuildver, appdir, appdisplay, appstore, appver, available, awdl0_ipv6, battery, bootduration, boottime, brightness, bssid, carrier, cdid, charging, cid, cid_2, countryiso, cpu_cores_count, curtime, day, destatus, device_onlyid, did, didsource, dmessagestring, dns, du_idfa, en0_broadcast, en0_ip, en0_ipv6, en0_submask, existing, f_cost, firstruntime, freespace, frida, gatewayip, gatewaymac, gen_did, gen_openudid, gen_simulateidfa, has_fingerprint, has_micphone, has_sim, height, homedir, hook, hour, icloud_cdid, idfa, idfa_first_issue, idfa_status, idfa_trusted_status, idfv, idgentime, inject, installtime, ip, ip_province, ipv4, ipv6, ismonkey, issue_idfa, isusb, kcfproxyhostnamekey, kcfproxyportnumberkey, kcfproxytypekey, languages, lat, lng, localmac, mcc, memory, message, meta_plist, model, model_inner, name, networktype, os_ver, pdp_ip0_broadcast, pdp_ip0_ip, pdp_ip0_ipv6, pdp_ip0_submask, pdp_ip1_broadcast, pdp_ip1_ip, pdp_ip1_ipv6, pdp_ip1_submask, picode, pkg_name, pnumber, ppp0_broadcast, ppp0_ip, ppp0_ipv6, ppp0_submask, rc_rules, rc_scenes, report_idfa, root, rseq, rule_no_id, rule_no_invalid, scale, scenes_class, sdk_ver, selfmd5, seq, serialnum, signturemd5, signturemd5match, sm_scenes, srt, ssid, sysname, systemfiletime, systemfiletime_plist, totalspace, ts, updatetime, used, user_name, vpn_status, weight, x_abroad, xcc_list, xccboottime\n- model dwd_risk_ip_geo_all_v3\n  columns: areacode, bd_lat, bd_lon, city, continent, country, device_tags, district, dt, get_time, id, ip, isp, maxip, minip, owner, province, proxy, proxy_type, radius, risk_level, risk_tags, scene, wgs_lat, wgs_lon\n- model dwd_szlm_all_city_level_did_di\n  columns: city_level, country, did, dt, networksubstate, trace_cnt\n- model dwd_szlm_all_did_di\n  columns: country, did, dt, province\n- model ods_android_daa_1h\n  columns: act_times, adb_enable, adb_mem, all_netinfos, altacc, android_api, android_id, app_label_dna, apps_info, arp_list, as_ads_id, battery_infos, bd_bluetooth, bd_bluetooth_addr_list, bd_bluetooth_connected_list, bd_bluetooth_name_list, blks_ads_id, bllist, blueth_name, boot_time, box, brand_dna, bssid, cell_infos, cell_strength, cellular_info, client_ip, cp_ads_id, ctl_tag, cur_netinfos, curtime, data_network_type, day, did, did1, did2, did3, did_1d, ebbk_ads_id, fm_ads_id, gateway, google_ads_id, gps_acc, gps_age_time, gps_alt, gps_brg, gps_info, gps_info_ip_gps, gps_info_result_gps, gps_info_type, gps_time, gps_type, gsm_operator_numeric2_dna, gsm_operator_numeric_dna, gsm_sim_operator_alpha_dna, guid, has_found_current_cell, hour, hr_ads_id, hw_ads_id, hw_nettype, iccid, imei1, imei2, imsi1, imsi2, init_svc_adbd, interactive, interval_time, ipv6, ipv6_without_prefix, is_multi, is_proxy, isp, lanip, lgt, light, ln_ads_id, ltt, mac_addr, mac_addr_raw, mac_p2p0, magnetic, manufacturer_dna, mbssid, mcc, mnc, mobilestate, mobilestate2, mobilestate_type, model_dna, moto_ads_id, mz_ads_id, name, neighboring_cellinfos, netmask, networkoperator, networkstate, networksubstate, nsdlist, nu_ads_id, onep_ads_id, op_ads_id, phone_state_dna, pkg_name, proxy_host, pz_ads_id, rc_scenes, report_did, ro_debuggable, root, scid, screen_on, sdk_ver, selinux, sid, simoperator, sm_scenes, srt1, ssid, ssui_ads_id, stay_on, store, su_ads_id, sys_boot_id, transports, ts, ver_code, ver_name, vo_ads_id, wifi_config, wifi_freq_list, wifi_list, wifi_mac, wifi_mac_list, wifi_mlbssid_list, wifi_name, wifi_name_list, wifi_rssi_list, wifi_state, wifi_std, wifi_tr_speed, wipv4, x_abroad, xm_ads_id, zte_ads_id, zxid\n- model szlm_ip_risk_done_sorted_location\n  columns: bd_lat, bd_lon, city, continent, country, country_code, device_summary, district, get_time, id, isp, maxip, minip, owner, province, radius, risk_ip_tag, risk_level, risk_score, risk_tag_summary, risk_tags, scene, wgs_lat, wgs_lon\n- model szlm_ip_risk_done_sorted_location_real\n  columns: bd_lat, bd_lon, city, continent, country, country_code, device_summary, district, get_time, id, isp, maxip, minip, owner, province, radius, risk_ip_tag, risk_level, risk_score, risk_tag_summary, risk_tags, scene, wgs_lat, wgs_lon\n\n问题: 查询基站MCC 国家码分布 top10\n\n只输出一条 SELECT。\n",
+        "response": "SELECT mcc, COUNT(*) AS cnt FROM dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT mcc, COUNT(*) AS cnt FROM dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-10-vd-names-r2",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-190",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_school_scene_yi",
+    "aiwen_geoip_street_multi_all_sorted",
+    "dim_ap_location_in_geohash",
+    "dim_device_risk_level",
+    "dwd_android_dna_info_hi",
+    "dwd_did_wifi_conn_di",
+    "dwd_ip_device_base_score_di",
+    "dwd_ip_device_risk_level_di",
+    "dwd_ip_risk_base_di",
+    "dwd_ip_risk_base_di_real",
+    "dwd_ip_risk_score_di",
+    "dwd_risk_ip_geo_all_v3",
+    "dwd_szlm_did_ip_di",
+    "dwd_szlm_statis_category_scene_di",
+    "dwd_szlm_statis_scene_di",
+    "global_ip_scene_sorted",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT scene, SUM(active_cnt) AS total_active_cnt\\nFROM aw_hive.final_szlm.dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY scene ORDER BY total_active_cnt DESC LIMIT 10",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_szlm_did_ip_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年7月31日至2026年8月6日的 IP 场景（scene）分布 top10",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_szlm_did_ip_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_szlm_did_ip_di"
+          }
+        ],
+        "model_sql": "SELECT scene, SUM(active_cnt) AS total_active_cnt FROM dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY scene ORDER BY total_active_cnt DESC LIMIT 10",
+        "ok": true,
+        "physical_sql": "SELECT scene, SUM(active_cnt) AS total_active_cnt FROM aw_hive.final_szlm.dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY scene ORDER BY total_active_cnt DESC LIMIT 10",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "4740c679ab110416b0834a892f5e9c87bee697ab7140a7da7193067f4d97332d",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_szlm_did_ip_di\n  columns: active_cnt, did, dt, ip, scene, time_period, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_szlm_did_ip_di 业务信息\n  说明: [设备IP活跃汇总表] 汇总表，以did为主键，统计设备维度、IP维度、时间分区维度下的活跃次数。 粒度: did time_period 核心场景: 统计设备在不同 IP、不同 IP 场景和不同时间段下的活跃次数，是连接设备行为明细、IP场景维表和后续IP画像加工的基础活跃汇总表\n  中文名: 设备IP活跃汇总表\n  主题: 设备\n  子主题: 设备统计\n  粒度: did time_period\n  核心场景: 统计设备在不同 IP、不同 IP场景和不同时间段下的活跃次数，是连接设备行为明细、IP场景维表和后续IP画像加工的基础活跃汇总表\n  主键: did\n  列 active_cnt; 类型: BIGINT; 说明: 活跃次数(整数)(可聚合); 样本值: 2 | 4 | 1\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: QC1Q83L880F8SHHBR | 8L9FVNK43006TRBN9 | WJE70G43MWYJR2DFX; 主键: 是\n  列 dt; 类型: DATE; 说明: 日期分区(分区)(地域:未明确); 样本值: 20260524 | 20260524 | 20260524; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: 设备上报的IP地址(地域:未明确); 样本值: 1.4.245.109 | 1.4.245.109 | 1.4.245.109\n  列 scene; 类型: VARCHAR; 说明: IP地址的归属场景(地域:未明确); 样本值: 家庭宽带 | 家庭宽带 | 家庭宽带\n  列 time_period; 类型: VARCHAR; 说明: 时间分区(地域:未明确); 样本值: 12:00-17:59 | 18:00-23:59 | 06:00-11:59; 枚举值: 00:00-05:59;06:00-11:59;12:00-17:59;18:00-23:59; 库内取值: 18:00-23:59 | 00:00-05:59 | 06:00-11:59 | 12:00-17:59; 分区: 是\n  列 update_time; 类型: VARCHAR; 说明: 数据更新时间戳; 样本值: 2026-06-06 10:12:00 | 2026-06-06 10:12:00 | 2026-06-06 10:12:00\n\n问题: 查询2026年7月31日至2026年8月6日的 IP 场景（scene）分布 top10\n\n只输出一条 SELECT。\n",
+        "response": "SELECT scene, SUM(active_cnt) AS total_active_cnt FROM dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY scene ORDER BY total_active_cnt DESC LIMIT 10",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT scene, SUM(active_cnt) AS total_active_cnt FROM dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY scene ORDER BY total_active_cnt DESC LIMIT 10"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_szlm_did_ip_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

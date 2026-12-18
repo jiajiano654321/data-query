@@ -1,0 +1,100 @@
+name: dwd_did_wifi_conn_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_did_wifi_conn_di
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识符，主键
+    sample_values:
+    - 98LC7K3DDXPVHU7XA
+    - C7SNQC2RDSFIYJKWD
+    - 0A2VYOM5SSNVFNKW1
+  is_primary_key: true
+- name: ssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi名称
+    sample_values:
+    - CMCC-Meiyu5-1-827
+    - 190-5G
+    - CMCC-D9J9_5G
+- name: bssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi MAC地址(地域:未明确)
+    sample_values:
+    - 9c:f8:b8:d3:dc:24
+    - 6e:71:d2:d3:8d:9c
+    - 82:1f:77:f3:84:0b
+- name: conn_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 连接类型标记：0=实际连接（已连上），1=扫到（扫描到但未连接）；统计"连接设备数/连接次数"时必须加 conn_type='0'
+    enum_values: 0=连接；1=扫到
+    sample_values:
+    - '1'
+    - '1'
+    - '1'
+    db_distinct_values:
+    - '1'
+    db_distinct_source: aw_hive采样5000行
+- name: conn_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 日连接/扫描次数(整数)(可聚合)：conn_type=0 时为连接次数，conn_type=1 时为扫描次数
+    sample_values:
+    - '2'
+    - '2'
+    - '2'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间戳
+    sample_values:
+    - 2025-11-17 15:56:43
+    - 2025-11-17 15:56:43
+    - 2025-11-17 15:56:43
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 日期分区，格式YYYYMMDD(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '20250623'
+    - '20250623'
+    - '20250623'
+primary_key: did
+properties:
+  description: '[设备WIFI连接行为统计表] 统计表，wifi链接信息统计表 粒度: did 核心场景: 设备粒度下的WiFi连接与触达明细记录，用于分析单个设备每日的WiFi行为轨迹。'
+  layer: dws
+  topic: 设备
+  granularity: did
+  update_freq: 每日增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备统计
+  cn_name: 设备WIFI连接行为统计表
+  description_raw: 统计表，wifi链接信息统计表
+  core_scene: 设备粒度下的WiFi连接与触达明细记录，用于分析单个设备每日的WiFi行为轨迹。
+  update_period: 每日
+  update_mode: 增量
+  standard_name: dws_did_wifi_conn_di
+  full_name: aw_hive.final_szlm.dwd_did_wifi_conn_di

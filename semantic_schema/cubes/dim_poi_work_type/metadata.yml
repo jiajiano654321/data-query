@@ -1,0 +1,24 @@
+name: dim_poi_work_type
+base_object: dim_poi_work_type
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+dimensions:
+- name: work_type
+  expression: work_type
+  type: VARCHAR
+- name: first_poi_type
+  expression: first_poi_type
+  type: VARCHAR
+- name: second_poi_type
+  expression: second_poi_type
+  type: VARCHAR
+- name: third_poi_type
+  expression: third_poi_type
+  type: VARCHAR
+properties:
+  description: '[POI工作类型维度表] 配套 cube'
+  auto_generated: true

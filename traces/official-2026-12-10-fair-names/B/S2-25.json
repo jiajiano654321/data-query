@@ -1,0 +1,227 @@
+{
+  "case_id": "S2-25",
+  "config": "B",
+  "context_models": [
+    "dim_ap_location_in_geohash",
+    "dim_bd_poi_info",
+    "dim_cell_info",
+    "dim_osm_poi_info",
+    "dwd_aoi_info",
+    "dwd_device_history_track_di",
+    "dwd_device_network_record_di",
+    "dwd_trace_di",
+    "dwd_trace_school_di",
+    "gd_aoi_info",
+    "gw_osm_aoi_info_kudu",
+    "ods_harmony_dna_1h"
+  ],
+  "expected_physical_sql": "SELECT network_type, COUNT(*) AS cell_cnt, ROUND(SUM(CASE WHEN NOT lat IS NULL AND lat <> 0 AND NOT lon IS NULL AND lon <> 0 THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS has_coord_pct FROM final_szlm.dim_cell_info GROUP BY network_type ORDER BY cell_cnt DESC",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [
+            "SUM(CASE WHEN NOT lat IS NULL AND NOT lon IS NULL THEN 1 ELSE 0 END)",
+            "SUM(CASE WHEN NOT lat IS NULL AND NOT lon IS NULL THEN 1 ELSE 0 END)"
+          ],
+          "final": [
+            "COUNT(*)",
+            "COUNT(*)",
+            "SUM(CASE WHEN NOT lat IS NULL AND NOT lon IS NULL THEN 1 ELSE 0 END)",
+            "SUM(CASE WHEN NOT lat IS NULL AND NOT lon IS NULL THEN 1 ELSE 0 END)"
+          ],
+          "golden": [
+            "COUNT(*)",
+            "COUNT(*)",
+            "SUM(CASE WHEN NOT lat IS NULL AND lat <> 0 AND NOT lon IS NULL AND lon <> 0 THEN 1 ELSE 0 END)"
+          ],
+          "missing": [
+            "SUM(CASE WHEN NOT lat IS NULL AND lat <> 0 AND NOT lon IS NULL AND lon <> 0 THEN 1 ELSE 0 END)"
+          ],
+          "pass": false
+        },
+        "filters": {
+          "extra": [],
+          "final": [],
+          "golden": [],
+          "missing": [],
+          "pass": true
+        },
+        "group_by": {
+          "extra": [],
+          "final": [
+            "network_type"
+          ],
+          "golden": [
+            "network_type"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dim_cell_info"
+          ],
+          "golden": [
+            "dim_cell_info"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 3
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "collateral_tokens": 34,
+      "error_anchor": {
+        "positions": [
+          50,
+          51,
+          52,
+          53,
+          54
+        ],
+        "source": "hints.missing",
+        "terms": [
+          "dim_cell_info"
+        ]
+      },
+      "golden_similarity": 0.983333,
+      "no_rewrite": false,
+      "pass": false,
+      "repair_zone": [
+        [
+          50,
+          55
+        ]
+      ],
+      "sequence_similarity": 0.65625,
+      "similarity": 0.71875,
+      "threshold": 0.833333
+    },
+    "t2": {
+      "invariant_count": 59,
+      "missing_tokens": [
+        "!=",
+        "!=",
+        "*",
+        "0",
+        "100",
+        "2",
+        "and",
+        "by",
+        "cell_cnt",
+        "cell_cnt",
+        "desc",
+        "has_coord_pct",
+        "order"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_cell_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "基站维表中 2G/3G/4G/5G 各制式的基站分别有多少个？其中有多少比例的基站有经纬度坐标（可用于定位）？",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dim_cell_info",
+            "kind": "table",
+            "to": "final_szlm.dim_cell_info"
+          }
+        ],
+        "model_sql": "SELECT network_type, COUNT(*) AS base_station_count, SUM(CASE WHEN lat IS NOT NULL AND lon IS NOT NULL THEN 1 ELSE 0 END) AS has_coord_count, ROUND(SUM(CASE WHEN lat IS NOT NULL AND lon IS NOT NULL THEN 1 ELSE 0 END) / COUNT(*), 4) AS coord_ratio FROM dim_cell_info GROUP BY network_type",
+        "ok": true,
+        "physical_sql": "SELECT network_type, COUNT(*) AS base_station_count, SUM(CASE WHEN NOT lat IS NULL AND NOT lon IS NULL THEN 1 ELSE 0 END) AS has_coord_count, ROUND(SUM(CASE WHEN NOT lat IS NULL AND NOT lon IS NULL THEN 1 ELSE 0 END) / COUNT(*), 4) AS coord_ratio FROM final_szlm.dim_cell_info GROUP BY network_type",
+        "warnings": [
+          {
+            "code": "catalog_unresolved",
+            "message": "部分表没有 catalog,已降级为 schema.table;请确认 project.yml 的 catalog"
+          },
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "a8761d2b46695c5045f7022258446235f2ccac32b4c09ffcc3962a49d77ef8e7",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_ap_location_in_geohash\n  columns: ap, appear_days, bigintday, centerpointstr, day, first_day, geohashcode, last_day, mark, num, radius\n- model dim_bd_poi_info\n  columns: address, bd_lat, bd_lon, cell_12, city, district, first_poi_type, name, province, second_poi_type, town, wgs_lat, wgs_lon\n- model dim_cell_info\n  columns: channel_number, ci, lac, lat, lon, mcc, mnc, nci, network_type, pci, radius, tac, update_time\n- model dim_osm_poi_info\n  columns: first_poi_type, id, lat, lon, name, second_poi_type\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n- model dwd_device_network_record_di\n  columns: bssid, cell_infos, did, dt, event_time, ip, ip_scene, mcc, mnc, nci, network_type, pci, ssid\n- model dwd_trace_di\n  columns: aoi_id, aoi_id_list, appname, bssid, city, country, crawl_time, deviceifa, distance_flag, dt, ip, lat, lon, networktype, province, s2_token_12, s2_token_15, s2_token_18, sm_scenes, source_type, ssid, szzc_poi_geo_type, trace_type, type\n- model dwd_trace_school_di\n  columns: aoi_id, aoi_id_list, appname, bssid, city, country, crawl_time, did, distance_flag, dt, ip, lat, lon, networktype, province, s2_token_12, s2_token_15, s2_token_18, school_id, sm_scenes, source_type, ssid, szzc_poi_geo_type, trace_type, type\n- model gd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industry, latitude, longitude, mianji, name, new_xiu_flag, province, sensitive_flag, source, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n- model gw_osm_aoi_info_kudu\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n- model ods_harmony_dna_1h\n  columns: 24hclock, abilist, activetime, addrfromloc, alldisplays, androidaiuid, androidpackage, apikey, app_type, app_version, appcachesize, appdatasize, appinfoacceid, appinfocodepath, appinfodes, appinfodesid, appinfodistritype, appinfoname, appinfoprocess, appinfoprovtype, appinforemovable, appinfosysapp, appinfouid, applicationinfo, appmemorysize, appnetid, appsize, avaicityids, avaiids, availdevlist, batcapacitylev, battemper, batteryinfo, batterysoc, bdinfohapmodinfo, bdinfointime, bdinfoname, bdinfotargetver, bdinfouptime, bdinfovendor, bdinfovercode, bdinfovername, bearertypes, blelocalname, blescanmode, blescanresults, blestate, bluetoothinfo, bootloaderver, brand, brightness, buildhost, buildroothash, buildtime, buildtype, builduser, buildver, bundleinfo, canshowfloating, cardtype, cardtype_2, cdid, cdidcreattime, cdidinfo, celldataenable, celldatastate, celldatatype, cfgtech, cfgtech_2, chargingstatus, cid, condnses, condomains, coninterfacename, conlinkaddresses, conmtu, connect_allnets, connectbledev, connectnetinfo, connectproper, connetdevices, conroutes, coolpadoaid, countrycode, curaccuracy, curadditions, curadditionsize, curaltitude, curdirection, curlatitude, curlongitude, currentlocation, curspeed, curtimesinceboot, curtimestamp, customermessage, custompathdir, date, day, defaultcellslotid, defaultdisplay, defaultnets, defaultvoiceslotid, defbootdevice, device_type, deviceinfo, devicestorageinfo, devicetype, did, didcreattime, dimbehindvalue, displayversion, distosapiver, distosname, distosreleasetype, distosver, drmuuid, featurever, filehash, filesdir, firstapiver, firstofsims, fsstat, gateway, gateway1, gipv6address, gnsslocsize, googleid, hardware, hardwaremod, hardwareprofile, harmonyaaid, harmonyoaid, hasdefaultnet, hassimcard, hassimcardfir, hassimcardsec, healthstatus, honoroaid, hour, huaweioaid, idiinfo, incrementalver, inputdevinfo, inputmethod, install_time, ip, ipaddress, ipinfo, ipv6address, isbatpresent, iscaactive, iscaactive_2, isdebugger, isdefaultnetmeter, isemergency, isemergency_2, islocenabled, ismeteredhotspot, isnrsupport, isnrsupport_2, isocountrynet, isocountrynet_2, isocountrysim, isocountrysim_2, ispointervisible, isradioon, isradioon_2, isroaming, isroaming_2, issimactive, issimactive_2, issue_cdid, issue_did, keepscreenon, keyboardtype, lastaccuracy, lastadditions, lastadditionsize, lastaltitude, lastdirection, lastlatitude, lastlocation, lastlongitude, lastspeed, lasttimesinceboot, lasttimestamp, leaseduration, lenovooaid, linkdownkbps, linkupkbps, linkwifiband, linkwifibssid, linkwificonnstate, linkwififrequency, linkwifiipaddr, linkwifiishidden, linkwifiisrestricted, linkwifilinksspeed, linkwifimacaddr, linkwifimactype, linkwifirssi, linkwifissid, lipv6address, loc_countrycode, localdevname, localdevnetid, localdevtype, location, locationenabled, locountrytype, longopername, longopername_2, majorver, manufacture, marketname, maxsimcount, meizuoaid, mincompatvercode, netbytes, netcapability, netmask, netmask1, netselectmod, netselectmod_2, networkcap, networkstate, networkstate_2, nsastate, nsastate_2, odid, oneplusoaid, opername, opername_2, operprivileges, operprivileges_2, opkey, opkey_2, opname, opname_2, oppooaid, osfullname, osreleasetype, p2pcurrentgroup, p2pinfo, p2plinkedinfo, p2plocaldevice, p2ppeerdevices, packagestate, paireddevices, permissionlist, pkg, plmnnumeric, plmnnumeric_2, pluggedtype, pointerstyle, powerisactive, powermode, powerscreenon, primarydns, primarydns1, primaryslotid, privacymode, proc_hreadpriority, procis64bit, procisappuid, procisolatedproc, procpastcputime, procpid, procstartrealtime, proctid, procuid, procuptime, productmod, productseries, radiotech, radiotech_2, ramconstrained, randomuuid, rectheight, rectleft, recttop, rectwidth, regstate, regstate_2, report_type, roamingenable, roamingenable_2, rule_no, runprocinfo, runstability, sdk_version, sdkapiver, sdkversion, seconddns, seconddns1, secondofsims, securitypatchtag, seniorver, serial, serverip, sessionid, settingsinfo, settingsurisync, shortopername, shortopername_2, sigappid, sigfingerprint, signalinfo, signalinfo_2, signatureinfo, simopernum, simopernum_2, simspn, simspn_2, simstate, simstate_2, smscapability, softwaremod, starttime, statatim, statctime, statgid, statino, statmode, statmtime, statsize, statuid, storagefresssize, storagetotalsize, sysbootid, syslanguage, syslanguagelist, syslocale, syspasteboard, syspasteproter, sysregion, table_name, technology, telephonyinfo, term, thermallevel, timezone, totalappsize, translit_avaiids, transparent, ts, udid, unixtime, update_time, usblist, versionid, vivooaid, voicecapability, voltage, wifi_linkedinfo, wifiactive, wificonnected, wifienabled, wifimanager, wifiscanresults, wincolorspace, winid, wininfo, winproper, winrect, winshowing, wintype, zteoaid\n- relationship dwd_aoi_info_dwd_device_history_track_di: dwd_aoi_info.id = dwd_device_history_track_di.aoi_id\n- relationship dwd_aoi_info_dwd_trace_di: dwd_aoi_info.id = dwd_trace_di.aoi_id\n\n问题: 基站维表中 2G/3G/4G/5G 各制式的基站分别有多少个？其中有多少比例的基站有经纬度坐标（可用于定位）？\n\n只输出一条 SELECT。\n",
+        "response": "SELECT network_type, COUNT(*) AS base_station_count, SUM(CASE WHEN lat IS NOT NULL AND lon IS NOT NULL THEN 1 ELSE 0 END) AS has_coord_count, ROUND(SUM(CASE WHEN lat IS NOT NULL AND lon IS NOT NULL THEN 1 ELSE 0 END) / COUNT(*), 4) AS coord_ratio FROM dim_cell_info GROUP BY network_type",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT network_type, COUNT(*) AS base_station_count, SUM(CASE WHEN lat IS NOT NULL AND lon IS NOT NULL THEN 1 ELSE 0 END) AS has_coord_count, ROUND(SUM(CASE WHEN lat IS NOT NULL AND lon IS NOT NULL THEN 1 ELSE 0 END) / COUNT(*), 4) AS coord_ratio FROM dim_cell_info GROUP BY network_type"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-10-fair-names",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

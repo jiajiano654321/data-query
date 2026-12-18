@@ -1,0 +1,248 @@
+{
+  "case_id": "S2-18",
+  "config": "A",
+  "context_models": [
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_country_yi",
+    "ads_szlm_statis_install_app_mi",
+    "ads_szlm_statis_install_category_mi",
+    "ads_szlm_statis_install_category_province_price_yi",
+    "ads_szlm_statis_install_category_yi",
+    "ads_szlm_statis_only_install_app_yi",
+    "dwd_device_app_all",
+    "dwd_szlm_did_hour_di",
+    "dwd_szlm_statis_di"
+  ],
+  "expected_physical_sql": "SELECT COUNT(DISTINCT a.did) FROM aw_hive.final_szlm.dwd_device_app_all AS a INNER JOIN aw_hive.final_szlm.dim_app_id_info AS i ON a.id = i.id WHERE LOWER(i.p_apk) RLIKE 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [],
+          "golden": [
+            "COUNT(DISTINCT did)"
+          ],
+          "missing": [
+            "COUNT(DISTINCT did)"
+          ],
+          "pass": false
+        },
+        "filters": {
+          "extra": [
+            "app_name = '维语输入法'"
+          ],
+          "final": [
+            "app_name = '维语输入法'"
+          ],
+          "golden": [
+            "LOWER(p_apk) RLIKE 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'"
+          ],
+          "missing": [
+            "LOWER(p_apk) RLIKE 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'"
+          ],
+          "pass": false
+        },
+        "group_by": {
+          "extra": [],
+          "final": [],
+          "golden": [],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [
+            "ads_szlm_statis_install_app_mi"
+          ],
+          "final": [
+            "ads_szlm_statis_install_app_mi"
+          ],
+          "golden": [
+            "dim_app_id_info",
+            "dwd_device_app_all"
+          ],
+          "missing": [
+            "dim_app_id_info",
+            "dwd_device_app_all"
+          ],
+          "pass": false
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 1
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "collateral_tokens": 14,
+      "error_anchor": {
+        "positions": [
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "source": "hints.right",
+        "terms": [
+          "dim_app_id_info"
+        ]
+      },
+      "golden_similarity": 0.909091,
+      "no_rewrite": false,
+      "pass": false,
+      "repair_zone": [
+        [
+          10,
+          16
+        ]
+      ],
+      "sequence_similarity": 0.214286,
+      "similarity": 0.214286,
+      "threshold": 0.759091
+    },
+    "t2": {
+      "invariant_count": 20,
+      "missing_tokens": [
+        "'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'",
+        "(",
+        "(",
+        ")",
+        ")",
+        "a",
+        "a.did",
+        "count",
+        "dim_app_id_info",
+        "distinct",
+        "dwd_device_app_all",
+        "i",
+        "i.p_apk",
+        "inner",
+        "join",
+        "lower",
+        "regexp"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_app_id_info",
+    "dwd_device_app_all"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "安装维语输入法的去重设备数",
+  "rounds": [
+    {
+      "compile": {
+        "error": "column_not_found",
+        "hints": {
+          "available": [
+            "app_version"
+          ],
+          "found_in": [
+            "ads_szlm_statis_install_app_mi.app_name",
+            "ads_szlm_statis_install_app_yi.app_name",
+            "ads_szlm_statis_only_install_app_yi.app_name",
+            "dim_app_info.app_name",
+            "dim_app_type.app_name",
+            "dsp_device_trace_all.app_name",
+            "dwd_app_all_list_desc_final.app_name",
+            "dwd_app_ranking.app_name",
+            "dwd_device_install_di_all_kudu.app_name",
+            "dwd_school_app_install_list.app_name",
+            "dws_did_install_app_mi.app_name",
+            "dws_did_only_install_app_mi.app_name"
+          ],
+          "missing": "app_name"
+        },
+        "message": "列 app_name 不存在",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "8d8d0af04719c6bb1073d9785cdadc97c5e6b5c3820fcc5b47a82e1e4adbb543",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n检索式上下文(说明 + 裁剪列 + 关系;不含规则全文):\n- model ads_szlm_ip_block_category_mi\n  columns: category, did_cnt, maxip, minip, mt, num_ip3, update_time\n  说明: [IP段类别偏好设备统计表] 汇总表，按IP段和类别统计设备规模，将IP段设备集合与did类别偏好结果关联，形成面向IP段类别画像/标签应用的统计结果。 粒度: minip maxip 一个IP段对应其内的设备应用类别偏好分布数量 核心场景: 主要用于按月统计 /24IP段下不同 APP 类别偏好的设备规模。该表通过关联IP段设备集合表与设备APP类别偏好结果表，统计每个IP段在不同应用内容类别下的去重设备数量，用于识别该IP段覆盖设备群体的兴趣偏好分布。该表主要服务于IP段画像、IP 标签加工、人群兴趣分析和数据服务输出等场景，可支撑判断某个IP段下设备群体更偏好哪些APP类别，为后续IP圈选、区域人群洞察及画像标签应用提供统计依据。\n  中文名: IP段类别偏好设备统计表\n  主题: IP\n  子主题: IP统计\n  粒度: minip maxip 一个IP段对应其内的设备应用类别偏好分布数量\n  核心场景: 主要用于按月统计 /24IP段下不同 APP 类别偏好的设备规模。该表通过关联IP段设备集合表与设备APP类别偏好结果表，统计每个IP段在不同应用内容类别下的去重设备数量，用于识别该IP段覆盖设备群体的兴趣偏好分布。该表主要服务于IP段画像、IP 标签加工、人群兴趣分析和数据服务输出等场景，可支撑判断某个IP段下设备群体更偏好哪些APP类别，为后续IP圈选、区域人群洞察及画像标签应用提供统计依据。\n  列 category; 类型: VARCHAR; 说明: 偏好app类别; 样本值: 微博博客类app | 性能优化类app | 汽车养护类app; 主键: 是\n  列 did_cnt; 类型: BIGINT; 说明: 设备数(整数)(可聚合); 样本值: 1 | 1 | 1\n  列 maxip; 类型: BIGINT; 说明: IP段结束值(整数); 样本值: 2045444607 | 611416063 | 1881573375; 主键: 是\n  列 minip; 类型: BIGINT; 说明: IP段起始值(整数); 样本值: 2045444352 | 611415808 | 1881573120; 主键: 是\n  列 mt; 类型: DATE; 说明: 时间分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 分区: 是\n  列 num_ip3; 类型: BIGINT; 说明: /24 IP地址整数值(地域:未明确)(整数)(可聚合); 样本值: 2045444352 | 611415808 | 1881573120; 主键: 是\n- model ads_szlm_ip_block_mi\n  columns: active_cnt, active_cnt_00_05, active_cnt_06_11, active_cnt_12_17, active_cnt_18_23, did_cnt, entry_did_cnt, high_did_cnt, maxip, mid_did_cnt, minip, mt, num_ip3, premium_did_cnt, unknown_did_cnt, update_time\n  说明: [IP段设备画像统计表] 汇总表，按IP段统计设备数、连接次数、不同价格档位设备数及不同时间窗口指标 粒度: minip maxip 一个IP段对应其内的设备标签分布数量 核心场景: 主要用于按月沉淀/24IP段维度下的设备规模、活跃行为及设备价格档位分布情况。该表基于设备在IP段下的活跃明细数据进行聚合，并结合品牌型号、iPhone 型号映射及设备基础属性信息，对IP段内出现过的设备进行去重统计和画像补充，形成面向IP段的人群画像指标结果，该表主要服务于IP段画像分析、IP标签加工、IP人群质量评估和数据服务输出等业务场景。\n  中文名: IP段设备画像统计表\n  主题: IP\n  子主题: IP统计\n  粒度: minip maxip 一个IP段对应其内的设备标签分布数量\n  核心场景: 主要用于按月沉淀/24IP段维度下的设备规模、活跃行为及设备价格档位分布情况。该表基于设备在IP段下的活跃明细数据进行聚合，并结合品牌型号、iPhone 型号映射及设备基础属性信息，对IP段内出现过的设备进行去重统计和画像补充，形成面向IP段的人群画像指标结果，该表主要服务于IP段画像分析、IP标签加工、IP人群质量评估和数据服务输出等业务场景。\n  列 did_cnt; 类型: BIGINT; 说明: 设备数(整数)(可聚合); 样本值: 57 | 130 | 21\n  列 entry_did_cnt; 类型: BIGINT; 说明: 入门档设备数(整数)(可聚合); 样本值: 1 | 0 | 5\n  列 high_did_cnt; 类型: BIGINT; 说明: 高端档设备数(整数)(可聚合); 样本值: 1 | 3 | 3\n  列 maxip; 类型: BIGINT; 说明: IP段结束值(整数); 样本值: 16829183 | 16949247 | 18382079; 主键: 是\n  列 mid_did_cnt; 类型: BIGINT; 说明: 中端档设备数(整数)(可聚合); 样本值: 2 | 0 | 2\n  列 minip; 类型: BIGINT; 说明: IP段起始值(整数); 样本值: 16828928 | 16948992 | 18381824; 主键: 是\n  列 mt; 类型: DATE; 说明: 时间分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 主键: 是; 分区: 是\n  列 num_ip3; 类型: BIGINT; 说明: /24 IP地址整数值(地域:未明确)(整数)(可聚合); 样本值: 16828928 | 16948992 | 18381824; 主键: 是\n  列 premium_did_cnt; 类型: BIGINT; 说明: 旗舰档设备数(整数)(可聚合); 样本值: 11 | 4 | 7\n  列 unknown_did_cnt; 类型: BIGINT; 说明: 未知设备数(整数)(可聚合); 样本值: 42 | 123 | 4\n- model ads_szlm_statis_country_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, mt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n  说明: [国家维度月度活跃统计表] 统计表，记录各国设备总数、活跃数及去重信息。 粒度: country 核心场景: 按国家聚合设备总量、活跃量和各平台数据量，用于全球设备覆盖月度监控\n  中文名: 国家维度月度活跃统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家聚合设备总量、活跃量和各平台数据量，用于全球设备覆盖月度监控\n  主键: country\n  列 all_cnt; 类型: BIGINT; 说明: 总设备数(整数)(可聚合); 样本值: 66083 | 1117655 | 218485\n  列 android_did_cnt; 类型: BIGINT; 说明: 安卓设备数(可聚合); 样本值: 5 | 1479 | 13766\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 葡萄牙 | 法国 | 荷兰; 主键: 是\n  列 google_did_cnt; 类型: BIGINT; 说明: 谷歌框架设备数(可聚合); 样本值: 4 | 1232 | 11987\n  列 idfa_did_cnt; 类型: BIGINT; 说明: 存在IDFA设备数(整数)(可聚合); 样本值: 928 | 18736 | 1699\n  列 ios_did_cnt; 类型: BIGINT; 说明: iOS设备数量统计(整数)(可聚合); 样本值: 995 | 19754 | 1989\n  列 mt; 类型: DATE; 说明: 统计月份标识(分区); 样本值: 202510 | 202510 | 202510; 分区: 是\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID的设备数(整数)(可聚合); 样本值: 841 | 4513 | 1540\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: oaid或idfa或谷歌框架设备数(可聚合); 样本值: 6 | 2038 | 19390\n  列 trace_did_cnt; 类型: BIGINT; 说明: 存在轨迹的设备数量(整数)(可聚合); 样本值: 3103 | 37030 | 7200\n- model ads_szlm_statis_country_yi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, ios_daa_cnt, ios_dna_cnt, trace_cnt, trace_did_cnt, update_time, year\n  说明: [国家维度年度活跃统计表] 统计表，记录各国设备总量、活跃数及行为轨迹统计信息 粒度: country 核心场景: 按国家聚合设备总量、各平台活跃数和轨迹数据，用于全球设备覆盖年度趋势分析\n  中文名: 国家维度年度活跃统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家聚合设备总量、各平台活跃数和轨迹数据，用于全球设备覆盖年度趋势分析\n  主键: country\n  列 android_daa_cnt; 类型: BIGINT; 说明: 安卓活跃设备数(整数)(可聚合); 样本值: 78432297 | 1256478385 | 181942481\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 突尼斯 | 沙特阿拉伯 | 墨西哥; 主键: 是\n  列 ios_daa_cnt; 类型: BIGINT; 说明: iOS活跃设备数(整数)(可聚合); 样本值: 1681762 | 601818345 | 15756096\n  列 ios_dna_cnt; 类型: BIGINT; 说明: iOS设备去重数量(整数)(可聚合); 样本值: 182293 | 8189403 | 704898\n  列 trace_did_cnt; 类型: BIGINT; 说明: 有轨迹设备数(整数)(可聚合); 样本值: 244490 | 1023407 | 64352\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model ads_szlm_statis_install_app_mi\n  columns: all_did_cnt, app_name, mt, update_time\n  说明: [APP维度安装或更新设备月度统计表] 统计表，记录各应用每月安装或更新的设备数量。 粒度: app_name 核心场景: 按应用名称聚合每月安装或更新的设备数量，用于APP市场渗透分析和应用生态监控\n  中文名: APP维度安装或更新设备月度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: app_name\n  核心场景: 按应用名称聚合每月安装或更新的设备数量，用于APP市场渗透分析和应用生态监控\n  主键: app_name\n  列 all_did_cnt; 类型: BIGINT; 说明: 总设备数量(整数)(可聚合); 样本值: 5129 | 154 | 1166\n  列 app_name; 类型: VARCHAR; 说明: 应用名称; 样本值: 51信用卡管家 | 715bet.com | 7分钟健身; 主键: 是\n  列 mt; 类型: DATE; 说明: 统计月份(分区); 样本值: 202512 | 202512 | 202512; 分区: 是\n- model ads_szlm_statis_install_category_mi\n  columns: all_did_cnt, app_category, app_cnt, avg_app_cnt, mt, update_time\n  说明: [APP分类维度安装或更新设备月度统计表] 统计表，记录各应用类别每月总设备数、应用数量及平均值。 粒度: app_category 核心场景: 按应用分类聚合设备数、应用数和平均安装量，用于应用分类市场竞争分析\n  中文名: APP分类维度安装或更新设备月度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: app_category\n  核心场景: 按应用分类聚合设备数、应用数和平均安装量，用于应用分类市场竞争分析\n  主键: app_category\n  列 all_did_cnt; 类型: BIGINT; 说明: 总设备数(整数)(可聚合); 样本值: 30381270 | 20598891 | 18282052\n  列 app_category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 数字阅读 | 新闻资讯 | 数字音乐; 主键: 是\n  列 mt; 类型: DATE; 说明: 统计月份(分区); 样本值: 202508 | 202512 | 202506; 分区: 是\n- model ads_szlm_statis_install_category_province_price_yi\n  columns: all_did_cnt, category, price, province, update_time, year\n  说明: [省份APP分类及价格区间维度安装更新年度统计表] 统计表，记录各省不同应用分类及价格带的设备安装更新数量。 粒度: province category price 核心场景: 按省份、分类和价格带三维度交叉聚合设备数，用于区域消费能力与应用偏好的交叉分析\n  中文名: 省份APP分类及价格区间维度安装更新年度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: province category price\n  核心场景: 按省份、分类和价格带三维度交叉聚合设备数，用于区域消费能力与应用偏好的交叉分析\n  列 all_did_cnt; 类型: BIGINT; 说明: 设备数量(整数)(可聚合); 样本值: 1934 | 3464 | 667\n  列 category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 购物APP | 生活服务 | 实用工具; 主键: 是\n  列 province; 类型: VARCHAR; 说明: 省份名称(地域:省级); 样本值: 江西省 | 江苏省 | 湖北省; 主键: 是\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model ads_szlm_statis_install_category_yi\n  columns: all_did_cnt, app_category, app_cnt, avg_did_app_cnt, update_time, year\n  说明: [APP分类维度安装更新年度统计表] 统计表，记录各应用分类在当年的安装或更新设备数及应用数量。 粒度: category 核心场景: 按分类聚合年度设备数和应用数，用于应用分类年度市场分析\n  中文名: APP分类维度安装更新年度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: category\n  核心场景: 按分类聚合年度设备数和应用数，用于应用分类年度市场分析\n  主键: app_category\n  列 all_did_cnt; 类型: BIGINT; 说明: 当年安装或更新设备总数(整数)(可聚合); 样本值: 104791319 | 201475290 | 440427654\n  列 app_category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 电话通讯 | 教育学习 | 金融理财; 主键: 是\n  列 avg_did_app_cnt; 类型: DOUBLE; 说明: 每应用平均设备数(双精度小数)(可聚合); 样本值: 1.1191209073339368 | 1.8302720894458075 | 2.5824540731495484\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model ads_szlm_statis_only_install_app_yi\n  columns: all_did_cnt, app_name, update_time, year\n  说明: [APP维度新安装设备年度统计表] 统计表，记录各应用每年新安装设备数量及更新时间信息 粒度: app_name 核心场景: 按应用名称聚合年度新安装设备数，用于APP新增用户年度趋势分析\n  中文名: APP维度新安装设备年度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: app_name\n  核心场景: 按应用名称聚合年度新安装设备数，用于APP新增用户年度趋势分析\n  主键: app_name\n  列 all_did_cnt; 类型: BIGINT; 说明: 年度新安装设备数量(整数)(可聚合); 样本值: 68012 | 494 | 35\n  列 app_name; 类型: VARCHAR; 说明: 应用名称; 样本值: #Notepad | (地市)流动人口数据管理 | (新)昆医二院互联网医院; 主键: 是\n  列 year; 类型: BIGINT; 说明: 年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model dwd_device_app_all\n  columns: app_version, did, first_install_time, id, last_install_time, update_dt\n  说明: [设备全量APP安装明细表] 明细表，记录设备的 APP 安装明细，含首次/最近安装时间与版本。 粒度: did+id（一台设备一个 APP） 核心场景: 按 id 或包名筛选安装了目标 APP 的设备集合，用于装机量统计与设备-APP 关联；某 App/关键词名单的安装设备名单用本表（关联 dim_app_id_info 按 p_apk 匹配），导出名单输出 DISTINCT did 原样（未要求 OAID-MD5 时不要 MD5）\n  中文名: 设备全量APP安装明细表\n  主题: APP\n  子主题: APP安装明细\n  粒度: did+id（一台设备一个 APP）\n  列 update_dt; 类型: VARCHAR; 说明: 更新日期分区；查「设备装了哪些 APP」属当前状态，默认不加分区过滤（多次上报需对 did 去重），仅题目明确指定日期时才按分区过滤\n- model dwd_szlm_did_hour_di\n  columns: all_cnt, day_type, did, dt, hour_time, update_time\n  说明: [设备分时活跃明细表] 明细表，记录设备在各时段的活跃次数 粒度: did+hour_time（每设备每时段一行） 核心场景: 按设备、工作日/休息日与时段统计活跃次数，用于分时活跃画像；题目出现\"24小时活跃设备曲线\"\"分时活跃曲线\"时一律用 SUM(all_cnt)（活跃次数口径），不要因\"设备\"二字改为 COUNT(DISTINCT did)，只有明确要\"设备数/去重设备数\"时才用 COUNT(DISTINCT did)\n  中文名: 设备分时活跃明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did+hour_time\n  核心场景: 按设备、工作日/休息日和时段维度记录活跃次数，用于设备分时活跃行为画像；活跃曲线用 SUM(all_cnt)，设备数才用 COUNT(DISTINCT did)\n  列 all_cnt; 类型: BIGINT; 说明: 时段活跃次数(整数)(可聚合)：是活跃次数不是设备数；分时/24小时活跃曲线默认 SUM(all_cnt)，只有明确要\"设备数\"时才用 COUNT(DISTINCT did); 样本值: 3 | 9 | 12\n  列 day_type; 类型: VARCHAR; 说明: 星期类型：周一~周日（单个分区内通常只有当天一个值）; 样本值: 周二 | 周二 | 周二; 枚举值: 周一；周二；周三；周四；周五；周六；周日; 库内取值: 周二; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: XHSCS3QGMRLQ2R5WY | DTXR43L81KXE2PV1E | 0503LROGHYAL6AOK1; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260217 | 20260217 | 20260217; 分区: 是\n  列 hour_time; 类型: VARCHAR; 说明: 小时时间段; 样本值: 0-2 | 0-2 | 0-2; 主键: 是\n- model dwd_szlm_statis_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, time_diff, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n  说明: [数盟日粒度增量活跃统计表] 统计表，记录数盟每日设备活跃、轨迹及系统统计信息 粒度: dt 核心场景: 按日汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于日级数据质量监控和运营报表\n  中文名: 数盟日粒度增量活跃统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: dt\n  核心场景: 按日汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于日级数据质量监控和运营报表\n  主键: dt\n  列 all_did_cnt; 类型: BIGINT; 说明: 当日全量设备数(去重 did)(整数)(可聚合)：全量口径，约等于 dwd_device_history_track_di 的 COUNT(DISTINCT did)，含 IP 定位; 样本值: 134066179 | 119778762 | 110171376\n  列 android_did_cnt; 类型: BIGINT; 说明: 安卓设备数量(整数)(可聚合); 样本值: 92562641 | 86614180 | 91069341\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250716 | 20260305 | 20260101; 主键: 是; 分区: 是\n  列 google_did_cnt; 类型: BIGINT; 说明: 存在谷歌广告ID的设备数量(整数)(可聚合); 样本值: 26114752 | 24865781 | 27306604\n  列 idfa_did_cnt; 类型: BIGINT; 说明: 存在idfa的设备数量(整数)(可聚合); 样本值: 26181992 | 22492194 | 25987114\n  列 ios_did_cnt; 类型: BIGINT; 说明: iOS设备数量(整数)(可聚合); 样本值: 27216121 | 23557196 | 27006826\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID设备数量(整数)(可聚合); 样本值: 76423151 | 73185096 | 73290777\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: OAID_IDFA_GOOGLE设备数(整数)(可聚合); 样本值: 110756183 | 102742860 | 109194643\n  列 trace_did_cnt; 类型: BIGINT; 说明: 当日有 GPS 轨迹的设备数(整数)(可聚合)：GPS 口径，约等于 dwd_device_history_track_di 加 type=gps 的 COUNT(DISTINCT did)，不含 IP 定位; 样本值: 29732378 | 26797354 | 22974613\n\n问题: 安装维语输入法的去重设备数\n\n只输出一条 SELECT。\n",
+        "response": "\n\nSELECT COUNT(DISTINCT did) FROM dwd_device_app_all WHERE app_name = '维语输入法'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_app_all WHERE app_name = '维语输入法'"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "ads_szlm_statis_install_app_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.ads_szlm_statis_install_app_mi"
+          }
+        ],
+        "model_sql": "SELECT all_did_cnt FROM ads_szlm_statis_install_app_mi WHERE app_name = '维语输入法'",
+        "ok": true,
+        "physical_sql": "SELECT all_did_cnt FROM aw_hive.final_szlm.ads_szlm_statis_install_app_mi WHERE app_name = '维语输入法'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "编译失败。请重写一条合法的模型 SQL(本轮不提供错误细节)。",
+      "llm": {
+        "config": "A",
+        "key": "e87c9da335304e87af97e00146430517193cf09fa2ec8b85f82a445a31742d3f",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请修复这条 SQL。\n\n编译失败。请重写一条合法的模型 SQL(本轮不提供错误细节)。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n检索式上下文(说明 + 裁剪列 + 关系;不含规则全文):\n- model ads_szlm_ip_block_category_mi\n  columns: category, did_cnt, maxip, minip, mt, num_ip3, update_time\n  说明: [IP段类别偏好设备统计表] 汇总表，按IP段和类别统计设备规模，将IP段设备集合与did类别偏好结果关联，形成面向IP段类别画像/标签应用的统计结果。 粒度: minip maxip 一个IP段对应其内的设备应用类别偏好分布数量 核心场景: 主要用于按月统计 /24IP段下不同 APP 类别偏好的设备规模。该表通过关联IP段设备集合表与设备APP类别偏好结果表，统计每个IP段在不同应用内容类别下的去重设备数量，用于识别该IP段覆盖设备群体的兴趣偏好分布。该表主要服务于IP段画像、IP 标签加工、人群兴趣分析和数据服务输出等场景，可支撑判断某个IP段下设备群体更偏好哪些APP类别，为后续IP圈选、区域人群洞察及画像标签应用提供统计依据。\n  中文名: IP段类别偏好设备统计表\n  主题: IP\n  子主题: IP统计\n  粒度: minip maxip 一个IP段对应其内的设备应用类别偏好分布数量\n  核心场景: 主要用于按月统计 /24IP段下不同 APP 类别偏好的设备规模。该表通过关联IP段设备集合表与设备APP类别偏好结果表，统计每个IP段在不同应用内容类别下的去重设备数量，用于识别该IP段覆盖设备群体的兴趣偏好分布。该表主要服务于IP段画像、IP 标签加工、人群兴趣分析和数据服务输出等场景，可支撑判断某个IP段下设备群体更偏好哪些APP类别，为后续IP圈选、区域人群洞察及画像标签应用提供统计依据。\n  列 category; 类型: VARCHAR; 说明: 偏好app类别; 样本值: 微博博客类app | 性能优化类app | 汽车养护类app; 主键: 是\n  列 did_cnt; 类型: BIGINT; 说明: 设备数(整数)(可聚合); 样本值: 1 | 1 | 1\n  列 maxip; 类型: BIGINT; 说明: IP段结束值(整数); 样本值: 2045444607 | 611416063 | 1881573375; 主键: 是\n  列 minip; 类型: BIGINT; 说明: IP段起始值(整数); 样本值: 2045444352 | 611415808 | 1881573120; 主键: 是\n  列 mt; 类型: DATE; 说明: 时间分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 分区: 是\n  列 num_ip3; 类型: BIGINT; 说明: /24 IP地址整数值(地域:未明确)(整数)(可聚合); 样本值: 2045444352 | 611415808 | 1881573120; 主键: 是\n- model ads_szlm_ip_block_mi\n  columns: active_cnt, active_cnt_00_05, active_cnt_06_11, active_cnt_12_17, active_cnt_18_23, did_cnt, entry_did_cnt, high_did_cnt, maxip, mid_did_cnt, minip, mt, num_ip3, premium_did_cnt, unknown_did_cnt, update_time\n  说明: [IP段设备画像统计表] 汇总表，按IP段统计设备数、连接次数、不同价格档位设备数及不同时间窗口指标 粒度: minip maxip 一个IP段对应其内的设备标签分布数量 核心场景: 主要用于按月沉淀/24IP段维度下的设备规模、活跃行为及设备价格档位分布情况。该表基于设备在IP段下的活跃明细数据进行聚合，并结合品牌型号、iPhone 型号映射及设备基础属性信息，对IP段内出现过的设备进行去重统计和画像补充，形成面向IP段的人群画像指标结果，该表主要服务于IP段画像分析、IP标签加工、IP人群质量评估和数据服务输出等业务场景。\n  中文名: IP段设备画像统计表\n  主题: IP\n  子主题: IP统计\n  粒度: minip maxip 一个IP段对应其内的设备标签分布数量\n  核心场景: 主要用于按月沉淀/24IP段维度下的设备规模、活跃行为及设备价格档位分布情况。该表基于设备在IP段下的活跃明细数据进行聚合，并结合品牌型号、iPhone 型号映射及设备基础属性信息，对IP段内出现过的设备进行去重统计和画像补充，形成面向IP段的人群画像指标结果，该表主要服务于IP段画像分析、IP标签加工、IP人群质量评估和数据服务输出等业务场景。\n  列 did_cnt; 类型: BIGINT; 说明: 设备数(整数)(可聚合); 样本值: 57 | 130 | 21\n  列 entry_did_cnt; 类型: BIGINT; 说明: 入门档设备数(整数)(可聚合); 样本值: 1 | 0 | 5\n  列 high_did_cnt; 类型: BIGINT; 说明: 高端档设备数(整数)(可聚合); 样本值: 1 | 3 | 3\n  列 maxip; 类型: BIGINT; 说明: IP段结束值(整数); 样本值: 16829183 | 16949247 | 18382079; 主键: 是\n  列 mid_did_cnt; 类型: BIGINT; 说明: 中端档设备数(整数)(可聚合); 样本值: 2 | 0 | 2\n  列 minip; 类型: BIGINT; 说明: IP段起始值(整数); 样本值: 16828928 | 16948992 | 18381824; 主键: 是\n  列 mt; 类型: DATE; 说明: 时间分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 主键: 是; 分区: 是\n  列 num_ip3; 类型: BIGINT; 说明: /24 IP地址整数值(地域:未明确)(整数)(可聚合); 样本值: 16828928 | 16948992 | 18381824; 主键: 是\n  列 premium_did_cnt; 类型: BIGINT; 说明: 旗舰档设备数(整数)(可聚合); 样本值: 11 | 4 | 7\n  列 unknown_did_cnt; 类型: BIGINT; 说明: 未知设备数(整数)(可聚合); 样本值: 42 | 123 | 4\n- model ads_szlm_statis_country_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, mt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n  说明: [国家维度月度活跃统计表] 统计表，记录各国设备总数、活跃数及去重信息。 粒度: country 核心场景: 按国家聚合设备总量、活跃量和各平台数据量，用于全球设备覆盖月度监控\n  中文名: 国家维度月度活跃统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家聚合设备总量、活跃量和各平台数据量，用于全球设备覆盖月度监控\n  主键: country\n  列 all_cnt; 类型: BIGINT; 说明: 总设备数(整数)(可聚合); 样本值: 66083 | 1117655 | 218485\n  列 android_did_cnt; 类型: BIGINT; 说明: 安卓设备数(可聚合); 样本值: 5 | 1479 | 13766\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 葡萄牙 | 法国 | 荷兰; 主键: 是\n  列 google_did_cnt; 类型: BIGINT; 说明: 谷歌框架设备数(可聚合); 样本值: 4 | 1232 | 11987\n  列 idfa_did_cnt; 类型: BIGINT; 说明: 存在IDFA设备数(整数)(可聚合); 样本值: 928 | 18736 | 1699\n  列 ios_did_cnt; 类型: BIGINT; 说明: iOS设备数量统计(整数)(可聚合); 样本值: 995 | 19754 | 1989\n  列 mt; 类型: DATE; 说明: 统计月份标识(分区); 样本值: 202510 | 202510 | 202510; 分区: 是\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID的设备数(整数)(可聚合); 样本值: 841 | 4513 | 1540\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: oaid或idfa或谷歌框架设备数(可聚合); 样本值: 6 | 2038 | 19390\n  列 trace_did_cnt; 类型: BIGINT; 说明: 存在轨迹的设备数量(整数)(可聚合); 样本值: 3103 | 37030 | 7200\n- model ads_szlm_statis_country_yi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, ios_daa_cnt, ios_dna_cnt, trace_cnt, trace_did_cnt, update_time, year\n  说明: [国家维度年度活跃统计表] 统计表，记录各国设备总量、活跃数及行为轨迹统计信息 粒度: country 核心场景: 按国家聚合设备总量、各平台活跃数和轨迹数据，用于全球设备覆盖年度趋势分析\n  中文名: 国家维度年度活跃统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家聚合设备总量、各平台活跃数和轨迹数据，用于全球设备覆盖年度趋势分析\n  主键: country\n  列 android_daa_cnt; 类型: BIGINT; 说明: 安卓活跃设备数(整数)(可聚合); 样本值: 78432297 | 1256478385 | 181942481\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 突尼斯 | 沙特阿拉伯 | 墨西哥; 主键: 是\n  列 ios_daa_cnt; 类型: BIGINT; 说明: iOS活跃设备数(整数)(可聚合); 样本值: 1681762 | 601818345 | 15756096\n  列 ios_dna_cnt; 类型: BIGINT; 说明: iOS设备去重数量(整数)(可聚合); 样本值: 182293 | 8189403 | 704898\n  列 trace_did_cnt; 类型: BIGINT; 说明: 有轨迹设备数(整数)(可聚合); 样本值: 244490 | 1023407 | 64352\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model ads_szlm_statis_install_app_mi\n  columns: all_did_cnt, app_name, mt, update_time\n  说明: [APP维度安装或更新设备月度统计表] 统计表，记录各应用每月安装或更新的设备数量。 粒度: app_name 核心场景: 按应用名称聚合每月安装或更新的设备数量，用于APP市场渗透分析和应用生态监控\n  中文名: APP维度安装或更新设备月度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: app_name\n  核心场景: 按应用名称聚合每月安装或更新的设备数量，用于APP市场渗透分析和应用生态监控\n  主键: app_name\n  列 all_did_cnt; 类型: BIGINT; 说明: 总设备数量(整数)(可聚合); 样本值: 5129 | 154 | 1166\n  列 app_name; 类型: VARCHAR; 说明: 应用名称; 样本值: 51信用卡管家 | 715bet.com | 7分钟健身; 主键: 是\n  列 mt; 类型: DATE; 说明: 统计月份(分区); 样本值: 202512 | 202512 | 202512; 分区: 是\n- model ads_szlm_statis_install_category_mi\n  columns: all_did_cnt, app_category, app_cnt, avg_app_cnt, mt, update_time\n  说明: [APP分类维度安装或更新设备月度统计表] 统计表，记录各应用类别每月总设备数、应用数量及平均值。 粒度: app_category 核心场景: 按应用分类聚合设备数、应用数和平均安装量，用于应用分类市场竞争分析\n  中文名: APP分类维度安装或更新设备月度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: app_category\n  核心场景: 按应用分类聚合设备数、应用数和平均安装量，用于应用分类市场竞争分析\n  主键: app_category\n  列 all_did_cnt; 类型: BIGINT; 说明: 总设备数(整数)(可聚合); 样本值: 30381270 | 20598891 | 18282052\n  列 app_category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 数字阅读 | 新闻资讯 | 数字音乐; 主键: 是\n  列 mt; 类型: DATE; 说明: 统计月份(分区); 样本值: 202508 | 202512 | 202506; 分区: 是\n- model ads_szlm_statis_install_category_province_price_yi\n  columns: all_did_cnt, category, price, province, update_time, year\n  说明: [省份APP分类及价格区间维度安装更新年度统计表] 统计表，记录各省不同应用分类及价格带的设备安装更新数量。 粒度: province category price 核心场景: 按省份、分类和价格带三维度交叉聚合设备数，用于区域消费能力与应用偏好的交叉分析\n  中文名: 省份APP分类及价格区间维度安装更新年度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: province category price\n  核心场景: 按省份、分类和价格带三维度交叉聚合设备数，用于区域消费能力与应用偏好的交叉分析\n  列 all_did_cnt; 类型: BIGINT; 说明: 设备数量(整数)(可聚合); 样本值: 1934 | 3464 | 667\n  列 category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 购物APP | 生活服务 | 实用工具; 主键: 是\n  列 province; 类型: VARCHAR; 说明: 省份名称(地域:省级); 样本值: 江西省 | 江苏省 | 湖北省; 主键: 是\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model ads_szlm_statis_install_category_yi\n  columns: all_did_cnt, app_category, app_cnt, avg_did_app_cnt, update_time, year\n  说明: [APP分类维度安装更新年度统计表] 统计表，记录各应用分类在当年的安装或更新设备数及应用数量。 粒度: category 核心场景: 按分类聚合年度设备数和应用数，用于应用分类年度市场分析\n  中文名: APP分类维度安装更新年度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: category\n  核心场景: 按分类聚合年度设备数和应用数，用于应用分类年度市场分析\n  主键: app_category\n  列 all_did_cnt; 类型: BIGINT; 说明: 当年安装或更新设备总数(整数)(可聚合); 样本值: 104791319 | 201475290 | 440427654\n  列 app_category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 电话通讯 | 教育学习 | 金融理财; 主键: 是\n  列 avg_did_app_cnt; 类型: DOUBLE; 说明: 每应用平均设备数(双精度小数)(可聚合); 样本值: 1.1191209073339368 | 1.8302720894458075 | 2.5824540731495484\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model ads_szlm_statis_only_install_app_yi\n  columns: all_did_cnt, app_name, update_time, year\n  说明: [APP维度新安装设备年度统计表] 统计表，记录各应用每年新安装设备数量及更新时间信息 粒度: app_name 核心场景: 按应用名称聚合年度新安装设备数，用于APP新增用户年度趋势分析\n  中文名: APP维度新安装设备年度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: app_name\n  核心场景: 按应用名称聚合年度新安装设备数，用于APP新增用户年度趋势分析\n  主键: app_name\n  列 all_did_cnt; 类型: BIGINT; 说明: 年度新安装设备数量(整数)(可聚合); 样本值: 68012 | 494 | 35\n  列 app_name; 类型: VARCHAR; 说明: 应用名称; 样本值: #Notepad | (地市)流动人口数据管理 | (新)昆医二院互联网医院; 主键: 是\n  列 year; 类型: BIGINT; 说明: 年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model dwd_device_app_all\n  columns: app_version, did, first_install_time, id, last_install_time, update_dt\n  说明: [设备全量APP安装明细表] 明细表，记录设备的 APP 安装明细，含首次/最近安装时间与版本。 粒度: did+id（一台设备一个 APP） 核心场景: 按 id 或包名筛选安装了目标 APP 的设备集合，用于装机量统计与设备-APP 关联；某 App/关键词名单的安装设备名单用本表（关联 dim_app_id_info 按 p_apk 匹配），导出名单输出 DISTINCT did 原样（未要求 OAID-MD5 时不要 MD5）\n  中文名: 设备全量APP安装明细表\n  主题: APP\n  子主题: APP安装明细\n  粒度: did+id（一台设备一个 APP）\n  列 update_dt; 类型: VARCHAR; 说明: 更新日期分区；查「设备装了哪些 APP」属当前状态，默认不加分区过滤（多次上报需对 did 去重），仅题目明确指定日期时才按分区过滤\n- model dwd_szlm_did_hour_di\n  columns: all_cnt, day_type, did, dt, hour_time, update_time\n  说明: [设备分时活跃明细表] 明细表，记录设备在各时段的活跃次数 粒度: did+hour_time（每设备每时段一行） 核心场景: 按设备、工作日/休息日与时段统计活跃次数，用于分时活跃画像；题目出现\"24小时活跃设备曲线\"\"分时活跃曲线\"时一律用 SUM(all_cnt)（活跃次数口径），不要因\"设备\"二字改为 COUNT(DISTINCT did)，只有明确要\"设备数/去重设备数\"时才用 COUNT(DISTINCT did)\n  中文名: 设备分时活跃明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did+hour_time\n  核心场景: 按设备、工作日/休息日和时段维度记录活跃次数，用于设备分时活跃行为画像；活跃曲线用 SUM(all_cnt)，设备数才用 COUNT(DISTINCT did)\n  列 all_cnt; 类型: BIGINT; 说明: 时段活跃次数(整数)(可聚合)：是活跃次数不是设备数；分时/24小时活跃曲线默认 SUM(all_cnt)，只有明确要\"设备数\"时才用 COUNT(DISTINCT did); 样本值: 3 | 9 | 12\n  列 day_type; 类型: VARCHAR; 说明: 星期类型：周一~周日（单个分区内通常只有当天一个值）; 样本值: 周二 | 周二 | 周二; 枚举值: 周一；周二；周三；周四；周五；周六；周日; 库内取值: 周二; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: XHSCS3QGMRLQ2R5WY | DTXR43L81KXE2PV1E | 0503LROGHYAL6AOK1; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260217 | 20260217 | 20260217; 分区: 是\n  列 hour_time; 类型: VARCHAR; 说明: 小时时间段; 样本值: 0-2 | 0-2 | 0-2; 主键: 是\n- model dwd_szlm_statis_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, time_diff, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n  说明: [数盟日粒度增量活跃统计表] 统计表，记录数盟每日设备活跃、轨迹及系统统计信息 粒度: dt 核心场景: 按日汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于日级数据质量监控和运营报表\n  中文名: 数盟日粒度增量活跃统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: dt\n  核心场景: 按日汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于日级数据质量监控和运营报表\n  主键: dt\n  列 all_did_cnt; 类型: BIGINT; 说明: 当日全量设备数(去重 did)(整数)(可聚合)：全量口径，约等于 dwd_device_history_track_di 的 COUNT(DISTINCT did)，含 IP 定位; 样本值: 134066179 | 119778762 | 110171376\n  列 android_did_cnt; 类型: BIGINT; 说明: 安卓设备数量(整数)(可聚合); 样本值: 92562641 | 86614180 | 91069341\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250716 | 20260305 | 20260101; 主键: 是; 分区: 是\n  列 google_did_cnt; 类型: BIGINT; 说明: 存在谷歌广告ID的设备数量(整数)(可聚合); 样本值: 26114752 | 24865781 | 27306604\n  列 idfa_did_cnt; 类型: BIGINT; 说明: 存在idfa的设备数量(整数)(可聚合); 样本值: 26181992 | 22492194 | 25987114\n  列 ios_did_cnt; 类型: BIGINT; 说明: iOS设备数量(整数)(可聚合); 样本值: 27216121 | 23557196 | 27006826\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID设备数量(整数)(可聚合); 样本值: 76423151 | 73185096 | 73290777\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: OAID_IDFA_GOOGLE设备数(整数)(可聚合); 样本值: 110756183 | 102742860 | 109194643\n  列 trace_did_cnt; 类型: BIGINT; 说明: 当日有 GPS 轨迹的设备数(整数)(可聚合)：GPS 口径，约等于 dwd_device_history_track_di 加 type=gps 的 COUNT(DISTINCT did)，不含 IP 定位; 样本值: 29732378 | 26797354 | 22974613\n\n问题: 安装维语输入法的去重设备数\n\n上一轮 SQL:\nSELECT COUNT(DISTINCT did) FROM dwd_device_app_all WHERE app_name = '维语输入法'\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "\n\nSELECT all_did_cnt FROM ads_szlm_statis_install_app_mi WHERE app_name = '维语输入法'",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT all_did_cnt FROM ads_szlm_statis_install_app_mi WHERE app_name = '维语输入法'"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "official-2026-12-11-think-select-r1",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

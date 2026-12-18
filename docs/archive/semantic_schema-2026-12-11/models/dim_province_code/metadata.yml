@@ -1,0 +1,44 @@
+name: dim_province_code
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_province_code
+cached: false
+columns:
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份名称(地域:省级)
+    sample_values:
+    - 安徽省
+    - 湖北省
+    - 新疆维吾尔自治区
+  is_primary_key: true
+- name: province_code
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份代码(地域:省级)
+    sample_values:
+    - CN-AH
+    - CN-HB
+    - CN-XJ
+primary_key: province
+properties:
+  description: '[省份代码映射信息维表] 维表，存储省份名称与对应代码的映射关系。 粒度: province 核心场景: 存储省份名称与代码的映射关系，用于行政区划标准化'
+  layer: dim
+  topic: 区域/点位
+  granularity: province
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 province
+  unique_key_note: '元数据登记: province'
+  sub_topic: 区域基础信息
+  cn_name: 省份代码映射信息维表
+  description_raw: 维表，存储省份名称与对应代码的映射关系。
+  core_scene: 存储省份名称与代码的映射关系，用于行政区划标准化
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dim_province_code

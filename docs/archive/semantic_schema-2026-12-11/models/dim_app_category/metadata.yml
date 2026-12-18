@@ -1,0 +1,131 @@
+name: dim_app_category
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_app_category
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分类ID(整数)
+    sample_values:
+    - '96886'
+    - '172980'
+    - '36101091'
+  is_primary_key: true
+- name: pkg
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用包名(varchar(1000))
+    sample_values:
+    - com.kikigaga.prop.v2
+    - igag.app
+    - com.kvatiu.kxphmia
+  is_primary_key: true
+- name: name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用名称(varchar(1000))
+    sample_values:
+    - GAGA Proxy Pro
+    - IGAG
+    - 新唐人
+- name: show_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用展示名称(varchar(1000))
+    sample_values:
+    - 拍立享照片直播
+    - My home Town：super city
+    - 元气桌面宠物
+- name: category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用分类名称(varchar(1000))
+    sample_values:
+    - 邪教应用
+    - 极端政治类app
+    - 摄影摄像
+- name: sec_category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 二级分类(varchar(1000))
+    sample_values:
+    - 交友类APP
+    - 借贷类应用
+- name: developer
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 开发者名称(varchar(1000))
+    sample_values:
+    - 苏州拍立享网络科技有限公司
+    - 石家庄智点网络科技有限公司
+    - 武汉星科云科技有限公司
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家(地域:国家级)(varchar(1000))
+    sample_values:
+    - China
+    - United Arab Emirates
+    - India
+- name: flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分类来源(varchar(1000))
+    enum_values: 1=小米商城;2=谷歌;3=腾讯;4=大模型
+    sample_values:
+    - '1'
+    - '2'
+    - '4'
+    db_distinct_values:
+    - null
+    - '1'
+    - '4'
+    - '2'
+    - '3'
+    - '5'
+    db_distinct_source: aw_hive采样5000行
+- name: update_time
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间(日期)
+    sample_values:
+    - '2026-01-19 00:00:00'
+    - '2025-12-15 00:00:00'
+properties:
+  description: '[APP分类信息表] 维表，存储应用及其分类、开发者和国家信息。 粒度: pkg 核心场景: 存储应用包名、名称、分类及开发者信息，用于APP分类标准化和标签关联'
+  layer: dim
+  topic: APP
+  granularity: pkg
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 pkg
+  unique_key_note: '元数据登记: id+pkg'
+  sub_topic: APP基础信息
+  cn_name: APP分类信息表
+  description_raw: 维表，存储应用及其分类、开发者和国家信息。
+  core_scene: 存储应用包名、名称、分类及开发者信息，用于APP分类标准化和标签关联
+  update_period: 不定期
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dim_app_category

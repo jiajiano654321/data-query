@@ -1,0 +1,61 @@
+name: dws_did_install_app_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dws_did_install_app_mi
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 唯一设备标识
+    sample_values:
+    - 0011PT:0KAE:C2CQ:NO000
+    - 0011PT:0KAE:DNWJ:RU000
+    - 002G2RCLBA5HKOW11
+  is_primary_key: true
+- name: app_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用名称
+    sample_values:
+    - 蛋花免费小说
+    - 蛋花免费小说
+    - 蛋花免费小说
+  is_primary_key: true
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分区字段(分区)
+    is_partition: true
+    sample_values:
+    - '202508'
+    - '202508'
+    - '202508'
+properties:
+  description: '[设备APP安装或更新月度汇总表] 汇总表，记录设备每月安装或更新的应用信息。 粒度: did
+
+    app_name 核心场景: 按设备和应用名称聚合每月安装更新的应用，用于月度应用安装趋势分析'
+  layer: dws
+  topic: APP
+  granularity: 'did
+
+    app_name'
+  update_freq: 每月增量
+  granularity_note: '一行为一个 did
+
+    app_name'
+  unique_key_note: '元数据登记: did+app_name'
+  sub_topic: APP统计
+  cn_name: 设备APP安装或更新月度汇总表
+  description_raw: 汇总表，记录设备每月安装或更新的应用信息。
+  core_scene: 按设备和应用名称聚合每月安装更新的应用，用于月度应用安装趋势分析
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dws_did_install_app_mi

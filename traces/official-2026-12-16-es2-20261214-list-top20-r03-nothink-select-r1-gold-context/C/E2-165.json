@@ -1,0 +1,93 @@
+{
+  "case_id": "E2-165",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_cell18_mi",
+    "ads_szlm_statis_city_level_net_yi",
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_country_yi",
+    "ads_szlm_statis_province_df",
+    "ads_szlm_statis_province_mi",
+    "ads_szlm_statis_province_yi",
+    "dim_cell_info",
+    "dim_cellid13_country",
+    "dim_did_info_kudu",
+    "dim_did_info_parquet",
+    "dwd_aoi_info_cell",
+    "dwd_device_network_record_di",
+    "dwd_head_app_list_new",
+    "dwd_overseas_trace_di",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_di",
+    "dwd_szlm_statis_province_di",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT COUNT(*) AS cell_total, COUNT(DISTINCT mcc) AS country_cnt\n  FROM final_szlm.dim_cell_info;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_cell_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "基站总量与覆盖国家数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dim_cell_info",
+            "kind": "table",
+            "to": "final_szlm.dim_cell_info"
+          }
+        ],
+        "model_sql": "SELECT COUNT(*) AS total_cells, COUNT(DISTINCT mcc) AS country_count FROM dim_cell_info",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(*) AS total_cells, COUNT(DISTINCT mcc) AS country_count FROM final_szlm.dim_cell_info",
+        "warnings": [
+          {
+            "code": "catalog_unresolved",
+            "message": "部分表没有 catalog,已降级为 schema.table;请确认 project.yml 的 catalog"
+          },
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "677c9717ce9371d46e98a7b133df0817f8a16398fdbaa98c16e05b64e75763e5",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_cell_info\n  columns: channel_number, ci, lac, lat, lon, mcc, mnc, nci, network_type, pci, radius, tac, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dim_cell_info 业务信息\n  说明: [基站基础信息维表] 维表，记录基站小区的坐标、覆盖范围与网络制式。 粒度: mcc+mnc+lac+ci（一个基站小区） 核心场景: 基站定位与移动网络分析\n  中文名: 基站基础信息维表\n  主题: 网络\n  子主题: 网络基础信息\n  粒度: mcc+mnc+lac+ci\n  核心场景: 存储基站的坐标、覆盖范围和网络类型信息，用于基站定位和移动网络分析\n  列 channel_number; 类型: BIGINT; 说明: 频点号(整数)(可聚合); 样本值: 0\n  列 ci; 类型: BIGINT; 说明: 小区标识(地域:未明确)(整数); 样本值: -1 | 0\n  列 lac; 类型: BIGINT; 说明: 位置区域码(地域:未明确)(整数); 样本值: 32061\n  列 lat; 类型: DOUBLE; 说明: 纬度(地域:坐标点(纬度))(双精度小数); 样本值: 32.7772125727665 | 32.7932167053222 | 33.4328460693359\n  列 lon; 类型: DOUBLE; 说明: 经度(地域:坐标点(经度))(双精度小数); 样本值: 13.2106139412221 | 13.2156826655069 | 36.1654472351074\n  列 mcc; 类型: VARCHAR; 说明: 移动国家代码(地域:国家级); 样本值: 0; 主键: 是\n  列 mnc; 类型: VARCHAR; 说明: 移动网络代码; 样本值: 1; 主键: 是\n  列 nci; 类型: BIGINT; 说明: 5G小区标识(地域:未明确)(整数); 样本值: 0 | 38150 | 567559; 主键: 是\n  列 network_type; 类型: VARCHAR; 说明: 基站网络制式：2G/3G/4G/5G（实测 4G 约 68%、5G 约 26%）; 样本值: 3G | 4G; 枚举值: 2G；3G；4G；5G; 库内取值: 5G | 4G | 3G | 2G\n  列 pci; 类型: BIGINT; 说明: 物理小区标识(地域:未明确)(整数); 样本值: 430 | 106 | 107; 主键: 是\n  列 radius; 类型: BIGINT; 说明: 覆盖半径(整数); 样本值: 3531.87799999999 | 120.049 | 18.933\n  列 tac; 类型: DOUBLE; 说明: 跟踪区域编码(地域:未明确)(双精度小数); 样本值: 0 | 2 | 4\n  列 update_time; 类型: VARCHAR; 说明: 更新时间; 样本值: 2026-05-10 11:38:03 | 2026-01-30 13:19:52 | 2026-03-14 09:09:59\n\n问题: 基站总量与覆盖国家数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(*) AS total_cells, COUNT(DISTINCT mcc) AS country_count FROM dim_cell_info",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(*) AS total_cells, COUNT(DISTINCT mcc) AS country_count FROM dim_cell_info"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dim_cell_info"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

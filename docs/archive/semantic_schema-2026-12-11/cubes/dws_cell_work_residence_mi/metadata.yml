@@ -1,0 +1,39 @@
+name: dws_cell_work_residence_mi
+base_object: dws_cell_work_residence_mi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: cell_18_cnt
+  expression: COUNT(DISTINCT cell_18)
+  type: BIGINT
+  properties:
+    description: cell_18 去重数
+- name: work_device_cnt_sum
+  expression: SUM(work_device_cnt)
+  type: BIGINT
+- name: work_device_cnt_avg
+  expression: AVG(work_device_cnt)
+  type: DOUBLE
+- name: residence_device_cnt_sum
+  expression: SUM(residence_device_cnt)
+  type: BIGINT
+- name: residence_device_cnt_avg
+  expression: AVG(residence_device_cnt)
+  type: DOUBLE
+- name: floating_device_cnt_sum
+  expression: SUM(floating_device_cnt)
+  type: BIGINT
+- name: floating_device_cnt_avg
+  expression: AVG(floating_device_cnt)
+  type: DOUBLE
+dimensions: []
+time_dimensions:
+- name: mt
+  expression: mt
+  type: DATE
+properties:
+  description: '[网格职住设备数汇总表] 配套 cube'
+  auto_generated: true

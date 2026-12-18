@@ -1,0 +1,53 @@
+{
+  "case_ids": [
+    "S2-01",
+    "S2-02",
+    "S2-03",
+    "S2-04",
+    "S2-05",
+    "S2-06",
+    "S2-07",
+    "S2-08",
+    "S2-09",
+    "S2-10",
+    "S2-11",
+    "S2-12",
+    "S2-13",
+    "S2-14",
+    "S2-15",
+    "S2-16",
+    "S2-17",
+    "S2-18",
+    "S2-19",
+    "S2-20",
+    "S2-21",
+    "S2-22",
+    "S2-23",
+    "S2-24",
+    "S2-25",
+    "S2-26",
+    "S2-27",
+    "S2-28",
+    "S2-29",
+    "S2-30",
+    "S2-31"
+  ],
+  "cases_sha256": "a5169b198c5206fece98537fcb3d24dbb28c2dcdaa138ff953e16c32a70f92fa",
+  "cassette_sha256": "ea7747c1e6cbd145f499b3d16de69ec4d7599f2aa938032f116e8ada9b11c88e",
+  "configs": [
+    "A",
+    "B",
+    "C"
+  ],
+  "mode": "replay",
+  "model": "scripted-no-llm",
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_rounds": 3
+  },
+  "prompts_sha256": "d276fccd42246af6f9d92327621b5381a75d35cf420f409fba3444e8bbb9ca73",
+  "run_id": "dryrun-scripted-2026-12-07",
+  "semantic_root_sha256": "5aef8f24219fcaccfac7d59c363444152e9c81fd4cd0646998011ad680f7d9dc",
+  "temperature": 0.0
+}

@@ -1,0 +1,23 @@
+name: dwd_high_school_device
+base_object: dwd_high_school_device
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+- name: school_id_cnt
+  expression: COUNT(DISTINCT school_id)
+  type: BIGINT
+dimensions:
+- name: school_name
+  expression: school_name
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[高校设备归属明细表] 配套 cube'
+  auto_generated: true

@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-173",
+  "config": "C",
+  "context_models": [
+    "ads_category_open_3m",
+    "ads_did_job_type",
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_statis_category_did_hour_mi",
+    "ads_szlm_statis_category_province_yi",
+    "ads_szlm_statis_city_level_net_yi",
+    "ads_szlm_statis_install_app_mi",
+    "ads_szlm_statis_install_category_mf",
+    "ads_szlm_statis_install_category_mi",
+    "ads_szlm_statis_install_category_price_yi",
+    "ads_szlm_statis_install_category_province_price_yi",
+    "ads_szlm_statis_install_category_province_yi",
+    "ads_szlm_statis_install_category_yi",
+    "dwd_android_dna_info_hi",
+    "dwd_device_app_all",
+    "dwd_device_history_track_di",
+    "dwd_szlm_statis_category_scene_di",
+    "dws_szlm_open_category_did_mi",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT category, scene, all_did_cnt FROM aw_hive.final_szlm.dwd_szlm_statis_category_scene_di\nWHERE dt = '20261028'\nORDER BY all_did_cnt DESC LIMIT 20;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_szlm_statis_category_scene_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月28日APP类别×场景交叉的设备数 top20",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_szlm_statis_category_scene_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_szlm_statis_category_scene_di"
+          }
+        ],
+        "model_sql": "SELECT category, scene, all_did_cnt FROM dwd_szlm_statis_category_scene_di WHERE dt = '20261028' ORDER BY all_did_cnt DESC LIMIT 20",
+        "ok": true,
+        "physical_sql": "SELECT category, scene, all_did_cnt FROM aw_hive.final_szlm.dwd_szlm_statis_category_scene_di WHERE dt = '20261028' ORDER BY all_did_cnt DESC LIMIT 20",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "35d5deb6f38f848835fd6277e037092833964a9582687fbf9743abad2342aa2a",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_szlm_statis_category_scene_di\n  columns: all_did_cnt, category, dt, ip_cnt, scene, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_szlm_statis_category_scene_di 业务信息\n  说明: [APP分类及场景统计表] 统计表，记录不同应用分类和场景下的设备及IP统计信息。 粒度: category scene 核心场景: 按分类和场景交叉聚合设备数和IP数，用于不同场景下的应用使用分析\n  中文名: APP分类及场景统计表\n  主题: APP\n  子主题: APP统计\n  粒度: category scene\n  核心场景: 按分类和场景交叉聚合设备数和IP数，用于不同场景下的应用使用分析\n  列 all_did_cnt; 类型: BIGINT; 说明: 总设备数量(整数)(可聚合); 样本值: 2190 | 6291612 | 32752\n  列 category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 实用工具 | 教育学习 | 数字音乐; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260201 | 20260201 | 20260201; 分区: 是\n  列 ip_cnt; 类型: BIGINT; 说明: IP数量(整数)(可聚合); 样本值: 855 | 1459721 | 10148\n  列 scene; 类型: VARCHAR; 说明: 场景类型; 样本值: 基础设施 | 移动网络 | 已路由-未使用; 主键: 是\n  列 update_time; 类型: VARCHAR; 说明: 更新时间; 样本值: 2026-02-03 10:56:00 | 2026-02-03 10:56:00 | 2026-02-03 10:56:00\n\n问题: 查询2026年10月28日APP类别×场景交叉的设备数 top20\n\n只输出一条 SELECT。\n",
+        "response": "SELECT category, scene, all_did_cnt FROM dwd_szlm_statis_category_scene_di WHERE dt = '20261028' ORDER BY all_did_cnt DESC LIMIT 20",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT category, scene, all_did_cnt FROM dwd_szlm_statis_category_scene_di WHERE dt = '20261028' ORDER BY all_did_cnt DESC LIMIT 20"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_szlm_statis_category_scene_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

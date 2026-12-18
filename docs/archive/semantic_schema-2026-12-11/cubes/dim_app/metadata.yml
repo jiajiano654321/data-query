@@ -1,0 +1,23 @@
+name: dim_app
+base_object: dim_app
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: app_label_cnt
+  expression: COUNT(DISTINCT app_label)
+  type: BIGINT
+  properties:
+    description: app_label 去重数
+dimensions:
+- name: first_category
+  expression: first_category
+  type: VARCHAR
+- name: sec_category
+  expression: sec_category
+  type: VARCHAR
+properties:
+  description: '[数盟APP分类维表] 配套 cube'
+  auto_generated: true

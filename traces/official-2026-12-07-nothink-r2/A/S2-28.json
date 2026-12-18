@@ -1,0 +1,63 @@
+{
+  "case_id": "S2-28",
+  "config": "A",
+  "expected_physical_sql": "SELECT COUNT(DISTINCT c.deviceifa) FROM (SELECT DISTINCT t.deviceifa FROM aw_hive.final_szlm.dwd_trace_di AS t WHERE t.country = '中国' AND t.dt BETWEEN '20261023' AND '20261029' AND t.deviceifa IN (SELECT DISTINCT deviceifa FROM aw_hive.final_szlm.dwd_trace_di WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')) AS c INNER JOIN (SELECT DISTINCT a.did FROM aw_hive.final_szlm.dwd_device_app_all AS a INNER JOIN aw_hive.final_szlm.dim_app_id_info AS i ON a.id = i.id WHERE i.country = '中国') AS b ON c.deviceifa = b.did",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_app_id_info",
+    "dwd_device_app_all",
+    "dwd_trace_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 3
+  },
+  "question": "查询2026年10月23日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位 1km 内设备中既有中国轨迹又用中国 App 的数量",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_trace_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_trace_di AS t"
+          },
+          {
+            "from": "dwd_device_app_all",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_app_all AS a"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT t.deviceifa) FROM dwd_trace_di t JOIN dwd_device_app_all a ON t.deviceifa = a.did WHERE t.dt BETWEEN '20261023' AND '20261029' AND t.country = 'CN' AND t.sm_scenes = '阿斯塔纳瑟加纳克街66号' AND t.s2_token_12 = '1km'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT t.deviceifa) FROM aw_hive.final_szlm.dwd_trace_di AS t JOIN aw_hive.final_szlm.dwd_device_app_all AS a ON t.deviceifa = a.did WHERE t.dt BETWEEN '20261023' AND '20261029' AND t.country = 'CN' AND t.sm_scenes = '阿斯塔纳瑟加纳克街66号' AND t.s2_token_12 = '1km'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "c8cfc95d230d9ae6a4e5a7731c31ebc0e159d892df7028773e86fea5fbd06d2e",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_app_id_info\n  columns: category, category_update_time, country, day, developer, flag, id, install_ratio, install_users, p_apk, p_name, sec_category, show_name, update_time\n- model dwd_device_app_all\n  columns: app_version, did, first_install_time, id, last_install_time, update_dt\n- model dwd_trace_di\n  columns: aoi_id, aoi_id_list, appname, bssid, city, country, crawl_time, deviceifa, distance_flag, dt, ip, lat, lon, networktype, province, s2_token_12, s2_token_15, s2_token_18, sm_scenes, source_type, ssid, szzc_poi_geo_type, trace_type, type\n\n问题: 查询2026年10月23日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位 1km 内设备中既有中国轨迹又用中国 App 的数量\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT t.deviceifa) FROM dwd_trace_di t JOIN dwd_device_app_all a ON t.deviceifa = a.did WHERE t.dt BETWEEN '20261023' AND '20261029' AND t.country = 'CN' AND t.sm_scenes = '阿斯塔纳瑟加纳克街66号' AND t.s2_token_12 = '1km'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT t.deviceifa) FROM dwd_trace_di t JOIN dwd_device_app_all a ON t.deviceifa = a.did WHERE t.dt BETWEEN '20261023' AND '20261029' AND t.country = 'CN' AND t.sm_scenes = '阿斯塔纳瑟加纳克街66号' AND t.s2_token_12 = '1km'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-07-nothink-r2",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

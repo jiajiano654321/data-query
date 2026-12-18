@@ -1,0 +1,70 @@
+{
+  "case_id": "E2-173",
+  "config": "B",
+  "context_models": [
+    "ads_category_open_3m",
+    "ads_did_job_type",
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_statis_category_province_yi",
+    "ads_szlm_statis_install_category_mi",
+    "ads_szlm_statis_install_category_price_yi",
+    "ads_szlm_statis_install_category_province_price_yi",
+    "ads_szlm_statis_install_category_province_yi",
+    "dwd_device_history_track_di",
+    "dwd_szlm_statis_category_scene_di",
+    "dws_szlm_open_category_did_mi"
+  ],
+  "expected_physical_sql": "SELECT category, scene, all_did_cnt FROM aw_hive.final_szlm.dwd_szlm_statis_category_scene_di\nWHERE dt = '20261028'\nORDER BY all_did_cnt DESC LIMIT 20;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_szlm_statis_category_scene_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月28日APP类别×场景交叉的设备数 top20",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_szlm_statis_category_scene_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_szlm_statis_category_scene_di"
+          }
+        ],
+        "model_sql": "SELECT category, scene, all_did_cnt FROM dwd_szlm_statis_category_scene_di WHERE dt = '20261028' ORDER BY all_did_cnt DESC LIMIT 20",
+        "ok": true,
+        "physical_sql": "SELECT category, scene, all_did_cnt FROM aw_hive.final_szlm.dwd_szlm_statis_category_scene_di WHERE dt = '20261028' ORDER BY all_did_cnt DESC LIMIT 20",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "53dddacfb2b643bae1c040da5f26e53b9da6afb093502211b06d968ca4ac6171",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n检索式上下文(说明 + 裁剪列 + 关系;不含规则全文):\n- model ads_category_open_3m\n  columns: category, did_id_list, dt, end_dt, score, start_dt\n  说明: [设备打开app类别偏好汇总表] 汇总表，粒度 category+score：一个类别一个分数一行，设备清单存在二进制 JSON 数组字段 did_id_list，没有 did 列。核心场景: 仅在需要按“类别+偏好分数”分层看设备量时用本表；设备级问题（按 did 与其它表求交集、关联行业偏好表等）一律改用 dws_szlm_open_category_did_mi（did 一行一条，可直接 join），不要试图展开 did_id_list 或使用 JSON_ARRAY_ELEMENTS 等函数。\n  中文名: 设备打开app类别偏好汇总表\n  主题: 设备\n  子主题: 设备标签\n  粒度: category、score 一个类别对应一个分数的设备清单\n  核心场景: 该表主要服务于 设备画像分析、APP 兴趣偏好识别、标签加工和人群圈选 等业务场景。下游可基于 category 和 score 判断设备在某类 APP 上的偏好强度，并结合 did_id_list 获取对应设备清单，为后续生成设备兴趣标签、构建设备行为画像、分析不同 APP 类别人群分布及支撑营销圈选提供基础数据。\n  列 category; 类型: VARCHAR; 说明: 应用类型; 样本值: 在线阅读类app | 在线阅读类app | 在线阅读类app; 主键: 是\n  列 dt; 类型: DATE; 说明: 日期分区(分区)(地域:未明确); 样本值: 20251031 | 20251031 | 20251031; 主键: 是; 分区: 是\n  列 score; 类型: BIGINT; 说明: 偏好分数（0-100分）(整数)(可聚合); 样本值: 0 | 1 | 2; 主键: 是\n- model ads_did_job_type\n  columns: blue_a_cnt, blue_match_apps, blue_s_cnt, confidence, courier_a_cnt, courier_match_apps, courier_s_cnt, did, driver_a_cnt, driver_match_apps, driver_s_cnt, farm_a_cnt, farm_match_apps, farm_s_cnt, finance_app_cnt, free_a_cnt, free_match_apps, free_s_cnt, game_app_cnt, has_blue_place, has_edu_place, has_family_place, has_office_place, has_office_scene, has_office_wifi_conn, has_recent_blue, has_recent_courier, has_recent_driver, has_recent_farm, has_recent_free, has_recent_office, has_recent_rider, has_recent_stu, has_school_scene, has_stu_wifi_conn, has_work_place, job_type, life_app_cnt, office_a_cnt, office_category_app_cnt, office_match_apps, office_s_cnt, office_wifi_surround_cnt, only_home_network, rider_a_cnt, rider_match_apps, rider_s_cnt, scene_list, social_app_cnt, stu_a_cnt, stu_match_apps, stu_s_cnt, stu_wifi_surround_cnt, total_app_cnt, update_time, wifi_conn_list, wifi_surround_list, work_place_list\n  说明: [设备职业身份统计表] 本表基于设备关联的应用安装/使用特征、场景特征、WiFi连接及周边环境、工作地/常驻地等多类行为特征，对设备的职业身份倾向进行识别，并按设备维度输出职业类型、识别置信度、各职业类别相关特征命中情况、匹配APP明细、场景/WiFi/工作地明细等信息，识别设备对应的职业身份倾向，输出设备职业类型及置信度。 粒度: did，一个did代表一个设备身份信息 核心场景: 确定的设备身份可用于高校业务、设备画像统计等分析场景\n  中文名: 设备职业身份统计表\n  主题: 设备\n  子主题: 设备标签\n  粒度: did，一个did代表一个设备身份信息\n  核心场景: 确定的设备身份可用于高校业务、设备画像统计等分析场景\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 0003HM7SNMR8C7491 | 0003KLZC1278S8W31 | 0003XJ1QMH54JK0Y1; 主键: 是\n  列 life_app_cnt; 类型: BIGINT; 说明: 生活类App数量(整数)(可聚合); 样本值: 23 | 22 | 10\n  列 scene_list; 类型: VARCHAR; 说明: 设备IP场景列表\n  列 update_time; 类型: VARCHAR; 说明: 数据生成时间(分区); 样本值: 2026-06-09 16:08:30 | 2026-06-09 16:08:30 | 2026-06-09 16:08:30; 分区: 是\n- model ads_szlm_cell18_category_did_mi\n  columns: category, cell_18, did_cnt, mt, update_time\n  说明: [区域内类别偏好设备统计表] 汇总表，按月统计不同 Cell 18 网格、不同类别下的设备数量 粒度: mt、cell_18、category 一个月内，一个cell18区域、一个分类下对应的指标 核心场景: 该表用于按月统计各S2 Cell18网格内不同 App类别偏好设备的分布情况，支持识别区域人群兴趣特征、区域画像分析等业务场景。\n  中文名: 区域内类别偏好设备统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: mt、cell_18、category 一个月内，一个cell18区域、一个分类下对应的指标\n  核心场景: 该表用于按月统计各S2 Cell18网格内不同 App类别偏好设备的分布情况，支持识别区域人群兴趣特征、区域画像分析等业务场景。\n  列 category; 类型: VARCHAR; 说明: 偏好app类别; 样本值: VR视频类app | VR视频类app | 同性交友类app; 主键: 是\n  列 cell_18; 类型: VARCHAR; 说明: s2 cell 18网格ID(地域:地理网格); 样本值: 35b58852d1 | 35b589aa35 | 36ec840f6b; 主键: 是\n  列 did_cnt; 类型: BIGINT; 说明: 设备数(整数)(可聚合); 样本值: 1 | 1 | 1\n  列 mt; 类型: DATE; 说明: 月份分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 主键: 是; 分区: 是\n- model ads_szlm_ip_block_category_mi\n  columns: category, did_cnt, maxip, minip, mt, num_ip3, update_time\n  说明: [IP段类别偏好设备统计表] 汇总表，按IP段和类别统计设备规模，将IP段设备集合与did类别偏好结果关联，形成面向IP段类别画像/标签应用的统计结果。 粒度: minip maxip 一个IP段对应其内的设备应用类别偏好分布数量 核心场景: 主要用于按月统计 /24IP段下不同 APP 类别偏好的设备规模。该表通过关联IP段设备集合表与设备APP类别偏好结果表，统计每个IP段在不同应用内容类别下的去重设备数量，用于识别该IP段覆盖设备群体的兴趣偏好分布。该表主要服务于IP段画像、IP 标签加工、人群兴趣分析和数据服务输出等场景，可支撑判断某个IP段下设备群体更偏好哪些APP类别，为后续IP圈选、区域人群洞察及画像标签应用提供统计依据。\n  中文名: IP段类别偏好设备统计表\n  主题: IP\n  子主题: IP统计\n  粒度: minip maxip 一个IP段对应其内的设备应用类别偏好分布数量\n  核心场景: 主要用于按月统计 /24IP段下不同 APP 类别偏好的设备规模。该表通过关联IP段设备集合表与设备APP类别偏好结果表，统计每个IP段在不同应用内容类别下的去重设备数量，用于识别该IP段覆盖设备群体的兴趣偏好分布。该表主要服务于IP段画像、IP 标签加工、人群兴趣分析和数据服务输出等场景，可支撑判断某个IP段下设备群体更偏好哪些APP类别，为后续IP圈选、区域人群洞察及画像标签应用提供统计依据。\n  列 category; 类型: VARCHAR; 说明: 偏好app类别; 样本值: 微博博客类app | 性能优化类app | 汽车养护类app; 主键: 是\n  列 did_cnt; 类型: BIGINT; 说明: 设备数(整数)(可聚合); 样本值: 1 | 1 | 1\n  列 maxip; 类型: BIGINT; 说明: IP段结束值(整数); 样本值: 2045444607 | 611416063 | 1881573375; 主键: 是\n  列 minip; 类型: BIGINT; 说明: IP段起始值(整数); 样本值: 2045444352 | 611415808 | 1881573120; 主键: 是\n  列 mt; 类型: DATE; 说明: 时间分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 分区: 是\n  列 num_ip3; 类型: BIGINT; 说明: /24 IP地址整数值(地域:未明确)(整数)(可聚合); 样本值: 2045444352 | 611415808 | 1881573120; 主键: 是\n- model ads_szlm_statis_category_province_yi\n  columns: all_did_cnt, app_category, province, update_time, year\n  说明: [省份APP分类维度设备年度统计表] 统计表，记录各省份不同应用分类的年度设备数统计信息 粒度: app_category province 核心场景: 按省份和应用分类交叉聚合设备数，用于区域化应用市场年度分析\n  中文名: 省份APP分类维度设备年度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: app_category province\n  核心场景: 按省份和应用分类交叉聚合设备数，用于区域化应用市场年度分析\n  列 all_did_cnt; 类型: BIGINT; 说明: 总设备数(整数)(可聚合); 样本值: 784791 | 562062 | 372334\n  列 app_category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 数字阅读 | 汽车服务 | 社交网络; 主键: 是\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 甘肃省 | 海南省 | 青海省; 主键: 是\n  列 year; 类型: BIGINT; 说明: 年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model ads_szlm_statis_install_category_mi\n  columns: all_did_cnt, app_category, app_cnt, avg_app_cnt, mt, update_time\n  说明: [APP分类维度安装或更新设备月度统计表] 统计表，记录各应用类别每月总设备数、应用数量及平均值。 粒度: app_category 核心场景: 按应用分类聚合设备数、应用数和平均安装量，用于应用分类市场竞争分析\n  中文名: APP分类维度安装或更新设备月度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: app_category\n  核心场景: 按应用分类聚合设备数、应用数和平均安装量，用于应用分类市场竞争分析\n  主键: app_category\n  列 all_did_cnt; 类型: BIGINT; 说明: 总设备数(整数)(可聚合); 样本值: 30381270 | 20598891 | 18282052\n  列 app_category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 数字阅读 | 新闻资讯 | 数字音乐; 主键: 是\n  列 mt; 类型: DATE; 说明: 统计月份(分区); 样本值: 202508 | 202512 | 202506; 分区: 是\n- model ads_szlm_statis_install_category_price_yi\n  columns: all_did_cnt, category, price, update_time, year\n  说明: [APP分类价格区间维度安装更新年度统计表] 统计表，记录应用分类与价格带在当年的安装或更新设备数。 粒度: category price 核心场景: 按分类和价格带交叉聚合设备数，用于应用消费层级年度分析\n  中文名: APP分类价格区间维度安装更新年度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: category price\n  核心场景: 按分类和价格带交叉聚合设备数，用于应用消费层级年度分析\n  列 category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 办公商务 | 女性亲子 | 电话通讯; 主键: 是\n  列 price; 类型: VARCHAR; 说明: 价格区间(地域:未明确); 样本值: 1-999元 | 6000元以上 | 2000-3999元; 主键: 是\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model ads_szlm_statis_install_category_province_price_yi\n  columns: all_did_cnt, category, price, province, update_time, year\n  说明: [省份APP分类及价格区间维度安装更新年度统计表] 统计表，记录各省不同应用分类及价格带的设备安装更新数量。 粒度: province category price 核心场景: 按省份、分类和价格带三维度交叉聚合设备数，用于区域消费能力与应用偏好的交叉分析\n  中文名: 省份APP分类及价格区间维度安装更新年度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: province category price\n  核心场景: 按省份、分类和价格带三维度交叉聚合设备数，用于区域消费能力与应用偏好的交叉分析\n  列 all_did_cnt; 类型: BIGINT; 说明: 设备数量(整数)(可聚合); 样本值: 1934 | 3464 | 667\n  列 category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 购物APP | 生活服务 | 实用工具; 主键: 是\n  列 province; 类型: VARCHAR; 说明: 省份名称(地域:省级); 样本值: 江西省 | 江苏省 | 湖北省; 主键: 是\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model ads_szlm_statis_install_category_province_yi\n  columns: all_did_cnt, category, province, update_time, year\n  说明: [省份及APP分类维度设备年度统计表] 统计表，记录各省份下不同应用分类的设备数量及年份统计信息 粒度: province category 核心场景: 按省份和应用分类交叉聚合设备数，用于区域化应用市场分析\n  中文名: 省份及APP分类维度设备年度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: province category\n  核心场景: 按省份和应用分类交叉聚合设备数，用于区域化应用市场分析\n  列 all_did_cnt; 类型: BIGINT; 说明: 总设备数(整数)(可聚合); 样本值: 10828349 | 5853874 | 6141611\n  列 province; 类型: VARCHAR; 说明: 省份名称(地域:省级); 样本值: 广东省 | 安徽省 | 吉林省\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n  说明: [设备历史轨迹明细表] 明细表，记录设备（did 维度）的全量定位记录，含 GPS 定位点以及由 wifi、IP 反推的轨迹点，带经纬度、定位方式与上报时间 ts。粒度: did 定位记录（同一设备一天多条，type=gps/wifi/ip，ip 约占 89%、精度低）。核心场景: 轨迹类问题统一用本表：题面说“纯 GPS/GPS 轨迹点”时加 type=gps（该口径与已停更的 dwd_trace_di 数据等价）；题面说“全量轨迹/含 wifi、IP”或未说明口径时不加 type 过滤。设备数必须 COUNT(DISTINCT did)\n  中文名: 设备历史轨迹明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备定位记录的经纬度、定位方式、精度与时间，用于设备轨迹回溯、日轨迹量趋势与按国家/省份统计设备；轨迹类问题统一用本表（纯 GPS 加 type=gps，与停更的 dwd_trace_di 等价；全量或未说明不加 type），需要 deviceifa 时才考虑 dwd_trace_di\n  主键: did\n  列 aoi_id; 类型: BIGINT; 说明: 所属AOI区域ID(地域:AOI区域); 样本值: 3363606 | 1578614 | 1283520\n  列 city; 类型: VARCHAR; 说明: 城市(地域:市级)；说「某城市设备」默认取主城市——窗口内该设备在该城市轨迹记录数最多（ROW_NUMBER rn=1），不要直接按 city='广州市' 过滤; 样本值: 湘潭市 | 绍兴市 | 泉州市\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级); 样本值: 中国 | 中国 | 中国\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: ZG677K2SAFYFCQNO0 | 00003GEZVGETMS071 | 00003R0O5JKDQC0E1; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260120 | 20260121 | 20260122; 分区: 是\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 湖南省 | 浙江省 | 福建省\n- model dwd_szlm_statis_category_scene_di\n  columns: all_did_cnt, category, dt, ip_cnt, scene, update_time\n  说明: [APP分类及场景统计表] 统计表，记录不同应用分类和场景下的设备及IP统计信息。 粒度: category scene 核心场景: 按分类和场景交叉聚合设备数和IP数，用于不同场景下的应用使用分析\n  中文名: APP分类及场景统计表\n  主题: APP\n  子主题: APP统计\n  粒度: category scene\n  核心场景: 按分类和场景交叉聚合设备数和IP数，用于不同场景下的应用使用分析\n  列 all_did_cnt; 类型: BIGINT; 说明: 总设备数量(整数)(可聚合); 样本值: 2190 | 6291612 | 32752\n  列 category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 实用工具 | 教育学习 | 数字音乐; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260201 | 20260201 | 20260201; 分区: 是\n  列 scene; 类型: VARCHAR; 说明: 场景类型; 样本值: 基础设施 | 移动网络 | 已路由-未使用; 主键: 是\n- model dws_szlm_open_category_did_mi\n  columns: category, did, mt, update_time\n  说明: [设备app类别偏好月汇总表] 汇总表，基于近三个月类别打开行为沉淀 did 维度的类别偏好；粒度 did（mt+did+category 一行，did 可直接与其它表关联）。核心场景: 设备兴趣偏好、画像标签与 IP 段偏好分析；涉及“APP 类别偏好”且需要按 did 与其它表求交集/关联时一律用本表，不要用 ads_category_open_3m（该表 did 在二进制 did_id_list 中，无法直接 join）。本表是\"打开行为偏好\"不是\"安装\"，判断\"安装了某类 App\"请用 dwd_device_app_all 关联 dim_app_id_info 的 category/sec_category 模糊匹配\n  中文名: 设备app类别偏好月汇总表\n  主题: 设备\n  子主题: 设备统计\n  粒度: did，一行数据代表一个设备的偏好分类\n  核心场景: 主要用于沉淀设备维度的 APP 类别偏好结果。该表基于近 3 个月设备 APP 打开行为统计结果，结合设备标识映射关系，将原始偏好结果中的设备 ID 清单转换为标准 did 维度数据，并输出每个设备在统计月份内对应的偏好 APP 类别，该表主要服务于设备行为画像、设备兴趣偏好标签加工、IP 段设备偏好分析等业务场景\n  列 category; 类型: VARCHAR; 说明: 类别; 样本值: 婚恋交友类app | 网络直播类app | 安全管理类app; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: Q43IJK2ONNLXL4C3R | QAQH13IS22MVIOGUR | Q341K6:0KAD:4YD9:TQ000; 主键: 是\n  列 mt; 类型: DATE; 说明: 时间分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 主键: 是; 分区: 是\n\n问题: 查询2026年10月28日APP类别×场景交叉的设备数 top20\n\n只输出一条 SELECT。\n",
+        "response": "SELECT category, scene, all_did_cnt FROM dwd_szlm_statis_category_scene_di WHERE dt = '20261028' ORDER BY all_did_cnt DESC LIMIT 20",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT category, scene, all_did_cnt FROM dwd_szlm_statis_category_scene_di WHERE dt = '20261028' ORDER BY all_did_cnt DESC LIMIT 20"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-14-es2-nothink-select-r1",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

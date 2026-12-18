@@ -1,0 +1,98 @@
+name: dwd_ip_risk_base_di_real
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_ip_risk_base_di_real
+cached: false
+columns:
+- name: minip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址最小值(地域:未明确)(整数)
+    sample_values:
+    - '16885744'
+    - '16901967'
+    - '16904127'
+  is_primary_key: true
+- name: maxip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址最大值(地域:未明确)(整数)
+    sample_values:
+    - '16885744'
+    - '16901967'
+    - '16904127'
+  is_primary_key: true
+- name: risk_tag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险标签
+    sample_values:
+    - Sec_Dial
+- name: get_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 获取时间
+    sample_values:
+    - '2026-05-14 11:55:00'
+    - '2026-05-14 07:49:00'
+    - '2026-05-13 18:00:00'
+- name: risk_score
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP风险评分(整数)(可聚合)
+    sample_values:
+    - '35'
+    - '25'
+    - '15'
+- name: scene
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP 场景分类（家庭宽带约 91%、企业专线约 6%）
+    enum_values: 家庭宽带；企业专线；数据中心；组织机构；移动网络；卫星通信；WLAN热点；基础设施；学校单位；Anycast
+    sample_values:
+    - 家庭宽带
+    - 企业专线
+    db_distinct_values:
+    - 家庭宽带
+    - 企业专线
+    - 移动网络
+    - 组织机构
+    - 数据中心
+    db_distinct_source: aw_hive采样5000行
+- name: source
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据来源
+    sample_values:
+    - new
+properties:
+  description: '[IP风险基础评分实时明细表] 明细表，记录IP风险评分、标签及场景信息 核心场景: 记录IP段的实时风险评分和场景信息，用于实时IP风险评估'
+  layer: dwd
+  topic: IP
+  granularity: minip+maxip
+  update_freq: 每小时增量
+  granularity_note: 一行为一个 minip+maxip
+  unique_key_note: '元数据登记: minip+maxip'
+  sub_topic: IP画像
+  cn_name: IP风险基础评分实时明细表
+  description_raw: 明细表，记录IP风险评分、标签及场景信息
+  core_scene: 记录IP段的实时风险评分和场景信息，用于实时IP风险评估
+  update_period: 每小时
+  update_mode: 增量
+  standard_name: dwd_ip_risk_base_hi
+  full_name: aw_hive.final_szlm.dwd_ip_risk_base_di_real

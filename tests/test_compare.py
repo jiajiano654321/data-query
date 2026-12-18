@@ -35,7 +35,11 @@ def test_report_contains_group_totals_and_deltas(tmp_path):
                       [cases[0]['fixed_sql'], 'SELECT 1', cases[2]['fixed_sql']])
     text = build_compare_report(control, experiment, CASES)
     assert '对照组' in text and '实验组' in text
-    assert 'S2-02' in text and '-4' in text
+    # 钉住整行与合计,而不是裸的 `-4` 子串:后者与 R-018 无关、在本轮之前就已不成立
+    # (用收口前的 cases 快照复现过,新旧 cases 下这份产物完全相同),钉内容比钉子串更严。
+    assert '| S2-02 | A | 4 | 1 | -3 |' in text
+    assert '总分差：-3（对照组 12 / 实验组 9）' in text
+    assert '四项全中差：-1' in text
 
 
 def test_real_historical_run_can_be_scored():

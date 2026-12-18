@@ -1,0 +1,205 @@
+name: dwd_szlm_statis_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_szlm_statis_di
+cached: false
+columns:
+- name: all_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当日全量定位记录数(整数)(可聚合)：全量口径，约等于 dwd_device_history_track_di 的 COUNT(*)，含 IP 定位
+    sample_values:
+    - '738154290'
+    - '725532571'
+    - '738238399'
+- name: android_daa_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安卓daa表的数据总量(整数)(可聚合)
+    sample_values:
+    - '599859761'
+    - '570336365'
+    - '601583698'
+- name: android_dna_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安卓dna表的数据总量(整数)(可聚合)
+    sample_values:
+    - '37432702'
+    - '29406433'
+    - '27372193'
+- name: ios_daa_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: iOSdaa表的数据总量(整数)(可聚合)
+    sample_values:
+    - '82236019'
+    - '109756220'
+    - '95238707'
+- name: ios_dna_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: iOSdna表的数据总量(整数)(可聚合)
+    sample_values:
+    - '18625808'
+    - '16033553'
+    - '14043801'
+- name: all_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当日全量设备数(去重 did)(整数)(可聚合)：全量口径，约等于 dwd_device_history_track_di 的 COUNT(DISTINCT did)，含 IP 定位
+    sample_values:
+    - '134066179'
+    - '119778762'
+    - '110171376'
+- name: trace_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当日 GPS 轨迹点数(整数)(可聚合)：GPS 口径，约等于 dwd_device_history_track_di 加 type=gps 的 COUNT(*)，不含 IP 定位
+    sample_values:
+    - '88059939'
+    - '79077096'
+    - '66014103'
+- name: trace_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 当日有 GPS 轨迹的设备数(整数)(可聚合)：GPS 口径，约等于 dwd_device_history_track_di 加 type=gps 的 COUNT(DISTINCT did)，不含 IP 定位
+    sample_values:
+    - '29732378'
+    - '26797354'
+    - '22974613'
+- name: trace_wifi_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 轨迹中的WiFi数量(整数)(可聚合)
+    sample_values:
+    - '20099960'
+    - '17699398'
+    - '15710756'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间
+    sample_values:
+    - '2025-09-23 19:20:00'
+    - '2026-03-06 07:47:00'
+    - '2026-01-02 16:47:00'
+- name: oaid_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在OAID设备数量(整数)(可聚合)
+    sample_values:
+    - '76423151'
+    - '73185096'
+    - '73290777'
+- name: idfa_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在idfa的设备数量(整数)(可聚合)
+    sample_values:
+    - '26181992'
+    - '22492194'
+    - '25987114'
+- name: google_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在谷歌广告ID的设备数量(整数)(可聚合)
+    sample_values:
+    - '26114752'
+    - '24865781'
+    - '27306604'
+- name: oaid_idfa_google_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: OAID_IDFA_GOOGLE设备数(整数)(可聚合)
+    sample_values:
+    - '110756183'
+    - '102742860'
+    - '109194643'
+- name: android_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安卓设备数量(整数)(可聚合)
+    sample_values:
+    - '92562641'
+    - '86614180'
+    - '91069341'
+- name: ios_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: iOS设备数量(整数)(可聚合)
+    sample_values:
+    - '27216121'
+    - '23557196'
+    - '27006826'
+- name: time_diff
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上传时间差(整数)
+    sample_values:
+    - '20'
+    - '21'
+    - '19'
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计日期(分区)
+    is_partition: true
+    sample_values:
+    - '20250716'
+    - '20260305'
+    - '20260101'
+  is_primary_key: true
+primary_key: dt
+properties:
+  description: '[数盟日粒度增量活跃统计表] 统计表，记录数盟每日设备活跃、轨迹及系统统计信息 粒度: dt 核心场景: 按日汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于日级数据质量监控和运营报表'
+  layer: dwd
+  topic: 设备
+  granularity: dt
+  update_freq: 每日增量
+  granularity_note: 一行为一个 dt
+  unique_key_note: '元数据登记: dt'
+  sub_topic: 设备统计
+  cn_name: 数盟日粒度增量活跃统计表
+  description_raw: 统计表，记录数盟每日设备活跃、轨迹及系统统计信息
+  core_scene: 按日汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于日级数据质量监控和运营报表
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_szlm_statis_di

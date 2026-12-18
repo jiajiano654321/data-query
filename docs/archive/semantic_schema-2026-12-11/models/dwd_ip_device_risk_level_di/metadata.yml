@@ -1,0 +1,85 @@
+name: dwd_ip_device_risk_level_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_ip_device_risk_level_di
+cached: false
+columns:
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址(地域:未明确)
+    sample_values:
+    - 42.238.55.86
+    - 183.226.43.62
+    - 2001:44c8:4707:d569:1:0:8f3c:e51b
+  is_primary_key: true
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - IXDC2OT7IKBWJR42J
+    - YRDG3B7QEDFWZEWWZ
+    - HTTLEC3QWYP0C0TII
+- name: scene
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 场景类型
+    sample_values:
+    - MAT2
+    - MAT25
+    - MAT15
+- name: last_day
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 近一日活跃时长
+    sample_values:
+    - '2.61'
+    - '4.26'
+    - '6.38'
+- name: risk_level
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险等级
+    sample_values:
+    - L2
+    - L1
+    - L3
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据日期(分区)
+    is_partition: true
+    sample_values:
+    - '20260316'
+    - '20260317'
+    - '20260318'
+primary_key: ip
+properties:
+  description: '[IP及设备风险等级2.0明细表] 明细表，记录IP与设备的风险等级及活跃信息 粒度: ip 核心场景: 按IP维度记录设备的风险等级和活跃信息，用于IP风险2.0体系的实时风控'
+  layer: dwd
+  topic: IP
+  granularity: ip
+  update_freq: 每日增量
+  granularity_note: 一行为一个 ip
+  unique_key_note: '元数据登记: ip'
+  sub_topic: IP画像
+  cn_name: IP及设备风险等级2.0明细表
+  description_raw: 明细表，记录IP与设备的风险等级及活跃信息
+  core_scene: 按IP维度记录设备的风险等级和活跃信息，用于IP风险2.0体系的实时风控
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_ip_device_risk_level_di

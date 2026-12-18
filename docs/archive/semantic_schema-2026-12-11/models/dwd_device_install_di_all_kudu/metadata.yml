@@ -1,0 +1,150 @@
+name: dwd_device_install_di_all_kudu
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_device_install_di_all_kudu
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 000002WRPO9X81SF1
+    - 00025P2MBPXT8VG51
+    - 0002MFD5CNU7KZK31
+  is_primary_key: true
+- name: pkg_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用包名
+    sample_values:
+    - cn.wps.moffice_eng
+    - com.autonavi.minimap
+    - com.baidu.BaiduMap
+- name: shang_apk
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装应用包名
+    sample_values:
+    - com.moji.mjweather
+    - com.coolapk.market
+    - com.lucky.luckyclient
+- name: app_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用名称
+    sample_values:
+    - WPS Office
+    - 高德地图
+    - 百度地图
+- name: shang_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 商店应用名称
+    sample_values:
+    - 墨迹天气
+    - 酷安
+    - 瑞幸咖啡
+- name: app_version
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP版本号
+    sample_values:
+    - 14.27.0
+    - 15.18.0.2038
+    - 21.3.0
+- name: app_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP分类
+- name: status
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装状态标识(整数)
+    enum_values: 缺失枚举值
+    sample_values:
+    - '1'
+    - '1'
+    - '1'
+    db_distinct_values:
+    - '1'
+- name: first_install_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备首次安装时间戳
+    sample_values:
+    - '1533657660000'
+    - '1737473822577'
+    - '1726286465998'
+- name: last_install_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最近安装时间戳
+    sample_values:
+    - '1533657660000'
+    - '1737473822577'
+    - '1726286465998'
+- name: uninstall_count
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 卸载次数(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: uninstall_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 卸载时间
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最后更新时间
+    sample_values:
+    - '2025-12-04 15:41:00'
+    - '2025-12-04 15:41:20'
+    - '2025-12-04 15:41:20'
+primary_key: did
+properties:
+  description: '[设备APP首次安装明细表] 明细表，记录设备安装应用的包名、名称、版本及首次和最近安装时间。 粒度: did 核心场景: 记录设备安装应用的包名、版本、安装时间和卸载历史，用于设备应用生命周期管理'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备行为
+  cn_name: 设备APP首次安装明细表
+  description_raw: 明细表，记录设备安装应用的包名、名称、版本及首次和最近安装时间。
+  core_scene: 记录设备安装应用的包名、版本、安装时间和卸载历史，用于设备应用生命周期管理
+  update_period: 不定期
+  update_mode: 全量
+  standard_name: dwd_device_app_first_install_detail
+  full_name: final_szlm.dwd_device_install_di_all_kudu

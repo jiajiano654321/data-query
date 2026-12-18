@@ -1,0 +1,93 @@
+{
+  "case_id": "E2-30",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_country_yi",
+    "ads_szlm_statis_df",
+    "ads_szlm_statis_mi",
+    "ads_szlm_statis_yi",
+    "dim_app_id_info",
+    "dim_did_info_kudu",
+    "dim_did_info_parquet",
+    "dwd_android_dna_info_hi",
+    "dwd_device_app_all",
+    "dwd_device_history_track_di",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_szlm_did_hour_di",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_di",
+    "dwd_szlm_statis_province_di",
+    "dws_szlm_did_ip_block_mi",
+    "ods_android_daa_1h",
+    "ods_harmony_dna_1h"
+  ],
+  "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dim_did_info_kudu;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_did_info_kudu"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "设备指纹库总量（did 去重）",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dim_did_info_kudu",
+            "kind": "table",
+            "to": "final_szlm.dim_did_info_kudu"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT did) FROM dim_did_info_kudu",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT did) FROM final_szlm.dim_did_info_kudu",
+        "warnings": [
+          {
+            "code": "catalog_unresolved",
+            "message": "部分表没有 catalog,已降级为 schema.table;请确认 project.yml 的 catalog"
+          },
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "fb773a69263f3f0ea7d6797420688d6ed77673fa0345e55589ddc0895924001c",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_did_info_kudu\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dim_did_info_kudu 业务信息\n  说明: [设备基础属性维表] 维表，存储设备基础信息及多维度标识数据。 粒度: did 核心场景: 以did为主键存储设备厂商、型号、操作系统及多源标识（IDFA/OAID/IMEI等），用于设备画像构建和跨平台标识关联；设备基础信息首选本表（最新全量），dim_did_info_parquet 为截止某日的历史备份，仅历史快照题使用\n  中文名: 设备基础属性维表\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  核心场景: 以did为主键存储设备厂商、型号、操作系统及多源标识（IDFA/OAID/IMEI等），用于设备画像构建和跨平台标识关联；设备基础信息、标识覆盖量等规模指标一律用本表，不要用 dim_did_info_parquet（历史备份，规模偏小）\n  主键: did\n  列 device_manufacturer; 类型: VARCHAR; 说明: 设备制造商; 样本值: Apple | HONOR | incar\n  列 device_model; 类型: VARCHAR; 说明: 设备型号; 样本值: iphone15,4 | ALI-AN00 | A9000\n  列 device_vendor; 类型: VARCHAR; 说明: 设备厂商名称; 样本值: Apple | HONOR | INCAR\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 00488V2RURCYRR411 | 0074374DVBGA6AK71 | 00HFCW488Z8THTIV1; 主键: 是\n  列 google_ads_id; 类型: BIGINT; 说明: 谷歌广告ID; 样本值: 00000000-0000-0000-0000-000000000000 | 6cd79233-5b3a-46f4-a568-2955c5209827 | 51e1e756-93b9-4778-8dd7-c61454e4cb37\n  列 id; 类型: BIGINT; 说明: 数据标识id(整数)(可聚合); 样本值: 1513051815 | 1513052031 | 1513052534\n  列 idfa; 类型: VARCHAR; 说明: 设备唯一标识（IDFA）; 样本值: 92327DCD-3000-42FC-80EE-12FF23311E05 | B6A02886-677B-457A-945D-03F7A6D5D4BC | 5507424E-0252-41B4-A892-ACDDF0B052E2\n  列 imei1; 类型: VARCHAR; 说明: 设备IMEI1编号; 样本值: 197136852420127 | 862260042436490 | 016871634792879\n  列 imei2; 类型: VARCHAR; 说明: 设备IMEI2编号; 样本值: 197136852420127 | 862260042436482 | 016871634792879\n  列 imsi1; 类型: VARCHAR; 说明: 设备IMSI1号码; 样本值: 468681150298423 | 460021098922180 | 310120445334084\n  列 imsi2; 类型: VARCHAR; 说明: 设备IMSI2号码; 样本值: 468681150298423 | 460021098922180 | 310120445334084\n  列 mac; 类型: VARCHAR; 说明: 设备MAC地址(地域:未明确); 样本值: ee:c1:e2:70:6f:00 | d8:9e:61:04:d1:6f | 4e:4c:bc:39:6c:e9\n  列 oaid; 类型: VARCHAR; 说明: oaid; 样本值: b27dbfe9-1719-4800-8420-978cda175c8b | 72903ac8-6170-4a0b-8b45-4cd0b30441db | 9108d90dc4f672e2a12edd6d814d6a3fc34c63836ac6e31f6f1fce289ecf49ab\n  列 os; 类型: VARCHAR; 说明: 操作系统类型; 样本值: ios | android | android\n  列 os_version; 类型: VARCHAR; 说明: 操作系统版本号; 样本值: 18.7.8 | 15 | 13\n  列 update_time; 类型: VARCHAR; 说明: 更新时间; 样本值: 2026-05-14 08:37:00 | 2026-05-14 08:37:00 | 2026-05-14 08:37:00\n\n问题: 设备指纹库总量（did 去重）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT did) FROM dim_did_info_kudu",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT did) FROM dim_did_info_kudu"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dim_did_info_kudu"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

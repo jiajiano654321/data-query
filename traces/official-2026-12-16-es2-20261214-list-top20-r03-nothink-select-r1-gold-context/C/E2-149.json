@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-149",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_cell18_mi",
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_df",
+    "ads_szlm_statis_install_app_mi",
+    "ads_szlm_statis_mi",
+    "ads_szlm_statis_model_mi",
+    "ads_szlm_statis_province_df",
+    "ads_szlm_statis_province_mi",
+    "dim_did_info_parquet",
+    "dsp_device_trace_all",
+    "dwd_device_history_track_di",
+    "dwd_szlm_all_city_level_did_di",
+    "dwd_szlm_all_did_di",
+    "dwd_szlm_did_cell18_di",
+    "dwd_szlm_did_hour_di",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_di",
+    "dwd_szlm_statis_province_di",
+    "dws_szlm_did_cell18_mi"
+  ],
+  "expected_physical_sql": "SELECT percentile_approx(trace_cnt, 0.5) AS p50, percentile_approx(trace_cnt, 0.9) AS p90,\n       percentile_approx(trace_cnt, 0.99) AS p99\nFROM (SELECT did, SUM(trace_cnt) AS trace_cnt FROM aw_hive.final_szlm.dws_szlm_did_cell18_mi WHERE mt = '202606' GROUP BY did) t;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dws_szlm_did_cell18_mi"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年6月每设备月轨迹量的 p50/p90/p99",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dws_szlm_did_cell18_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dws_szlm_did_cell18_mi"
+          }
+        ],
+        "model_sql": "SELECT\n    PERCENTILE_APPROX(trace_cnt, 0.5) AS p50,\n    PERCENTILE_APPROX(trace_cnt, 0.9) AS p90,\n    PERCENTILE_APPROX(trace_cnt, 0.99) AS p99\nFROM dws_szlm_did_cell18_mi\nWHERE mt = '202606'",
+        "ok": true,
+        "physical_sql": "SELECT PERCENTILE_APPROX(trace_cnt, 0.5) AS p50, PERCENTILE_APPROX(trace_cnt, 0.9) AS p90, PERCENTILE_APPROX(trace_cnt, 0.99) AS p99 FROM aw_hive.final_szlm.dws_szlm_did_cell18_mi WHERE mt = '202606'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "5e4f213db792c6be777996011fb11d1dc9f1d8ce182b6cdddbe743e5824fe0f1",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dws_szlm_did_cell18_mi\n  columns: cell_18, did, mt, trace_cnt, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dws_szlm_did_cell18_mi 业务信息\n  说明: [设备行为区域内汇总表] 汇总表，按月汇总设备连接或出现过的 S2 Cell 18 网格及轨迹次数 粒度: mt，did，cell_18，一行数据代表一个设备在一个月内轨迹出现过的cell18网格信息 核心场景: 基于月份、设备与S2 Cell18网格，统计每个设备在各网格内的累计轨迹次数，用于设备级别的区域停留强度与移动轨迹回溯分析。\n  中文名: 设备行为区域内汇总表\n  主题: 设备\n  子主题: 设备行为\n  粒度: mt，did，cell_18，一行数据代表一个设备在一个月内轨迹出现过的cell18网格信息\n  核心场景: 基于月份、设备与S2 Cell18网格，统计每个设备在各网格内的累计轨迹次数，用于设备级别的区域停留强度与移动轨迹回溯分析。\n  列 cell_18; 类型: VARCHAR; 说明: s2 cell 18网格ID(地域:地理网格); 样本值: 35f31324ff | 343e414faf | 35b3a0e30f; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 000000488U6VFDLV1 | 000000488U6VFDLV1 | 000002E324SVUFWN1; 主键: 是\n  列 mt; 类型: DATE; 说明: 月份分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 主键: 是; 分区: 是\n  列 trace_cnt; 类型: BIGINT; 说明: 轨迹次数(整数)(可聚合); 样本值: 2 | 4 | 1\n  列 update_time; 类型: VARCHAR; 说明: 数据更新时间戳; 样本值: 2026-06-09 16:54:55 | 2026-06-09 16:54:55 | 2026-06-09 16:54:55\n\n问题: 查询2026年6月每设备月轨迹量的 p50/p90/p99\n\n只输出一条 SELECT。\n",
+        "response": "SELECT\n    PERCENTILE_APPROX(trace_cnt, 0.5) AS p50,\n    PERCENTILE_APPROX(trace_cnt, 0.9) AS p90,\n    PERCENTILE_APPROX(trace_cnt, 0.99) AS p99\nFROM dws_szlm_did_cell18_mi\nWHERE mt = '202606'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT\n    PERCENTILE_APPROX(trace_cnt, 0.5) AS p50,\n    PERCENTILE_APPROX(trace_cnt, 0.9) AS p90,\n    PERCENTILE_APPROX(trace_cnt, 0.99) AS p99\nFROM dws_szlm_did_cell18_mi\nWHERE mt = '202606'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dws_szlm_did_cell18_mi"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

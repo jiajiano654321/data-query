@@ -1,0 +1,64 @@
+name: dim_label
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_label
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 标签ID(整数)
+    sample_values:
+    - '3'
+    - '4'
+    - '10'
+  is_primary_key: true
+- name: label_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 标签类型
+    sample_values:
+    - 不良行为
+    - 心理健康
+    - 游戏
+- name: label_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 标签名称
+    sample_values:
+    - 借贷类应用
+    - 同性恋软件
+    - 赌博类APP
+- name: app_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用类型
+    sample_values:
+    - 借贷类应用
+    - 同性恋软件
+    - 赌博类APP
+primary_key: id
+properties:
+  description: '[标签基础信息维表] 维表，存储标签类型、名称及对应的应用分类信息。 粒度: id 核心场景: 存储标签ID、类型、名称和应用分类的映射关系，用于标签体系管理和标签关联分析'
+  layer: dim
+  topic: 设备
+  granularity: id
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 id
+  unique_key_note: '元数据登记: id'
+  sub_topic: 设备标签
+  cn_name: 标签基础信息维表
+  description_raw: 维表，存储标签类型、名称及对应的应用分类信息。
+  core_scene: 存储标签ID、类型、名称和应用分类的映射关系，用于标签体系管理和标签关联分析
+  update_period: 不定期
+  update_mode: 全量
+  full_name: final_szlm.dim_label

@@ -1,0 +1,85 @@
+name: dim_osm_poi_info
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_osm_poi_info
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '26412241'
+    - '26466687'
+    - '26466717'
+  is_primary_key: true
+- name: name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: POI名称(地域:POI点位)
+    sample_values:
+    - ParkNShop (Peak Galleria)
+    - '1944'
+    - Shamrock
+- name: lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度(地域:坐标点(纬度))(双精度小数)
+    sample_values:
+    - '22.2700481'
+    - '30.2582707'
+    - '30.2523725'
+- name: lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))(双精度小数)
+    sample_values:
+    - '114.1501528'
+    - '120.1265205'
+    - '120.1740049'
+- name: first_poi_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 一级POI分类(地域:POI点位)
+    sample_values:
+    - shop
+    - amenity
+    - office
+- name: second_poi_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 二级POI类型(地域:POI点位)
+    sample_values:
+    - supermarket
+    - pub
+    - cafe
+primary_key: id
+properties:
+  description: '[OSM POI基础信息维表] 维表，存储POI名称、经纬度及分类信息。 粒度: id 核心场景: 存储OpenStreetMap
+    POI的名称、坐标和分类信息，用于POI地理定位和兴趣点分析'
+  layer: dim
+  topic: 区域/点位
+  granularity: id
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 id
+  unique_key_note: '元数据登记: id'
+  sub_topic: 区域基础信息
+  cn_name: OSM POI基础信息维表
+  description_raw: 维表，存储POI名称、经纬度及分类信息。
+  core_scene: 存储OpenStreetMap POI的名称、坐标和分类信息，用于POI地理定位和兴趣点分析
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dim_osm_poi_info

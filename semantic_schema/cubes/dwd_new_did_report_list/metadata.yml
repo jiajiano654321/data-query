@@ -1,0 +1,33 @@
+name: dwd_new_did_report_list
+base_object: dwd_new_did_report_list
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+dimensions:
+- name: shang_apk
+  expression: shang_apk
+  type: VARCHAR
+- name: app_list
+  expression: app_list
+  type: JSON
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+- name: add_date
+  expression: add_date
+  type: VARCHAR
+time_dimensions:
+- name: day
+  expression: day
+  type: DATE
+properties:
+  description: '[设备APP最后一次全量上报明细表] 配套 cube'
+  auto_generated: true

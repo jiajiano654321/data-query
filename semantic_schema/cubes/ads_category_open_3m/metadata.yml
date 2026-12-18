@@ -1,0 +1,34 @@
+name: ads_category_open_3m
+base_object: ads_category_open_3m
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: score_sum
+  expression: SUM(score)
+  type: BIGINT
+- name: score_avg
+  expression: AVG(score)
+  type: DOUBLE
+dimensions:
+- name: start_dt
+  expression: start_dt
+  type: VARCHAR
+- name: end_dt
+  expression: end_dt
+  type: VARCHAR
+- name: category
+  expression: category
+  type: VARCHAR
+- name: did_id_list
+  expression: did_id_list
+  type: JSON
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[设备打开app类别偏好汇总表] 配套 cube'
+  auto_generated: true

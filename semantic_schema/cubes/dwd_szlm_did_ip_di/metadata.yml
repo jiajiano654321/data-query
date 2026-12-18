@@ -1,0 +1,39 @@
+name: dwd_szlm_did_ip_di
+base_object: dwd_szlm_did_ip_di
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+- name: active_cnt_sum
+  expression: SUM(active_cnt)
+  type: BIGINT
+- name: active_cnt_avg
+  expression: AVG(active_cnt)
+  type: DOUBLE
+dimensions:
+- name: ip
+  expression: ip
+  type: VARCHAR
+- name: scene
+  expression: scene
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: time_period
+  expression: time_period
+  type: VARCHAR
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[设备IP活跃汇总表] 配套 cube'
+  auto_generated: true

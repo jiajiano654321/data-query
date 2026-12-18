@@ -1,0 +1,20 @@
+name: dim_app_info
+base_object: dim_app_info
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: id_cnt
+  expression: COUNT(DISTINCT id)
+  type: BIGINT
+  properties:
+    description: id 去重数
+dimensions:
+- name: app_name
+  expression: app_name
+  type: VARCHAR
+properties:
+  description: '[数盟APP基础维表] 配套 cube'
+  auto_generated: true

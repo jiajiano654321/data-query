@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-166",
+  "config": "C",
+  "context_models": [
+    "ads_category_open_3m",
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_cell18_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_category_did_hour_mi",
+    "ads_szlm_statis_category_hour_mi",
+    "ads_szlm_statis_school_province_yi",
+    "dwd_android_dai_installed_hi",
+    "dwd_android_dna_info_hi",
+    "dwd_android_install_list",
+    "dwd_device_history_track_di",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_ipv6_report_di",
+    "dwd_szlm_all_did_di",
+    "dwd_szlm_did_hour_di",
+    "dwd_szlm_did_ip_di",
+    "dws_did_report_hour",
+    "dws_szlm_did_ip_block_mi",
+    "ods_android_daa_1h",
+    "ods_harmony_dna_1h"
+  ],
+  "expected_physical_sql": "SELECT AVG(hour_cnt) AS avg_hours, MAX(hour_cnt) AS max_hours FROM (\n  SELECT did, COUNT(DISTINCT hour) AS hour_cnt FROM aw_hive.final_szlm.dws_did_report_hour\n  WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY did\n) t;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dws_did_report_hour"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月23日至2026年10月29日每设备上报小时数的分布",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dws_did_report_hour",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dws_did_report_hour"
+          }
+        ],
+        "model_sql": "SELECT did, COUNT(DISTINCT hour) AS report_hour_cnt FROM dws_did_report_hour WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY did",
+        "ok": true,
+        "physical_sql": "SELECT did, COUNT(DISTINCT hour) AS report_hour_cnt FROM aw_hive.final_szlm.dws_did_report_hour WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY did",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "5f832d08ba5a3c61975387e13147f4ff8d31f98f6a11af94a35b9aecf2376126",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dws_did_report_hour\n  columns: device_activity_cnt, did, dt, hour\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dws_did_report_hour 业务信息\n  说明: [设备小时上报汇总表] 汇总表，记录每小时设备上报数量及活跃情况 粒度: dt、hour 核心场景: 按设备和小时维度聚合上报次数，用于设备分时活跃分析\n  中文名: 设备小时上报汇总表\n  主题: 设备\n  子主题: 设备行为\n  粒度: dt、hour\n  核心场景: 按设备和小时维度聚合上报次数，用于设备分时活跃分析\n  列 device_activity_cnt; 类型: BIGINT; 说明: 设备活跃次数(整数)(可聚合); 样本值: 4 | 15 | 6\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: LTR0SM82OW1XPRILM | CXX68B22D661FW8QD | 9Y0D2C34IZR5BBTUA\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260101 | 20260103 | 20260103; 分区: 是\n  列 hour; 类型: BIGINT; 说明: 小时; 样本值: 15 | 16 | 17; 分区: 是\n\n问题: 查询2026年10月23日至2026年10月29日每设备上报小时数的分布\n\n只输出一条 SELECT。\n",
+        "response": "SELECT did, COUNT(DISTINCT hour) AS report_hour_cnt FROM dws_did_report_hour WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY did",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT did, COUNT(DISTINCT hour) AS report_hour_cnt FROM dws_did_report_hour WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY did"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dws_did_report_hour"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

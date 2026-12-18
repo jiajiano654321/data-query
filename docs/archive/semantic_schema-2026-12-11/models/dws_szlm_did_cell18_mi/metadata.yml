@@ -1,0 +1,77 @@
+name: dws_szlm_did_cell18_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dws_szlm_did_cell18_mi
+cached: false
+columns:
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 月份分区(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '202605'
+    - '202605'
+    - '202605'
+  is_primary_key: true
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 000000488U6VFDLV1
+    - 000000488U6VFDLV1
+    - 000002E324SVUFWN1
+  is_primary_key: true
+- name: cell_18
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: s2 cell 18网格ID(地域:地理网格)
+    sample_values:
+    - 35f31324ff
+    - 343e414faf
+    - 35b3a0e30f
+  is_primary_key: true
+- name: trace_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 轨迹次数(整数)(可聚合)
+    sample_values:
+    - '2'
+    - '4'
+    - '1'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间戳
+    sample_values:
+    - '2026-06-09 16:54:55'
+    - '2026-06-09 16:54:55'
+    - '2026-06-09 16:54:55'
+properties:
+  description: '[设备行为区域内汇总表] 汇总表，按月汇总设备连接或出现过的 S2 Cell 18 网格及轨迹次数 粒度: mt，did，cell_18，一行数据代表一个设备在一个月内轨迹出现过的cell18网格信息
+    核心场景: 基于月份、设备与S2 Cell18网格，统计每个设备在各网格内的累计轨迹次数，用于设备级别的区域停留强度与移动轨迹回溯分析。'
+  layer: dws
+  topic: 设备
+  granularity: mt，did，cell_18，一行数据代表一个设备在一个月内轨迹出现过的cell18网格信息
+  update_freq: 每月增量
+  granularity_note: 一行为一个 mt，did，cell_18，一行数据代表一个设备在一个月内轨迹出现过的cell18网格信息
+  unique_key_note: '元数据登记: mt+did+cell_18'
+  sub_topic: 设备行为
+  cn_name: 设备行为区域内汇总表
+  description_raw: 汇总表，按月汇总设备连接或出现过的 S2 Cell 18 网格及轨迹次数
+  core_scene: 基于月份、设备与S2 Cell18网格，统计每个设备在各网格内的累计轨迹次数，用于设备级别的区域停留强度与移动轨迹回溯分析。
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dws_szlm_did_cell18_mi

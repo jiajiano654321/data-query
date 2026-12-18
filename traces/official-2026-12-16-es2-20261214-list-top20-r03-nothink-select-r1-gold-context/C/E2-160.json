@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-160",
+  "config": "C",
+  "context_models": [
+    "ads_did_job_type",
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_cell18_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_df",
+    "ads_szlm_statis_vendor_mi_v2",
+    "dim_did_info_parquet",
+    "dwd_android_dna_info_hi",
+    "dwd_device_app_all",
+    "dwd_device_history_track_di",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_ios_dna_info_hi",
+    "dwd_overseas_device_accompany_di",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_di",
+    "dws_device_industry_pref_mi",
+    "dws_szlm_open_category_did_mi",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT did, COUNT(DISTINCT accompany_did) AS mate_cnt\nFROM aw_hive.final_szlm.dwd_overseas_device_accompany_di\nWHERE dt BETWEEN '20251023' AND '20251029'\nGROUP BY did ORDER BY mate_cnt DESC LIMIT 10;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_overseas_device_accompany_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2025年10月23日至2025年10月29日伴随对象数最多的设备 top10",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_overseas_device_accompany_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_overseas_device_accompany_di"
+          }
+        ],
+        "model_sql": "SELECT did, COUNT(DISTINCT accompany_did) AS accompany_count FROM dwd_overseas_device_accompany_di WHERE dt BETWEEN '20251023' AND '20251029' GROUP BY did ORDER BY accompany_count DESC LIMIT 10",
+        "ok": true,
+        "physical_sql": "SELECT did, COUNT(DISTINCT accompany_did) AS accompany_count FROM aw_hive.final_szlm.dwd_overseas_device_accompany_di WHERE dt BETWEEN '20251023' AND '20251029' GROUP BY did ORDER BY accompany_count DESC LIMIT 10",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "907585db66ebfc0b0d9e318e36d2664aebadd2fdb4aa734064f30b1f33d6fd36",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_overseas_device_accompany_di\n  columns: accompany_aoi_id, accompany_crawl_time, accompany_did, accompany_ip, accompany_lat, accompany_lon, aoi_id, crawl_time, did, dt, ip, lat, lon, rk, time_diff, total_count\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_overseas_device_accompany_di 业务信息\n  说明: [境外设备轨迹伴随明细表] 明细表，记录设备境外的时空伴随设备id、经纬度 粒度: did 核心场景: 记录设备在境外的时空伴随设备和位置信息，用于跨境设备关联分析和伴随关系挖掘\n  中文名: 境外设备轨迹伴随明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备在境外的时空伴随设备和位置信息，用于跨境设备关联分析和伴随关系挖掘\n  列 accompany_aoi_id; 类型: BIGINT; 说明: 伴随区域ID(地域:AOI区域)(整数); 样本值: 0\n  列 accompany_crawl_time; 类型: VARCHAR; 说明: 伴随抓取时间; 样本值: 2021-08-04 02:45:00 | 2021-08-04 09:08:00 | 2021-08-04 07:45:00\n  列 accompany_did; 类型: VARCHAR; 说明: 伴随设备DID; 样本值: e41905b5-0b4d-429a-b5b3-d0174da72c5e | 9352b38d-8f52-4dac-9922-405ef7e8aa14 | 0bb9c619-1c96-472c-9833-240998da3865; 主键: 是\n  列 accompany_ip; 类型: VARCHAR; 说明: 伴随IP地址(地域:未明确); 样本值: 114.4.212.3 | 114.79.23.20 | 114.79.32.185\n  列 accompany_lat; 类型: DOUBLE; 说明: 伴随纬度(地域:坐标点(纬度)); 样本值: -6.63 | -6.708 | -7.5333\n  列 accompany_lon; 类型: DOUBLE; 说明: 伴随经度(地域:坐标点(经度)); 样本值: 106.292 | 111.635 | 109.1997\n  列 aoi_id; 类型: BIGINT; 说明: 区域ID(地域:AOI区域)(整数); 样本值: 0\n  列 crawl_time; 类型: VARCHAR; 说明: 数据抓取时间; 样本值: 2021-08-04 02:54:00 | 2021-08-04 09:04:00 | 2021-08-04 07:28:00\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 0074c52d-476e-41f9-99ed-627bfefa91d8 | 00bb2188-cfc6-4d5b-b1df-74794c45b39d | 011e6fb5-7c5d-4164-b7b0-2540c1a2fcc5; 主键: 是\n  列 dt; 类型: DATE; 说明: 数据日期(分区); 样本值: 20210804; 主键: 是; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: IP地址(地域:未明确); 样本值: 114.4.212.111 | 114.79.23.149 | 114.79.32.153\n  列 lat; 类型: DOUBLE; 说明: 纬度(地域:坐标点(纬度))(字符串(坐标)); 样本值: -6.63 | -6.708 | -7.5333\n  列 lon; 类型: DOUBLE; 说明: 经度(地域:坐标点(经度))(字符串(坐标)); 样本值: 106.292 | 111.635 | 109.1997\n  列 rk; 类型: BIGINT; 说明: 排序序号(整数); 样本值: 1\n  列 time_diff; 类型: BIGINT; 说明: 伴随时间差（秒）(整数); 样本值: 561 | 202 | 1069\n  列 total_count; 类型: BIGINT; 说明: 总记录数(整数)(可聚合); 样本值: 1 | 2 | 5\n\n问题: 查询2025年10月23日至2025年10月29日伴随对象数最多的设备 top10\n\n只输出一条 SELECT。\n",
+        "response": "SELECT did, COUNT(DISTINCT accompany_did) AS accompany_count FROM dwd_overseas_device_accompany_di WHERE dt BETWEEN '20251023' AND '20251029' GROUP BY did ORDER BY accompany_count DESC LIMIT 10",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT did, COUNT(DISTINCT accompany_did) AS accompany_count FROM dwd_overseas_device_accompany_di WHERE dt BETWEEN '20251023' AND '20251029' GROUP BY did ORDER BY accompany_count DESC LIMIT 10"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_overseas_device_accompany_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

@@ -1,0 +1,337 @@
+{
+  "schema": 1,
+  "name": "迭代3第二步独立验收新题集",
+  "authored": "2026-12-09",
+  "purpose": "用一批没参与语义层补写、也没参与 200 题清单频次先验构造的新题，验收选表检索链路。",
+  "source": "semantic_schema/models/*/metadata.yml 的 cn_name / description / core_scene / columns，以及 sql_compiler 的 layer.relationships；不写 SQL、不连数据库。",
+  "gold_rule": "gold 是回答该题必须要读的语义 model 集合，由语义层元数据现写现标，不从任何已有题目或已有 SQL 反推。",
+  "boundary": "题目文本是 2026-12-09 新写的；但 gold 与检索语料同源（同为 semantic_schema/ 元数据），所以这是闭卷合成留出集，不是外部人工标注的独立基准。",
+  "tiers": {
+    "直述": "题目直接点名中文表名或该表特有列名",
+    "转述": "只用业务语言描述场景，不点名中文表名",
+    "多表": "要按 layer.relationships 的一条直接关系边同时读两张表",
+    "业务转述": "只用业务口径描述需求，既不点名中文表名，也不写出该表特有列名"
+  },
+  "questions": [
+    {
+      "id": "NQ-01",
+      "tier": "直述",
+      "question": "设备历史轨迹明细表里，2026-11-03 当天 accuracy 小于 50 米且 lat 与 lon 都有值的定位上报一共有多少条？",
+      "gold": ["dwd_device_history_track_di"],
+      "basis": "cn_name=设备历史轨迹明细表；columns=accuracy, lat, lon, ts, did",
+      "rationale": "设备历史轨迹明细表是按 ts 分区的定位明细，精度 accuracy 与经纬度 lat/lon 都在这一张表上，精度筛选与计数只需它。"
+    },
+    {
+      "id": "NQ-02",
+      "tier": "转述",
+      "question": "2026-11-11 落在东经 116.30 至 116.50、北纬 39.80 至 40.00 这个矩形内的定位上报，按设备去重后有多少台？",
+      "gold": ["dwd_device_history_track_di"],
+      "basis": "core_scene 写明轨迹/定位类问题统一用本表；columns=lon, lat, did, ts",
+      "rationale": "矩形范围筛选要逐条定位点的经纬度与设备标识，语义层核心场景明确把轨迹/定位类问题指到设备历史轨迹明细表。"
+    },
+    {
+      "id": "NQ-03",
+      "tier": "直述",
+      "question": "APP标识信息维表中 install_ratio 超过 0.3 并且 developer 非空的 p_apk 一共有多少个？",
+      "gold": ["dim_app_id_info"],
+      "basis": "cn_name=APP标识信息维表；columns=install_ratio, developer, p_apk, id",
+      "rationale": "安装比例 install_ratio 与开发者 developer 都是 APP 标识维表的列，按 p_apk 计数只需该维表。"
+    },
+    {
+      "id": "NQ-04",
+      "tier": "直述",
+      "question": "设备全量APP安装明细表里首次安装时间落在 2026-11-01 至 2026-11-30 的记录，按 id 汇总各自去重后的 did 数，输出前 12 个 id。",
+      "gold": ["dwd_device_app_all"],
+      "basis": "cn_name=设备全量APP安装明细表；columns=first_install_time, did, id, update_dt",
+      "rationale": "只有设备全量APP安装明细表同时有首次安装时间和 APP 标识 id，按月筛选再按 id 聚合在一张表内完成。"
+    },
+    {
+      "id": "NQ-05",
+      "tier": "转述",
+      "question": "2026-11-20 安卓端每小时上报的采集记录中，开机时长与电池信息两个字段都给出来的占比是多少？",
+      "gold": ["ods_android_daa_1h"],
+      "basis": "cn_name=安卓设备采集行为明细表；columns=boot_time, battery_infos, hour, day, did",
+      "rationale": "开机时长 boot_time 与电池信息 battery_infos 是安卓采集明细特有的采集字段，按小时分区 day/hour 只在该表。"
+    },
+    {
+      "id": "NQ-06",
+      "tier": "直述",
+      "question": "基站基础信息维表中 radius 大于 5000 米、并且 lat 与 lon 都有值的小区 ci 有多少个？",
+      "gold": ["dim_cell_info"],
+      "basis": "cn_name=基站基础信息维表；columns=radius, lat, lon, ci, network_type",
+      "rationale": "覆盖半径 radius、基站经纬度与小区标识 ci 都在基站维表里，半径与经纬度同时过滤只涉及该维表。"
+    },
+    {
+      "id": "NQ-07",
+      "tier": "直述",
+      "question": "AOI基础信息明细表里 industry 为空但 bounds_new 有值的兴趣点占比是多少？",
+      "gold": ["dwd_aoi_info"],
+      "basis": "cn_name=AOI基础信息明细表；columns=industry, bounds_new, id, name",
+      "rationale": "行业标签 industry 与新版边界 bounds_new 都是 AOI 明细的列，两者非空组合的占比在一张表内算得出。"
+    },
+    {
+      "id": "NQ-08",
+      "tier": "直述",
+      "question": "设备基础属性维表中 imei1 与 imei2 同时非空的 did 有多少个？",
+      "gold": ["dim_did_info_kudu"],
+      "basis": "cn_name=设备基础属性维表；columns=imei1, imei2, did, oaid",
+      "rationale": "双 IMEI 字段只在设备基础属性维表，按 did 计数不需要别的 model。"
+    },
+    {
+      "id": "NQ-09",
+      "tier": "直述",
+      "question": "2026-11-05 的设备WIFI连接行为统计表按 conn_type 分组求 conn_cnt 之和，合计最大的那一组是哪一类？",
+      "gold": ["dwd_did_wifi_conn_di"],
+      "basis": "cn_name=设备WIFI连接行为统计表；columns=conn_type, conn_cnt, dt, did",
+      "rationale": "按天分区 dt 与连接类型 conn_type、连接次数 conn_cnt 构成该日粒度统计表，分组求和只需它。"
+    },
+    {
+      "id": "NQ-10",
+      "tier": "转述",
+      "question": "把 2026-11 全月休息日凌晨 3 点的设备分时活跃记录按设备去重，得到多少台设备？",
+      "gold": ["dwd_szlm_did_hour_di"],
+      "basis": "cn_name=设备分时活跃明细表；columns=day_type, hour_time, did, dt, all_cnt",
+      "rationale": "日类型 day_type 与小时 hour_time 的分时活跃粒度只有设备分时活跃明细表提供，按 did 去重在单表完成。"
+    },
+    {
+      "id": "NQ-11",
+      "tier": "直述",
+      "question": "设备品牌厂商维度月度统计表里 2026-09 按 device_vendor 排 did_cnt 的前 10 名是哪些？",
+      "gold": ["ads_szlm_statis_vendor_mi"],
+      "basis": "cn_name=设备品牌厂商维度月度统计表；columns=device_vendor, device_manufacturer, did_cnt, mt",
+      "rationale": "厂商维度月度设备数由 mt、device_vendor、did_cnt 三列直接给出，单表即可排序取前 10。"
+    },
+    {
+      "id": "NQ-12",
+      "tier": "直述",
+      "question": "设备型号、生产厂商维度设备月度统计表中 2026-09 did_cnt 超过十万的 device_model 有多少款？",
+      "gold": ["ads_szlm_statis_model_mi"],
+      "basis": "cn_name=设备型号、生产厂商维度设备月度统计表；columns=device_model, device_vendor, did_cnt, mt",
+      "rationale": "型号粒度的月度设备数在型号维度月度统计表，按 did_cnt 阈值数型号款数是单表聚合。"
+    },
+    {
+      "id": "NQ-13",
+      "tier": "直述",
+      "question": "设备价格区间维度年度统计表里 2025 年各 price 档位的 did_cnt 占比怎么分布？",
+      "gold": ["ads_szlm_statis_price_yi"],
+      "basis": "cn_name=设备价格区间维度年度统计表；columns=price, did_cnt, year",
+      "rationale": "年度价格档位与设备数是价格区间年度统计表的三列，占比在同一张表内按 year 过滤即可。"
+    },
+    {
+      "id": "NQ-14",
+      "tier": "直述",
+      "question": "2026-09 省份维度月度活跃统计表中 android_daa_cnt 与 ios_daa_cnt 差值最大的 8 个 province 是哪些？",
+      "gold": ["ads_szlm_statis_province_mi"],
+      "basis": "cn_name=省份维度月度活跃统计表；columns=province, android_daa_cnt, ios_daa_cnt, mt",
+      "rationale": "两端日活数与省份维度在同一张月度统计表，按列差值排序取前 8 省份无需 JOIN。"
+    },
+    {
+      "id": "NQ-15",
+      "tier": "直述",
+      "question": "国家维度年度活跃统计表里 2025 年 trace_cnt 排名前 10 的 country 是哪些？",
+      "gold": ["ads_szlm_statis_country_yi"],
+      "basis": "cn_name=国家维度年度活跃统计表；columns=country, trace_cnt, year",
+      "rationale": "年度国家维度的轨迹计数 trace_cnt 就在这张年度统计表，按年过滤后排序即可。"
+    },
+    {
+      "id": "NQ-16",
+      "tier": "直述",
+      "question": "APP维度安装或更新设备月度统计表中 2026-09 相比 2026-08 的 all_did_cnt 增量最大的 12 个 app_name 是哪些？",
+      "gold": ["ads_szlm_statis_install_app_mi"],
+      "basis": "cn_name=APP维度安装或更新设备月度统计表；columns=app_name, all_did_cnt, mt",
+      "rationale": "APP 名称与全量设备数按 mt 存于同一张月度统计表，两月相减是同一张表的自比较。"
+    },
+    {
+      "id": "NQ-17",
+      "tier": "直述",
+      "question": "APP分类维度安装或更新设备月度统计表中 2026-09 avg_app_cnt 最高的 app_category 是哪一个？",
+      "gold": ["ads_szlm_statis_install_category_mi"],
+      "basis": "cn_name=APP分类维度安装或更新设备月度统计表；columns=app_category, avg_app_cnt, app_cnt, mt",
+      "rationale": "分类维度的平均 APP 个数 avg_app_cnt 是这张月度统计表的列，取最大值单表可完成。"
+    },
+    {
+      "id": "NQ-18",
+      "tier": "直述",
+      "question": "APP分类分时维度月度统计表按 category 与 day_type 比较 2026-09 avg_did_cnt 的峰值 hour_time，输出每组的时段。",
+      "gold": ["ads_szlm_statis_category_did_hour_mi"],
+      "basis": "cn_name=APP分类分时维度月度统计表；columns=category, day_type, hour_time, avg_did_cnt, mt",
+      "rationale": "分类 × 日类型 × 小时的平均设备数是该表的粒度，按组找峰值时段不需其他表。"
+    },
+    {
+      "id": "NQ-19",
+      "tier": "直述",
+      "question": "设备职业身份统计表中 confidence 大于 0.8 且 has_office_wifi_conn 为真的 did 有多少个？",
+      "gold": ["ads_did_job_type"],
+      "basis": "cn_name=设备职业身份统计表；columns=confidence, has_office_wifi_conn, did, job_type",
+      "rationale": "职业置信度 confidence 与办公场所 WIFI 标记 has_office_wifi_conn 都是职业身份统计表的列，按 did 计数单表完成。"
+    },
+    {
+      "id": "NQ-20",
+      "tier": "转述",
+      "question": "高精 IP 段库里 sensitive_flag 为真、但运营商字段为空的 minip 到 maxip 区间一共有多少段？",
+      "gold": ["aiwen_geoip_street_multi_all_sorted"],
+      "basis": "cn_name=IP高精地理定位信息维表；columns=sensitive_flag, isp, minip, maxip, accuracy",
+      "rationale": "敏感标记 sensitive_flag、运营商 isp 与 IP 段 minip/maxip 是 IP 高精地理定位维表的列，按段计数只需该维表。"
+    },
+    {
+      "id": "NQ-21",
+      "tier": "直述",
+      "question": "IP使用者映射信息表里按 type 分组的 user 去重数，最多的是哪一类？",
+      "gold": ["aiwen_geoip_user_sorted"],
+      "basis": "cn_name=IP使用者映射信息表；columns=type, user, minip, maxip",
+      "rationale": "IP 段到使用者 user 及类型 type 的映射只在这张表，按 type 分组去重单表可算。"
+    },
+    {
+      "id": "NQ-22",
+      "tier": "直述",
+      "question": "百度POI基础信息维表中按 first_poi_type 分组统计 wgs_lat 非空的 name 数，输出前 5 组。",
+      "gold": ["dim_bd_poi_info"],
+      "basis": "cn_name=百度POI基础信息维表；columns=first_poi_type, wgs_lat, wgs_lon, name",
+      "rationale": "一级 POI 类型 first_poi_type 与 WGS 坐标、名称都在百度 POI 维表，按组计数无需 JOIN。"
+    },
+    {
+      "id": "NQ-23",
+      "tier": "直述",
+      "question": "设备品牌型号价格维表中 price 高于 6000 且 cpu 非空的 model 一共有多少款？",
+      "gold": ["dim_brand_model_wi"],
+      "basis": "cn_name=设备品牌型号价格维表；columns=price, cpu, model, brand",
+      "rationale": "价格 price 与处理器 cpu 是型号价格维表的列，按 model 数款数单表即可。"
+    },
+    {
+      "id": "NQ-24",
+      "tier": "直述",
+      "question": "城市线级映射维表中哪个 city_level 分组包含的 city_name 最多？",
+      "gold": ["dim_city_level"],
+      "basis": "cn_name=城市线级映射维表；columns=city_level, city_name",
+      "rationale": "城市到线级的映射就是这张两列维表，按 city_level 计数取最大组单表可完成。"
+    },
+    {
+      "id": "NQ-25",
+      "tier": "直述",
+      "question": "IP风险标签映射维表中 sort_id 小于 10 的 show_tag_value 有哪些？",
+      "gold": ["dim_device_risk_tag"],
+      "basis": "cn_name=IP风险标签映射维表；columns=sort_id, show_tag_value, tag, risk_level",
+      "rationale": "标签排序号 sort_id 与展示值 show_tag_value 都在这张映射维表，按排序号过滤只需它。"
+    },
+    {
+      "id": "NQ-26",
+      "tier": "直述",
+      "question": "设备常驻地工作地活跃地信息表中 2026-09 residence_province 与 work_province 不一致的 did 有多少个？",
+      "gold": ["bds_device_work_residence_final_m"],
+      "basis": "cn_name=设备常驻地工作地活跃地信息表；columns=residence_province, work_province, did, month",
+      "rationale": "常驻省份与工作省份都在同一张月度设备表，比较两列并按 did 计数不需 JOIN。"
+    },
+    {
+      "id": "NQ-27",
+      "tier": "直述",
+      "question": "全量设备APP首次安装及更新明细表里 2026-11-11 app_list 为空的 did 占比是多少？",
+      "gold": ["device_app_install_all"],
+      "basis": "cn_name=全量设备APP首次安装及更新明细表；columns=app_list, did, dt",
+      "rationale": "按天存设备 APP 列表 app_list 的只有这张明细表，空列表占比在单表按 dt 过滤可算。"
+    },
+    {
+      "id": "NQ-28",
+      "tier": "直述",
+      "question": "IP设备风险评分明细表中 2026-11-09 risk_severity_score 与 total_risk_score 都非零的 ip 有多少个？",
+      "gold": ["dwd_ip_device_base_score_di"],
+      "basis": "cn_name=IP设备风险评分明细表；columns=risk_severity_score, total_risk_score, ip, dt, risk_tags",
+      "rationale": "严重度分 risk_severity_score 与总风险分 total_risk_score 同在 IP 设备风险评分明细表，按 ip 计数单表完成。"
+    },
+    {
+      "id": "NQ-29",
+      "tier": "多表",
+      "question": "对照 2026-11-09 的 IP设备风险评分明细表与 IP设备风险评分结果明细表，按 ip 关联后统计 risk_score 与 device_risk_score 都大于 0.8 的 ip 数。",
+      "gold": ["dwd_ip_device_base_score_di", "dwd_ip_risk_device_score_di"],
+      "basis": "relationship: dwd_ip_device_base_score_di.ip <-> dwd_ip_risk_device_score_di.ip；columns=risk_score, device_risk_score, dt",
+      "rationale": "IP 级风险分 risk_score 在评分明细表，设备风险分 device_risk_score 在评分结果明细表，语义层有一条以 ip 为键的直接关系边，两表都必须读。"
+    },
+    {
+      "id": "NQ-30",
+      "tier": "多表",
+      "question": "把 2026-11-11 设备APP安装卸载明细表的 install_list 对齐 APP分类信息表的 pkg，按 sec_category 分组统计新增安装设备数。",
+      "gold": ["dim_app_category", "dwd_device_install_uninstall_list"],
+      "basis": "relationship: dwd_device_install_uninstall_list.shang_apk <-> dim_app_category.pkg；columns=install_list, sec_category, did, day",
+      "rationale": "安装清单 install_list 在安装卸载明细表，二级分类 sec_category 在 APP 分类信息表，语义层有 shang_apk 到 pkg 的直接关系边，分组统计需要两张表。"
+    },
+    {
+      "id": "NQ-31",
+      "tier": "多表",
+      "question": "2026-11-03 AOI基础信息明细表里的兴趣点按 classname 分组，通过 aoi_id 统计设备历史轨迹明细表命中的去重 did 数，输出前 5 组。",
+      "gold": ["dwd_aoi_info", "dwd_device_history_track_di"],
+      "basis": "relationship: dwd_aoi_info.id <-> dwd_device_history_track_di.aoi_id；columns=classname, aoi_id, did, ts",
+      "rationale": "兴趣面类型 classname 来自 AOI 明细表，命中设备 did 来自轨迹明细表，语义层有 id 到 aoi_id 的直接关系边，两表缺一不可。"
+    },
+    {
+      "id": "NQ-32",
+      "tier": "多表",
+      "question": "境外出现设备明细表里的 did，在 2026-11 全月按 province 分组的定位记录数分别是多少？",
+      "gold": ["dim_overseas_did", "dwd_device_history_track_di"],
+      "basis": "relationship: dim_overseas_did.did <-> dwd_device_history_track_di.did；columns=did, province, ts",
+      "rationale": "境外设备清单只有 dim_overseas_did 提供 did 列，省份与定位记录在轨迹明细表，语义层有以 did 为键的直接关系边，需两表关联。"
+    },
+    {
+      "id": "NQ-33",
+      "tier": "业务转述",
+      "question": "做 2026-09 的机型铺货分析，需要各款机型的在网设备量，超过十万台的机型有几款？",
+      "gold": ["ads_szlm_statis_model_mi"],
+      "basis": "cn_name=设备型号、生产厂商维度设备月度统计表；description 讲按型号统计月度设备规模；columns=device_model, did_cnt, mt",
+      "rationale": "机型粒度的月度在网设备量只有型号维度月度统计表给出，题中不出现表名和列名，需靠说明把「机型铺货」对应到 device_model / did_cnt。"
+    },
+    {
+      "id": "NQ-34",
+      "tier": "业务转述",
+      "question": "2025 年按购机预算分档看人群规模，各档占整体多少？",
+      "gold": ["ads_szlm_statis_price_yi"],
+      "basis": "cn_name=设备价格区间维度年度统计表；description 讲按价格区间统计年度设备数；columns=price, did_cnt, year",
+      "rationale": "「购机预算分档」对应价格区间的年度设备数，只有价格区间年度统计表按年给出档位与设备量。"
+    },
+    {
+      "id": "NQ-35",
+      "tier": "业务转述",
+      "question": "分析 2026-09 各省安卓和 iOS 两端日活差距，差距最大的八个省是哪些？",
+      "gold": ["ads_szlm_statis_province_mi"],
+      "basis": "cn_name=省份维度月度活跃统计表；columns=province, android_daa_cnt, ios_daa_cnt, mt",
+      "rationale": "分省的双端日活口径只在省份维度月度活跃统计表，按两端计数之差排序需要该表的月度数据。"
+    },
+    {
+      "id": "NQ-36",
+      "tier": "业务转述",
+      "question": "给 2026-09 的 APP 拉新复盘，看哪些应用的新增覆盖设备环比涨得最多，列 12 个。",
+      "gold": ["ads_szlm_statis_install_app_mi"],
+      "basis": "cn_name=APP维度安装或更新设备月度统计表；columns=app_name, all_did_cnt, mt",
+      "rationale": "「拉新复盘」要按应用比较月度新增覆盖设备，只有 APP 维度安装或更新设备月度统计表按月给出应用名与全量设备数。"
+    },
+    {
+      "id": "NQ-37",
+      "tier": "业务转述",
+      "question": "判断某台设备是不是写字楼白领，要求置信度超过 0.8 并且连过办公网络，这样的设备有多少？",
+      "gold": ["ads_did_job_type"],
+      "basis": "cn_name=设备职业身份统计表；core_scene 讲办公场所职业识别；columns=confidence, has_office_wifi_conn, job_type, did",
+      "rationale": "职业判断的置信度与办公网络标记只在设备职业身份统计表，题目用业务说法而不点名列，需靠核心场景把「写字楼白领」对应到职业识别。"
+    },
+    {
+      "id": "NQ-38",
+      "tier": "业务转述",
+      "question": "查 IP 归属地时，敏感网段里没有登记运营商信息的有多少段？",
+      "gold": ["aiwen_geoip_street_multi_all_sorted"],
+      "basis": "cn_name=IP高精地理定位信息维表；columns=sensitive_flag, isp, minip, maxip",
+      "rationale": "敏感标记与运营商登记都在 IP 高精地理定位维表，按段计数只需该维表；题目用「归属地 / 网段」的业务口径。"
+    },
+    {
+      "id": "NQ-39",
+      "tier": "业务转述",
+      "question": "盘点高价旗舰机里处理器信息齐全的型号数量，单价按 6000 以上算。",
+      "gold": ["dim_brand_model_wi"],
+      "basis": "cn_name=设备品牌型号价格维表；columns=price, cpu, model, brand",
+      "rationale": "价格与处理器字段只在设备品牌型号价格维表，按单价阈值数型号款数单表可完成。"
+    },
+    {
+      "id": "NQ-40",
+      "tier": "业务转述",
+      "question": "把通勤人口按居住省和上班省不一致的数量统计出来，口径是 2026-09。",
+      "gold": ["bds_device_work_residence_final_m"],
+      "basis": "cn_name=设备常驻地工作地活跃地信息表；columns=residence_province, work_province, did, month",
+      "rationale": "通勤跨省的判断要同时比较常驻省与工作省，两者只在设备常驻地工作地活跃地信息表按月给出。"
+    }
+  ]
+}

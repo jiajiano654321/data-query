@@ -1,0 +1,90 @@
+{
+  "case_id": "E2-147",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_cell18_mi",
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_country_yi",
+    "ads_szlm_statis_df",
+    "ads_szlm_statis_mi",
+    "ads_szlm_statis_province_df",
+    "ads_szlm_statis_province_yi",
+    "dim_did_info_parquet",
+    "dwd_aoi_info",
+    "dwd_device_app_all",
+    "dwd_device_history_track_di",
+    "dwd_did_wifi_conn_di",
+    "dwd_industr_label",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_province_di",
+    "dwd_trace_di",
+    "dws_device_industry_pref_mi",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT demand_industry, COUNT(DISTINCT did) AS dev_cnt, SUM(cnt) AS trace_total\nFROM aw_hive.final_szlm.dwd_industr_label\nWHERE dt = '20260501'\nGROUP BY demand_industry ORDER BY trace_total DESC LIMIT 20;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_industr_label"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年5月1日行业轨迹表中需求行业覆盖设备数 top20",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_industr_label",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_industr_label"
+          }
+        ],
+        "model_sql": "SELECT demand_industry, COUNT(DISTINCT did) AS device_count FROM dwd_industr_label WHERE dt = '20260501' GROUP BY demand_industry ORDER BY device_count DESC LIMIT 20",
+        "ok": true,
+        "physical_sql": "SELECT demand_industry, COUNT(DISTINCT did) AS device_count FROM aw_hive.final_szlm.dwd_industr_label WHERE dt = '20260501' GROUP BY demand_industry ORDER BY device_count DESC LIMIT 20",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "6beff7af939b6d82c443962aef93d3de54f8785d2ed3c861fb2c3702194c6779",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_industr_label\n  columns: aoiid, cnt, demand_industry, did, dt\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_industr_label 业务信息\n  说明: [设备行业轨迹明细表] 汇总表，记录设备在不同行业AOI区域的访问次数及日期信息。 粒度: did 核心场景: 记录设备在不同行业AOI区域的访问次数，用于设备行业偏好分析和商业场景画像\n  中文名: 设备行业轨迹明细表\n  主题: 设备\n  子主题: 设备统计\n  粒度: did\n  核心场景: 记录设备在不同行业AOI区域的访问次数，用于设备行业偏好分析和商业场景画像\n  列 aoiid; 类型: VARCHAR; 说明: AOI区域标识(地域:AOI区域); 样本值: 6207 | 71510 | 75149\n  列 cnt; 类型: BIGINT; 说明: 访问次数(整数)(可聚合); 样本值: 1 | 2 | 4\n  列 demand_industry; 类型: VARCHAR; 说明: 行业需求分类; 样本值: 教育 | 医疗 | 住宿和餐饮\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: P15435I96C0IBWNKQ | AKBQUNEO3AYSISXVB | U9A0GU:0KAE:82HM:OD000\n  列 dt; 类型: DATE; 说明: 数据日期(分区); 样本值: 20251021; 分区: 是\n\n问题: 查询2026年5月1日行业轨迹表中需求行业覆盖设备数 top20\n\n只输出一条 SELECT。\n",
+        "response": "SELECT demand_industry, COUNT(DISTINCT did) AS device_count FROM dwd_industr_label WHERE dt = '20260501' GROUP BY demand_industry ORDER BY device_count DESC LIMIT 20",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT demand_industry, COUNT(DISTINCT did) AS device_count FROM dwd_industr_label WHERE dt = '20260501' GROUP BY demand_industry ORDER BY device_count DESC LIMIT 20"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_industr_label"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

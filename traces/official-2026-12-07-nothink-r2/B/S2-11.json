@@ -1,0 +1,56 @@
+{
+  "case_id": "S2-11",
+  "config": "B",
+  "expected_physical_sql": "SELECT COUNT(DISTINCT did) AS total_dev, COUNT(DISTINCT CASE WHEN NOT idfa1 IS NULL AND idfa1 <> '' THEN did END) AS has_idfa, ROUND((1 - COUNT(DISTINCT CASE WHEN NOT idfa1 IS NULL AND idfa1 <> '' THEN did END) / COUNT(DISTINCT did)) * 100, 2) AS idfa_missing_pct FROM aw_hive.final_szlm.dwd_ios_daa_bhv_hi WHERE day = '20261001' AND NOT did IS NULL AND did <> ''",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_ios_daa_bhv_hi"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 3
+  },
+  "question": "2026年10月1日 iOS 表中 IDFA 缺失率",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_ios_daa_bhv_hi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_ios_daa_bhv_hi"
+          }
+        ],
+        "model_sql": "SELECT (COUNT(CASE WHEN report_idfa IS NULL OR report_idfa = '' THEN 1 END) * 1.0 / COUNT(1)) AS idfa_missing_rate FROM dwd_ios_daa_bhv_hi WHERE day = '20261001'",
+        "ok": true,
+        "physical_sql": "SELECT (COUNT(CASE WHEN report_idfa IS NULL OR report_idfa = '' THEN 1 END) * 1.0 / COUNT(1)) AS idfa_missing_rate FROM aw_hive.final_szlm.dwd_ios_daa_bhv_hi WHERE day = '20261001'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "b4fe9cd33d114bb2ce0d2c0702893ed40b3749fdee1d816d8498e5405f599364",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_ios_daa_bhv_hi\n  columns: alt, app_build_ver, app_display, app_ver, appname, bllist, boottime, bssid, c_bssid, c_ip, c_ssid, carrier, cdid, cdid_2, cid, cid_2, countryiso, curtime, day, device_onlyid, did, did1, didsource, eventcode, hour, icloud_cdid, idfa1, idfv1, ip, ipv6, keychain_data, lat, lng, mcc, memory, meta_plist, meta_plist_list, mnc, model, model_inner, networktype, openudid1, os_ver, public_report_idfa, rc_rules, rc_scenes, report_idfa, root, rseq, sdkver, seq, simulate_idfa1, sm_scenes, ssid, systemfiletime_plist, totalspace, ts, user_ui_agent, userdefaults_data, vpn_status, x_abroad, xcc_list, xccboottime\n\n问题: 2026年10月1日 iOS 表中 IDFA 缺失率\n\n只输出一条 SELECT。\n",
+        "response": "SELECT (COUNT(CASE WHEN report_idfa IS NULL OR report_idfa = '' THEN 1 END) * 1.0 / COUNT(1)) AS idfa_missing_rate FROM dwd_ios_daa_bhv_hi WHERE day = '20261001'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT (COUNT(CASE WHEN report_idfa IS NULL OR report_idfa = '' THEN 1 END) * 1.0 / COUNT(1)) AS idfa_missing_rate FROM dwd_ios_daa_bhv_hi WHERE day = '20261001'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-07-nothink-r2",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

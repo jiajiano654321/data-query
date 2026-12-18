@@ -1,0 +1,76 @@
+{
+  "case_id": "E2-35",
+  "config": "A",
+  "context_models": [
+    "ads_category_open_3m",
+    "ads_did_label_mi_bitmap",
+    "ads_szlm_statis_category_province_yi",
+    "ads_szlm_statis_install_category_province_yi",
+    "dim_app_id_info",
+    "dim_app_info",
+    "dim_did_info_kudu",
+    "dwd_device_app_all",
+    "dwd_device_install_uninstall_list",
+    "dwd_ip_device_base_score_di",
+    "dwd_ip_risk_base_di",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT DISTINCT a.did\nFROM aw_hive.final_szlm.dwd_device_app_all a\nINNER JOIN aw_hive.final_szlm.dim_app_id_info i ON a.id = i.id\nWHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur';",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_app_id_info",
+    "dwd_device_app_all"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "维语输入法设备名单（导出用），维语APP包括'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_app_all",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_app_all AS d"
+          },
+          {
+            "from": "dim_app_id_info",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dim_app_id_info AS a"
+          }
+        ],
+        "model_sql": "SELECT DISTINCT d.did\nFROM dwd_device_app_all d\nJOIN dim_app_id_info a ON d.id = a.id\nWHERE a.p_apk IN ('badam', 'nur', 'izdax', 'kona', 'barmak', 'uyghur', 'kirguzguch', 'uighur')",
+        "ok": true,
+        "physical_sql": "SELECT DISTINCT d.did FROM aw_hive.final_szlm.dwd_device_app_all AS d JOIN aw_hive.final_szlm.dim_app_id_info AS a ON d.id = a.id WHERE a.p_apk IN ('badam', 'nur', 'izdax', 'kona', 'barmak', 'uyghur', 'kirguzguch', 'uighur')",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "3f69c0e114ef599e42f80e4d16bec980c12a12bf5046573b744e36fecba13933",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n检索式上下文(说明 + 裁剪列 + 关系;不含规则全文):\n- model ads_category_open_3m\n  columns: category, did_id_list, dt, end_dt, score, start_dt\n  说明: [设备打开app类别偏好汇总表] 汇总表，粒度 category+score：一个类别一个分数一行，设备清单存在二进制 JSON 数组字段 did_id_list，没有 did 列。核心场景: 仅在需要按“类别+偏好分数”分层看设备量时用本表；设备级问题（按 did 与其它表求交集、关联行业偏好表等）一律改用 dws_szlm_open_category_did_mi（did 一行一条，可直接 join），不要试图展开 did_id_list 或使用 JSON_ARRAY_ELEMENTS 等函数。\n  中文名: 设备打开app类别偏好汇总表\n  主题: 设备\n  子主题: 设备标签\n  粒度: category、score 一个类别对应一个分数的设备清单\n  核心场景: 该表主要服务于 设备画像分析、APP 兴趣偏好识别、标签加工和人群圈选 等业务场景。下游可基于 category 和 score 判断设备在某类 APP 上的偏好强度，并结合 did_id_list 获取对应设备清单，为后续生成设备兴趣标签、构建设备行为画像、分析不同 APP 类别人群分布及支撑营销圈选提供基础数据。\n  列 category; 类型: VARCHAR; 说明: 应用类型; 样本值: 在线阅读类app | 在线阅读类app | 在线阅读类app; 主键: 是\n  列 dt; 类型: DATE; 说明: 日期分区(分区)(地域:未明确); 样本值: 20251031 | 20251031 | 20251031; 主键: 是; 分区: 是\n  列 score; 类型: BIGINT; 说明: 偏好分数（0-100分）(整数)(可聚合); 样本值: 0 | 1 | 2; 主键: 是\n- model ads_did_label_mi_bitmap\n  columns: did_id_list, label_id, label_name, label_type, mt, update_time\n  说明: [设备标签表] 设备标签表，每个标签在一个月对应的设备列表，设备列表以bitmap方式存储 粒度: label_id 核心场景: 按标签维度聚合存储设备ID列表（bitmap格式），用于设备标签的快速批量检索和圈人场景\n  中文名: 设备标签表\n  主题: 设备\n  子主题: 设备标签\n  粒度: label_id\n  核心场景: 按标签维度聚合存储设备ID列表（bitmap格式），用于设备标签的快速批量检索和圈人场景\n  列 label_id; 类型: BIGINT; 说明: 标签id(整数); 样本值: 13 | 19311 | 8278; 主键: 是\n  列 mt; 类型: DATE; 说明: 月份(分区); 样本值: 202603 | 202601 | 202602; 主键: 是; 分区: 是\n- model ads_szlm_statis_category_province_yi\n  columns: all_did_cnt, app_category, province, update_time, year\n  说明: [省份APP分类维度设备年度统计表] 统计表，记录各省份不同应用分类的年度设备数统计信息 粒度: app_category province 核心场景: 按省份和应用分类交叉聚合设备数，用于区域化应用市场年度分析\n  中文名: 省份APP分类维度设备年度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: app_category province\n  核心场景: 按省份和应用分类交叉聚合设备数，用于区域化应用市场年度分析\n  列 app_category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 数字阅读 | 汽车服务 | 社交网络; 主键: 是\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 甘肃省 | 海南省 | 青海省; 主键: 是\n  列 year; 类型: BIGINT; 说明: 年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model ads_szlm_statis_install_category_province_yi\n  columns: all_did_cnt, category, province, update_time, year\n  说明: [省份及APP分类维度设备年度统计表] 统计表，记录各省份下不同应用分类的设备数量及年份统计信息 粒度: province category 核心场景: 按省份和应用分类交叉聚合设备数，用于区域化应用市场分析\n  中文名: 省份及APP分类维度设备年度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: province category\n  核心场景: 按省份和应用分类交叉聚合设备数，用于区域化应用市场分析\n  列 province; 类型: VARCHAR; 说明: 省份名称(地域:省级); 样本值: 广东省 | 安徽省 | 吉林省\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model dim_app_id_info\n  columns: category, category_update_time, country, day, developer, flag, id, install_ratio, install_users, p_apk, p_name, sec_category, show_name, update_time\n  说明: [APP标识信息维表] 维表，存储 APP 的包名、名称、分类、开发者、国家及安装用户量信息。 粒度: id（一个 APP 标识） 核心场景: 通过 app_id 或包名关联 APP 分类与基础信息，用于 APP 维度过滤、分类匹配和安装用户量分析\n  中文名: APP标识信息维表\n  主题: APP\n  子主题: APP基础信息\n  粒度: id（一个 APP 标识）\n  主键: id\n  列 id; 类型: BIGINT; 说明: APP 唯一标识 id; 主键: 是\n- model dim_app_info\n  columns: app_name, id\n  说明: [数盟APP基础维表] 维表，存储数盟APP名称及基础信息。 粒度: id 核心场景: 存储APP ID与名称的映射关系，用于APP标识标准化\n  中文名: 数盟APP基础维表\n  主题: APP\n  子主题: APP基础信息\n  粒度: id\n  核心场景: 存储APP ID与名称的映射关系，用于APP标识标准化\n  主键: id\n  列 id; 类型: BIGINT; 说明: 主键ID(整数); 样本值: 1 | 2 | 3; 主键: 是\n- model dim_did_info_kudu\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n  说明: [设备基础属性维表] 维表，存储设备基础信息及多维度标识数据。 粒度: did 核心场景: 以did为主键存储设备厂商、型号、操作系统及多源标识（IDFA/OAID/IMEI等），用于设备画像构建和跨平台标识关联；设备基础信息首选本表（最新全量），dim_did_info_parquet 为截止某日的历史备份，仅历史快照题使用\n  中文名: 设备基础属性维表\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  核心场景: 以did为主键存储设备厂商、型号、操作系统及多源标识（IDFA/OAID/IMEI等），用于设备画像构建和跨平台标识关联；设备基础信息、标识覆盖量等规模指标一律用本表，不要用 dim_did_info_parquet（历史备份，规模偏小）\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 00488V2RURCYRR411 | 0074374DVBGA6AK71 | 00HFCW488Z8THTIV1; 主键: 是\n- model dwd_device_app_all\n  columns: app_version, did, first_install_time, id, last_install_time, update_dt\n  说明: [设备全量APP安装明细表] 明细表，记录设备的 APP 安装明细，含首次/最近安装时间与版本。 粒度: did+id（一台设备一个 APP） 核心场景: 按 id 或包名筛选安装了目标 APP 的设备集合，用于装机量统计与设备-APP 关联；某 App/关键词名单的安装设备名单用本表（关联 dim_app_id_info 按 p_apk 匹配），导出名单输出 DISTINCT did 原样（未要求 OAID-MD5 时不要 MD5）\n  中文名: 设备全量APP安装明细表\n  主题: APP\n  子主题: APP安装明细\n  粒度: did+id（一台设备一个 APP）\n  列 update_dt; 类型: VARCHAR; 说明: 更新日期分区；查「设备装了哪些 APP」属当前状态，默认不加分区过滤（多次上报需对 did 去重），仅题目明确指定日期时才按分区过滤\n- model dwd_device_install_uninstall_list\n  columns: day, did, install_list, shang_apk, today_list, uninstall_list, update_time, yesterday_list\n  说明: [设备APP安装卸载明细表] 明细表，记录设备每日安装和卸载的APP列表信息 粒度: did 核心场景: 记录设备每日安装和卸载的APP列表，用于应用安装卸载行为分析和用户兴趣变迁追踪\n  中文名: 设备APP安装卸载明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did\n  核心场景: 记录设备每日安装和卸载的APP列表，用于应用安装卸载行为分析和用户兴趣变迁追踪\n  主键: did\n  列 day; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250728; 分区: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 2LT3O32PAE8OPFEH3 | AX9B2MO3K27T0FYXB | AN4YTU2AFHO3JNOGB; 主键: 是\n  列 shang_apk; 类型: VARCHAR; 说明: 上报应用包名; 样本值: com.dz.hmjc | com.yalla.yallagames | com.hpbr.bosszhipin\n- model dwd_ip_device_base_score_di\n  columns: device_cnt, device_scale_score, dt, ip, ip_num, l1_count, l2_count, l3_count, risk_device_cnt, risk_device_ratio, risk_score, risk_score_ratio, risk_severity_score, risk_tag_summary, risk_tags, scene, total_risk_score\n  说明: [IP设备基础评分明细表] 明细表，按 IP 汇总关联设备的数量、风险等级分布与基础评分（一行一个 IP）｜IP 与设备名单做交集、取基础评分用本表；最终风险评分结果用 dwd_ip_risk_device_score_di；IP 段级标签库用 dwd_ip_risk_base_di\n  中文名: IP设备风险评分明细表\n  主题: IP\n  子主题: IP画像\n  粒度: ip\n  核心场景: 按IP维度聚合关联设备的数量、风险等级分布和综合风险评分，用于IP级别风险画像构建\n  主键: ip\n  列 dt; 类型: DATE; 说明: 数据日期(分区); 样本值: 20260416 | 20260415 | 20260510; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: IP地址(地域:未明确); 样本值: 1.0.151.175 | 1.0.155.254 | 1.0.172.25; 主键: 是\n- model dwd_ip_risk_base_di\n  columns: dt, get_time, maxip, minip, risk_score, risk_tag, scene, source\n  说明: [IP风险基础评分明细表] IP 段级风险标签库，一行一个 IP 段（minip~maxip），记录该段的标签、评分与场景｜本表不是设备/IP 汇总表；IP 与设备名单取基础评分用 dwd_ip_device_base_score_di，最终风险评分用 dwd_ip_risk_device_score_di\n  中文名: IP风险基础评分明细表\n  主题: IP\n  子主题: IP画像\n  粒度: minip~maxip\n  核心场景: 记录 IP 段的风险标签、评分和场景信息，用于 IP 库构建与离线画像；按设备 IP 的评分请用 dwd_ip_risk_device_score_di\n  列 dt; 类型: DATE; 说明: 日期标识(分区); 样本值: 20260423 | 20260423 | 20260423; 分区: 是\n  列 maxip; 类型: BIGINT; 说明: IP地址最大值(地域:未明确)(整数); 样本值: 16816200 | 16816408 | 16835371; 主键: 是\n  列 minip; 类型: BIGINT; 说明: IP地址最小值(地域:未明确)(整数); 样本值: 16816200 | 16816408 | 16835371; 主键: 是\n- model ods_android_daa_1h\n  columns: act_times, adb_enable, adb_mem, all_netinfos, altacc, android_api, android_id, app_label_dna, apps_info, arp_list, as_ads_id, battery_infos, bd_bluetooth, bd_bluetooth_addr_list, bd_bluetooth_connected_list, bd_bluetooth_name_list, blks_ads_id, bllist, blueth_name, boot_time, box, brand_dna, bssid, cell_infos, cell_strength, cellular_info, client_ip, cp_ads_id, ctl_tag, cur_netinfos, curtime, data_network_type, day, did, did1, did2, did3, did_1d, ebbk_ads_id, fm_ads_id, gateway, google_ads_id, gps_acc, gps_age_time, gps_alt, gps_brg, gps_info, gps_info_ip_gps, gps_info_result_gps, gps_info_type, gps_time, gps_type, gsm_operator_numeric2_dna, gsm_operator_numeric_dna, gsm_sim_operator_alpha_dna, guid, has_found_current_cell, hour, hr_ads_id, hw_ads_id, hw_nettype, iccid, imei1, imei2, imsi1, imsi2, init_svc_adbd, interactive, interval_time, ipv6, ipv6_without_prefix, is_multi, is_proxy, isp, lanip, lgt, light, ln_ads_id, ltt, mac_addr, mac_addr_raw, mac_p2p0, magnetic, manufacturer_dna, mbssid, mcc, mnc, mobilestate, mobilestate2, mobilestate_type, model_dna, moto_ads_id, mz_ads_id, name, neighboring_cellinfos, netmask, networkoperator, networkstate, networksubstate, nsdlist, nu_ads_id, onep_ads_id, op_ads_id, phone_state_dna, pkg_name, proxy_host, pz_ads_id, rc_scenes, report_did, ro_debuggable, root, scid, screen_on, sdk_ver, selinux, sid, simoperator, sm_scenes, srt1, ssid, ssui_ads_id, stay_on, store, su_ads_id, sys_boot_id, transports, ts, ver_code, ver_name, vo_ads_id, wifi_config, wifi_freq_list, wifi_list, wifi_mac, wifi_mac_list, wifi_mlbssid_list, wifi_name, wifi_name_list, wifi_rssi_list, wifi_state, wifi_std, wifi_tr_speed, wipv4, x_abroad, xm_ads_id, zte_ads_id, zxid\n  说明: [安卓设备打开行为明细表] 原始表，存储安卓设备每小时的活跃记录及基础信息。 粒度: did 核心场景: 记录安卓设备每小时活跃上报的完整设备指纹信息（硬件、网络、位置、WiFi等），用于安卓设备画像构建的原始数据源\n  中文名: 安卓设备打开行为明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did\n  核心场景: 记录安卓设备每小时活跃上报的完整设备指纹信息（硬件、网络、位置、WiFi等），用于安卓设备画像构建的原始数据源\n  主键: did\n  列 apps_info; 类型: VARCHAR; 说明: 设备内正在活跃的 app 列表; 样本值: {}\n  列 bd_bluetooth_name_list; 类型: VARCHAR; 说明: 蓝牙设备名称列表(逗号分隔); 样本值: HY82,荣耀X70 | A6 LIVE1,EDIFIER D12,K11,IBALL-X1\n  列 day; 类型: DATE; 说明: 记录日期（YYYYMMDD格式）(分区); 样本值: 20250624 | 20250724 | 20250725; 分区: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 7YFAWW392KXRNGR98 | K3S8FO2PCFTOXE0EL | JFD59S3FRBD7U6YWK; 主键: 是\n  列 hour; 类型: BIGINT; 说明: 小时字段(分区); 样本值: 16 | 14 | 15; 分区: 是\n  列 mcc; 类型: VARCHAR; 说明: 移动设备国家地区代码(地域:国家级)\n  列 name; 类型: VARCHAR; 说明: 设备名称\n  列 nsdlist; 类型: VARCHAR; 说明: 当前局域网内的服务名称列表key 字段是局域网内服务类型的名称对应的 json 内是设备名称；; 样本值: {}\n\n问题: 维语输入法设备名单（导出用），维语APP包括'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'\n\n只输出一条 SELECT。\n",
+        "response": "SELECT DISTINCT d.did\nFROM dwd_device_app_all d\nJOIN dim_app_id_info a ON d.id = a.id\nWHERE a.p_apk IN ('badam', 'nur', 'izdax', 'kona', 'barmak', 'uyghur', 'kirguzguch', 'uighur')",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT DISTINCT d.did\nFROM dwd_device_app_all d\nJOIN dim_app_id_info a ON d.id = a.id\nWHERE a.p_apk IN ('badam', 'nur', 'izdax', 'kona', 'barmak', 'uyghur', 'kirguzguch', 'uighur')"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-14-es2-nothink-select-r1",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

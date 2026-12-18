@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-131",
+  "config": "C",
+  "context_models": [
+    "ads_category_open_3m",
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_ip_block_mi",
+    "dim_device_risk_level",
+    "dwd_android_dna_info_hi",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_ip_decay_score_di",
+    "dwd_ip_device_base_score_di",
+    "dwd_ip_device_risk_level_di",
+    "dwd_ip_risk_base_di",
+    "dwd_ip_risk_base_di_real",
+    "dwd_ip_risk_device_score_di",
+    "dwd_ip_risk_score_di",
+    "dwd_risk_ip_geo_all_v3",
+    "dwd_szlm_statis_scene_di",
+    "dws_szlm_did_ip_block_mi",
+    "ods_android_daa_1h",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT CASE WHEN fading_score <= 10 THEN '<10'\n              WHEN fading_score <= 30 THEN '10-30'\n              WHEN fading_score <= 60 THEN '30-60'\n              ELSE '60+' END AS bucket,\n       COUNT(*) AS ip_cnt, AVG(consecutive_hit_score) AS avg_consecutive\nFROM aw_hive.final_szlm.dwd_ip_decay_score_di\nWHERE dt = '20261029'\nGROUP BY bucket ORDER BY bucket;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_ip_decay_score_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月29日IP衰减评分表中衰减分的分桶分布与连续命中分均值（分桶为：（0,10],(10,30],(30,60],60+）",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_ip_decay_score_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_ip_decay_score_di"
+          }
+        ],
+        "model_sql": "SELECT\n  CASE\n    WHEN fading_score > 0 AND fading_score <= 10 THEN '(0,10]'\n    WHEN fading_score > 10 AND fading_score <= 30 THEN '(10,30]'\n    WHEN fading_score > 30 AND fading_score <= 60 THEN '(30,60]'\n    WHEN fading_score > 60 THEN '60+'\n  END AS score_bucket,\n  COUNT(*) AS cnt,\n  AVG(consecutive_hit_score) AS avg_consecutive_hit_score\nFROM dwd_ip_decay_score_di\nWHERE dt = '20261029'\nGROUP BY\n  CASE\n    WHEN fading_score > 0 AND fading_score <= 10 THEN '(0,10]'\n    WHEN fading_score > 10 AND fading_score <= 30 THEN '(10,30]'\n    WHEN fading_score > 30 AND fading_score <= 60 THEN '(30,60]'\n    WHEN fading_score > 60 THEN '60+'\n  END",
+        "ok": true,
+        "physical_sql": "SELECT CASE WHEN fading_score > 0 AND fading_score <= 10 THEN '(0,10]' WHEN fading_score > 10 AND fading_score <= 30 THEN '(10,30]' WHEN fading_score > 30 AND fading_score <= 60 THEN '(30,60]' WHEN fading_score > 60 THEN '60+' END AS score_bucket, COUNT(*) AS cnt, AVG(consecutive_hit_score) AS avg_consecutive_hit_score FROM aw_hive.final_szlm.dwd_ip_decay_score_di WHERE dt = '20261029' GROUP BY CASE WHEN fading_score > 0 AND fading_score <= 10 THEN '(0,10]' WHEN fading_score > 10 AND fading_score <= 30 THEN '(10,30]' WHEN fading_score > 30 AND fading_score <= 60 THEN '(30,60]' WHEN fading_score > 60 THEN '60+' END",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "79935cd7d5852a3211d55e209a1d8cebb1cfb426332a05ecaa8d52fe83135bef",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_ip_decay_score_di\n  columns: consecutive_hit_score, dt, fading_score, ip, round_score, rounding_score\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_ip_decay_score_di 业务信息\n  说明: [IP风险衰减评分中间明细表] 明细表，记录IP地址风险评分及衰减计算信息 粒度: ip 核心场景: 记录IP风险评分的衰减计算结果和连续命中评分，用于风险评分时间衰减计算和实时风控\n  中文名: IP风险衰减评分中间明细表\n  主题: IP\n  子主题: IP画像\n  粒度: ip\n  核心场景: 记录IP风险评分的衰减计算结果和连续命中评分，用于风险评分时间衰减计算和实时风控\n  主键: ip\n  列 consecutive_hit_score; 类型: BIGINT; 说明: 连续命中评分(整数)(可聚合); 样本值: 0 | 5 | 22\n  列 dt; 类型: DATE; 说明: 数据日期(分区); 样本值: 20260414 | 20260415 | 20260416; 分区: 是\n  列 fading_score; 类型: DOUBLE; 说明: 衰减评分(双精度小数)(可聚合); 样本值: 9.7 | 9.63 | 0.29\n  列 ip; 类型: VARCHAR; 说明: IP地址(地域:未明确); 样本值: 1.1.1.6 | 1.1.1.238 | 1.1.1.19; 主键: 是\n  列 round_score; 类型: DOUBLE; 说明: IP评分四舍五入值(双精度小数)(可聚合); 样本值: 1.94 | 1.93 | 0.06\n  列 rounding_score; 类型: DOUBLE; 说明: 四舍五入评分(双精度小数)(可聚合); 样本值: 1.94 | 1.93 | 0.06\n\n问题: 查询2026年10月29日IP衰减评分表中衰减分的分桶分布与连续命中分均值（分桶为：（0,10],(10,30],(30,60],60+）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT\n  CASE\n    WHEN fading_score > 0 AND fading_score <= 10 THEN '(0,10]'\n    WHEN fading_score > 10 AND fading_score <= 30 THEN '(10,30]'\n    WHEN fading_score > 30 AND fading_score <= 60 THEN '(30,60]'\n    WHEN fading_score > 60 THEN '60+'\n  END AS score_bucket,\n  COUNT(*) AS cnt,\n  AVG(consecutive_hit_score) AS avg_consecutive_hit_score\nFROM dwd_ip_decay_score_di\nWHERE dt = '20261029'\nGROUP BY\n  CASE\n    WHEN fading_score > 0 AND fading_score <= 10 THEN '(0,10]'\n    WHEN fading_score > 10 AND fading_score <= 30 THEN '(10,30]'\n    WHEN fading_score > 30 AND fading_score <= 60 THEN '(30,60]'\n    WHEN fading_score > 60 THEN '60+'\n  END",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT\n  CASE\n    WHEN fading_score > 0 AND fading_score <= 10 THEN '(0,10]'\n    WHEN fading_score > 10 AND fading_score <= 30 THEN '(10,30]'\n    WHEN fading_score > 30 AND fading_score <= 60 THEN '(30,60]'\n    WHEN fading_score > 60 THEN '60+'\n  END AS score_bucket,\n  COUNT(*) AS cnt,\n  AVG(consecutive_hit_score) AS avg_consecutive_hit_score\nFROM dwd_ip_decay_score_di\nWHERE dt = '20261029'\nGROUP BY\n  CASE\n    WHEN fading_score > 0 AND fading_score <= 10 THEN '(0,10]'\n    WHEN fading_score > 10 AND fading_score <= 30 THEN '(10,30]'\n    WHEN fading_score > 30 AND fading_score <= 60 THEN '(30,60]'\n    WHEN fading_score > 60 THEN '60+'\n  END"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_ip_decay_score_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

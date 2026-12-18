@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-127",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_statis_category_did_hour_mi",
+    "ads_szlm_statis_category_hour_mi",
+    "ads_szlm_statis_install_category_mf",
+    "ads_szlm_statis_install_category_mi",
+    "ads_szlm_statis_install_category_yi",
+    "ads_szlm_statis_province_yi",
+    "dim_device_risk_level",
+    "dim_did_info_parquet",
+    "dim_label",
+    "dwd_aoi_info_tag2",
+    "dwd_high_school_device",
+    "dwd_ip_decay_score_di",
+    "dwd_ip_device_base_score_di",
+    "dwd_ip_risk_base_di",
+    "dwd_ip_risk_device_score_di",
+    "dwd_ip_risk_score_di",
+    "dwd_overseas_device_accompany_di",
+    "ods_android_daa_1h",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT TRUNCATE(total_risk_score / 10, 0) * 10 AS score_bucket,\n       COUNT(*) AS ip_cnt, AVG(risk_severity_score) AS avg_severity\nFROM aw_hive.final_szlm.dwd_ip_risk_score_di\nWHERE dt = '20261029'\nGROUP BY score_bucket ORDER BY score_bucket;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_ip_risk_score_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月29日总分与严重度分的关联分桶（每10分一桶的平均严重度分）",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_ip_risk_score_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_ip_risk_score_di"
+          }
+        ],
+        "model_sql": "SELECT\n    FLOOR(total_risk_score / 10) AS score_bucket,\n    AVG(risk_severity_score) AS avg_severity_score\nFROM dwd_ip_risk_score_di\nWHERE dt = '20261029'\nGROUP BY FLOOR(total_risk_score / 10)",
+        "ok": true,
+        "physical_sql": "SELECT FLOOR(total_risk_score / 10) AS score_bucket, AVG(risk_severity_score) AS avg_severity_score FROM aw_hive.final_szlm.dwd_ip_risk_score_di WHERE dt = '20261029' GROUP BY FLOOR(total_risk_score / 10)",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "d980a58570f7e51114845b71498fb5b4d09bdf5c3676ce78d9c8d8a5d1e540e9",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_ip_risk_score_di\n  columns: bog, cap_type, consecutive_hit_score, device_cnt, device_scale_score2, dt, fading_score, ip, l1_count, l2_count, l3_count, risk_device_cnt, risk_device_ratio, risk_score2, risk_score_ratio, risk_severity_score, risk_severity_score2, risk_tag_summary, risk_tags, round_score, scene, total_risk_score\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_ip_risk_score_di 业务信息\n  说明: [IP设备风险评分汇总表] 汇总表，记录IP对应设备风险评分及风险标签信息。 粒度: ip 核心场景: 按IP维度汇总设备风险评分、衰减评分及连续命中评分，用于IP风险综合评级和风控策略\n  中文名: IP设备风险评分汇总表\n  主题: IP\n  子主题: IP画像\n  粒度: ip\n  核心场景: 按IP维度汇总设备风险评分、衰减评分及连续命中评分，用于IP风险综合评级和风控策略\n  主键: ip\n  列 bog; 类型: BIGINT; 说明: 是否封顶(整数); 样本值: 0 | 1; 枚举值: 0：不封顶 1：封顶; 库内取值: 1 | 0\n  列 cap_type; 类型: VARCHAR; 说明: 封顶类型; 样本值: H | A | B; 枚举值: 缺失枚举值; 库内取值: H | C | B\n  列 consecutive_hit_score; 类型: BIGINT; 说明: 连续命中评分(整数)(可聚合); 样本值: 0\n  列 device_cnt; 类型: BIGINT; 说明: 设备数量(整数)(可聚合); 样本值: 2 | 1 | 4\n  列 device_scale_score2; 类型: BIGINT; 说明: 设备规模分(整数)(可聚合); 样本值: 0 | 10\n  列 dt; 类型: DATE; 说明: 日期标识(分区); 样本值: 20260421; 分区: 是\n  列 fading_score; 类型: DOUBLE; 说明: 衰减分数(双精度小数)(可聚合); 样本值: 0.3 | 0.27 | 0.4\n  列 ip; 类型: VARCHAR; 说明: IP地址(地域:未明确); 样本值: 1.0.146.54 | 1.0.153.158 | 1.0.159.210; 主键: 是\n  列 l1_count; 类型: BIGINT; 说明: L1风险等级设备数量(整数)(可聚合); 样本值: 0 | 1 | 2\n  列 l2_count; 类型: BIGINT; 说明: L2风险等级设备数量(整数)(可聚合); 样本值: 0 | 1\n  列 l3_count; 类型: BIGINT; 说明: L3风险设备数量(整数)(可聚合); 样本值: 0 | 1\n  列 risk_device_cnt; 类型: BIGINT; 说明: 风险设备数量(整数)(可聚合); 样本值: 0 | 1 | 2\n  列 risk_device_ratio; 类型: DOUBLE; 说明: 风险设备占比(双精度小数)(可聚合); 样本值: 0 | 1 | 0.5\n  列 risk_score2; 类型: BIGINT; 说明: 风险评分2(整数)(可聚合); 样本值: 0\n  列 risk_score_ratio; 类型: DOUBLE; 说明: 风险评分比例(双精度小数)(可聚合); 样本值: 1 | 4 | 2.5\n  列 risk_severity_score; 类型: BIGINT; 说明: 风险严重程度分(整数)(可聚合); 样本值: 0\n  列 risk_severity_score2; 类型: BIGINT; 说明: 风险严重程度分2(整数)(可聚合); 样本值: 0\n  列 risk_tag_summary; 类型: VARCHAR; 说明: 风险标签汇总; 样本值: 设备异常聚集 | 其他风险 | 纂改硬件\n  列 risk_tags; 类型: VARCHAR; 说明: 风险标签及占比; 样本值: 数据中心网络:100.00% | 无sim卡:50.00% | 设备安装改码软件:50.00%\n  列 round_score; 类型: DOUBLE; 说明: 连续命中得分(双精度小数)(可聚合); 样本值: 0 | 0.06 | 0.05\n  列 scene; 类型: VARCHAR; 说明: 场景类型; 样本值: 家庭宽带 | 移动网络 | 数据中心\n  列 total_risk_score; 类型: BIGINT; 说明: 总风险评分(整数)(可聚合); 样本值: 0 | 1 | 4\n\n问题: 查询2026年10月29日总分与严重度分的关联分桶（每10分一桶的平均严重度分）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT\n    FLOOR(total_risk_score / 10) AS score_bucket,\n    AVG(risk_severity_score) AS avg_severity_score\nFROM dwd_ip_risk_score_di\nWHERE dt = '20261029'\nGROUP BY FLOOR(total_risk_score / 10)",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT\n    FLOOR(total_risk_score / 10) AS score_bucket,\n    AVG(risk_severity_score) AS avg_severity_score\nFROM dwd_ip_risk_score_di\nWHERE dt = '20261029'\nGROUP BY FLOOR(total_risk_score / 10)"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_ip_risk_score_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

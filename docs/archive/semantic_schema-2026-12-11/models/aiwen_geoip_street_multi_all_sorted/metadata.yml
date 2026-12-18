@@ -1,0 +1,221 @@
+name: aiwen_geoip_street_multi_all_sorted
+table_reference:
+  catalog: ''
+  schema: ''
+  table: aiwen_geoip_street_multi_all_sorted
+cached: false
+columns:
+- name: minip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址最小值(地域:未明确)(整数)
+    sample_values:
+    - '1944854940'
+    - '3068883010'
+    - '3523570520'
+- name: maxip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址最大值(地域:未明确)(整数)
+    sample_values:
+    - '1944854943'
+    - '3068883010'
+    - '3523570523'
+- name: asnumber
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 自治系统编号
+    sample_values:
+    - '4134'
+    - '9416'
+    - '9299'
+- name: continent
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 洲名
+    sample_values:
+    - 亚洲
+    - 北美洲
+    - 欧洲
+- name: areacode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家代码(地域:国家级)
+    sample_values:
+    - CN
+    - PH
+    - US
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家(地域:国家级)
+    sample_values:
+    - 中国
+    - 菲律宾
+    - 美国
+- name: prov_code
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份代码(地域:省级)
+    sample_values:
+    - HGH
+    - TW
+    - HRB
+- name: multiarea_bd
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高精度定位区域信息（BD坐标）(地域:未明确)
+    sample_values:
+    - '[{"w":"30.079760","j":"119.947958","r":"0.0824","p":"浙江省","c":"杭州市","d":"富阳区"}]'
+    - '[{"w":"25.127674","j":"121.745703","r":"0.0435","p":"中国台湾","c":"基隆市","d":"仁爱区"}]'
+    - '[{"w":"14.578566","j":"121.045046","r":"","p":"National Capital Region","c":"Mandaluyong
+      City","d":""}]'
+- name: multiarea_wgs
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高精度定位区域信息（WGS坐标）(地域:未明确)
+    sample_values:
+    - '[{"w":"30.076746","j":"119.936840","r":"0.0824","p":"浙江省","c":"杭州市","d":"富阳区"}]'
+    - '[{"w":"25.124800","j":"121.735200","r":"0.0435","p":"中国台湾","c":"基隆市","d":"仁爱区"}]'
+    - '[{"w":"14.578566","j":"121.045046","r":"","p":"National Capital Region","c":"Mandaluyong
+      City","d":""}]'
+- name: zipcode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 邮政编码
+    sample_values:
+    - '311400'
+    - '999079'
+    - '1553'
+- name: timezone
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 时区(地域:未明确)
+    sample_values:
+    - UTC+8
+    - UTC-6
+    - UTC+9
+- name: accuracy
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 定位精度
+    sample_values:
+    - 街道
+    - 城市
+    - 区县
+- name: scene
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 场景类型
+    sample_values:
+    - 企业专线
+    - 数据中心
+    - 已路由-未使用
+- name: isp
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商
+    sample_values:
+    - 中国电信
+    - 中嘉和网股份有限公司
+    - 菲律宾长途电话
+- name: owner
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP归属单位(地域:未明确)
+    sample_values:
+    - 中国电信
+    - 中嘉和网股份有限公司
+    - 1-UTN2OL_PHILIPPINE AMERICAN LIFE & GENERAL INSURANCE COMPANY
+- name: source
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 定位数据来源
+    sample_values:
+    - 算法定位
+    - 数据挖掘
+    - 基准点聚类定位算法
+- name: correctness
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 定位准确性评分
+    sample_values:
+    - '5'
+    - '3'
+    - '2'
+- name: consistency
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 一致性评分
+    sample_values:
+    - '5'
+    - '4'
+    - '3'
+- name: sensitive_flag
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 敏感标识（中间字段，无实际作用）(整数)
+    sample_values:
+    - '0'
+    - '1'
+properties:
+  description: '[IP高精地理定位信息维表] 维表，存储IP地址的高精度地理定位信息及属性数据 粒度: minip
+
+    maxip 核心场景: 存储IP地址的高精度地理定位信息（含坐标、运营商、场景等），用于IP地理定位和场景识别'
+  layer: dim
+  topic: IP
+  granularity: 'minip
+
+    maxip'
+  update_freq: 每日全量
+  granularity_note: '一行为一个 minip
+
+    maxip'
+  unique_key_note: '元数据登记: minip+maxip'
+  unique_key_inferred: true
+  sub_topic: IP基础信息
+  cn_name: IP高精地理定位信息维表
+  description_raw: 维表，存储IP地址的高精度地理定位信息及属性数据
+  core_scene: 存储IP地址的高精度地理定位信息（含坐标、运营商、场景等），用于IP地理定位和场景识别
+  update_period: 每日
+  update_mode: 全量
+  standard_name: dim_geoip_street_multi_sorted_df
+  full_name: aw_hive.locate_db.aiwen_geoip_street_multi_all_sorted

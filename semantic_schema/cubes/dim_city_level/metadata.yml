@@ -1,0 +1,20 @@
+name: dim_city_level
+base_object: dim_city_level
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: city_name_cnt
+  expression: COUNT(DISTINCT city_name)
+  type: BIGINT
+  properties:
+    description: city_name 去重数
+dimensions:
+- name: city_level
+  expression: city_level
+  type: VARCHAR
+properties:
+  description: '[城市线级映射维表] 配套 cube'
+  auto_generated: true

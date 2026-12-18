@@ -1,0 +1,25 @@
+name: dws_szlm_open_category_did_mi
+base_object: dws_szlm_open_category_did_mi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+- name: category
+  expression: category
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: mt
+  expression: mt
+  type: DATE
+properties:
+  description: '[设备app类别偏好月汇总表] 配套 cube'
+  auto_generated: true

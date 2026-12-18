@@ -1,0 +1,20 @@
+name: dim_province_code
+base_object: dim_province_code
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: province_cnt
+  expression: COUNT(DISTINCT province)
+  type: BIGINT
+  properties:
+    description: province 去重数
+dimensions:
+- name: province_code
+  expression: province_code
+  type: VARCHAR
+properties:
+  description: '[省份代码映射信息维表] 配套 cube'
+  auto_generated: true

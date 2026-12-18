@@ -1,0 +1,90 @@
+{
+  "case_id": "E2-121",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_cell18_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_country_yi",
+    "ads_szlm_statis_mi",
+    "dim_ap_location_in_geohash",
+    "dwd_android_dna_info_hi",
+    "dwd_aoi_info",
+    "dwd_device_history_track_di",
+    "dwd_device_network_record_di",
+    "dwd_did_wifi_conn_di",
+    "dwd_high_school_device_trace",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_overseas_trace_di",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_di",
+    "dwd_trace_di",
+    "dwd_trace_school_di",
+    "dwd_trace_wifi_di",
+    "dws_did_wifi_conn_mi",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT COUNT(DISTINCT ssid) AS ssid_cnt FROM aw_hive.final_szlm.dwd_trace_wifi_di\nWHERE dt BETWEEN '20261023' AND '20261029' AND ssid IS NOT NULL AND ssid != '';",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_trace_wifi_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月23日至2026年10月29日的WIFI轨迹中去重 ssid 总数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_trace_wifi_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_trace_wifi_di"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT ssid) FROM dwd_trace_wifi_di WHERE dt BETWEEN '20261023' AND '20261029'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT ssid) FROM aw_hive.final_szlm.dwd_trace_wifi_di WHERE dt BETWEEN '20261023' AND '20261029'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "f80c606b921721fe0ef82680aec4f0005ffec554457a146ab201ff9029fa2ff9",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_trace_wifi_di\n  columns: aoi_id, aoi_id_list, appname, bssid, city, country, crawl_time, deviceifa, distance_flag, dt, ip, lat, lon, networktype, province, s2_token_12, s2_token_15, s2_token_18, sm_scenes, source_type, ssid, szzc_poi_geo_type, trace_type, type\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_trace_wifi_di 业务信息\n  说明: [设备WIFI轨迹明细表] 明细表，记录设备通过WiFi连接的轨迹信息及位置数据。 粒度: did 核心场景: 记录设备通过WiFi连接产生的轨迹信息及位置数据，用于WiFi定位辅助和设备WiFi行为分析\n  中文名: 设备WIFI轨迹明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: did\n  核心场景: 记录设备通过WiFi连接产生的轨迹信息及位置数据，用于WiFi定位辅助和设备WiFi行为分析\n  列 aoi_id; 类型: BIGINT; 说明: 区域ID(地域:AOI区域)(整数); 样本值: 0 | 23 | 234\n  列 aoi_id_list; 类型: VARCHAR; 说明: aoiid列表(地域:AOI区域); 样本值: 0 | 23,35 | 125,73\n  列 appname; 类型: VARCHAR; 说明: 应用程序名称; 样本值: Blued | 墨迹天气 | 小猿AI\n  列 bssid; 类型: VARCHAR; 说明: WiFi MAC地址(地域:未明确); 样本值: a2:31:db:bf:33:14 | e4:37:9f:50:84:4c | 94:14:57:84:4d:d8\n  列 city; 类型: VARCHAR; 说明: 城市名称(地域:市级); 样本值: 许昌市 | 上海市 | 西安市\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级); 样本值: 中国\n  列 crawl_time; 类型: VARCHAR; 说明: 抓取时间; 样本值: 2025-08-07 12:55:00 | 2025-08-07 16:01:00 | 2025-08-07 16:02:00\n  列 deviceifa; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: UTU0GU:0KAC:BUQ9:7Q000 | 08S038494R0PJTTJ1 | RXUK64G312Y05JS3S\n  列 distance_flag; 类型: VARCHAR; 说明: 距离标识; 样本值: 0\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250807; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: IP地址(地域:未明确); 样本值: 39.163.218.121 | 103.6.221.86 | 116.235.22.77\n  列 lat; 类型: DOUBLE; 说明: 纬度(地域:坐标点(纬度))(字符串(坐标)); 样本值: 34.18635056000001 | 31.22255153191489 | 31.257630940000002\n  列 lon; 类型: DOUBLE; 说明: 经度(地域:坐标点(经度))(字符串(坐标)); 样本值: 113.59893527999992 | 121.47362610638297 | 121.32138028000004\n  列 networktype; 类型: VARCHAR; 说明: 网络类型; 样本值: 13 | 1 | 0; 枚举值: 2G；3G；4G；5G；LTE；WIFI; 库内取值: 0 | 13 | WIFI | 20 | 18 | 2 | 1 | 10 | 3\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 河南省 | 上海市 | 陕西省\n  列 s2_token_12; 类型: VARCHAR; 说明: s2 12级地理编码(地域:地理网格); 样本值: 35d6e31 | 35b2707 | 35b2689\n  列 s2_token_15; 类型: VARCHAR; 说明: s2 15位标识符(地域:地理网格); 样本值: 35d6e315c | 35b2706dc | 35b2689cc\n  列 s2_token_18; 类型: VARCHAR; 说明: 设备唯一标识(地域:地理网格); 样本值: 35d6e315a9 | 35b2706de5 | 35b2689c9f\n  列 sm_scenes; 类型: VARCHAR; 说明: 风险标签\n  列 source_type; 类型: VARCHAR; 说明: 数据来源类型; 样本值: szlma | szlmi; 枚举值: szlmi=ios；szlma=android; 库内取值: 3 | 2\n  列 ssid; 类型: VARCHAR; 说明: WiFi名称; 样本值: CMCC-666 | GMobileM | LianJia\n  列 szzc_poi_geo_type; 类型: BIGINT; 说明: szzcid(地域:POI点位)(整数); 样本值: 0\n  列 trace_type; 类型: VARCHAR; 说明: 轨迹点来源类型; 样本值: 1; 枚举值: 2=常规点位；3=wifi辅助定位点; 库内取值: szlma | szlmi\n  列 type; 类型: VARCHAR; 说明: 连接类型; 样本值: wifi | mobile; 枚举值: mobile；ethernet3；ethernet；p2p；networkfactory；vice_wifi；extwifi；wifi_slave；bluetooth tethering；ethernethp；2wifi; 库内取值: wifi |  | mobile\n\n问题: 查询2026年10月23日至2026年10月29日的WIFI轨迹中去重 ssid 总数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT ssid) FROM dwd_trace_wifi_di WHERE dt BETWEEN '20261023' AND '20261029'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT ssid) FROM dwd_trace_wifi_di WHERE dt BETWEEN '20261023' AND '20261029'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_trace_wifi_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

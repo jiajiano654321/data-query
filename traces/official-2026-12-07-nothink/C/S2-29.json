@@ -1,0 +1,56 @@
+{
+  "case_id": "S2-29",
+  "config": "C",
+  "expected_physical_sql": "SELECT COUNT(*) FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20260901' AND '20261030' GROUP BY did HAVING t_xz < t_in) AS t",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 3
+  },
+  "question": "查询2026年9月1日至2026年10月30日的西藏到印度 的设备数（期间首次西藏时间早于首次印度时间）",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20260901' AND '20261030' AND (province = '西藏' OR country = '印度')",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE dt BETWEEN '20260901' AND '20261030' AND (province = '西藏' OR country = '印度')",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "dd9810f33c122c125fd49d2c2f150a719cef9b1395d187bfe2cccb140413ec88",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n问题: 查询2026年9月1日至2026年10月30日的西藏到印度 的设备数（期间首次西藏时间早于首次印度时间）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20260901' AND '20261030' AND (province = '西藏' OR country = '印度')",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20260901' AND '20261030' AND (province = '西藏' OR country = '印度')"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-07-nothink",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

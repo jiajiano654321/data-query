@@ -1,0 +1,84 @@
+{
+  "case_id": "S2-22",
+  "config": "B",
+  "expected_physical_sql": "SELECT CASE WHEN accuracy <= 50 THEN 'a_<=50m' WHEN accuracy <= 200 THEN 'b_50-200m' WHEN accuracy <= 1000 THEN 'c_200-1000m' ELSE 'd_>1000m' END AS bucket, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' GROUP BY bucket ORDER BY bucket",
+  "final_ok": true,
+  "model": "scripted-no-llm",
+  "models": [
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 3
+  },
+  "question": "查询2026年10月1日至2026年10月30日的轨迹表 accuracy 分布（分桶）",
+  "rounds": [
+    {
+      "compile": {
+        "error": "column_not_found",
+        "hints": {
+          "available": [
+            "ip_accuracy",
+            "accuracy"
+          ],
+          "found_in": [],
+          "missing": "ip_accracy",
+          "suggestion": "did you mean 'ip_accuracy'?"
+        },
+        "message": "列 ip_accracy 不存在",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "421a24d5627c9dbacf0e8bf3f2a7ca83f273bb3ec97a8efdd5cbdfaab47e855b",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n问题: 查询2026年10月1日至2026年10月30日的轨迹表 accuracy 分布（分桶）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT CASE WHEN ip_accracy <= 50 THEN 'a_<=50m'\n            WHEN ip_accracy <= 200 THEN 'b_50-200m'\n            WHEN ip_accracy <= 1000 THEN 'c_200-1000m'\n            ELSE 'd_>1000m' END AS bucket, COUNT(*) AS cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY bucket ORDER BY bucket;",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT CASE WHEN ip_accracy <= 50 THEN 'a_<=50m'\n            WHEN ip_accracy <= 200 THEN 'b_50-200m'\n            WHEN ip_accracy <= 1000 THEN 'c_200-1000m'\n            ELSE 'd_>1000m' END AS bucket, COUNT(*) AS cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY bucket ORDER BY bucket"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          }
+        ],
+        "model_sql": "SELECT CASE WHEN accuracy <= 50 THEN 'a_<=50m'\n            WHEN accuracy <= 200 THEN 'b_50-200m'\n            WHEN accuracy <= 1000 THEN 'c_200-1000m'\n            ELSE 'd_>1000m' END AS bucket, COUNT(*) AS cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY bucket ORDER BY bucket",
+        "ok": true,
+        "physical_sql": "SELECT CASE WHEN accuracy <= 50 THEN 'a_<=50m' WHEN accuracy <= 200 THEN 'b_50-200m' WHEN accuracy <= 1000 THEN 'c_200-1000m' ELSE 'd_>1000m' END AS bucket, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' GROUP BY bucket ORDER BY bucket",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "{\n  \"error\": \"column_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"ip_accuracy\",\n      \"accuracy\"\n    ],\n    \"found_in\": [],\n    \"missing\": \"ip_accracy\",\n    \"suggestion\": \"did you mean 'ip_accuracy'?\"\n  },\n  \"message\": \"列 ip_accracy 不存在\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}",
+      "llm": {
+        "config": "B",
+        "key": "384a2315c459d48b486372bf4013450fff40ec7a75579422b0367c81944844e2",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。下面是编译器返回的结构化错误 JSON,请根据其中的 phase / error / hints 定位问题并修复。\n\n{\n  \"error\": \"column_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"ip_accuracy\",\n      \"accuracy\"\n    ],\n    \"found_in\": [],\n    \"missing\": \"ip_accracy\",\n    \"suggestion\": \"did you mean 'ip_accuracy'?\"\n  },\n  \"message\": \"列 ip_accracy 不存在\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n问题: 查询2026年10月1日至2026年10月30日的轨迹表 accuracy 分布（分桶）\n\n上一轮 SQL:\nSELECT CASE WHEN ip_accracy <= 50 THEN 'a_<=50m'\n            WHEN ip_accracy <= 200 THEN 'b_50-200m'\n            WHEN ip_accracy <= 1000 THEN 'c_200-1000m'\n            ELSE 'd_>1000m' END AS bucket, COUNT(*) AS cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY bucket ORDER BY bucket\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT CASE WHEN accuracy <= 50 THEN 'a_<=50m'\n            WHEN accuracy <= 200 THEN 'b_50-200m'\n            WHEN accuracy <= 1000 THEN 'c_200-1000m'\n            ELSE 'd_>1000m' END AS bucket, COUNT(*) AS cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY bucket ORDER BY bucket;",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT CASE WHEN accuracy <= 50 THEN 'a_<=50m'\n            WHEN accuracy <= 200 THEN 'b_50-200m'\n            WHEN accuracy <= 1000 THEN 'c_200-1000m'\n            ELSE 'd_>1000m' END AS bucket, COUNT(*) AS cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY bucket ORDER BY bucket"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "dryrun-scripted-2026-12-07",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

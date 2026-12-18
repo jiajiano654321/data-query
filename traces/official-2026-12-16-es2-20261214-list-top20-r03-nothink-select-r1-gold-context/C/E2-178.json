@@ -1,0 +1,90 @@
+{
+  "case_id": "E2-178",
+  "config": "C",
+  "context_models": [
+    "ads_category_open_3m",
+    "ads_did_job_type",
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_ip_block_mi",
+    "dim_did_info_parquet",
+    "dwd_aoi_info",
+    "dwd_device_history_track_di",
+    "dwd_high_school_device_trace",
+    "dwd_ip_device_base_score_di",
+    "dwd_ip_risk_base_di_real",
+    "dwd_ip_risk_device_score_di",
+    "dwd_overseas_device_accompany_di",
+    "dwd_szlm_did_hour_di",
+    "dwd_trace_di",
+    "dwd_trace_school_di",
+    "dws_ip_seg_work_residence_mi",
+    "dws_szlm_did_ip_block_mi",
+    "dws_szlm_open_category_did_mi",
+    "global_geoip_street_multi_all_sorted_split",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT percentile_approx(seg_cnt, 0.5) AS p50, percentile_approx(seg_cnt, 0.9) AS p90,\n       percentile_approx(seg_cnt, 0.99) AS p99\nFROM (SELECT did, COUNT(*) AS seg_cnt FROM aw_hive.final_szlm.dws_szlm_did_ip_block_mi WHERE mt = '202606' GROUP BY did) t;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dws_szlm_did_ip_block_mi"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年6月每设备关联IP段数的 p50/p90/p99",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dws_szlm_did_ip_block_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dws_szlm_did_ip_block_mi"
+          }
+        ],
+        "model_sql": "SELECT\n    PERCENTILE_APPROX(cnt, 0.5) AS p50,\n    PERCENTILE_APPROX(cnt, 0.9) AS p90,\n    PERCENTILE_APPROX(cnt, 0.99) AS p99\nFROM (\n    SELECT\n        did,\n        COUNT(DISTINCT CONCAT(minip, '-', maxip)) AS cnt\n    FROM dws_szlm_did_ip_block_mi\n    WHERE mt = '202606'\n    GROUP BY did\n) t",
+        "ok": true,
+        "physical_sql": "SELECT PERCENTILE_APPROX(cnt, 0.5) AS p50, PERCENTILE_APPROX(cnt, 0.9) AS p90, PERCENTILE_APPROX(cnt, 0.99) AS p99 FROM (SELECT did, COUNT(DISTINCT CONCAT(minip, '-', maxip)) AS cnt FROM aw_hive.final_szlm.dws_szlm_did_ip_block_mi WHERE mt = '202606' GROUP BY did) AS t",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "357c3de0ae7d7555cbfa6cdc6f396e922275584c33dd3654cd443786494429fa",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dws_szlm_did_ip_block_mi\n  columns: did, maxip, minip, mt, num_ip3, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dws_szlm_did_ip_block_mi 业务信息\n  说明: [设备行为IP段汇总表] 汇总表，该表用于沉淀每个IP段在统计窗口内出现过的设备集合，是IP了标签统计的人群基座表。例如月度分区下统计月末往前30天在该IP段下出现过的设备。 粒度: did，minip，maxip，一行数据代表一个设备在最近30天上报过的IP段信息 核心场景: 用于沉淀统计周期内各IP段下出现过的设备集合。该表基于设备 IP 活跃数据 dwd_szlm_did_ip_di 加工生成，将设备上报 IP 归一到对应 IP 段，并按照月份、IP 段和设备维度进行去重，保留每个 did 在指定月份内命中过的 IP 段关系,该表主要服务于IP段人群统计、IP画像标签加工、IP段设备规模分析和下游 ADS 指标加工等业务场景。\n  中文名: 设备行为IP段汇总表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did，minip，maxip，一行数据代表一个设备在最近30天上报过的IP段信息\n  核心场景: 用于沉淀统计周期内各IP段下出现过的设备集合。该表基于设备 IP 活跃数据 dwd_szlm_did_ip_di 加工生成，将设备上报 IP 归一到对应 IP 段，并按照月份、IP 段和设备维度进行去重，保留每个 did 在指定月份内命中过的 IP 段关系,该表主要服务于IP段人群统计、IP画像标签加工、IP段设备规模分析和下游 ADS 指标加工等业务场景。\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: E5XRXS43RRZ4O8KRF | 3Q843AWD4ZY44S504 | SLUSMC2JBOKYWITDT; 主键: 是\n  列 maxip; 类型: BIGINT; 说明: IP段结束值(整数); 样本值: 19224319 | 19224319 | 22064895; 主键: 是\n  列 minip; 类型: BIGINT; 说明: IP段起始值(整数); 样本值: 19224064 | 19224064 | 22064640; 主键: 是\n  列 mt; 类型: DATE; 说明: 时间分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 主键: 是; 分区: 是\n  列 num_ip3; 类型: BIGINT; 说明: IP地址（整数），IP地址转化的整数(地域:未明确)(整数)(可聚合); 样本值: 19224064 | 19224064 | 22064640; 主键: 是\n  列 update_time; 类型: VARCHAR; 说明: 数据更新时间戳; 样本值: 2026-06-06 11:02:20 | 2026-06-06 11:02:20 | 2026-06-06 11:02:20\n\n问题: 查询2026年6月每设备关联IP段数的 p50/p90/p99\n\n只输出一条 SELECT。\n",
+        "response": "SELECT\n    PERCENTILE_APPROX(cnt, 0.5) AS p50,\n    PERCENTILE_APPROX(cnt, 0.9) AS p90,\n    PERCENTILE_APPROX(cnt, 0.99) AS p99\nFROM (\n    SELECT\n        did,\n        COUNT(DISTINCT CONCAT(minip, '-', maxip)) AS cnt\n    FROM dws_szlm_did_ip_block_mi\n    WHERE mt = '202606'\n    GROUP BY did\n) t",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT\n    PERCENTILE_APPROX(cnt, 0.5) AS p50,\n    PERCENTILE_APPROX(cnt, 0.9) AS p90,\n    PERCENTILE_APPROX(cnt, 0.99) AS p99\nFROM (\n    SELECT\n        did,\n        COUNT(DISTINCT CONCAT(minip, '-', maxip)) AS cnt\n    FROM dws_szlm_did_ip_block_mi\n    WHERE mt = '202606'\n    GROUP BY did\n) t"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dws_szlm_did_ip_block_mi"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

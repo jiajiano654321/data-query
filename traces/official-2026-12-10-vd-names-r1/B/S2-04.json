@@ -1,0 +1,175 @@
+{
+  "case_id": "S2-04",
+  "config": "B",
+  "context_models": [
+    "dim_gj_aoi_info",
+    "dwd_aoi_info",
+    "dwd_aoi_info_cell",
+    "dwd_aoi_info_tag2",
+    "dwd_device_history_track_di",
+    "dwd_high_school_aoi_staging",
+    "dwd_overseas_trace_di",
+    "dwd_trace_di",
+    "dws_device_work_residence_mi",
+    "gd_aoi_info",
+    "gw_osm_aoi_info_kudu",
+    "ods_harmony_dna_1h"
+  ],
+  "expected_physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' AND industry = '政府'",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [
+            "COUNT(*)"
+          ],
+          "golden": [
+            "COUNT(*)"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "filters": {
+          "extra": [
+            "classname = 'ZF'"
+          ],
+          "final": [
+            "classname = 'ZF'",
+            "country = '印度'"
+          ],
+          "golden": [
+            "country = '印度'",
+            "industry = '政府'"
+          ],
+          "missing": [
+            "industry = '政府'"
+          ],
+          "pass": false
+        },
+        "group_by": {
+          "extra": [],
+          "final": [],
+          "golden": [],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dwd_aoi_info"
+          ],
+          "golden": [
+            "dwd_aoi_info"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 3
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "collateral_tokens": 3,
+      "error_anchor": {
+        "positions": [
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "source": "golden_diff",
+        "terms": []
+      },
+      "golden_similarity": 0.909091,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          13,
+          18
+        ]
+      ],
+      "sequence_similarity": 0.787879,
+      "similarity": 0.787879,
+      "threshold": 0.759091
+    },
+    "t2": {
+      "invariant_count": 15,
+      "missing_tokens": [
+        "'政府'",
+        "industry"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_aoi_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "印度 ZF（政府机关）类 AOI 点位数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_aoi_info",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_aoi_info"
+          }
+        ],
+        "model_sql": "SELECT COUNT(*) FROM dwd_aoi_info WHERE country = '印度' AND classname = 'ZF'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' AND classname = 'ZF'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "c3adf8dbbdc205158edb18dfa9c1033b47a71335c29702e6b67d38e57f70be2e",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_gj_aoi_info\n  columns: classname, id, industry, lat, lon, name, wgs_bounds\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n- model dwd_aoi_info_cell\n  columns: cellid_15, id\n- model dwd_aoi_info_tag2\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n- model dwd_high_school_aoi_staging\n  columns: address, city, description, district, dt, gao_round, gaode_lon_lat, gaode_tag, main_tag, name, parent_id, province, school_type, second_tag, status, tags, town, uid, update_time, wgs84_lon_lat, wgs_round\n- model dwd_overseas_trace_di\n  columns: aoi_id, aoi_id_list, appname, bssid, city, country, crawl_time, did, distance_flag, dt, flag, ip, lat, lon, networktype, province, s2_token_12, s2_token_15, s2_token_18, sm_scenes, source_type, ssid, szzc_poi_geo_type, type\n- model dwd_trace_di\n  columns: aoi_id, aoi_id_list, appname, bssid, city, country, crawl_time, deviceifa, distance_flag, dt, ip, lat, lon, networktype, province, s2_token_12, s2_token_15, s2_token_18, sm_scenes, source_type, ssid, szzc_poi_geo_type, trace_type, type\n- model dws_device_work_residence_mi\n  columns: active_days, active_span_days, aoi_address, aoi_classname, aoi_confidence, aoi_id, aoi_industry, aoi_lat, aoi_lon, aoi_match_distance_m, aoi_match_type, aoi_name, aoi_types, aoi_variety, category_score, center_lat, center_lon, cluster_id, confidence, dense_lat, dense_lon, did, ip_list, label, match_source, mt, poi_boost, poi_confidence, poi_id, poi_lat, poi_lon, poi_match_distance_m, poi_name, poi_type_1, poi_type_2, poi_type_3, point_count, precision_layer, proximity_score, radius_m, s2id, temporal_confidence, temporal_score, update_time, work_scene\n- model gd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industry, latitude, longitude, mianji, name, new_xiu_flag, province, sensitive_flag, source, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n- model gw_osm_aoi_info_kudu\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n- model ods_harmony_dna_1h\n  columns: 24hclock, abilist, activetime, addrfromloc, alldisplays, androidaiuid, androidpackage, apikey, app_type, app_version, appcachesize, appdatasize, appinfoacceid, appinfocodepath, appinfodes, appinfodesid, appinfodistritype, appinfoname, appinfoprocess, appinfoprovtype, appinforemovable, appinfosysapp, appinfouid, applicationinfo, appmemorysize, appnetid, appsize, avaicityids, avaiids, availdevlist, batcapacitylev, battemper, batteryinfo, batterysoc, bdinfohapmodinfo, bdinfointime, bdinfoname, bdinfotargetver, bdinfouptime, bdinfovendor, bdinfovercode, bdinfovername, bearertypes, blelocalname, blescanmode, blescanresults, blestate, bluetoothinfo, bootloaderver, brand, brightness, buildhost, buildroothash, buildtime, buildtype, builduser, buildver, bundleinfo, canshowfloating, cardtype, cardtype_2, cdid, cdidcreattime, cdidinfo, celldataenable, celldatastate, celldatatype, cfgtech, cfgtech_2, chargingstatus, cid, condnses, condomains, coninterfacename, conlinkaddresses, conmtu, connect_allnets, connectbledev, connectnetinfo, connectproper, connetdevices, conroutes, coolpadoaid, countrycode, curaccuracy, curadditions, curadditionsize, curaltitude, curdirection, curlatitude, curlongitude, currentlocation, curspeed, curtimesinceboot, curtimestamp, customermessage, custompathdir, date, day, defaultcellslotid, defaultdisplay, defaultnets, defaultvoiceslotid, defbootdevice, device_type, deviceinfo, devicestorageinfo, devicetype, did, didcreattime, dimbehindvalue, displayversion, distosapiver, distosname, distosreleasetype, distosver, drmuuid, featurever, filehash, filesdir, firstapiver, firstofsims, fsstat, gateway, gateway1, gipv6address, gnsslocsize, googleid, hardware, hardwaremod, hardwareprofile, harmonyaaid, harmonyoaid, hasdefaultnet, hassimcard, hassimcardfir, hassimcardsec, healthstatus, honoroaid, hour, huaweioaid, idiinfo, incrementalver, inputdevinfo, inputmethod, install_time, ip, ipaddress, ipinfo, ipv6address, isbatpresent, iscaactive, iscaactive_2, isdebugger, isdefaultnetmeter, isemergency, isemergency_2, islocenabled, ismeteredhotspot, isnrsupport, isnrsupport_2, isocountrynet, isocountrynet_2, isocountrysim, isocountrysim_2, ispointervisible, isradioon, isradioon_2, isroaming, isroaming_2, issimactive, issimactive_2, issue_cdid, issue_did, keepscreenon, keyboardtype, lastaccuracy, lastadditions, lastadditionsize, lastaltitude, lastdirection, lastlatitude, lastlocation, lastlongitude, lastspeed, lasttimesinceboot, lasttimestamp, leaseduration, lenovooaid, linkdownkbps, linkupkbps, linkwifiband, linkwifibssid, linkwificonnstate, linkwififrequency, linkwifiipaddr, linkwifiishidden, linkwifiisrestricted, linkwifilinksspeed, linkwifimacaddr, linkwifimactype, linkwifirssi, linkwifissid, lipv6address, loc_countrycode, localdevname, localdevnetid, localdevtype, location, locationenabled, locountrytype, longopername, longopername_2, majorver, manufacture, marketname, maxsimcount, meizuoaid, mincompatvercode, netbytes, netcapability, netmask, netmask1, netselectmod, netselectmod_2, networkcap, networkstate, networkstate_2, nsastate, nsastate_2, odid, oneplusoaid, opername, opername_2, operprivileges, operprivileges_2, opkey, opkey_2, opname, opname_2, oppooaid, osfullname, osreleasetype, p2pcurrentgroup, p2pinfo, p2plinkedinfo, p2plocaldevice, p2ppeerdevices, packagestate, paireddevices, permissionlist, pkg, plmnnumeric, plmnnumeric_2, pluggedtype, pointerstyle, powerisactive, powermode, powerscreenon, primarydns, primarydns1, primaryslotid, privacymode, proc_hreadpriority, procis64bit, procisappuid, procisolatedproc, procpastcputime, procpid, procstartrealtime, proctid, procuid, procuptime, productmod, productseries, radiotech, radiotech_2, ramconstrained, randomuuid, rectheight, rectleft, recttop, rectwidth, regstate, regstate_2, report_type, roamingenable, roamingenable_2, rule_no, runprocinfo, runstability, sdk_version, sdkapiver, sdkversion, seconddns, seconddns1, secondofsims, securitypatchtag, seniorver, serial, serverip, sessionid, settingsinfo, settingsurisync, shortopername, shortopername_2, sigappid, sigfingerprint, signalinfo, signalinfo_2, signatureinfo, simopernum, simopernum_2, simspn, simspn_2, simstate, simstate_2, smscapability, softwaremod, starttime, statatim, statctime, statgid, statino, statmode, statmtime, statsize, statuid, storagefresssize, storagetotalsize, sysbootid, syslanguage, syslanguagelist, syslocale, syspasteboard, syspasteproter, sysregion, table_name, technology, telephonyinfo, term, thermallevel, timezone, totalappsize, translit_avaiids, transparent, ts, udid, unixtime, update_time, usblist, versionid, vivooaid, voicecapability, voltage, wifi_linkedinfo, wifiactive, wificonnected, wifienabled, wifimanager, wifiscanresults, wincolorspace, winid, wininfo, winproper, winrect, winshowing, wintype, zteoaid\n- relationship dwd_aoi_info_dwd_device_history_track_di: dwd_aoi_info.id = dwd_device_history_track_di.aoi_id\n- relationship dwd_aoi_info_dwd_trace_di: dwd_aoi_info.id = dwd_trace_di.aoi_id\n\n问题: 印度 ZF（政府机关）类 AOI 点位数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(*) FROM dwd_aoi_info WHERE country = '印度' AND classname = 'ZF'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(*) FROM dwd_aoi_info WHERE country = '印度' AND classname = 'ZF'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-10-vd-names-r1",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

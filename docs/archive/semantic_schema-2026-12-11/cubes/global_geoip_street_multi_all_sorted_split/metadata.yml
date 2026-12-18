@@ -1,0 +1,40 @@
+name: global_geoip_street_multi_all_sorted_split
+base_object: global_geoip_street_multi_all_sorted_split
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: minip_sum
+  expression: SUM(minip)
+  type: BIGINT
+- name: minip_avg
+  expression: AVG(minip)
+  type: DOUBLE
+- name: maxip_sum
+  expression: SUM(maxip)
+  type: BIGINT
+- name: maxip_avg
+  expression: AVG(maxip)
+  type: DOUBLE
+- name: flag_sum
+  expression: SUM(flag)
+  type: BIGINT
+- name: flag_avg
+  expression: AVG(flag)
+  type: DOUBLE
+dimensions:
+- name: country
+  expression: country
+  type: VARCHAR
+- name: prov_code
+  expression: prov_code
+  type: VARCHAR
+time_dimensions:
+- name: first_num
+  expression: first_num
+  type: BIGINT
+properties:
+  description: '[IP地理位置映射明细表-备份] 配套 cube'
+  auto_generated: true

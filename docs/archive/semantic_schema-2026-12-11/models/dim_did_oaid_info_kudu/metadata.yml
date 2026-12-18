@@ -1,0 +1,176 @@
+name: dim_did_oaid_info_kudu
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_did_oaid_info_kudu
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 000K487O5I4GFKJP1
+    - 0047OZPC7UROPA811
+    - 00B44893PUE4LQNB1
+- name: oaid_idfa
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备OAID或IDFA标识
+    sample_values:
+    - 845A8263-01F3-4BE1-B6AA-C03FCA4D8665
+    - UW`PcWeVUTa`bQ`RVLTVTVLXdeSLdSXWLTV
+    - 9BA337E2-DD53-4668-A527-4560DE30F5EF
+- name: device_vendor
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备品牌
+    sample_values:
+    - Apple
+    - HUAWEI
+    - OPPO
+- name: device_model
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备型号
+    sample_values:
+    - iPhone18,1
+    - P)KoO(P/%.
+    - iphone16,1
+- name: device_manufacturer
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备制造商
+    sample_values:
+    - Apple
+    - HUAWEI
+    - OPPO
+- name: os
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统类型
+    sample_values:
+    - ios
+    - android
+- name: os_version
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统版本
+    sample_values:
+    - 26.2.1
+    - '16.5'
+    - '17.3'
+- name: mac
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备MAC地址(地域:未明确)
+    sample_values:
+    - 24:fb:65:dd:23:35
+    - 48:95:07:8f:e2:a7
+    - 58:85:a2:6a:93:7f
+- name: google_ads_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备谷歌广告ID
+    sample_values:
+    - 750e4c60-f5ab-4bdc-8c29-6bb298c2a33d
+    - 1b4cc6d7-2933-46ac-9db1-d5e2834b6cee
+    - 6e2c34b7-d7bc-40e3-a5d7-28f71aa8ec61
+- name: imei1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IMEI1编号
+    sample_values:
+    - '197136852420127'
+    - '862260042436490'
+    - 016871634792879
+- name: imei2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IMEI2编号
+    sample_values:
+    - '197136852420127'
+    - '862260042436482'
+    - 016871634792879
+- name: imsi1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IMSI1号码
+    sample_values:
+    - '468681150298423'
+    - '460021098922180'
+    - '310120445334084'
+- name: imsi2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IMSI2号码
+    sample_values:
+    - '468681150298423'
+    - '460021098922180'
+    - '310120445334084'
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据标识(整数)(可聚合)
+    sample_values:
+    - '1513051241'
+    - '1497208868'
+    - '1513052220'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+    sample_values:
+    - '2026-05-14 14:22:00'
+properties:
+  description: '[设备标识映射维表] 维表，存储设备OAID/IDFA与基础信息的映射关系 粒度: did
+
+    oaid_idfa 核心场景: 以did+oaid/idfa为联合主键存储设备多源标识映射关系，用于跨平台设备标识归一化'
+  layer: dim
+  topic: 设备
+  granularity: 'did
+
+    oaid_idfa'
+  update_freq: 不定期全量
+  granularity_note: '一行为一个 did
+
+    oaid_idfa'
+  unique_key_note: '元数据登记: did+oaid_idfa'
+  unique_key_inferred: true
+  sub_topic: 设备基础属性
+  cn_name: 设备标识映射维表
+  description_raw: 维表，存储设备OAID/IDFA与基础信息的映射关系
+  core_scene: 以did+oaid/idfa为联合主键存储设备多源标识映射关系，用于跨平台设备标识归一化
+  update_period: 不定期
+  update_mode: 全量
+  full_name: final_szlm.dim_did_oaid_info_kudu

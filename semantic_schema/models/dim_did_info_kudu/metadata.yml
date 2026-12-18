@@ -1,0 +1,184 @@
+name: dim_did_info_kudu
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_did_info_kudu
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 00488V2RURCYRR411
+    - 0074374DVBGA6AK71
+    - 00HFCW488Z8THTIV1
+  is_primary_key: true
+- name: device_vendor
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备厂商名称
+    sample_values:
+    - Apple
+    - HONOR
+    - INCAR
+- name: device_model
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备型号
+    sample_values:
+    - iphone15,4
+    - ALI-AN00
+    - A9000
+- name: device_manufacturer
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备制造商
+    sample_values:
+    - Apple
+    - HONOR
+    - incar
+- name: os
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统类型
+    sample_values:
+    - ios
+    - android
+    - android
+- name: idfa
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识（IDFA）
+    sample_values:
+    - 92327DCD-3000-42FC-80EE-12FF23311E05
+    - B6A02886-677B-457A-945D-03F7A6D5D4BC
+    - 5507424E-0252-41B4-A892-ACDDF0B052E2
+- name: mac
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备MAC地址(地域:未明确)
+    sample_values:
+    - ee:c1:e2:70:6f:00
+    - d8:9e:61:04:d1:6f
+    - 4e:4c:bc:39:6c:e9
+- name: oaid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: oaid
+    sample_values:
+    - b27dbfe9-1719-4800-8420-978cda175c8b
+    - 72903ac8-6170-4a0b-8b45-4cd0b30441db
+    - 9108d90dc4f672e2a12edd6d814d6a3fc34c63836ac6e31f6f1fce289ecf49ab
+- name: google_ads_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 谷歌广告ID
+    sample_values:
+    - 00000000-0000-0000-0000-000000000000
+    - 6cd79233-5b3a-46f4-a568-2955c5209827
+    - 51e1e756-93b9-4778-8dd7-c61454e4cb37
+- name: imei1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IMEI1编号
+    sample_values:
+    - '197136852420127'
+    - '862260042436490'
+    - 016871634792879
+- name: imei2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IMEI2编号
+    sample_values:
+    - '197136852420127'
+    - '862260042436482'
+    - 016871634792879
+- name: imsi1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IMSI1号码
+    sample_values:
+    - '468681150298423'
+    - '460021098922180'
+    - '310120445334084'
+- name: imsi2
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备IMSI2号码
+    sample_values:
+    - '468681150298423'
+    - '460021098922180'
+    - '310120445334084'
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据标识id(整数)(可聚合)
+    sample_values:
+    - '1513051815'
+    - '1513052031'
+    - '1513052534'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+    sample_values:
+    - '2026-05-14 08:37:00'
+    - '2026-05-14 08:37:00'
+    - '2026-05-14 08:37:00'
+- name: os_version
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 操作系统版本号
+    sample_values:
+    - 18.7.8
+    - '15'
+    - '13'
+primary_key: did
+properties:
+  description: '[设备基础属性维表] 维表，存储设备基础信息及多维度标识数据。 粒度: did 核心场景: 以did为主键存储设备厂商、型号、操作系统及多源标识（IDFA/OAID/IMEI等），用于设备画像构建和跨平台标识关联；设备基础信息首选本表（最新全量），dim_did_info_parquet 为截止某日的历史备份，仅历史快照题使用'
+  layer: dim
+  topic: 设备
+  granularity: did
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备基础属性
+  cn_name: 设备基础属性维表
+  description_raw: 维表，存储设备基础信息及多维度标识数据。
+  core_scene: 以did为主键存储设备厂商、型号、操作系统及多源标识（IDFA/OAID/IMEI等），用于设备画像构建和跨平台标识关联；设备基础信息、标识覆盖量等规模指标一律用本表，不要用 dim_did_info_parquet（历史备份，规模偏小）
+  update_period: 不定期
+  update_mode: 全量
+  full_name: final_szlm.dim_did_info_kudu

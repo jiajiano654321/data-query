@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-184",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_df",
+    "ads_szlm_statis_did_mi",
+    "ads_szlm_statis_mi",
+    "ads_szlm_statis_yi",
+    "dim_app_id_info",
+    "dim_did_info_di",
+    "dim_did_info_kudu",
+    "dim_did_info_parquet",
+    "dim_did_mapping",
+    "dim_did_oaid_info_kudu",
+    "dwd_device_app_all",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_meituan_idfv",
+    "dwd_szlm_did_ip_di",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_di",
+    "dws_szlm_open_category_did_mi"
+  ],
+  "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dim_did_mapping\nWHERE oaid IS NOT NULL AND oaid != '' AND idfa IS NOT NULL AND idfa != '';",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_did_mapping"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询多源设备标识映射维表中同时具备 OAID 与 IDFA 的设备数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dim_did_mapping",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dim_did_mapping"
+          }
+        ],
+        "model_sql": "SELECT COUNT(*) FROM dim_did_mapping WHERE oaid IS NOT NULL AND idfa IS NOT NULL",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dim_did_mapping WHERE NOT oaid IS NULL AND NOT idfa IS NULL",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "e02f8d1e69a2147a0a646a88228eb76fde87c25a79bb9656c70188903ceeecb3",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_did_mapping\n  columns: device_country_code, device_language, device_model, device_type_name, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, source_type\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dim_did_mapping 业务信息\n  说明: [多源设备标识映射维表] 维表，存储设备基础信息及多源标识映射关系。 粒度: did 核心场景: 存储设备did与多源标识（IDFA/OAID/IMEI/MAC等）的映射关系，用于跨平台设备标识归一化和设备合并\n  中文名: 多源设备标识映射维表\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  核心场景: 存储设备did与多源标识（IDFA/OAID/IMEI/MAC等）的映射关系，用于跨平台设备标识归一化和设备合并\n  主键: did\n  列 device_country_code; 类型: VARCHAR; 说明: 设备所属国家代码(地域:国家级); 样本值: idn | jpn | ind\n  列 device_language; 类型: VARCHAR; 说明: 设备语言代码; 样本值: ja | en | in\n  列 device_model; 类型: VARCHAR; 说明: 设备型号; 样本值: m2006c3lg | iPhone 15 | iPhone10,3\n  列 device_type_name; 类型: VARCHAR; 说明: 设备类型名称; 样本值: Phone | Mobile/Tablet\n  列 device_vendor; 类型: VARCHAR; 说明: 设备品牌; 样本值: xiaomi | Apple | vivo\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 000261dd-3ff0-4607-98e0-bd117e3e60e8 | 00077aa9-877a-4c8b-a213-b1303ecdb7ac | 0007C5E8-6E89-4A72-8165-DE94BD3B18DE; 主键: 是\n  列 google_ads_id; 类型: BIGINT; 说明: 设备广告ID; 样本值: 80970316-f2cb-4c72-bc85-d07f869081da | 477dac82-0880-46dc-812a-231978757d3e | 477dac82-0880-46dc-812a-231978757d3e\n  列 id; 类型: BIGINT; 说明: 主键ID(整数); 样本值: 1391845629 | 1391845630 | 1391845631\n  列 idfa; 类型: VARCHAR; 说明: IDFA标识符; 样本值: 000261dd-3ff0-4607-98e0-bd117e3e60e8 | 00077aa9-877a-4c8b-a213-b1303ecdb7ac | 0007C5E8-6E89-4A72-8165-DE94BD3B18DE\n  列 imei1; 类型: VARCHAR; 说明: 设备唯一标识IMEI1; 样本值: 197136852420127 | 862260042436490 | 016871634792879\n  列 imei2; 类型: VARCHAR; 说明: 设备IMEI2编号; 样本值: 197136852420127 | 862260042436482 | 016871634792879\n  列 imsi1; 类型: VARCHAR; 说明: 设备IMSI1号码; 样本值: 468681150298423 | 460021098922180 | 310120445334084\n  列 imsi2; 类型: VARCHAR; 说明: 设备的第二个国际移动用户识别码; 样本值: 468681150298423 | 460021098922180 | 310120445334084\n  列 mac; 类型: VARCHAR; 说明: 设备MAC地址(地域:未明确); 样本值: 88:40:3b:43:1b:c3 | 00:06:5b:d8:b4:f9 | 50:3d:c6:3a:1f:2f\n  列 oaid; 类型: VARCHAR; 说明: OAID标识符; 样本值: fbef77ee-e3dd-550a-fdef-dff9f6bf12e9 | a6bca479-1812-4c9a-a479-4613ddfdf98f | a6bca479-1812-4c9a-a479-4613ddfdf98f\n  列 os; 类型: VARCHAR; 说明: 操作系统类型; 样本值: android | ios\n  列 os_version; 类型: VARCHAR; 说明: 操作系统版本; 样本值: 2.3 | 10 | 26.1.0\n  列 source_type; 类型: VARCHAR; 说明: 数据来源类型; 样本值: dsp | szlm | szlm; 枚举值: 缺失枚举值; 库内取值: dsp\n\n问题: 查询多源设备标识映射维表中同时具备 OAID 与 IDFA 的设备数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(*) FROM dim_did_mapping WHERE oaid IS NOT NULL AND idfa IS NOT NULL",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(*) FROM dim_did_mapping WHERE oaid IS NOT NULL AND idfa IS NOT NULL"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dim_did_mapping"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

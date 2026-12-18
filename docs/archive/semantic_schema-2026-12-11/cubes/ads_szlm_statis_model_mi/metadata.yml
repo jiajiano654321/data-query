@@ -1,0 +1,34 @@
+name: ads_szlm_statis_model_mi
+base_object: ads_szlm_statis_model_mi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt_sum
+  expression: SUM(did_cnt)
+  type: BIGINT
+- name: did_cnt_avg
+  expression: AVG(did_cnt)
+  type: DOUBLE
+dimensions:
+- name: device_manufacturer
+  expression: device_manufacturer
+  type: VARCHAR
+- name: device_vendor
+  expression: device_vendor
+  type: VARCHAR
+- name: device_model
+  expression: device_model
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: mt
+  expression: mt
+  type: DATE
+properties:
+  description: '[设备型号、生产厂商维度设备月度统计表] 配套 cube'
+  auto_generated: true

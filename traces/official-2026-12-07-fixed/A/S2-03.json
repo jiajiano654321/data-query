@@ -1,0 +1,151 @@
+{
+  "case_id": "S2-03",
+  "config": "A",
+  "expected_physical_sql": "SELECT COUNT(DISTINCT country) AS country_cnt FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE NOT country IS NULL AND dt BETWEEN '20260801' AND '20261030'",
+  "final_ok": true,
+  "grade": {
+    "schema": 2,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "collateral_tokens": 9,
+      "error_anchor": {
+        "positions": [
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "source": "golden_diff",
+        "terms": []
+      },
+      "golden_similarity": 0.807692,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          19,
+          31
+        ]
+      ],
+      "sequence_similarity": 0.680851,
+      "similarity": 0.680851,
+      "threshold": 0.657692
+    },
+    "t2": {
+      "invariant_count": 21,
+      "missing_tokens": [
+        "and",
+        "country",
+        "is",
+        "not",
+        "null"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年8月1日至2026年10月30日的轨迹表覆盖国家数",
+  "rounds": [
+    {
+      "compile": {
+        "error": "unsupported_syntax",
+        "hints": {
+          "statement_types": [
+            "Union"
+          ],
+          "supported": [
+            "单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)"
+          ]
+        },
+        "message": "只支持 SELECT 语句",
+        "ok": false,
+        "phase": "parse"
+      },
+      "feedback": null,
+      "llm": null,
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030' UNION ALL SELECT COUNT(DISTINCT country) FROM dwd_szlm_trace_did_di;"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20260801' AND '20261030'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT country) AS country_cnt FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE dt BETWEEN '20260801' AND '20261030'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "编译失败。请重写一条合法的模型 SQL(本轮不提供错误细节)。",
+      "llm": {
+        "config": "A",
+        "key": "8bef7b03f3100544bbc428f3c2436b44b467b305d05f5a0a50afc4790b60d637",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请重写一条能通过编译的 SQL,本轮不提供错误细节。\n\n编译失败。请重写一条合法的模型 SQL(本轮不提供错误细节)。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n问题: 查询2026年8月1日至2026年10月30日的轨迹表覆盖国家数\n\n上一轮 SQL:\nSELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030' UNION ALL SELECT COUNT(DISTINCT country) FROM dwd_szlm_trace_did_di;\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20260801' AND '20261030'",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20260801' AND '20261030'"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "official-2026-12-07-fixed",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

@@ -1,0 +1,114 @@
+name: dwd_ip_risk_score_di
+base_object: dwd_ip_risk_score_di
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: ip_cnt
+  expression: COUNT(DISTINCT ip)
+  type: BIGINT
+  properties:
+    description: ip 去重数
+- name: device_cnt_sum
+  expression: SUM(device_cnt)
+  type: BIGINT
+- name: device_cnt_avg
+  expression: AVG(device_cnt)
+  type: DOUBLE
+- name: l3_count_sum
+  expression: SUM(l3_count)
+  type: BIGINT
+- name: l3_count_avg
+  expression: AVG(l3_count)
+  type: DOUBLE
+- name: l2_count_sum
+  expression: SUM(l2_count)
+  type: BIGINT
+- name: l2_count_avg
+  expression: AVG(l2_count)
+  type: DOUBLE
+- name: l1_count_sum
+  expression: SUM(l1_count)
+  type: BIGINT
+- name: l1_count_avg
+  expression: AVG(l1_count)
+  type: DOUBLE
+- name: risk_device_cnt_sum
+  expression: SUM(risk_device_cnt)
+  type: BIGINT
+- name: risk_device_cnt_avg
+  expression: AVG(risk_device_cnt)
+  type: DOUBLE
+- name: total_risk_score_sum
+  expression: SUM(total_risk_score)
+  type: BIGINT
+- name: total_risk_score_avg
+  expression: AVG(total_risk_score)
+  type: DOUBLE
+- name: risk_severity_score_sum
+  expression: SUM(risk_severity_score)
+  type: BIGINT
+- name: risk_severity_score_avg
+  expression: AVG(risk_severity_score)
+  type: DOUBLE
+- name: risk_score2_sum
+  expression: SUM(risk_score2)
+  type: BIGINT
+- name: risk_score2_avg
+  expression: AVG(risk_score2)
+  type: DOUBLE
+- name: risk_severity_score2_sum
+  expression: SUM(risk_severity_score2)
+  type: BIGINT
+- name: risk_severity_score2_avg
+  expression: AVG(risk_severity_score2)
+  type: DOUBLE
+- name: device_scale_score2_sum
+  expression: SUM(device_scale_score2)
+  type: BIGINT
+- name: device_scale_score2_avg
+  expression: AVG(device_scale_score2)
+  type: DOUBLE
+- name: consecutive_hit_score_sum
+  expression: SUM(consecutive_hit_score)
+  type: BIGINT
+- name: consecutive_hit_score_avg
+  expression: AVG(consecutive_hit_score)
+  type: DOUBLE
+dimensions:
+- name: risk_device_ratio
+  expression: risk_device_ratio
+  type: VARCHAR
+- name: risk_score_ratio
+  expression: risk_score_ratio
+  type: VARCHAR
+- name: scene
+  expression: scene
+  type: VARCHAR
+- name: fading_score
+  expression: fading_score
+  type: VARCHAR
+- name: round_score
+  expression: round_score
+  type: VARCHAR
+- name: cap_type
+  expression: cap_type
+  type: VARCHAR
+- name: bog
+  expression: bog
+  type: BOOLEAN
+- name: risk_tag_summary
+  expression: risk_tag_summary
+  type: VARCHAR
+- name: risk_tags
+  expression: risk_tags
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[IP设备风险评分汇总表] 配套 cube'
+  auto_generated: true

@@ -1,0 +1,306 @@
+name: dwd_app_ranking
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_app_ranking
+cached: false
+columns:
+- name: app_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用ID(整数)
+    sample_values:
+    - '479'
+    - '1502'
+    - '857'
+  is_primary_key: true
+- name: p_apk
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP包名
+    sample_values:
+    - cn.cj.pe
+    - com.qihoo360.mobilesafe.strongbox
+    - com.when.coco
+- name: app_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP名称
+    sample_values:
+    - 139邮箱
+    - 360隐私保险箱
+    - 365日历
+- name: company
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 公司名称
+    sample_values:
+    - 中移互联网有限公司
+    - '360'
+    - 北京问日科技有限公司
+- name: ranking
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用排名(整数)
+    sample_values:
+    - '351'
+    - '1466'
+    - '1502'
+- name: ranking_type
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 排名类型(整数)
+    sample_values:
+    - '11'
+    - '102'
+    - '68'
+- name: category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用分类名称
+    sample_values:
+    - 移动工具
+    - 手机游戏
+    - 电子阅读
+- name: seccategory
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 二级分类
+    sample_values:
+    - 移动工具--办公工具
+    - 移动工具--实用工具
+    - 移动工具--生活工具
+- name: active_rate
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 活跃率(双精度小数)(可聚合)
+    sample_values:
+    - '0.0059028'
+    - '0.0004867'
+    - '0.0004616'
+- name: coverage_rate
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 覆盖率(双精度小数)(可聚合)
+    sample_values:
+    - '0'
+- name: sex
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 性别分布
+    sample_values:
+    - '[{"code": "030101", "name": "男", "share": "0.6041538"}, {"code": "030102",
+      "name": "女", "share": "0.3958462"}]'
+    - '[{"code": "030101", "name": "男", "share": "0.6600200"}, {"code": "030102",
+      "name": "女", "share": "0.3399800"}]'
+    - '[{"code": "030101", "name": "男", "share": "0.5392237"}, {"code": "030102",
+      "name": "女", "share": "0.4607763"}]'
+- name: age
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 用户年龄分布
+    sample_values:
+    - '[{"code": "030207", "name": "19-25岁", "share": "0.2248945"}, {"code": "030208",
+      "name": "26-35岁", "share": "0.5276605"}, {"code": "030209", "name": "36-45岁",
+      "share": "0.1767041"}, {"code": "030210", "name": "46-55岁", "share": "0.0351414"},
+      {"code": "030211", "name": "55岁以上", "share": "0.0028738"}, {"code": "030212",
+      "name": "19岁以下", "share": "0.0327256"}]'
+    - '[{"code": "030207", "name": "19-25岁", "share": "0.2234163"}, {"code": "030208",
+      "name": "26-35岁", "share": "0.5396682"}, {"code": "030209", "name": "36-45岁",
+      "share": "0.1719834"}, {"code": "030210", "name": "46-55岁", "share": "0.0325415"},
+      {"code": "030211", "name": "55岁以上", "share": "0.0021493"}, {"code": "030212",
+      "name": "19岁以下", "share": "0.0302413"}]'
+    - '[{"code": "030207", "name": "19-25岁", "share": "0.2281057"}, {"code": "030208",
+      "name": "26-35岁", "share": "0.5145112"}, {"code": "030209", "name": "36-45岁",
+      "share": "0.1740286"}, {"code": "030210", "name": "46-55岁", "share": "0.0376173"},
+      {"code": "030211", "name": "55岁以上", "share": "0.0040644"}, {"code": "030212",
+      "name": "19岁以下", "share": "0.0416729"}]'
+- name: preference
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 用户偏好分布
+    sample_values:
+    - '[{"code": "020101", "name": "网购", "share": "0.0668491"}, {"code": "020102",
+      "name": "教育", "share": "0.0432519"}, {"code": "020103", "name": "阅读", "share":
+      "0.0716288"}, {"code": "020104", "name": "资讯", "share": "0.0760160"}, {"code":
+      "020105", "name": "社交", "share": "0.0683136"}, {"code": "020106", "name": "通讯",
+      "share": "0.0855108"}, {"code": "020107", "name": "影音", "share": "0.0865355"},
+      {"code": "020108", "name": "商旅出行", "share": "0.0763898"}, {"code": "020109",
+      "name": "家居", "share": "0.0150904"}, {"code": "020110", "name": "健康", "share":
+      "0.0246835"}, {"code": "020111", "name": "生活", "share": "0.0840879"}, {"code":
+      "020112", "name": "工作", "share": "0.0852324"}, {"code": "020113", "name": "手机工具",
+      "share": "0.0870141"}, {"code": "020114", "name": "金融理财", "share": "0.0609270"},
+      {"code": "020115", "name": "房产", "share": "0.0074340"}, {"code": "020116", "name":
+      "母婴", "share": "0.0093169"}, {"code": "020117", "name": "娱乐", "share": "0.0270020"},
+      {"code": "020118", "name": "汽车", "share": "0.0207972"}, {"code": "020119", "name":
+      "个护美容", "share": "0.0039193"}]'
+    - '[{"code": "020101", "name": "网购", "share": "0.0729354"}, {"code": "020102",
+      "name": "教育", "share": "0.0467863"}, {"code": "020103", "name": "阅读", "share":
+      "0.0628061"}, {"code": "020104", "name": "资讯", "share": "0.0686250"}, {"code":
+      "020105", "name": "社交", "share": "0.0678020"}, {"code": "020106", "name": "通讯",
+      "share": "0.0782696"}, {"code": "020107", "name": "影音", "share": "0.0784704"},
+      {"code": "020108", "name": "商旅出行", "share": "0.0742403"}, {"code": "020109",
+      "name": "家居", "share": "0.0249303"}, {"code": "020110", "name": "健康", "share":
+      "0.0379102"}, {"code": "020111", "name": "生活", "share": "0.0784876"}, {"code":
+      "020112", "name": "工作", "share": "0.0713552"}, {"code": "020113", "name": "手机工具",
+      "share": "0.0783758"}, {"code": "020114", "name": "金融理财", "share": "0.0707788"},
+      {"code": "020115", "name": "房产", "share": "0.0120852"}, {"code": "020116", "name":
+      "母婴", "share": "0.0111101"}, {"code": "020117", "name": "娱乐", "share": "0.0262639"},
+      {"code": "020118", "name": "汽车", "share": "0.0342738"}, {"code": "020119", "name":
+      "个护美容", "share": "0.0044939"}]'
+    - '[{"code": "020101", "name": "网购", "share": "0.0725861"}, {"code": "020102",
+      "name": "教育", "share": "0.0676530"}, {"code": "020103", "name": "阅读", "share":
+      "0.0720201"}, {"code": "020104", "name": "资讯", "share": "0.0735683"}, {"code":
+      "020105", "name": "社交", "share": "0.0703146"}, {"code": "020106", "name": "通讯",
+      "share": "0.0900148"}, {"code": "020107", "name": "影音", "share": "0.0916144"},
+      {"code": "020108", "name": "商旅出行", "share": "0.0696872"}, {"code": "020109",
+      "name": "家居", "share": "0.0126968"}, {"code": "020110", "name": "健康", "share":
+      "0.0212568"}, {"code": "020111", "name": "生活", "share": "0.0876642"}, {"code":
+      "020112", "name": "工作", "share": "0.0655113"}, {"code": "020113", "name": "手机工具",
+      "share": "0.0928715"}, {"code": "020114", "name": "金融理财", "share": "0.0582206"},
+      {"code": "020115", "name": "房产", "share": "0.0040807"}, {"code": "020116", "name":
+      "母婴", "share": "0.0112270"}, {"code": "020117", "name": "娱乐", "share": "0.0210848"},
+      {"code": "020118", "name": "汽车", "share": "0.0131322"}, {"code": "020119", "name":
+      "个护美容", "share": "0.0047957"}]'
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份分布情况(地域:省级)
+    sample_values:
+    - '[{"code": "ANHUI", "share": "0.0318393"}, {"code": "BEIJING", "share": "0.0287354"},
+      {"code": "CHONGQING", "share": "0.0232799"}, {"code": "FUJIAN", "share": "0.0303814"},
+      {"code": "GANSU", "share": "0.0127451"}, {"code": "GUANGDONG", "share": "0.0982458"},
+      {"code": "GUANGXI", "share": "0.0380473"}, {"code": "GUIZHOU", "share": "0.0269012"},
+      {"code": "HAINAN", "share": "0.0127922"}, {"code": "HEBEI", "share": "0.0487231"},
+      {"code": "HEILONGJIANG", "share": "0.0282180"}, {"code": "HENAN", "share": "0.0588346"},
+      {"code": "HONG KONG", "share": "0.0022104"}, {"code": "HUBEI", "share": "0.0362131"},
+      {"code": "HUNAN", "share": "0.0366834"}, {"code": "JIANGSU", "share": "0.0590697"},
+      {"code": "JIANGXI", "share": "0.0278888"}, {"code": "JILIN", "share": "0.0211165"},
+      {"code": "LIAONING", "share": "0.0325448"}, {"code": "MACAO", "share": "0.0007055"},
+      {"code": "NEIMENGGU", "share": "0.0196115"}, {"code": "NINGXIA", "share": "0.0044208"},
+      {"code": "QINGHAI", "share": "0.0028688"}, {"code": "SHAANXI", "share": "0.0226685"},
+      {"code": "SHANDONG", "share": "0.0651837"}, {"code": "SHANGHAI", "share": "0.0281710"},
+      {"code": "SHANXI", "share": "0.0340968"}, {"code": "SICHUAN", "share": "0.0483939"},
+      {"code": "TAIWAN", "share": "0.0005644"}, {"code": "TIANJIN", "share": "0.0147204"},
+      {"code": "TIBET", "share": "0.0015990"}, {"code": "XINJIANG", "share": "0.0175892"},
+      {"code": "YUNNAN", "share": "0.0317923"}, {"code": "ZHEJIANG", "share": "0.0531440"}]'
+    - '[{"code": "ANHUI", "share": "0.0326477"}, {"code": "BEIJING", "share": "0.0343461"},
+      {"code": "CHONGQING", "share": "0.0220796"}, {"code": "FUJIAN", "share": "0.0311380"},
+      {"code": "GANSU", "share": "0.0190602"}, {"code": "GUANGDONG", "share": "0.0894508"},
+      {"code": "GUANGXI", "share": "0.0320815"}, {"code": "GUIZHOU", "share": "0.0264201"},
+      {"code": "HAINAN", "share": "0.0088696"}, {"code": "HEBEI", "share": "0.0468013"},
+      {"code": "HEILONGJIANG", "share": "0.0220796"}, {"code": "HENAN", "share": "0.0575580"},
+      {"code": "HONG KONG", "share": "0.0022646"}, {"code": "HUBEI", "share": "0.0356671"},
+      {"code": "HUNAN", "share": "0.0326477"}, {"code": "JIANGSU", "share": "0.0530289"},
+      {"code": "JIANGXI", "share": "0.0256652"}, {"code": "JILIN", "share": "0.0192489"},
+      {"code": "LIAONING", "share": "0.0324590"}, {"code": "MACAO", "share": "0.0009436"},
+      {"code": "NEIMENGGU", "share": "0.0186828"}, {"code": "NINGXIA", "share": "0.0047179"},
+      {"code": "QINGHAI", "share": "0.0105680"}, {"code": "SHAANXI", "share": "0.0283072"},
+      {"code": "SHANDONG", "share": "0.0626533"}, {"code": "SHANGHAI", "share": "0.0298169"},
+      {"code": "SHANXI", "share": "0.0362333"}, {"code": "SICHUAN", "share": "0.0534063"},
+      {"code": "TAIWAN", "share": "0.0016984"}, {"code": "TIANJIN", "share": "0.0175505"},
+      {"code": "TIBET", "share": "0.0256652"}, {"code": "XINJIANG", "share": "0.0252878"},
+      {"code": "YUNNAN", "share": "0.0192489"}, {"code": "ZHEJIANG", "share": "0.0417060"}]'
+    - '[{"code": "ANHUI", "share": "0.0370921"}, {"code": "BEIJING", "share": "0.0230239"},
+      {"code": "CHONGQING", "share": "0.0226613"}, {"code": "FUJIAN", "share": "0.0323423"},
+      {"code": "GANSU", "share": "0.0119652"}, {"code": "GUANGDONG", "share": "0.0832125"},
+      {"code": "GUANGXI", "share": "0.0406091"}, {"code": "GUIZHOU", "share": "0.0263234"},
+      {"code": "HAINAN", "share": "0.0103336"}, {"code": "HEBEI", "share": "0.0620740"},
+      {"code": "HEILONGJIANG", "share": "0.0234228"}, {"code": "HENAN", "share": "0.0745830"},
+      {"code": "HONG KONG", "share": "0.0021030"}, {"code": "HUBEI", "share": "0.0387962"},
+      {"code": "HUNAN", "share": "0.0459028"}, {"code": "JIANGSU", "share": "0.0539884"},
+      {"code": "JIANGXI", "share": "0.0368020"}, {"code": "JILIN", "share": "0.0191080"},
+      {"code": "LIAONING", "share": "0.0288615"}, {"code": "MACAO", "share": "0.0003263"},
+      {"code": "NEIMENGGU", "share": "0.0160986"}, {"code": "NINGXIA", "share": "0.0042422"},
+      {"code": "QINGHAI", "share": "0.0021755"}, {"code": "SHAANXI", "share": "0.0231690"},
+      {"code": "SHANDONG", "share": "0.0701233"}, {"code": "SHANGHAI", "share": "0.0176577"},
+      {"code": "SHANXI", "share": "0.0344453"}, {"code": "SICHUAN", "share": "0.0539521"},
+      {"code": "TAIWAN", "share": "0.0006164"}, {"code": "TIANJIN", "share": "0.0134880"},
+      {"code": "TIBET", "share": "0.0016316"}, {"code": "XINJIANG", "share": "0.0203771"},
+      {"code": "YUNNAN", "share": "0.0197607"}, {"code": "ZHEJIANG", "share": "0.0487310"}]'
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据日期
+    is_partition: true
+    sample_values:
+    - '2026-04-05 00:00:00'
+    - '2026-04-04 00:00:00'
+- name: baidu_sex
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 百度性别分布数据
+    sample_values:
+    - '[{"tgi": 71.78, "desc": "女", "rate": 32.56, "typeId": 0}, {"tgi": 123.43, "desc":
+      "男", "rate": 67.44, "typeId": 1}]'
+    - '[{"tgi": 10.14, "desc": "女", "rate": 4.6, "typeId": 0}, {"tgi": 174.59, "desc":
+      "男", "rate": 95.4, "typeId": 1}]'
+    - '[{"tgi": 66.28, "desc": "女", "rate": 30.06, "typeId": 0}, {"tgi": 127.99, "desc":
+      "男", "rate": 69.94, "typeId": 1}]'
+- name: baidu_age
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 百度年龄分布数据
+    sample_values:
+    - '[{"tgi": 26.04, "desc": "0-19", "rate": 1.52, "typeId": 1}, {"tgi": 125.16,
+      "desc": "20-29", "rate": 20.17, "typeId": 2}, {"tgi": 172.21, "desc": "30-39",
+      "rate": 49.97, "typeId": 3}, {"tgi": 85.85, "desc": "40-49", "rate": 23.32,
+      "typeId": 4}, {"tgi": 23.07, "desc": "50+", "rate": 5.03, "typeId": 5}]'
+    - '[{"tgi": 17.19, "desc": "0-19", "rate": 1, "typeId": 1}, {"tgi": 59.57, "desc":
+      "20-29", "rate": 9.62, "typeId": 2}, {"tgi": 88.25, "desc": "30-39", "rate":
+      25.65, "typeId": 3}, {"tgi": 131.84, "desc": "40-49", "rate": 35.87, "typeId":
+      4}, {"tgi": 127.63, "desc": "50+", "rate": 27.86, "typeId": 5}]'
+    - '[{"tgi": 16.32, "desc": "0-19", "rate": 0.95, "typeId": 1}, {"tgi": 102.12,
+      "desc": "20-29", "rate": 16.46, "typeId": 2}, {"tgi": 173.46, "desc": "30-39",
+      "rate": 50.32, "typeId": 3}, {"tgi": 81.58, "desc": "40-49", "rate": 22.15,
+      "typeId": 4}, {"tgi": 46.49, "desc": "50+", "rate": 10.13, "typeId": 5}]'
+primary_key: app_id
+properties:
+  description: '[移动观测站APP排名标签表] 标签表，记录APP排名及用户画像信息。 粒度: app_id 核心场景: 记录APP排名、用户画像（性别/年龄/偏好）和地域分布，用于应用市场排名和用户画像分析'
+  layer: dwd
+  topic: APP
+  granularity: app_id
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 app_id
+  unique_key_note: '元数据登记: app_id'
+  sub_topic: APP标签
+  cn_name: 移动观测站APP排名标签表
+  description_raw: 标签表，记录APP排名及用户画像信息。
+  core_scene: 记录APP排名、用户画像（性别/年龄/偏好）和地域分布，用于应用市场排名和用户画像分析
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dwd_app_ranking

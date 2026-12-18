@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-179",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_country_yi",
+    "dim_did_info_parquet",
+    "dwd_device_history_track_di",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_ip_device_base_score_di",
+    "dwd_ip_risk_base_di",
+    "dwd_ip_risk_device_score_di",
+    "dwd_ip_risk_score_di",
+    "dwd_ipv6_report_di",
+    "dwd_risk_ip_geo_all_v3",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_scene_di",
+    "dws_ip_seg_work_residence_mi",
+    "dws_szlm_did_ip_block_mi",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT num_ip3, did_cnt FROM aw_hive.final_szlm.ads_szlm_ip_block_mi WHERE mt = '202606' ORDER BY did_cnt DESC LIMIT 20",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "ads_szlm_ip_block_mi"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年6月覆盖设备数最多的IP段（num_ip3）top20",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "ads_szlm_ip_block_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.ads_szlm_ip_block_mi"
+          }
+        ],
+        "model_sql": "SELECT num_ip3, did_cnt FROM ads_szlm_ip_block_mi WHERE mt = '202606' ORDER BY did_cnt DESC LIMIT 20",
+        "ok": true,
+        "physical_sql": "SELECT num_ip3, did_cnt FROM aw_hive.final_szlm.ads_szlm_ip_block_mi WHERE mt = '202606' ORDER BY did_cnt DESC LIMIT 20",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "79d73e3153253d28fdd2b3e0d179d5d3bb5785531442b58b52a63cb092da002b",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model ads_szlm_ip_block_mi\n  columns: active_cnt, active_cnt_00_05, active_cnt_06_11, active_cnt_12_17, active_cnt_18_23, did_cnt, entry_did_cnt, high_did_cnt, maxip, mid_did_cnt, minip, mt, num_ip3, premium_did_cnt, unknown_did_cnt, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model ads_szlm_ip_block_mi 业务信息\n  说明: [IP段设备画像统计表] 汇总表，按IP段统计设备数、连接次数、不同价格档位设备数及不同时间窗口指标 粒度: minip maxip 一个IP段对应其内的设备标签分布数量 核心场景: 主要用于按月沉淀/24IP段维度下的设备规模、活跃行为及设备价格档位分布情况。该表基于设备在IP段下的活跃明细数据进行聚合，并结合品牌型号、iPhone 型号映射及设备基础属性信息，对IP段内出现过的设备进行去重统计和画像补充，形成面向IP段的人群画像指标结果，该表主要服务于IP段画像分析、IP标签加工、IP人群质量评估和数据服务输出等业务场景。\n  中文名: IP段设备画像统计表\n  主题: IP\n  子主题: IP统计\n  粒度: minip maxip 一个IP段对应其内的设备标签分布数量\n  核心场景: 主要用于按月沉淀/24IP段维度下的设备规模、活跃行为及设备价格档位分布情况。该表基于设备在IP段下的活跃明细数据进行聚合，并结合品牌型号、iPhone 型号映射及设备基础属性信息，对IP段内出现过的设备进行去重统计和画像补充，形成面向IP段的人群画像指标结果，该表主要服务于IP段画像分析、IP标签加工、IP人群质量评估和数据服务输出等业务场景。\n  列 active_cnt; 类型: BIGINT; 说明: 活跃次数(整数)(可聚合); 样本值: 363 | 342 | 56\n  列 active_cnt_00_05; 类型: BIGINT; 说明: 00:00-05:59活跃次数(整数)(可聚合); 样本值: 29 | 29 | 6\n  列 active_cnt_06_11; 类型: BIGINT; 说明: 06:00-11:59活跃次数(整数)(可聚合); 样本值: 73 | 68 | 29\n  列 active_cnt_12_17; 类型: BIGINT; 说明: 12:00-17:59活跃次数(整数)(可聚合); 样本值: 172 | 125 | 10\n  列 active_cnt_18_23; 类型: BIGINT; 说明: 18:00-23:59活跃次数(整数)(可聚合); 样本值: 89 | 120 | 11\n  列 did_cnt; 类型: BIGINT; 说明: 设备数(整数)(可聚合); 样本值: 57 | 130 | 21\n  列 entry_did_cnt; 类型: BIGINT; 说明: 入门档设备数(整数)(可聚合); 样本值: 1 | 0 | 5\n  列 high_did_cnt; 类型: BIGINT; 说明: 高端档设备数(整数)(可聚合); 样本值: 1 | 3 | 3\n  列 maxip; 类型: BIGINT; 说明: IP段结束值(整数); 样本值: 16829183 | 16949247 | 18382079; 主键: 是\n  列 mid_did_cnt; 类型: BIGINT; 说明: 中端档设备数(整数)(可聚合); 样本值: 2 | 0 | 2\n  列 minip; 类型: BIGINT; 说明: IP段起始值(整数); 样本值: 16828928 | 16948992 | 18381824; 主键: 是\n  列 mt; 类型: DATE; 说明: 时间分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 主键: 是; 分区: 是\n  列 num_ip3; 类型: BIGINT; 说明: /24 IP地址整数值(地域:未明确)(整数)(可聚合); 样本值: 16828928 | 16948992 | 18381824; 主键: 是\n  列 premium_did_cnt; 类型: BIGINT; 说明: 旗舰档设备数(整数)(可聚合); 样本值: 11 | 4 | 7\n  列 unknown_did_cnt; 类型: BIGINT; 说明: 未知设备数(整数)(可聚合); 样本值: 42 | 123 | 4\n  列 update_time; 类型: VARCHAR; 说明: 数据更新时间戳; 样本值: 2026-06-06 11:42:10 | 2026-06-06 11:42:10 | 2026-06-06 11:42:10\n\n问题: 查询2026年6月覆盖设备数最多的IP段（num_ip3）top20\n\n只输出一条 SELECT。\n",
+        "response": "SELECT num_ip3, did_cnt FROM ads_szlm_ip_block_mi WHERE mt = '202606' ORDER BY did_cnt DESC LIMIT 20",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT num_ip3, did_cnt FROM ads_szlm_ip_block_mi WHERE mt = '202606' ORDER BY did_cnt DESC LIMIT 20"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "ads_szlm_ip_block_mi"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

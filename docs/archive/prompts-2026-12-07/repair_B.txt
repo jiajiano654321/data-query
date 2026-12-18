@@ -1,0 +1,18 @@
+你上一轮写的模型 SQL 编译失败了。下面是编译器返回的结构化错误 JSON,请根据其中的 phase / error / hints 定位问题并修复。
+
+{feedback}
+
+规则:
+- SQL 里的表名必须写语义名,列名必须来自下面的清单。
+- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。
+- 保留原问题的查询意图。
+
+可用语义对象:
+{schema_context}
+
+问题: {question}
+
+上一轮 SQL:
+{sql}
+
+这是第 {round} 轮。只输出一条 SELECT。

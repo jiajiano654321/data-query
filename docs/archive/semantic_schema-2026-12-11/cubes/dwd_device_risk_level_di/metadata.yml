@@ -1,0 +1,51 @@
+name: dwd_device_risk_level_di
+base_object: dwd_device_risk_level_di
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: ip_cnt
+  expression: COUNT(DISTINCT ip)
+  type: BIGINT
+  properties:
+    description: ip 去重数
+- name: sort_id_sum
+  expression: SUM(sort_id)
+  type: BIGINT
+- name: sort_id_avg
+  expression: AVG(sort_id)
+  type: DOUBLE
+- name: diff_dt_sum
+  expression: SUM(diff_dt)
+  type: BIGINT
+- name: diff_dt_avg
+  expression: AVG(diff_dt)
+  type: DOUBLE
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+- name: tag
+  expression: tag
+  type: VARCHAR
+- name: tag_value
+  expression: tag_value
+  type: VARCHAR
+- name: show_tag_value
+  expression: show_tag_value
+  type: VARCHAR
+- name: last_day
+  expression: last_day
+  type: DATE
+- name: risk_level
+  expression: risk_level
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[IP风险设备标签明细表] 配套 cube'
+  auto_generated: true

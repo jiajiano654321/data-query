@@ -1,0 +1,44 @@
+name: dim_app_type
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_app_type
+cached: false
+columns:
+- name: app_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用名称
+    sample_values:
+    - Discord
+    - Line
+    - Quora
+  is_primary_key: true
+- name: app_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用分类
+    sample_values:
+    - 境外加密通信类软件
+    - 境外社交媒体类软件
+    - 疑似抑郁应用
+primary_key: app_name
+properties:
+  description: '[高校APP分类信息维表] 维表，存储高校应用名称及其分类信息 粒度: app_name 核心场景: 存储应用名称与分类的映射关系，用于高校场景下的APP分类标准化'
+  layer: dim
+  topic: APP
+  granularity: app_name
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 app_name
+  unique_key_note: '元数据登记: app_name'
+  sub_topic: APP基础信息
+  cn_name: 高校APP分类信息维表
+  description_raw: 维表，存储高校应用名称及其分类信息
+  core_scene: 存储应用名称与分类的映射关系，用于高校场景下的APP分类标准化
+  update_period: 不定期
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dim_app_type

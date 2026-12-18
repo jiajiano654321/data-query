@@ -1,0 +1,266 @@
+name: szlm_ip_risk_done_sorted_location_real
+table_reference:
+  catalog: ''
+  schema: ''
+  table: szlm_ip_risk_done_sorted_location_real
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '1'
+- name: minip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址最小值(地域:未明确)(整数)
+    sample_values:
+    - '16814867'
+    - '16828960'
+    - '16834892'
+- name: maxip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址最大值(地域:未明确)(整数)
+    sample_values:
+    - '16814867'
+    - '16828965'
+    - '16834893'
+- name: risk_score
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险评分(整数)(可聚合)
+    sample_values:
+    - '81'
+    - '62'
+    - '100'
+- name: risk_level
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险等级
+    sample_values:
+    - 高风险
+    - 中风险
+    - 健康
+- name: risk_ip_tag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP风险标签
+    sample_values:
+    - Proxy
+    - IDC
+    - 代理_好坏共用
+- name: risk_tag_summary
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备风险
+    sample_values:
+    - 设备异常聚集
+    - 其他风险
+    - 调试/开发者
+- name: risk_tags
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备风险标签及占比
+    sample_values:
+    - 数据中心网络:25.00%,VPN:25.00%
+    - 数据中心网络:50.00%
+    - 数据中心网络:11.11%,远程控制:11.11%
+- name: device_summary
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备数量及风险等级统计
+    sample_values:
+    - 4台/0黑(L3:0,L2:0,L1:0)
+    - 4台/2黑(L3:0,L2:1,L1:1)
+    - 4台/2黑(L3:0,L2:0,L1:2)
+- name: get_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险获取时间
+    sample_values:
+    - '2026-03-27 21:21:00'
+    - '2024-07-01 16:42:00'
+    - '2026-04-14 18:41:00'
+- name: continent
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 大洲信息
+    sample_values:
+    - 亚洲
+- name: country_code
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家代码(地域:国家级)
+    sample_values:
+    - TH
+    - IN
+    - MY
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家名称(地域:国家级)
+    sample_values:
+    - 泰国
+    - 印度
+    - 马来西亚
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份(地域:省级)
+    sample_values:
+    - Chumphon
+    - Phuket
+    - Udon Thani
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+    sample_values:
+    - Muang Chumphon
+    - Thalang
+    - Kumphawapi
+- name: district
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 地区信息(地域:区县级)
+    sample_values:
+    - 土默特左旗
+    - 苏尼特右旗
+    - 扎赉特旗
+- name: bd_lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 百度经度(地域:坐标点(经度))
+    sample_values:
+    - '99.173335'
+    - '98.338905'
+    - '103.019296'
+- name: bd_lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 百度地图纬度(地域:坐标点(纬度))
+    sample_values:
+    - '10.567502'
+    - '8.0362'
+    - '17.11287'
+- name: wgs_lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS坐标经度(地域:坐标点(经度))
+    sample_values:
+    - '99.173335'
+    - '98.338905'
+    - '103.019296'
+- name: wgs_lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度（WGS84）(地域:坐标点(纬度))
+    sample_values:
+    - '10.567502'
+    - '8.0362'
+    - '17.11287'
+- name: radius
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 定位半径
+    sample_values:
+    - '21.449'
+    - '7.6737'
+    - '30.7189'
+- name: isp
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 运营商名称
+    sample_values:
+    - TOT Public Company Limited
+    - Sify Limited
+    - TM TECHNOLOGY SERVICES SDN BHD
+- name: owner
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP所有者
+    sample_values:
+    - Dynamic IP Address for residential Broadband Customers
+    - Sify Limited
+    - HSBB HOME
+- name: scene
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 场景类型
+    sample_values:
+    - 家庭宽带
+    - 数据中心
+    - 企业专线
+properties:
+  description: '[IP风险实时画像2.0明细表] 明细表，存储IP风险评分、地理位置及标签信息，用于实时IP风险分析。 粒度: minip
+
+    maxip 核心场景: 整合IP风险评分、标签和地理位置信息，用于实时IP风险画像查询和在线风控决策'
+  layer: ads
+  topic: IP
+  granularity: 'minip
+
+    maxip'
+  update_freq: 不定期全量
+  granularity_note: '一行为一个 minip
+
+    maxip'
+  unique_key_note: '元数据登记: minip+maxip'
+  unique_key_inferred: true
+  sub_topic: IP画像
+  cn_name: IP风险实时画像2.0明细表
+  description_raw: 明细表，存储IP风险评分、地理位置及标签信息，用于实时IP风险分析。
+  core_scene: 整合IP风险评分、标签和地理位置信息，用于实时IP风险画像查询和在线风控决策
+  update_period: 不定期
+  update_mode: 全量
+  standard_name: ads_szlm_ip_risk_done_sorted_location_real
+  full_name: aw_hive.final_szlm.szlm_ip_risk_done_sorted_location_real

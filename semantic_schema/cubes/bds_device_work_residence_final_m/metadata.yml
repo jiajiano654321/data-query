@@ -1,0 +1,96 @@
+name: bds_device_work_residence_final_m
+base_object: bds_device_work_residence_final_m
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+- name: work_lng_sum
+  expression: SUM(work_lng)
+  type: DOUBLE
+- name: work_lng_avg
+  expression: AVG(work_lng)
+  type: DOUBLE
+- name: work_lat_sum
+  expression: SUM(work_lat)
+  type: DOUBLE
+- name: work_lat_avg
+  expression: AVG(work_lat)
+  type: DOUBLE
+- name: residence_lng_sum
+  expression: SUM(residence_lng)
+  type: DOUBLE
+- name: residence_lng_avg
+  expression: AVG(residence_lng)
+  type: DOUBLE
+- name: residence_lat_sum
+  expression: SUM(residence_lat)
+  type: DOUBLE
+- name: residence_lat_avg
+  expression: AVG(residence_lat)
+  type: DOUBLE
+- name: activity_lng_sum
+  expression: SUM(activity_lng)
+  type: DOUBLE
+- name: activity_lng_avg
+  expression: AVG(activity_lng)
+  type: DOUBLE
+- name: activity_lat_sum
+  expression: SUM(activity_lat)
+  type: DOUBLE
+- name: activity_lat_avg
+  expression: AVG(activity_lat)
+  type: DOUBLE
+dimensions:
+- name: work_province
+  expression: work_province
+  type: VARCHAR
+- name: work_city
+  expression: work_city
+  type: VARCHAR
+- name: work_county
+  expression: work_county
+  type: VARCHAR
+- name: work_score
+  expression: work_score
+  type: VARCHAR
+- name: residence_province
+  expression: residence_province
+  type: VARCHAR
+- name: residence_city
+  expression: residence_city
+  type: VARCHAR
+- name: residence_county
+  expression: residence_county
+  type: VARCHAR
+- name: residence_score
+  expression: residence_score
+  type: VARCHAR
+- name: activity_province
+  expression: activity_province
+  type: VARCHAR
+- name: activity_city
+  expression: activity_city
+  type: VARCHAR
+- name: activity_county
+  expression: activity_county
+  type: VARCHAR
+- name: activity_score
+  expression: activity_score
+  type: VARCHAR
+- name: month_from
+  expression: month_from
+  type: VARCHAR
+time_dimensions:
+- name: month
+  expression: month
+  type: DATE
+properties:
+  description: '[设备常驻地工作地活跃地信息表] 配套 cube'
+  auto_generated: true

@@ -1,0 +1,54 @@
+name: dim_sm_scenes
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_sm_scenes
+cached: false
+columns:
+- name: scene
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 场景类型
+    sample_values:
+    - MAT22
+    - MAT8
+    - MAT23
+  is_primary_key: true
+- name: scene_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 场景名称
+    sample_values:
+    - 频繁重置GUID
+    - 无障碍且adb调试
+    - 位置模拟
+- name: scene_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 场景类型
+    sample_values:
+    - 风控
+    - 安装
+    - 风控
+primary_key: scene
+properties:
+  description: '[数盟场景标签信息维表] 维表，存储数盟场景代码、名称及类型信息。 粒度: scene 核心场景: 存储场景代码、名称和类型的映射关系，用于风险场景标准化输出'
+  layer: dim
+  topic: 设备
+  granularity: scene
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 scene
+  unique_key_note: '元数据登记: scene'
+  sub_topic: 设备标签
+  cn_name: 数盟场景标签信息维表
+  description_raw: 维表，存储数盟场景代码、名称及类型信息。
+  core_scene: 存储场景代码、名称和类型的映射关系，用于风险场景标准化输出
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dim_sm_scenes

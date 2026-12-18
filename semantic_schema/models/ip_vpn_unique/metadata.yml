@@ -1,0 +1,217 @@
+name: ip_vpn_unique
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ip_vpn_unique
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '1'
+    - '2'
+    - '3'
+  is_primary_key: true
+- name: ip_port
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP端口
+    sample_values:
+    - 45.91.133.140:943
+    - 118.175.237.187:10443
+    - 202.44.230.65:943
+- name: host
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址及端口的HTTPS链接(地域:未明确)
+    sample_values:
+    - https://45.91.133.140:943
+    - https://118.175.237.187:10443
+    - https://202.44.230.65:943
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址(地域:未明确)
+    sample_values:
+    - 45.91.133.140
+    - 118.175.237.187
+    - 202.44.230.65
+- name: port
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 端口号(整数)
+    sample_values:
+    - '943'
+    - '10443'
+    - '26'
+- name: protocol
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 协议类型
+    sample_values:
+    - https
+    - openvpn
+    - openvpn-udp
+- name: lastupdatetime
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最后更新时间
+    sample_values:
+    - '2026-03-04 14:00:00.0'
+    - '2026-03-04 14:00:00.0'
+    - '2026-03-04 14:00:00.0'
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家代码(地域:国家级)
+    sample_values:
+    - TH
+    - TH
+    - TH
+- name: country_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家名称(地域:国家级)
+    sample_values:
+    - 泰国
+    - 泰国
+    - 泰国
+- name: region
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 地区名称(地域:未明确)
+    sample_values:
+    - Krung Thep Maha Nakhon
+    - Maha Sarakham
+    - Chanthaburi
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+    sample_values:
+    - Bangkok
+    - Kantharawichai
+    - Chanthaburi
+- name: domain
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 域名
+- name: server
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: VPN服务器类型
+    sample_values:
+    - OpenVPN-AS
+    - xxxxxxxx-xxxxx
+    - Server
+- name: icp
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: icp证书信息
+- name: title
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 标题信息
+    sample_values:
+    - Access server client portal
+    - Please Login
+    - Forbidden
+- name: cert_subject_org
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 证书颁发机构组织名称
+    sample_values:
+    - Fortinet
+    - std-export.softether.net
+    - cjhomevpn.softether.net
+- name: product
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 产品名称
+    sample_values:
+    - OPENVPN,OpenVPN-AS
+    - FORTINET-SSLVPN
+    - OpenVPN-AS,OPENVPN
+- name: product_category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 产品分类
+    sample_values:
+    - VPN产品,VPN产品
+    - VPN产品
+    - 防火墙,VPN产品
+- name: create_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 创建时间戳
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+    sample_values:
+    - '2026-03-05 08:05:34.0'
+    - '2026-03-05 08:05:34.0'
+    - '2026-03-05 08:05:34.0'
+primary_key: id
+properties:
+  description: '[VPN基础信息维表] 维表，存储全球VPN服务器信息及IP端口、协议、地理位置等数据。 核心场景: 存储全球VPN服务器的IP、端口、协议和地理位置，用于VPN识别和风险标记'
+  layer: dim
+  topic: IP
+  granularity: 清单未说明
+  update_freq: 每日增量
+  granularity_note: 一行为一个 清单未说明
+  unique_key_note: '元数据登记: id'
+  sub_topic: IP基础信息
+  cn_name: VPN基础信息维表
+  description_raw: 维表，存储全球VPN服务器信息及IP端口、协议、地理位置等数据。
+  core_scene: 存储全球VPN服务器的IP、端口、协议和地理位置，用于VPN识别和风险标记
+  update_period: 每日
+  update_mode: 增量
+  standard_name: dim_ip_vpn_unique
+  full_name: aw_hive.final_szlm.ip_vpn_unique

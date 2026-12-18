@@ -1,0 +1,72 @@
+name: dwd_app_ranking
+base_object: dwd_app_ranking
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: app_id_cnt
+  expression: COUNT(DISTINCT app_id)
+  type: BIGINT
+  properties:
+    description: app_id 去重数
+- name: ranking_sum
+  expression: SUM(ranking)
+  type: BIGINT
+- name: ranking_avg
+  expression: AVG(ranking)
+  type: DOUBLE
+- name: ranking_type_sum
+  expression: SUM(ranking_type)
+  type: BIGINT
+- name: ranking_type_avg
+  expression: AVG(ranking_type)
+  type: DOUBLE
+dimensions:
+- name: p_apk
+  expression: p_apk
+  type: VARCHAR
+- name: app_name
+  expression: app_name
+  type: VARCHAR
+- name: company
+  expression: company
+  type: VARCHAR
+- name: category
+  expression: category
+  type: VARCHAR
+- name: seccategory
+  expression: seccategory
+  type: VARCHAR
+- name: active_rate
+  expression: active_rate
+  type: VARCHAR
+- name: coverage_rate
+  expression: coverage_rate
+  type: VARCHAR
+- name: sex
+  expression: sex
+  type: VARCHAR
+- name: age
+  expression: age
+  type: VARCHAR
+- name: preference
+  expression: preference
+  type: VARCHAR
+- name: province
+  expression: province
+  type: VARCHAR
+- name: baidu_sex
+  expression: baidu_sex
+  type: VARCHAR
+- name: baidu_age
+  expression: baidu_age
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[移动观测站APP排名标签表] 配套 cube'
+  auto_generated: true

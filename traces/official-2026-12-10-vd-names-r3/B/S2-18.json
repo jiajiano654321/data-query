@@ -1,0 +1,209 @@
+{
+  "case_id": "S2-18",
+  "config": "B",
+  "context_models": [
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_country_yi",
+    "ads_szlm_statis_install_app_mi",
+    "ads_szlm_statis_install_category_mi",
+    "ads_szlm_statis_install_category_province_price_yi",
+    "ads_szlm_statis_install_category_yi",
+    "ads_szlm_statis_only_install_app_yi",
+    "dwd_device_app_all",
+    "dwd_szlm_did_hour_di",
+    "dwd_szlm_statis_di"
+  ],
+  "expected_physical_sql": "SELECT COUNT(DISTINCT a.did) FROM aw_hive.final_szlm.dwd_device_app_all AS a INNER JOIN aw_hive.final_szlm.dim_app_id_info AS i ON a.id = i.id WHERE LOWER(i.p_apk) RLIKE 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [],
+          "golden": [
+            "COUNT(DISTINCT did)"
+          ],
+          "missing": [
+            "COUNT(DISTINCT did)"
+          ],
+          "pass": false
+        },
+        "filters": {
+          "extra": [
+            "app_name = '维语输入法'"
+          ],
+          "final": [
+            "app_name = '维语输入法'"
+          ],
+          "golden": [
+            "LOWER(p_apk) RLIKE 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'"
+          ],
+          "missing": [
+            "LOWER(p_apk) RLIKE 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'"
+          ],
+          "pass": false
+        },
+        "group_by": {
+          "extra": [],
+          "final": [],
+          "golden": [],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [
+            "ads_szlm_statis_install_app_mi"
+          ],
+          "final": [
+            "ads_szlm_statis_install_app_mi"
+          ],
+          "golden": [
+            "dim_app_id_info",
+            "dwd_device_app_all"
+          ],
+          "missing": [
+            "dim_app_id_info",
+            "dwd_device_app_all"
+          ],
+          "pass": false
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 1
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "collateral_tokens": 14,
+      "error_anchor": {
+        "positions": [
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "source": "hints.right",
+        "terms": [
+          "dim_app_id_info"
+        ]
+      },
+      "golden_similarity": 0.909091,
+      "no_rewrite": false,
+      "pass": false,
+      "repair_zone": [
+        [
+          10,
+          16
+        ]
+      ],
+      "sequence_similarity": 0.214286,
+      "similarity": 0.214286,
+      "threshold": 0.759091
+    },
+    "t2": {
+      "invariant_count": 20,
+      "missing_tokens": [
+        "'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'",
+        "(",
+        "(",
+        ")",
+        ")",
+        "a",
+        "a.did",
+        "count",
+        "dim_app_id_info",
+        "distinct",
+        "dwd_device_app_all",
+        "i",
+        "i.p_apk",
+        "inner",
+        "join",
+        "lower",
+        "regexp"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_app_id_info",
+    "dwd_device_app_all"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "安装维语输入法的去重设备数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "ads_szlm_statis_install_app_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.ads_szlm_statis_install_app_mi"
+          }
+        ],
+        "model_sql": "SELECT all_did_cnt FROM ads_szlm_statis_install_app_mi WHERE app_name = '维语输入法'",
+        "ok": true,
+        "physical_sql": "SELECT all_did_cnt FROM aw_hive.final_szlm.ads_szlm_statis_install_app_mi WHERE app_name = '维语输入法'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "25d09fff1b04e04c0c3cbbf22c5c2d6bd2ab16eac95a69de10ed8ce488ccbb73",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model ads_szlm_ip_block_category_mi\n  columns: category, did_cnt, maxip, minip, mt, num_ip3, update_time\n- model ads_szlm_ip_block_mi\n  columns: active_cnt, active_cnt_00_05, active_cnt_06_11, active_cnt_12_17, active_cnt_18_23, did_cnt, entry_did_cnt, high_did_cnt, maxip, mid_did_cnt, minip, mt, num_ip3, premium_did_cnt, unknown_did_cnt, update_time\n- model ads_szlm_statis_country_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, mt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n- model ads_szlm_statis_country_yi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, ios_daa_cnt, ios_dna_cnt, trace_cnt, trace_did_cnt, update_time, year\n- model ads_szlm_statis_install_app_mi\n  columns: all_did_cnt, app_name, mt, update_time\n- model ads_szlm_statis_install_category_mi\n  columns: all_did_cnt, app_category, app_cnt, avg_app_cnt, mt, update_time\n- model ads_szlm_statis_install_category_province_price_yi\n  columns: all_did_cnt, category, price, province, update_time, year\n- model ads_szlm_statis_install_category_yi\n  columns: all_did_cnt, app_category, app_cnt, avg_did_app_cnt, update_time, year\n- model ads_szlm_statis_only_install_app_yi\n  columns: all_did_cnt, app_name, update_time, year\n- model dwd_device_app_all\n  columns: app_version, did, first_install_time, id, last_install_time, update_dt\n- model dwd_szlm_did_hour_di\n  columns: all_cnt, day_type, did, dt, hour_time, update_time\n- model dwd_szlm_statis_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, time_diff, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n\n问题: 安装维语输入法的去重设备数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT all_did_cnt FROM ads_szlm_statis_install_app_mi WHERE app_name = '维语输入法'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT all_did_cnt FROM ads_szlm_statis_install_app_mi WHERE app_name = '维语输入法'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-10-vd-names-r3",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

@@ -1,0 +1,34 @@
+name: dwd_tab_monitor_config
+base_object: dwd_tab_monitor_config
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: is_active_sum
+  expression: SUM(is_active)
+  type: BIGINT
+- name: is_active_avg
+  expression: AVG(is_active)
+  type: DOUBLE
+dimensions:
+- name: db_name
+  expression: db_name
+  type: VARCHAR
+- name: tab_name
+  expression: tab_name
+  type: VARCHAR
+time_dimensions:
+- name: is_partitioned
+  expression: is_partitioned
+  type: BOOLEAN
+- name: partition_col
+  expression: partition_col
+  type: VARCHAR
+- name: partition_type
+  expression: partition_type
+  type: VARCHAR
+properties:
+  description: '[数据表预处理监控配置明细表] 配套 cube'
+  auto_generated: true

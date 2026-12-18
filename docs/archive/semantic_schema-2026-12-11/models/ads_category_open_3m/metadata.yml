@@ -1,0 +1,92 @@
+name: ads_category_open_3m
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_category_open_3m
+cached: false
+columns:
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 日期分区(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '20251031'
+    - '20251031'
+    - '20251031'
+  is_primary_key: true
+- name: start_dt
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计周期开始时间
+    sample_values:
+    - '20250801'
+    - '20250801'
+    - '20250801'
+- name: end_dt
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计周期结束时间
+    sample_values:
+    - '20251031'
+    - '20251031'
+    - '20251031'
+- name: category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用类型
+    sample_values:
+    - 在线阅读类app
+    - 在线阅读类app
+    - 在线阅读类app
+  is_primary_key: true
+- name: score
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 偏好分数（0-100分）(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '1'
+    - '2'
+  is_primary_key: true
+- name: did_id_list
+  type: JSON
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备id列表(二进制)
+    sample_values:
+    - '[2,3,4,5]'
+    - '[2,3,4,5]'
+    - '[2,3,4,5]'
+properties:
+  description: '[设备打开app类别偏好汇总表] 汇总表，粒度 category+score：一个类别一个分数一行，设备清单存在二进制 JSON 数组字段 did_id_list，没有 did 列。核心场景: 仅在需要按“类别+偏好分数”分层看设备量时用本表；设备级问题（按 did 与其它表求交集、关联行业偏好表等）一律改用 dws_szlm_open_category_did_mi（did 一行一条，可直接 join），不要试图展开 did_id_list 或使用 JSON_ARRAY_ELEMENTS 等函数。'
+  layer: dws
+  topic: 设备
+  granularity: 'category、score
+
+    一个类别对应一个分数的设备清单'
+  update_freq: 每月增量
+  granularity_note: '一行为一个 category、score
+
+    一个类别对应一个分数的设备清单'
+  unique_key_note: '元数据登记: dt+category+score'
+  sub_topic: 设备标签
+  cn_name: 设备打开app类别偏好汇总表
+  description_raw: 汇总表，用于保存设备近3个月基于APP打开类别统计形成的行为偏好结果。表数据通过统计每个设备在近3个月内不同APP类别的打开行为，计算设备在各APP类别下的偏好得分及偏好强度
+  core_scene: 该表主要服务于 设备画像分析、APP 兴趣偏好识别、标签加工和人群圈选 等业务场景。下游可基于 category 和 score 判断设备在某类
+    APP 上的偏好强度，并结合 did_id_list 获取对应设备清单，为后续生成设备兴趣标签、构建设备行为画像、分析不同 APP 类别人群分布及支撑营销圈选提供基础数据。
+  update_period: 每月
+  update_mode: 增量
+  standard_name: dws_did_app_category_open_3m_mi
+  full_name: aw_hive.final_szlm.ads_category_open_3m

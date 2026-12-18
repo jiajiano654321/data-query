@@ -1,0 +1,104 @@
+name: dwd_device_install_uninstall_list
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_device_install_uninstall_list
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 2LT3O32PAE8OPFEH3
+    - AX9B2MO3K27T0FYXB
+    - AN4YTU2AFHO3JNOGB
+  is_primary_key: true
+- name: shang_apk
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 上报应用包名
+    sample_values:
+    - com.dz.hmjc
+    - com.yalla.yallagames
+    - com.hpbr.bosszhipin
+- name: yesterday_list
+  type: JSON
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 昨日卸载应用列表(变长二进制)
+    sample_values:
+    - bitmap
+    - bitmap
+    - bitmap
+- name: today_list
+  type: JSON
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 今日卸载应用列表(变长二进制)
+    sample_values:
+    - bitmap
+    - bitmap
+    - bitmap
+- name: uninstall_list
+  type: JSON
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 卸载应用列表(变长二进制)
+    sample_values:
+    - bitmap
+    - bitmap
+    - bitmap
+- name: install_list
+  type: JSON
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安装应用列表(变长二进制)
+    sample_values:
+    - bitmap
+    - bitmap
+    - bitmap
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 记录更新时间
+    sample_values:
+    - '2025-07-28 12:59:00'
+    - '2025-07-28 11:17:00'
+    - '2025-07-28 15:01:00'
+- name: day
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计日期(分区)
+    is_partition: true
+    sample_values:
+    - '20250728'
+primary_key: did
+properties:
+  description: '[设备APP安装卸载明细表] 明细表，记录设备每日安装和卸载的APP列表信息 粒度: did 核心场景: 记录设备每日安装和卸载的APP列表，用于应用安装卸载行为分析和用户兴趣变迁追踪'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 每日增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备行为
+  cn_name: 设备APP安装卸载明细表
+  description_raw: 明细表，记录设备每日安装和卸载的APP列表信息
+  core_scene: 记录设备每日安装和卸载的APP列表，用于应用安装卸载行为分析和用户兴趣变迁追踪
+  update_period: 每日
+  update_mode: 增量
+  standard_name: dwd_device_install_uninstall_list_di
+  full_name: aw_hive.final_szlm.dwd_device_install_uninstall_list

@@ -1,0 +1,74 @@
+{
+  "case_id": "E2-29",
+  "config": "A",
+  "context_models": [
+    "ads_szlm_statis_install_app_mi",
+    "ads_szlm_statis_install_app_yi",
+    "ads_szlm_statis_install_category_mf",
+    "ads_szlm_statis_install_category_mi",
+    "ads_szlm_statis_install_category_yi",
+    "ads_szlm_statis_only_install_app_yi",
+    "dim_app_id_info",
+    "dwd_app_label_info",
+    "dwd_device_app_all",
+    "dwd_device_install_uninstall_list",
+    "dwd_head_app_list_new",
+    "dws_did_install_app_mi"
+  ],
+  "expected_physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dim_app_id_info WHERE install_users > 0;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_app_id_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "有安装用户量数据的 App 数",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_app_label_info",
+            "kind": "table",
+            "to": "final_szlm.dwd_app_label_info"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT id) FROM dwd_app_label_info WHERE install_users IS NOT NULL",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT id) FROM final_szlm.dwd_app_label_info WHERE NOT install_users IS NULL",
+        "warnings": [
+          {
+            "code": "catalog_unresolved",
+            "message": "部分表没有 catalog,已降级为 schema.table;请确认 project.yml 的 catalog"
+          },
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "19e0eda81138a1e010029d74a2cb8956136eb65d8954dbee287f34191bec4572",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n检索式上下文(说明 + 裁剪列 + 关系;不含规则全文):\n- model ads_szlm_statis_install_app_mi\n  columns: all_did_cnt, app_name, mt, update_time\n  说明: [APP维度安装或更新设备月度统计表] 统计表，记录各应用每月安装或更新的设备数量。 粒度: app_name 核心场景: 按应用名称聚合每月安装或更新的设备数量，用于APP市场渗透分析和应用生态监控\n  中文名: APP维度安装或更新设备月度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: app_name\n  核心场景: 按应用名称聚合每月安装或更新的设备数量，用于APP市场渗透分析和应用生态监控\n  主键: app_name\n  列 app_name; 类型: VARCHAR; 说明: 应用名称; 样本值: 51信用卡管家 | 715bet.com | 7分钟健身; 主键: 是\n  列 mt; 类型: DATE; 说明: 统计月份(分区); 样本值: 202512 | 202512 | 202512; 分区: 是\n- model ads_szlm_statis_install_app_yi\n  columns: all_did_cnt, app_name, update_time, year\n  说明: [APP维度安装及更新年度统计表] 统计表，记录各应用当年安装或更新的设备总数及年份信息 粒度: app_name 核心场景: 按应用名称聚合年度安装更新的设备总数，用于APP年度渗透分析\n  中文名: APP维度安装及更新年度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: app_name\n  核心场景: 按应用名称聚合年度安装更新的设备总数，用于APP年度渗透分析\n  主键: app_name\n  列 app_name; 类型: VARCHAR; 说明: 应用名称; 样本值: #Contatos | #Universal Email | #walk15; 主键: 是\n  列 year; 类型: BIGINT; 说明: 年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model ads_szlm_statis_install_category_mf\n  columns: app_category, app_cnt, avg_did_app_cnt, did_cnt, mt, update_time\n  说明: [APP分类维度安装及更新月全量统计表] 统计表，记录各应用分类下的设备数、应用数及平均设备分布情况。 粒度: app_category 核心场景: 按分类聚合设备数、应用数和平均分布，用于应用分类月度市场竞争分析\n  中文名: APP分类维度安装及更新月全量统计表\n  主题: APP\n  子主题: APP统计\n  粒度: app_category\n  核心场景: 按分类聚合设备数、应用数和平均分布，用于应用分类月度市场竞争分析\n  主键: app_category\n  列 app_category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 电话通讯 | 教育学习 | 金融理财; 主键: 是\n  列 mt; 类型: DATE; 说明: 月份标识(分区); 样本值: 202511 | 202512 | 202507; 分区: 是\n- model ads_szlm_statis_install_category_mi\n  columns: all_did_cnt, app_category, app_cnt, avg_app_cnt, mt, update_time\n  说明: [APP分类维度安装或更新设备月度统计表] 统计表，记录各应用类别每月总设备数、应用数量及平均值。 粒度: app_category 核心场景: 按应用分类聚合设备数、应用数和平均安装量，用于应用分类市场竞争分析\n  中文名: APP分类维度安装或更新设备月度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: app_category\n  核心场景: 按应用分类聚合设备数、应用数和平均安装量，用于应用分类市场竞争分析\n  主键: app_category\n  列 app_category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 数字阅读 | 新闻资讯 | 数字音乐; 主键: 是\n  列 mt; 类型: DATE; 说明: 统计月份(分区); 样本值: 202508 | 202512 | 202506; 分区: 是\n- model ads_szlm_statis_install_category_yi\n  columns: all_did_cnt, app_category, app_cnt, avg_did_app_cnt, update_time, year\n  说明: [APP分类维度安装更新年度统计表] 统计表，记录各应用分类在当年的安装或更新设备数及应用数量。 粒度: category 核心场景: 按分类聚合年度设备数和应用数，用于应用分类年度市场分析\n  中文名: APP分类维度安装更新年度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: category\n  核心场景: 按分类聚合年度设备数和应用数，用于应用分类年度市场分析\n  主键: app_category\n  列 app_category; 类型: VARCHAR; 说明: 应用分类名称; 样本值: 电话通讯 | 教育学习 | 金融理财; 主键: 是\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model ads_szlm_statis_only_install_app_yi\n  columns: all_did_cnt, app_name, update_time, year\n  说明: [APP维度新安装设备年度统计表] 统计表，记录各应用每年新安装设备数量及更新时间信息 粒度: app_name 核心场景: 按应用名称聚合年度新安装设备数，用于APP新增用户年度趋势分析\n  中文名: APP维度新安装设备年度统计表\n  主题: APP\n  子主题: APP统计\n  粒度: app_name\n  核心场景: 按应用名称聚合年度新安装设备数，用于APP新增用户年度趋势分析\n  主键: app_name\n  列 app_name; 类型: VARCHAR; 说明: 应用名称; 样本值: #Notepad | (地市)流动人口数据管理 | (新)昆医二院互联网医院; 主键: 是\n  列 year; 类型: BIGINT; 说明: 年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model dim_app_id_info\n  columns: category, category_update_time, country, day, developer, flag, id, install_ratio, install_users, p_apk, p_name, sec_category, show_name, update_time\n  说明: [APP标识信息维表] 维表，存储 APP 的包名、名称、分类、开发者、国家及安装用户量信息。 粒度: id（一个 APP 标识） 核心场景: 通过 app_id 或包名关联 APP 分类与基础信息，用于 APP 维度过滤、分类匹配和安装用户量分析\n  中文名: APP标识信息维表\n  主题: APP\n  子主题: APP基础信息\n  粒度: id（一个 APP 标识）\n  主键: id\n  列 id; 类型: BIGINT; 说明: APP 唯一标识 id; 主键: 是\n  列 install_users; 类型: BIGINT; 说明: 安装用户数（可聚合）\n- model dwd_app_label_info\n  columns: age_group, age_rating, brand_level, consume_type, description, gender_prefer, hot_level, id, install_users, is_official, p_apk, p_name, payment_type, sm_fir_category, sm_sec_category, value_level, xm_fir_category, xm_sec_category\n  说明: [APP标签维表] 维表，记录应用的分类、用户特征及价值等级等标签信息。 粒度: id 核心场景: 记录应用的分类、用户特征（年龄/性别偏好）和价值等级等标签，用于应用画像和用户群体分析\n  中文名: APP标签维表\n  主题: APP\n  子主题: APP标签\n  粒度: id\n  核心场景: 记录应用的分类、用户特征（年龄/性别偏好）和价值等级等标签，用于应用画像和用户群体分析\n  主键: id\n  列 id; 类型: BIGINT; 说明: 主键ID(整数); 样本值: 6 | 7 | 17; 主键: 是\n  列 install_users; 类型: BIGINT; 说明: 已安装用户数(整数)(可聚合); 样本值: 168862194 | 179380666 | 97163505\n- model dwd_device_app_all\n  columns: app_version, did, first_install_time, id, last_install_time, update_dt\n  说明: [设备全量APP安装明细表] 明细表，记录设备的 APP 安装明细，含首次/最近安装时间与版本。 粒度: did+id（一台设备一个 APP） 核心场景: 按 id 或包名筛选安装了目标 APP 的设备集合，用于装机量统计与设备-APP 关联；某 App/关键词名单的安装设备名单用本表（关联 dim_app_id_info 按 p_apk 匹配），导出名单输出 DISTINCT did 原样（未要求 OAID-MD5 时不要 MD5）\n  中文名: 设备全量APP安装明细表\n  主题: APP\n  子主题: APP安装明细\n  粒度: did+id（一台设备一个 APP）\n- model dwd_device_install_uninstall_list\n  columns: day, did, install_list, shang_apk, today_list, uninstall_list, update_time, yesterday_list\n  说明: [设备APP安装卸载明细表] 明细表，记录设备每日安装和卸载的APP列表信息 粒度: did 核心场景: 记录设备每日安装和卸载的APP列表，用于应用安装卸载行为分析和用户兴趣变迁追踪\n  中文名: 设备APP安装卸载明细表\n  主题: 设备\n  子主题: 设备行为\n  粒度: did\n  核心场景: 记录设备每日安装和卸载的APP列表，用于应用安装卸载行为分析和用户兴趣变迁追踪\n  主键: did\n  列 day; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250728; 分区: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 2LT3O32PAE8OPFEH3 | AX9B2MO3K27T0FYXB | AN4YTU2AFHO3JNOGB; 主键: 是\n  列 shang_apk; 类型: VARCHAR; 说明: 上报应用包名; 样本值: com.dz.hmjc | com.yalla.yallagames | com.hpbr.bosszhipin\n- model dwd_head_app_list_new\n  columns: category, category_update_time, country, day, developer, flag, id, install_ratio, install_users, p_apk, p_name, sec_category, show_name, update_time\n  说明: [APP基础分类映射信息表] 明细表，记录APP名称、分类及安装用户数等信息。 粒度: id 核心场景: 记录APP名称、分类、安装用户数及市场占比，用于APP市场覆盖率和分类分析\n  中文名: APP基础分类映射信息表\n  主题: APP\n  子主题: APP基础信息\n  粒度: id\n  核心场景: 记录APP名称、分类、安装用户数及市场占比，用于APP市场覆盖率和分类分析\n  主键: id\n  列 country; 类型: VARCHAR; 说明: 国家(地域:国家级); 样本值: 中国 | 美国 | 日本\n  列 day; 类型: DATE; 说明: 日期标识(分区); 样本值: all | all | all; 分区: 是\n  列 id; 类型: BIGINT; 说明: 主键ID(整数); 样本值: 80413461 | 80413463 | 80413465; 主键: 是\n  列 install_users; 类型: BIGINT; 说明: 安装用户数(整数)(可聚合); 样本值: 0 | 23 | 343424234\n- model dws_did_install_app_mi\n  columns: app_name, did, mt\n  说明: [设备APP安装或更新月度汇总表] 汇总表，记录设备每月安装或更新的应用信息。 粒度: did app_name 核心场景: 按设备和应用名称聚合每月安装更新的应用，用于月度应用安装趋势分析\n  中文名: 设备APP安装或更新月度汇总表\n  主题: APP\n  子主题: APP统计\n  粒度: did app_name\n  核心场景: 按设备和应用名称聚合每月安装更新的应用，用于月度应用安装趋势分析\n  列 app_name; 类型: VARCHAR; 说明: 应用名称; 样本值: 蛋花免费小说 | 蛋花免费小说 | 蛋花免费小说; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 唯一设备标识; 样本值: 0011PT:0KAE:C2CQ:NO000 | 0011PT:0KAE:DNWJ:RU000 | 002G2RCLBA5HKOW11; 主键: 是\n  列 mt; 类型: DATE; 说明: 分区字段(分区); 样本值: 202508 | 202508 | 202508; 分区: 是\n\n问题: 有安装用户量数据的 App 数\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT id) FROM dwd_app_label_info WHERE install_users IS NOT NULL",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT id) FROM dwd_app_label_info WHERE install_users IS NOT NULL"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-14-es2-nothink-select-r1",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

@@ -1,0 +1,74 @@
+{
+  "case_id": "E2-63",
+  "config": "B",
+  "context_models": [
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_country_yi",
+    "ads_szlm_statis_df",
+    "ads_szlm_statis_mi",
+    "ads_szlm_statis_yi",
+    "dim_did_info_kudu",
+    "dim_did_info_parquet",
+    "dwd_device_app_all",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_di"
+  ],
+  "expected_physical_sql": "SELECT COUNT(DISTINCT oaid) FROM aw_hive.final_szlm.dim_did_info_kudu\nWHERE oaid IS NOT NULL AND oaid != '';",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dim_did_info_kudu"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "设备库 OAID 覆盖量（非空去重）",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dim_did_info_kudu",
+            "kind": "table",
+            "to": "final_szlm.dim_did_info_kudu"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT oaid) FROM dim_did_info_kudu WHERE oaid IS NOT NULL",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT oaid) FROM final_szlm.dim_did_info_kudu WHERE NOT oaid IS NULL",
+        "warnings": [
+          {
+            "code": "catalog_unresolved",
+            "message": "部分表没有 catalog,已降级为 schema.table;请确认 project.yml 的 catalog"
+          },
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "0d2542ee3abe3705208979eb6479f9d5d4c1abbc77bf3b2bba8a4668cfdfe68a",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n检索式上下文(说明 + 裁剪列 + 关系;不含规则全文):\n- model ads_szlm_ip_block_category_mi\n  columns: category, did_cnt, maxip, minip, mt, num_ip3, update_time\n  说明: [IP段类别偏好设备统计表] 汇总表，按IP段和类别统计设备规模，将IP段设备集合与did类别偏好结果关联，形成面向IP段类别画像/标签应用的统计结果。 粒度: minip maxip 一个IP段对应其内的设备应用类别偏好分布数量 核心场景: 主要用于按月统计 /24IP段下不同 APP 类别偏好的设备规模。该表通过关联IP段设备集合表与设备APP类别偏好结果表，统计每个IP段在不同应用内容类别下的去重设备数量，用于识别该IP段覆盖设备群体的兴趣偏好分布。该表主要服务于IP段画像、IP 标签加工、人群兴趣分析和数据服务输出等场景，可支撑判断某个IP段下设备群体更偏好哪些APP类别，为后续IP圈选、区域人群洞察及画像标签应用提供统计依据。\n  中文名: IP段类别偏好设备统计表\n  主题: IP\n  子主题: IP统计\n  粒度: minip maxip 一个IP段对应其内的设备应用类别偏好分布数量\n  核心场景: 主要用于按月统计 /24IP段下不同 APP 类别偏好的设备规模。该表通过关联IP段设备集合表与设备APP类别偏好结果表，统计每个IP段在不同应用内容类别下的去重设备数量，用于识别该IP段覆盖设备群体的兴趣偏好分布。该表主要服务于IP段画像、IP 标签加工、人群兴趣分析和数据服务输出等场景，可支撑判断某个IP段下设备群体更偏好哪些APP类别，为后续IP圈选、区域人群洞察及画像标签应用提供统计依据。\n  列 category; 类型: VARCHAR; 说明: 偏好app类别; 样本值: 微博博客类app | 性能优化类app | 汽车养护类app; 主键: 是\n  列 maxip; 类型: BIGINT; 说明: IP段结束值(整数); 样本值: 2045444607 | 611416063 | 1881573375; 主键: 是\n  列 minip; 类型: BIGINT; 说明: IP段起始值(整数); 样本值: 2045444352 | 611415808 | 1881573120; 主键: 是\n  列 mt; 类型: DATE; 说明: 时间分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 分区: 是\n  列 num_ip3; 类型: BIGINT; 说明: /24 IP地址整数值(地域:未明确)(整数)(可聚合); 样本值: 2045444352 | 611415808 | 1881573120; 主键: 是\n- model ads_szlm_statis_country_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n  说明: [国家维度日全量统计表] 统计表，国家粒度的szlm相关指标统计全量统计表 粒度: country 核心场景: 按国家维度聚合统计设备数量、活跃数、轨迹量及各平台数据量，用于监控全球设备覆盖和活跃趋势\n  中文名: 国家维度日全量统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家维度聚合统计设备数量、活跃数、轨迹量及各平台数据量，用于监控全球设备覆盖和活跃趋势\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 84941 | 4007103 | 232259; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260101 | 20260102 | 20260103; 主键: 是; 分区: 是\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID的设备数(整数)(可聚合); 样本值: 4261 | 100711 | 7517\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: oaid或idfa或谷歌框架设备数(可聚合); 样本值: 149 | 24687 | 284515\n- model ads_szlm_statis_country_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, mt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n  说明: [国家维度月度活跃统计表] 统计表，记录各国设备总数、活跃数及去重信息。 粒度: country 核心场景: 按国家聚合设备总量、活跃量和各平台数据量，用于全球设备覆盖月度监控\n  中文名: 国家维度月度活跃统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家聚合设备总量、活跃量和各平台数据量，用于全球设备覆盖月度监控\n  主键: country\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 葡萄牙 | 法国 | 荷兰; 主键: 是\n  列 mt; 类型: DATE; 说明: 统计月份标识(分区); 样本值: 202510 | 202510 | 202510; 分区: 是\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID的设备数(整数)(可聚合); 样本值: 841 | 4513 | 1540\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: oaid或idfa或谷歌框架设备数(可聚合); 样本值: 6 | 2038 | 19390\n- model ads_szlm_statis_country_yi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_dna_cnt, country, ios_daa_cnt, ios_dna_cnt, trace_cnt, trace_did_cnt, update_time, year\n  说明: [国家维度年度活跃统计表] 统计表，记录各国设备总量、活跃数及行为轨迹统计信息 粒度: country 核心场景: 按国家聚合设备总量、各平台活跃数和轨迹数据，用于全球设备覆盖年度趋势分析\n  中文名: 国家维度年度活跃统计表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家聚合设备总量、各平台活跃数和轨迹数据，用于全球设备覆盖年度趋势分析\n  主键: country\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 突尼斯 | 沙特阿拉伯 | 墨西哥; 主键: 是\n  列 ios_dna_cnt; 类型: BIGINT; 说明: iOS设备去重数量(整数)(可聚合); 样本值: 182293 | 8189403 | 704898\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025 | 2025 | 2025; 分区: 是\n- model ads_szlm_statis_df\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n  说明: [日全量统计表] 统计表，按日期统计szlm相关设备、轨迹及行为指标数据 粒度: dt 核心场景: 按日期汇总全平台设备总量、轨迹量及各平台（Android/iOS）活跃指标，用于全局数据质量监控和运营报表\n  中文名: 日全量统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: dt\n  核心场景: 按日期汇总全平台设备总量、轨迹量及各平台（Android/iOS）活跃指标，用于全局数据质量监控和运营报表\n  主键: dt\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20251009 | 20251109 | 20260114; 主键: 是; 分区: 是\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID的设备数(整数)(可聚合); 样本值: 567445895 | 671046065 | 570178700\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: 存在OAID、IDFA及Google设备ID其中一个的设备数量(整数)(可聚合); 样本值: 921042198 | 1098434442 | 926045762\n- model ads_szlm_statis_mi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, mt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time\n  说明: [设备月度活跃统计表] 统计表，记录月度设备活跃、去重及轨迹等核心指标数据。 粒度: mt 核心场景: 按月汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于月度运营报表和趋势分析\n  中文名: 设备月度活跃统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: mt\n  核心场景: 按月汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于月度运营报表和趋势分析\n  主键: mt\n  列 mt; 类型: DATE; 说明: 统计月份标识(分区); 样本值: 202512 | 202604 | 202508; 主键: 是; 分区: 是\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID设备总数(整数)(可聚合); 样本值: 265357646 | 288892774 | 320656409\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: 存在OAID、IDFA及Google设备数量(整数)(可聚合); 样本值: 382061588 | 432776039 | 487532548\n- model ads_szlm_statis_yi\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, update_time, year\n  说明: [设备年度活跃统计表] 统计表，记录年度设备总量、活跃数及操作系统分布等核心指标。 粒度: year 核心场景: 按年汇总全平台设备总量、活跃量和各平台数据量，用于年度运营报表和宏观趋势分析\n  中文名: 设备年度活跃统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: year\n  核心场景: 按年汇总全平台设备总量、活跃量和各平台数据量，用于年度运营报表和宏观趋势分析\n  主键: year\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID设备总数(整数)(可聚合); 样本值: 651998004\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: 存在OAID、IDFA及Google设备数量(整数)(可聚合); 样本值: 1062937155\n  列 year; 类型: BIGINT; 说明: 统计年份(分区); 样本值: 2025; 主键: 是; 分区: 是\n- model dim_did_info_kudu\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n  说明: [设备基础属性维表] 维表，存储设备基础信息及多维度标识数据。 粒度: did 核心场景: 以did为主键存储设备厂商、型号、操作系统及多源标识（IDFA/OAID/IMEI等），用于设备画像构建和跨平台标识关联；设备基础信息首选本表（最新全量），dim_did_info_parquet 为截止某日的历史备份，仅历史快照题使用\n  中文名: 设备基础属性维表\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  核心场景: 以did为主键存储设备厂商、型号、操作系统及多源标识（IDFA/OAID/IMEI等），用于设备画像构建和跨平台标识关联；设备基础信息、标识覆盖量等规模指标一律用本表，不要用 dim_did_info_parquet（历史备份，规模偏小）\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: 00488V2RURCYRR411 | 0074374DVBGA6AK71 | 00HFCW488Z8THTIV1; 主键: 是\n  列 id; 类型: BIGINT; 说明: 数据标识id(整数)(可聚合); 样本值: 1513051815 | 1513052031 | 1513052534\n  列 oaid; 类型: VARCHAR; 说明: oaid; 样本值: b27dbfe9-1719-4800-8420-978cda175c8b | 72903ac8-6170-4a0b-8b45-4cd0b30441db | 9108d90dc4f672e2a12edd6d814d6a3fc34c63836ac6e31f6f1fce289ecf49ab\n- model dim_did_info_parquet\n  columns: device_manufacturer, device_model, device_vendor, did, google_ads_id, id, idfa, imei1, imei2, imsi1, imsi2, mac, oaid, os, os_version, update_time\n  说明: 维表，以 Parquet 形式存储设备基础信息及多维度标识数据（与 dim_did_info_kudu 同构，但为截止到某天的历史备份，did 总量少约 65%、OAID 少约 48%）。 粒度: did 核心场景: 设备属性/标识查询优先用 dim_did_info_kudu（最新全量）；本表仅在题目明确要求历史快照/固定时点口径时使用，不要用于设备总量、标识覆盖量等规模类指标\n  中文名: 设备基础属性维表（Parquet版）\n  主题: 设备\n  子主题: 设备基础属性\n  粒度: did\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: D2s07+ZdyOGCl061pkDBduLaD0PJVBFT3WZOmSL0/UTnI27a | D2s07ogq+kErdcpuw7wvnCgslhUSJwdK90ZOmSL0/UTnI246 | D2s09EXG0plLTGLar7ZYAoS3GY/HHKm9dN2zO1NIkbShEXc1; 主键: 是\n  列 id; 类型: BIGINT; 说明: 数据标识id(整数)(可聚合); 样本值: 401887417 | 401887609 | 401888003\n  列 oaid; 类型: VARCHAR; 说明: oaid; 样本值: null | 99984c3104d81390 | 65D631B20D874183BA3F1EBF84A5282Fb9ea024fd3bfc9251385b5cff658fa9d\n- model dwd_device_app_all\n  columns: app_version, did, first_install_time, id, last_install_time, update_dt\n  说明: [设备全量APP安装明细表] 明细表，记录设备的 APP 安装明细，含首次/最近安装时间与版本。 粒度: did+id（一台设备一个 APP） 核心场景: 按 id 或包名筛选安装了目标 APP 的设备集合，用于装机量统计与设备-APP 关联；某 App/关键词名单的安装设备名单用本表（关联 dim_app_id_info 按 p_apk 匹配），导出名单输出 DISTINCT did 原样（未要求 OAID-MD5 时不要 MD5）\n  中文名: 设备全量APP安装明细表\n  主题: APP\n  子主题: APP安装明细\n  粒度: did+id（一台设备一个 APP）\n  列 id; 类型: INT; 说明: APP标识id（关联 dim_app_id_info.id）\n  列 update_dt; 类型: VARCHAR; 说明: 更新日期分区；查「设备装了哪些 APP」属当前状态，默认不加分区过滤（多次上报需对 did 去重），仅题目明确指定日期时才按分区过滤\n- model dwd_szlm_statis_country_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, country, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n  说明: [国家活跃统计明细表] 明细表，记录各国设备数量、活跃情况及轨迹统计信息 粒度: country 核心场景: 按国家维度日粒度统计设备数量、活跃量和轨迹数据，用于全球设备覆盖日级监控\n  中文名: 国家活跃统计明细表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: country\n  核心场景: 按国家维度日粒度统计设备数量、活跃量和轨迹数据，用于全球设备覆盖日级监控\n  主键: country\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 葡萄牙 | 法国 | 荷兰; 主键: 是\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250812 | 20250812 | 20250812; 分区: 是\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID的设备数(整数)(可聚合); 样本值: 196 | 12859 | 29561\n  列 oaid_idfa_google_did_cnt; 类型: BIGINT; 说明: oaid或idfa或谷歌框架设备数(可聚合); 样本值: 337 | 5865 | 890\n- model dwd_szlm_statis_di\n  columns: all_cnt, all_did_cnt, android_daa_cnt, android_did_cnt, android_dna_cnt, dt, google_did_cnt, idfa_did_cnt, ios_daa_cnt, ios_did_cnt, ios_dna_cnt, oaid_did_cnt, oaid_idfa_google_did_cnt, time_diff, trace_cnt, trace_did_cnt, trace_wifi_cnt, update_time\n  说明: [数盟日粒度增量活跃统计表] 统计表，记录数盟每日设备活跃、轨迹及系统统计信息 粒度: dt 核心场景: 按日汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于日级数据质量监控和运营报表\n  中文名: 数盟日粒度增量活跃统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: dt\n  核心场景: 按日汇总全平台设备总量、活跃量、轨迹量及各标识类型设备数，用于日级数据质量监控和运营报表\n  主键: dt\n  列 all_did_cnt; 类型: BIGINT; 说明: 当日全量设备数(去重 did)(整数)(可聚合)：全量口径，约等于 dwd_device_history_track_di 的 COUNT(DISTINCT did)，含 IP 定位; 样本值: 134066179 | 119778762 | 110171376\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250716 | 20260305 | 20260101; 主键: 是; 分区: 是\n  列 oaid_did_cnt; 类型: BIGINT; 说明: 存在OAID设备数量(整数)(可聚合); 样本值: 76423151 | 73185096 | 73290777\n\n问题: 设备库 OAID 覆盖量（非空去重）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT oaid) FROM dim_did_info_kudu WHERE oaid IS NOT NULL",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT oaid) FROM dim_did_info_kudu WHERE oaid IS NOT NULL"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-14-es2-nothink-select-r1",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

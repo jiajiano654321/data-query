@@ -1,0 +1,94 @@
+{
+  "case_id": "E2-172",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_cell18_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_country_yi",
+    "ads_szlm_statis_df",
+    "ads_szlm_statis_mi",
+    "ads_szlm_statis_model_mi_v2",
+    "ads_szlm_statis_school_scene_yi",
+    "ads_szlm_statis_vendor_mi_v2",
+    "ads_szlm_statis_yi",
+    "dim_did_info_parquet",
+    "dwd_android_dna_info_hi",
+    "dwd_szlm_statis_country_di",
+    "dwd_szlm_statis_di",
+    "dwd_szlm_statis_scene_di",
+    "ods_android_daa_1h",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT a.scene, a.d2, b.d1, TRUNCATE((a.d2 - b.d1) / b.d1 * 100, 1) AS growth_pct\nFROM (SELECT scene, SUM(all_did_cnt) AS d2 FROM aw_hive.final_szlm.dwd_szlm_statis_scene_di\n      WHERE dt BETWEEN '20261023' AND '20261029' GROUP BY scene) a\nINNER JOIN (SELECT scene, SUM(all_did_cnt) AS d1 FROM aw_hive.final_szlm.dwd_szlm_statis_scene_di\n      WHERE dt BETWEEN '20261016' AND '20261022' GROUP BY scene) b ON a.scene = b.scene\nWHERE b.d1 > 0\nORDER BY growth_pct DESC LIMIT 10;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_szlm_statis_scene_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月23日至10月29日相对10月16日至10月22日各场景设备数环比增长率 top10",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_szlm_statis_scene_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_szlm_statis_scene_di"
+          },
+          {
+            "from": "dwd_szlm_statis_scene_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_szlm_statis_scene_di"
+          }
+        ],
+        "model_sql": "SELECT\n  t2.scene,\n  (t2.all_did_cnt - t1.all_did_cnt) * 1.0 / t1.all_did_cnt AS growth_rate\nFROM\n  (SELECT scene, all_did_cnt FROM dwd_szlm_statis_scene_di WHERE dt = '20261029') t2\n  JOIN (SELECT scene, all_did_cnt FROM dwd_szlm_statis_scene_di WHERE dt = '20261022') t1\n  ON t2.scene = t1.scene\nORDER BY\n  growth_rate DESC\nLIMIT 10",
+        "ok": true,
+        "physical_sql": "SELECT t2.scene, (t2.all_did_cnt - t1.all_did_cnt) * 1.0 / t1.all_did_cnt AS growth_rate FROM (SELECT scene, all_did_cnt FROM aw_hive.final_szlm.dwd_szlm_statis_scene_di WHERE dt = '20261029') AS t2 JOIN (SELECT scene, all_did_cnt FROM aw_hive.final_szlm.dwd_szlm_statis_scene_di WHERE dt = '20261022') AS t1 ON t2.scene = t1.scene ORDER BY growth_rate DESC LIMIT 10",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "2aeb2538a5c00759f58c1fa229c9d79d8eaa1e497bbecca252ff9c2ba13aa3db",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_szlm_statis_scene_di\n  columns: all_did_cnt, dt, ip_cnt, scene, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_szlm_statis_scene_di 业务信息\n  说明: [场景设备及IP统计明细表] 明细表，记录不同场景下的设备数量及IP统计信息 粒度: scene 核心场景: 按场景维度统计设备数量和IP数量，用于不同网络场景的设备分布分析\n  中文名: 场景设备及IP统计明细表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: scene\n  核心场景: 按场景维度统计设备数量和IP数量，用于不同网络场景的设备分布分析\n  主键: scene\n  列 all_did_cnt; 类型: BIGINT; 说明: 总设备数(整数)(可聚合); 样本值: 28636 | 12334 | 2973769\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260326 | 20260220 | 20260418; 分区: 是\n  列 ip_cnt; 类型: BIGINT; 说明: IP数量(整数)(可聚合); 样本值: 3658 | 12303 | 159969\n  列 scene; 类型: VARCHAR; 说明: 场景类型; 样本值: 基础设施 | 保留IP | 专用出口; 主键: 是\n  列 update_time; 类型: VARCHAR; 说明: 更新时间; 样本值: 2026-03-27 11:42:00 | 2026-02-21 09:00:00 | 2026-04-19 12:51:00\n\n问题: 查询2026年10月23日至10月29日相对10月16日至10月22日各场景设备数环比增长率 top10\n\n只输出一条 SELECT。\n",
+        "response": "SELECT\n  t2.scene,\n  (t2.all_did_cnt - t1.all_did_cnt) * 1.0 / t1.all_did_cnt AS growth_rate\nFROM\n  (SELECT scene, all_did_cnt FROM dwd_szlm_statis_scene_di WHERE dt = '20261029') t2\n  JOIN (SELECT scene, all_did_cnt FROM dwd_szlm_statis_scene_di WHERE dt = '20261022') t1\n  ON t2.scene = t1.scene\nORDER BY\n  growth_rate DESC\nLIMIT 10",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT\n  t2.scene,\n  (t2.all_did_cnt - t1.all_did_cnt) * 1.0 / t1.all_did_cnt AS growth_rate\nFROM\n  (SELECT scene, all_did_cnt FROM dwd_szlm_statis_scene_di WHERE dt = '20261029') t2\n  JOIN (SELECT scene, all_did_cnt FROM dwd_szlm_statis_scene_di WHERE dt = '20261022') t1\n  ON t2.scene = t1.scene\nORDER BY\n  growth_rate DESC\nLIMIT 10"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_szlm_statis_scene_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

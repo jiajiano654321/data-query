@@ -1,0 +1,26 @@
+name: dwd_high_school_description
+base_object: dwd_high_school_description
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: id_cnt
+  expression: COUNT(DISTINCT id)
+  type: BIGINT
+  properties:
+    description: id 去重数
+dimensions:
+- name: name
+  expression: name
+  type: VARCHAR
+- name: school_desc
+  expression: school_desc
+  type: VARCHAR
+- name: create_time
+  expression: create_time
+  type: VARCHAR
+properties:
+  description: '[高校简介信息表] 配套 cube'
+  auto_generated: true

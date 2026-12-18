@@ -1,0 +1,39 @@
+name: dwd_device_install_uninstall_list
+base_object: dwd_device_install_uninstall_list
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+dimensions:
+- name: shang_apk
+  expression: shang_apk
+  type: VARCHAR
+- name: yesterday_list
+  expression: yesterday_list
+  type: JSON
+- name: today_list
+  expression: today_list
+  type: JSON
+- name: uninstall_list
+  expression: uninstall_list
+  type: JSON
+- name: install_list
+  expression: install_list
+  type: JSON
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: day
+  expression: day
+  type: DATE
+properties:
+  description: '[设备APP安装卸载明细表] 配套 cube'
+  auto_generated: true

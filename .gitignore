@@ -8,3 +8,6 @@ dist/
 
 # 本地真实配置（含凭据，版本库里只保留脱敏模板 config.example.md）
 config.local.md
+
+# 本地样本库（体积大，可由 sample_lab 重建）
+data/local_sample/

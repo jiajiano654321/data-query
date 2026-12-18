@@ -1,0 +1,81 @@
+name: global_geoip_street_multi_all_sorted_split
+table_reference:
+  catalog: ''
+  schema: ''
+  table: global_geoip_street_multi_all_sorted_split
+cached: false
+columns:
+- name: minip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址最小值(地域:未明确)(整数)
+    sample_values:
+    - '1855525422'
+    - '1855309071'
+    - '1855309312'
+- name: maxip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址最大值(地域:未明确)(整数)
+    sample_values:
+    - '1855525422'
+    - '1855309311'
+    - '1855309431'
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家名称(地域:国家级)
+    sample_values:
+    - 中国
+    - 澳大利亚
+    - 日本
+- name: prov_code
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份编码(地域:省级)
+    sample_values:
+    - URC
+    - SJW
+    - KHN
+- name: flag
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 无用字段(整数)
+    sample_values:
+    - '1'
+- name: first_num
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 首段数字标识(分区)(整数)(可聚合)
+    is_partition: true
+    sample_values:
+    - '110'
+properties:
+  description: '[IP地理位置映射明细表-备份] 明细表，存储IP地址与地理位置（国家、省份）的映射关系。 核心场景: 存储IP地址段与省份的映射关系，用于IP地理定位的备份冗余数据源'
+  layer: dwd
+  topic: IP
+  granularity: minip+maxip
+  update_freq: 每日全量
+  granularity_note: 一行为一个 minip+maxip
+  unique_key_note: '元数据登记: minip+maxip'
+  unique_key_inferred: true
+  sub_topic: IP基础信息
+  cn_name: IP地理位置映射明细表-备份
+  description_raw: 明细表，存储IP地址与地理位置（国家、省份）的映射关系。
+  core_scene: 存储IP地址段与省份的映射关系，用于IP地理定位的备份冗余数据源
+  update_period: 每日
+  update_mode: 全量
+  standard_name: dwd_geoip_street_multi_all_sorted
+  full_name: aw_hive.final_szlm.global_geoip_street_multi_all_sorted_split

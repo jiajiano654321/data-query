@@ -1,0 +1,154 @@
+{
+  "case_id": "S2-20",
+  "config": "C",
+  "expected_physical_sql": "SELECT COUNT(DISTINCT t.did) FROM aw_hive.final_szlm.dwd_device_history_track_di AS t JOIN aw_hive.final_szlm.dwd_trace_di AS g ON t.aoi_id = g.aoi_id JOIN aw_hive.final_szlm.dwd_aoi_info AS a ON t.aoi_id = a.id WHERE a.country = '印度' AND (a.industry = '政府' OR a.industry = '军事') AND t.dt BETWEEN '20261001' AND '20261030'",
+  "final_ok": true,
+  "grade": {
+    "schema": 2,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "collateral_tokens": 8,
+      "error_anchor": {
+        "positions": [
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "source": "hints.right",
+        "terms": [
+          "dwd_aoi_info"
+        ]
+      },
+      "golden_similarity": 0.95122,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          16,
+          22
+        ]
+      ],
+      "sequence_similarity": 0.853333,
+      "similarity": 0.933333,
+      "threshold": 0.80122
+    },
+    "t2": {
+      "invariant_count": 39,
+      "missing_tokens": [
+        "dwd_trace_di",
+        "g",
+        "g.aoi_id",
+        "join"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_aoi_info",
+    "dwd_device_history_track_di",
+    "dwd_trace_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月1日至2026年10月30日到过印度军事或政府aoi的设备数",
+  "rounds": [
+    {
+      "compile": {
+        "error": "relationship_ambiguous",
+        "hints": {
+          "candidates": [
+            {
+              "condition": "dwd_aoi_info.id = dwd_device_history_track_di.aoi_id",
+              "name": "dwd_aoi_info_dwd_device_history_track_di"
+            },
+            {
+              "condition": "dwd_aoi_info.id = dwd_trace_di.aoi_id",
+              "name": "dwd_aoi_info_dwd_trace_di"
+            }
+          ],
+          "left": [
+            "dwd_device_history_track_di",
+            "dwd_trace_di"
+          ],
+          "right": "dwd_aoi_info"
+        },
+        "message": "dwd_aoi_info 存在多条直连关系",
+        "ok": false,
+        "phase": "expansion"
+      },
+      "feedback": null,
+      "llm": null,
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT t.did) FROM dwd_device_history_track_di t JOIN dwd_trace_di g ON t.aoi_id = g.aoi_id JOIN dwd_aoi_info a WHERE a.country='印度' AND (a.industry = '政府' OR a.industry = '军事') AND t.dt BETWEEN '20261001' AND '20261030';"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di AS t"
+          },
+          {
+            "from": "dwd_aoi_info",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_aoi_info AS a"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT t.did) FROM dwd_device_history_track_di t JOIN dwd_aoi_info a ON a.id = t.aoi_id WHERE a.country = '印度' AND (a.industry = '政府' OR a.industry = '军事') AND t.dt BETWEEN '20261001' AND '20261030'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT t.did) FROM aw_hive.final_szlm.dwd_device_history_track_di AS t JOIN aw_hive.final_szlm.dwd_aoi_info AS a ON a.id = t.aoi_id WHERE a.country = '印度' AND (a.industry = '政府' OR a.industry = '军事') AND t.dt BETWEEN '20261001' AND '20261030'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "{\n  \"error\": \"relationship_ambiguous\",\n  \"hints\": {\n    \"candidates\": [\n      {\n        \"condition\": \"dwd_aoi_info.id = dwd_device_history_track_di.aoi_id\",\n        \"name\": \"dwd_aoi_info_dwd_device_history_track_di\"\n      },\n      {\n        \"condition\": \"dwd_aoi_info.id = dwd_trace_di.aoi_id\",\n        \"name\": \"dwd_aoi_info_dwd_trace_di\"\n      }\n    ],\n    \"left\": [\n      \"dwd_device_history_track_di\",\n      \"dwd_trace_di\"\n    ],\n    \"right\": \"dwd_aoi_info\"\n  },\n  \"message\": \"dwd_aoi_info 存在多条直连关系\",\n  \"ok\": false,\n  \"phase\": \"expansion\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- candidates: {'name': 'dwd_aoi_info_dwd_device_history_track_di', 'condition': 'dwd_aoi_info.id = dwd_device_history_track_di.aoi_id'}, {'name': 'dwd_aoi_info_dwd_trace_di', 'condition': 'dwd_aoi_info.id = dwd_trace_di.aoi_id'}\n- left: dwd_device_history_track_di, dwd_trace_di\n- right: dwd_aoi_info\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag",
+      "llm": {
+        "config": "C",
+        "key": "ec89757e2c311f4c31c05cd18fa7d361783c046ab3a1c9e0749b105ebede85f6",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。下面是编译器返回的结构化错误 JSON,以及按 hints 定位到的相关语义对象清单。请只修改被指出的位置,保持其余部分不变。\n\n{\n  \"error\": \"relationship_ambiguous\",\n  \"hints\": {\n    \"candidates\": [\n      {\n        \"condition\": \"dwd_aoi_info.id = dwd_device_history_track_di.aoi_id\",\n        \"name\": \"dwd_aoi_info_dwd_device_history_track_di\"\n      },\n      {\n        \"condition\": \"dwd_aoi_info.id = dwd_trace_di.aoi_id\",\n        \"name\": \"dwd_aoi_info_dwd_trace_di\"\n      }\n    ],\n    \"left\": [\n      \"dwd_device_history_track_di\",\n      \"dwd_trace_di\"\n    ],\n    \"right\": \"dwd_aoi_info\"\n  },\n  \"message\": \"dwd_aoi_info 存在多条直连关系\",\n  \"ok\": false,\n  \"phase\": \"expansion\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- candidates: {'name': 'dwd_aoi_info_dwd_device_history_track_di', 'condition': 'dwd_aoi_info.id = dwd_device_history_track_di.aoi_id'}, {'name': 'dwd_aoi_info_dwd_trace_di', 'condition': 'dwd_aoi_info.id = dwd_trace_di.aoi_id'}\n- left: dwd_device_history_track_di, dwd_trace_di\n- right: dwd_aoi_info\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n- model dwd_trace_di\n  columns: aoi_id, aoi_id_list, appname, bssid, city, country, crawl_time, deviceifa, distance_flag, dt, ip, lat, lon, networktype, province, s2_token_12, s2_token_15, s2_token_18, sm_scenes, source_type, ssid, szzc_poi_geo_type, trace_type, type\n- relationship dwd_aoi_info_dwd_device_history_track_di: dwd_aoi_info.id = dwd_device_history_track_di.aoi_id\n- relationship dwd_aoi_info_dwd_trace_di: dwd_aoi_info.id = dwd_trace_di.aoi_id\n\n问题: 查询2026年10月1日至2026年10月30日到过印度军事或政府aoi的设备数\n\n上一轮 SQL:\nSELECT COUNT(DISTINCT t.did) FROM dwd_device_history_track_di t JOIN dwd_trace_di g ON t.aoi_id = g.aoi_id JOIN dwd_aoi_info a WHERE a.country='印度' AND (a.industry = '政府' OR a.industry = '军事') AND t.dt BETWEEN '20261001' AND '20261030';\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT t.did) FROM dwd_device_history_track_di t JOIN dwd_aoi_info a ON a.id = t.aoi_id WHERE a.country = '印度' AND (a.industry = '政府' OR a.industry = '军事') AND t.dt BETWEEN '20261001' AND '20261030';",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT COUNT(DISTINCT t.did) FROM dwd_device_history_track_di t JOIN dwd_aoi_info a ON a.id = t.aoi_id WHERE a.country = '印度' AND (a.industry = '政府' OR a.industry = '军事') AND t.dt BETWEEN '20261001' AND '20261030'"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "official-2026-12-07-fixed",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

@@ -1,0 +1,43 @@
+name: dwd_tab_cnt_info_incremental
+base_object: dwd_tab_cnt_info_incremental
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: tab_size_sum
+  expression: SUM(tab_size)
+  type: BIGINT
+- name: tab_size_avg
+  expression: AVG(tab_size)
+  type: DOUBLE
+- name: tab_column_cnt_sum
+  expression: SUM(tab_column_cnt)
+  type: BIGINT
+- name: tab_column_cnt_avg
+  expression: AVG(tab_column_cnt)
+  type: DOUBLE
+dimensions:
+- name: db_name
+  expression: db_name
+  type: VARCHAR
+- name: tab_name
+  expression: tab_name
+  type: VARCHAR
+- name: total_cnt
+  expression: total_cnt
+  type: VARCHAR
+- name: create_time
+  expression: create_time
+  type: VARCHAR
+time_dimensions:
+- name: partition_dt
+  expression: partition_dt
+  type: VARCHAR
+- name: partition_cnt
+  expression: partition_cnt
+  type: BIGINT
+properties:
+  description: '[数据表预处理统计明细表] 配套 cube'
+  auto_generated: true

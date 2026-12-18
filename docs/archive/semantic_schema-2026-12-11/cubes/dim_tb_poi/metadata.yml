@@ -1,0 +1,98 @@
+name: dim_tb_poi
+base_object: dim_tb_poi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: id_cnt
+  expression: COUNT(DISTINCT id)
+  type: BIGINT
+  properties:
+    description: id 去重数
+- name: pcode_sum
+  expression: SUM(pcode)
+  type: BIGINT
+- name: pcode_avg
+  expression: AVG(pcode)
+  type: DOUBLE
+- name: citycode_sum
+  expression: SUM(citycode)
+  type: BIGINT
+- name: citycode_avg
+  expression: AVG(citycode)
+  type: DOUBLE
+- name: adcode_sum
+  expression: SUM(adcode)
+  type: BIGINT
+- name: adcode_avg
+  expression: AVG(adcode)
+  type: DOUBLE
+- name: gd_lon_sum
+  expression: SUM(gd_lon)
+  type: DOUBLE
+- name: gd_lon_avg
+  expression: AVG(gd_lon)
+  type: DOUBLE
+- name: gd_lat_sum
+  expression: SUM(gd_lat)
+  type: DOUBLE
+- name: gd_lat_avg
+  expression: AVG(gd_lat)
+  type: DOUBLE
+- name: wgs_lat_sum
+  expression: SUM(wgs_lat)
+  type: DOUBLE
+- name: wgs_lat_avg
+  expression: AVG(wgs_lat)
+  type: DOUBLE
+- name: wgs_lon_sum
+  expression: SUM(wgs_lon)
+  type: DOUBLE
+- name: wgs_lon_avg
+  expression: AVG(wgs_lon)
+  type: DOUBLE
+dimensions:
+- name: province
+  expression: province
+  type: VARCHAR
+- name: city
+  expression: city
+  type: VARCHAR
+- name: district
+  expression: district
+  type: VARCHAR
+- name: name
+  expression: name
+  type: VARCHAR
+- name: address
+  expression: address
+  type: VARCHAR
+- name: location
+  expression: location
+  type: VARCHAR
+- name: tel
+  expression: tel
+  type: VARCHAR
+- name: business_area
+  expression: business_area
+  type: VARCHAR
+- name: first_poi_type
+  expression: first_poi_type
+  type: VARCHAR
+- name: second_poi_type
+  expression: second_poi_type
+  type: VARCHAR
+- name: third_poi_type
+  expression: third_poi_type
+  type: VARCHAR
+- name: typecode
+  expression: typecode
+  type: VARCHAR
+- name: timestamp
+  expression: timestamp
+  type: VARCHAR
+properties:
+  description: '[淘宝POI基础信息维表] 配套 cube'
+  auto_generated: true

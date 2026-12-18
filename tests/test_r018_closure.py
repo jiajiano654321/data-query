@@ -40,10 +40,19 @@ SNAPSHOTS = {
         'cases/archive/s2gs_official.r018-closed.json',     # R-018 收口后、Q11 同步前（think 那一臂）
     '53dd6f59871006d0c859904d13cef8df3254664fd540cf6129f14e50f151ae2b':
         'cases/archive/es2_official.2026-12-14.json',       # ES2 198 题新尺子（工作树 CRLF，与现役 cases 逐字节相同）
+    '74c356c1203684ff4c04d1bc7e8f59f42949423a6fbc28a162f5cd5a630c5599':
+        'cases/archive/es2_official.20261214.json',         # ES2 第四代:清单 20261214 修正 6 题答案后
 }
-# 旧两代是纯 LF 文本；ES2 那代的指纹取的是工作树字节，靠「逐字节等于现役 cases」保证可重放。
+# 旧两代是纯 LF 文本；ES2 两代的指纹取的是工作树字节，靠「逐字节等于对应现役 cases」保证可重放。
 R018_SNAPSHOTS = {digest for digest, relative in SNAPSHOTS.items()
                   if 's2gs_official.' in relative}
+# 每一代 ES2 快照对应哪份现役 cases：新清单一代不覆盖旧 cases，历史 run 才能照样回放。
+ES2_ACTIVE_CASES = {
+    '53dd6f59871006d0c859904d13cef8df3254664fd540cf6129f14e50f151ae2b':
+        'cases/es2_official.json',
+    '74c356c1203684ff4c04d1bc7e8f59f42949423a6fbc28a162f5cd5a630c5599':
+        'cases/es2_official.20261214.json',
+}
 # 收口前录下的 run 名单是**历史事实**，钉住它既记录了版本边界，
 # 也让「之后录的 run 必须落在某代已归档基线上」这条断言有确定的补集。
 PRE_CLOSURE_RUNS = (
@@ -100,7 +109,7 @@ def test_every_archived_baseline_snapshot_matches_its_fingerprint():
         if digest in R018_SNAPSHOTS:
             assert b'\r' not in raw
         else:
-            assert raw == (ROOT / 'cases/es2_official.json').read_bytes()
+            assert raw == (ROOT / ES2_ACTIVE_CASES[digest]).read_bytes()
         assert sha256_tree(path) == digest, relative
 
 

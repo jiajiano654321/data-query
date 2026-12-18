@@ -1,0 +1,55 @@
+name: dwd_app_all_list_desc_final
+base_object: dwd_app_all_list_desc_final
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: uninstall_count_sum
+  expression: SUM(uninstall_count)
+  type: BIGINT
+- name: uninstall_count_avg
+  expression: AVG(uninstall_count)
+  type: DOUBLE
+- name: status_sum
+  expression: SUM(status)
+  type: BIGINT
+- name: status_avg
+  expression: AVG(status)
+  type: DOUBLE
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+- name: app_name
+  expression: app_name
+  type: VARCHAR
+- name: pkg_name
+  expression: pkg_name
+  type: VARCHAR
+- name: first_install_time
+  expression: first_install_time
+  type: VARCHAR
+- name: last_install_time
+  expression: last_install_time
+  type: VARCHAR
+- name: app_version
+  expression: app_version
+  type: VARCHAR
+- name: tag_value
+  expression: tag_value
+  type: VARCHAR
+- name: app_type
+  expression: app_type
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[高校设备APP首次安装明细表] 配套 cube'
+  auto_generated: true

@@ -1,0 +1,36 @@
+name: aiwen_geoip_user_sorted
+base_object: aiwen_geoip_user_sorted
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: id_sum
+  expression: SUM(id)
+  type: BIGINT
+- name: id_avg
+  expression: AVG(id)
+  type: DOUBLE
+- name: minip_sum
+  expression: SUM(minip)
+  type: BIGINT
+- name: minip_avg
+  expression: AVG(minip)
+  type: DOUBLE
+- name: maxip_sum
+  expression: SUM(maxip)
+  type: BIGINT
+- name: maxip_avg
+  expression: AVG(maxip)
+  type: DOUBLE
+dimensions:
+- name: type
+  expression: type
+  type: VARCHAR
+- name: user
+  expression: user
+  type: VARCHAR
+properties:
+  description: '[IP使用者映射信息表] 配套 cube'
+  auto_generated: true

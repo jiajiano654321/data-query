@@ -1,0 +1,136 @@
+{
+  "case_id": "S2-23",
+  "config": "C",
+  "expected_physical_sql": "SELECT COUNT(*) FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20260901' AND '20261030' GROUP BY did HAVING t_in < t_xz) AS t",
+  "final_ok": true,
+  "grade": {
+    "schema": 2,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        40,
+        41,
+        42,
+        43,
+        44
+      ],
+      "collateral_tokens": 0,
+      "error_anchor": {
+        "positions": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "source": "hints.missing",
+        "terms": [
+          "ts"
+        ]
+      },
+      "golden_similarity": 0.986486,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          40,
+          45
+        ]
+      ],
+      "sequence_similarity": 0.986486,
+      "similarity": 0.986486,
+      "threshold": 0.836486
+    },
+    "t2": {
+      "invariant_count": 73,
+      "missing_tokens": [],
+      "pass": true
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": true
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年9月1日至2026年10月30日的IN→XZ 的设备数（期间首次印度时间早于首次西藏时间）",
+  "rounds": [
+    {
+      "compile": {
+        "error": "column_not_found",
+        "hints": {
+          "available": [
+            "dt"
+          ],
+          "found_in": [
+            "dwd_android_dai_installed_hi.ts",
+            "dwd_android_install_list.ts",
+            "dwd_device_history_track_di.ts",
+            "dwd_ios_daa_bhv_hi.ts",
+            "dwd_ios_dna_info_hi.ts",
+            "ods_android_daa_1h.ts",
+            "ods_harmony_dna_1h.ts"
+          ],
+          "missing": "ts"
+        },
+        "message": "列 ts 不存在",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": null,
+      "llm": null,
+      "round": 1,
+      "sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_szlm_trace_did_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t;"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          }
+        ],
+        "model_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(*) FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20260901' AND '20261030' GROUP BY did HAVING t_in < t_xz) AS t",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "{\n  \"error\": \"column_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"dt\"\n    ],\n    \"found_in\": [\n      \"dwd_android_dai_installed_hi.ts\",\n      \"dwd_android_install_list.ts\",\n      \"dwd_device_history_track_di.ts\",\n      \"dwd_ios_daa_bhv_hi.ts\",\n      \"dwd_ios_dna_info_hi.ts\",\n      \"ods_android_daa_1h.ts\",\n      \"ods_harmony_dna_1h.ts\"\n    ],\n    \"missing\": \"ts\"\n  },\n  \"message\": \"列 ts 不存在\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- missing: ts\n- found_in: dwd_android_dai_installed_hi.ts, dwd_android_install_list.ts, dwd_device_history_track_di.ts, dwd_ios_daa_bhv_hi.ts, dwd_ios_dna_info_hi.ts, ods_android_daa_1h.ts, ods_harmony_dna_1h.ts\n- available: dt\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type",
+      "llm": {
+        "config": "C",
+        "key": "4530c2d10878a1526ca4c53635ddcdd4049b1104872ab3c7baa158504e2c2269",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请修复这条 SQL。\n\n{\n  \"error\": \"column_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"dt\"\n    ],\n    \"found_in\": [\n      \"dwd_android_dai_installed_hi.ts\",\n      \"dwd_android_install_list.ts\",\n      \"dwd_device_history_track_di.ts\",\n      \"dwd_ios_daa_bhv_hi.ts\",\n      \"dwd_ios_dna_info_hi.ts\",\n      \"ods_android_daa_1h.ts\",\n      \"ods_harmony_dna_1h.ts\"\n    ],\n    \"missing\": \"ts\"\n  },\n  \"message\": \"列 ts 不存在\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- missing: ts\n- found_in: dwd_android_dai_installed_hi.ts, dwd_android_install_list.ts, dwd_device_history_track_di.ts, dwd_ios_daa_bhv_hi.ts, dwd_ios_dna_info_hi.ts, ods_android_daa_1h.ts, ods_harmony_dna_1h.ts\n- available: dt\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n问题: 查询2026年9月1日至2026年10月30日的IN→XZ 的设备数（期间首次印度时间早于首次西藏时间）\n\n上一轮 SQL:\nSELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_szlm_trace_did_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t;\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "official-2026-12-08-unified",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

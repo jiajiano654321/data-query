@@ -1,0 +1,44 @@
+name: dim_bd_poi_type
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_bd_poi_type
+cached: false
+columns:
+- name: first_poi_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 一级POI类型(地域:POI点位)
+    sample_values:
+    - 生活服务
+    - 房地产
+    - 教育培训
+- name: second_poi_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 二级POI类型(地域:POI点位)
+    sample_values:
+    - 通讯营业厅
+    - 邮局
+    - 物流公司
+  is_primary_key: true
+primary_key: second_poi_type
+properties:
+  description: '[百度POI分类维表] 维表，存储百度POI的一级和二级分类信息 粒度: second_poi_type 核心场景: 存储百度POI的一级和二级分类映射，用于POI分类标准化'
+  layer: dim
+  topic: 区域/点位
+  granularity: second_poi_type
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 second_poi_type
+  unique_key_note: '元数据登记: second_poi_type'
+  sub_topic: 区域基础信息
+  cn_name: 百度POI分类维表
+  description_raw: 维表，存储百度POI的一级和二级分类信息
+  core_scene: 存储百度POI的一级和二级分类映射，用于POI分类标准化
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dim_bd_poi_type

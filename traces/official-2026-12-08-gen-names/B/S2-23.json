@@ -1,0 +1,308 @@
+{
+  "case_id": "S2-23",
+  "config": "B",
+  "expected_physical_sql": "SELECT COUNT(*) FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20260901' AND '20261030' GROUP BY did HAVING t_in < t_xz) AS t",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [
+            "COUNT(DISTINCT did)",
+            "MIN(ts)",
+            "MIN(ts)"
+          ],
+          "final": [
+            "COUNT(DISTINCT did)",
+            "MIN(ts)",
+            "MIN(ts)"
+          ],
+          "golden": [
+            "COUNT(*)",
+            "MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END)",
+            "MIN(CASE WHEN country = '印度' THEN ts END)"
+          ],
+          "missing": [
+            "COUNT(*)",
+            "MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END)",
+            "MIN(CASE WHEN country = '印度' THEN ts END)"
+          ],
+          "pass": false
+        },
+        "filters": {
+          "extra": [
+            "SELECT MIN(ts) FROM dwd_device_history_track_di WHERE type = 'IN' AND dt BETWEEN '20260901' AND '20261030' AND did = did) < (SELECT MIN(ts) FROM dwd_device_history_track_di WHERE type = 'XZ' AND dt BETWEEN '20260901' AND '20261030' AND did = did",
+            "did = did",
+            "did = did",
+            "dt BETWEEN '20260901' AND '20261030'",
+            "dt BETWEEN '20260901' AND '20261030'",
+            "type = 'IN'",
+            "type = 'IN'",
+            "type = 'XZ'"
+          ],
+          "final": [
+            "SELECT MIN(ts) FROM dwd_device_history_track_di WHERE type = 'IN' AND dt BETWEEN '20260901' AND '20261030' AND did = did) < (SELECT MIN(ts) FROM dwd_device_history_track_di WHERE type = 'XZ' AND dt BETWEEN '20260901' AND '20261030' AND did = did",
+            "did = did",
+            "did = did",
+            "dt BETWEEN '20260901' AND '20261030'",
+            "dt BETWEEN '20260901' AND '20261030'",
+            "dt BETWEEN '20260901' AND '20261030'",
+            "type = 'IN'",
+            "type = 'IN'",
+            "type = 'XZ'"
+          ],
+          "golden": [
+            "country = '印度' OR (country = '中国' AND province = '西藏自治区')",
+            "dt BETWEEN '20260901' AND '20261030'",
+            "t_in < t_xz"
+          ],
+          "missing": [
+            "country = '印度' OR (country = '中国' AND province = '西藏自治区')",
+            "t_in < t_xz"
+          ],
+          "pass": false
+        },
+        "group_by": {
+          "extra": [],
+          "final": [],
+          "golden": [
+            "did"
+          ],
+          "missing": [
+            "did"
+          ],
+          "pass": false
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dwd_device_history_track_di"
+          ],
+          "golden": [
+            "dwd_device_history_track_di"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": false,
+      "score": 1
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73
+      ],
+      "collateral_tokens": 66,
+      "error_anchor": {
+        "positions": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          34,
+          35,
+          36,
+          37,
+          38
+        ],
+        "source": "hints.missing",
+        "terms": [
+          "ts"
+        ]
+      },
+      "golden_similarity": 0.986486,
+      "no_rewrite": false,
+      "pass": false,
+      "repair_zone": [
+        [
+          40,
+          45
+        ]
+      ],
+      "sequence_similarity": 0.271429,
+      "similarity": 0.514286,
+      "threshold": 0.836486
+    },
+    "t2": {
+      "invariant_count": 73,
+      "missing_tokens": [
+        "'中国'",
+        "'中国'",
+        "'印度'",
+        "'印度'",
+        "'西藏自治区'",
+        "'西藏自治区'",
+        "(",
+        ")",
+        "*",
+        ",",
+        ",",
+        "=",
+        "as",
+        "as",
+        "by",
+        "case",
+        "case",
+        "country",
+        "country",
+        "country",
+        "country",
+        "end",
+        "end",
+        "group",
+        "having",
+        "or",
+        "province",
+        "province",
+        "t",
+        "t_in",
+        "t_in",
+        "t_xz",
+        "t_xz",
+        "then",
+        "then",
+        "when",
+        "when"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_device_history_track_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年9月1日至2026年10月30日的IN→XZ 的设备数（期间首次印度时间早于首次西藏时间）",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          },
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          },
+          {
+            "from": "dwd_device_history_track_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_device_history_track_di"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20260901' AND '20261030' AND type = 'IN' AND (SELECT MIN(ts) FROM dwd_device_history_track_di WHERE type = 'IN' AND dt BETWEEN '20260901' AND '20261030' AND did = dwd_device_history_track_di.did) < (SELECT MIN(ts) FROM dwd_device_history_track_di WHERE type = 'XZ' AND dt BETWEEN '20260901' AND '20261030' AND did = dwd_device_history_track_di.did)",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE dt BETWEEN '20260901' AND '20261030' AND type = 'IN' AND (SELECT MIN(ts) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE type = 'IN' AND dt BETWEEN '20260901' AND '20261030' AND did = dwd_device_history_track_di.did) < (SELECT MIN(ts) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE type = 'XZ' AND dt BETWEEN '20260901' AND '20261030' AND did = dwd_device_history_track_di.did)",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "bbf01ad50a5d5622ddc5020a3f4109cba9d5ea1ea22b3c22ce142098042b0f2e",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n\n问题: 查询2026年9月1日至2026年10月30日的IN→XZ 的设备数（期间首次印度时间早于首次西藏时间）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20260901' AND '20261030' AND type = 'IN' AND (SELECT MIN(ts) FROM dwd_device_history_track_di WHERE type = 'IN' AND dt BETWEEN '20260901' AND '20261030' AND did = dwd_device_history_track_di.did) < (SELECT MIN(ts) FROM dwd_device_history_track_di WHERE type = 'XZ' AND dt BETWEEN '20260901' AND '20261030' AND did = dwd_device_history_track_di.did)",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di WHERE dt BETWEEN '20260901' AND '20261030' AND type = 'IN' AND (SELECT MIN(ts) FROM dwd_device_history_track_di WHERE type = 'IN' AND dt BETWEEN '20260901' AND '20261030' AND did = dwd_device_history_track_di.did) < (SELECT MIN(ts) FROM dwd_device_history_track_di WHERE type = 'XZ' AND dt BETWEEN '20260901' AND '20261030' AND did = dwd_device_history_track_di.did)"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-08-gen-names",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

@@ -1,0 +1,42 @@
+name: dwd_ip_risk_base_di_real
+base_object: dwd_ip_risk_base_di_real
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: minip_sum
+  expression: SUM(minip)
+  type: BIGINT
+- name: minip_avg
+  expression: AVG(minip)
+  type: DOUBLE
+- name: maxip_sum
+  expression: SUM(maxip)
+  type: BIGINT
+- name: maxip_avg
+  expression: AVG(maxip)
+  type: DOUBLE
+- name: risk_score_sum
+  expression: SUM(risk_score)
+  type: BIGINT
+- name: risk_score_avg
+  expression: AVG(risk_score)
+  type: DOUBLE
+dimensions:
+- name: risk_tag
+  expression: risk_tag
+  type: VARCHAR
+- name: get_time
+  expression: get_time
+  type: VARCHAR
+- name: scene
+  expression: scene
+  type: VARCHAR
+- name: source
+  expression: source
+  type: VARCHAR
+properties:
+  description: '[IP风险基础评分实时明细表] 配套 cube'
+  auto_generated: true

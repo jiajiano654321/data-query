@@ -1,0 +1,88 @@
+name: dwd_overseas_device_accompany_di
+base_object: dwd_overseas_device_accompany_di
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: aoi_id_sum
+  expression: SUM(aoi_id)
+  type: BIGINT
+- name: aoi_id_avg
+  expression: AVG(aoi_id)
+  type: DOUBLE
+- name: accompany_aoi_id_sum
+  expression: SUM(accompany_aoi_id)
+  type: BIGINT
+- name: accompany_aoi_id_avg
+  expression: AVG(accompany_aoi_id)
+  type: DOUBLE
+- name: lat_sum
+  expression: SUM(lat)
+  type: DOUBLE
+- name: lat_avg
+  expression: AVG(lat)
+  type: DOUBLE
+- name: lon_sum
+  expression: SUM(lon)
+  type: DOUBLE
+- name: lon_avg
+  expression: AVG(lon)
+  type: DOUBLE
+- name: accompany_lat_sum
+  expression: SUM(accompany_lat)
+  type: DOUBLE
+- name: accompany_lat_avg
+  expression: AVG(accompany_lat)
+  type: DOUBLE
+- name: accompany_lon_sum
+  expression: SUM(accompany_lon)
+  type: DOUBLE
+- name: accompany_lon_avg
+  expression: AVG(accompany_lon)
+  type: DOUBLE
+- name: time_diff_sum
+  expression: SUM(time_diff)
+  type: BIGINT
+- name: time_diff_avg
+  expression: AVG(time_diff)
+  type: DOUBLE
+- name: rk_sum
+  expression: SUM(rk)
+  type: BIGINT
+- name: rk_avg
+  expression: AVG(rk)
+  type: DOUBLE
+- name: total_count_sum
+  expression: SUM(total_count)
+  type: BIGINT
+- name: total_count_avg
+  expression: AVG(total_count)
+  type: DOUBLE
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+- name: accompany_did
+  expression: accompany_did
+  type: VARCHAR
+- name: crawl_time
+  expression: crawl_time
+  type: VARCHAR
+- name: accompany_crawl_time
+  expression: accompany_crawl_time
+  type: VARCHAR
+- name: ip
+  expression: ip
+  type: VARCHAR
+- name: accompany_ip
+  expression: accompany_ip
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[境外设备轨迹伴随明细表] 配套 cube'
+  auto_generated: true

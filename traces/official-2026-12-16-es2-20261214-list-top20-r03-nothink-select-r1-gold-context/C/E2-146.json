@@ -1,0 +1,96 @@
+{
+  "case_id": "E2-146",
+  "config": "C",
+  "context_models": [
+    "ads_category_open_3m",
+    "ads_did_job_type",
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_category_did_hour_mi",
+    "ads_szlm_statis_category_province_yi",
+    "ads_szlm_statis_install_app_mi",
+    "ads_szlm_statis_install_category_mf",
+    "ads_szlm_statis_install_category_mi",
+    "ads_szlm_statis_install_category_price_yi",
+    "ads_szlm_statis_install_category_province_price_yi",
+    "ads_szlm_statis_install_category_province_yi",
+    "ads_szlm_statis_install_category_yi",
+    "dwd_app_label_info",
+    "dwd_device_app_all",
+    "dwd_industr_label",
+    "dwd_szlm_statis_category_scene_di",
+    "dws_device_industry_pref_mi",
+    "dws_szlm_open_category_did_mi"
+  ],
+  "expected_physical_sql": "SELECT COUNT(DISTINCT a.did) FROM aw_hive.final_szlm.dws_szlm_open_category_did_mi a\nINNER JOIN aw_hive.final_szlm.dws_device_industry_pref_mi b ON a.did = b.did\nWHERE a.mt = '202605' AND b.mt = '202605';",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dws_device_industry_pref_mi",
+    "dws_szlm_open_category_did_mi"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年5月同时有APP类别偏好与行业偏好的设备数（两表交集）",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dws_szlm_open_category_did_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dws_szlm_open_category_did_mi AS a"
+          },
+          {
+            "from": "dws_device_industry_pref_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dws_device_industry_pref_mi AS b"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT a.did) FROM dws_szlm_open_category_did_mi a JOIN dws_device_industry_pref_mi b ON a.did = b.did WHERE a.mt = '202605' AND b.mt = '202605'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT a.did) FROM aw_hive.final_szlm.dws_szlm_open_category_did_mi AS a JOIN aw_hive.final_szlm.dws_device_industry_pref_mi AS b ON a.did = b.did WHERE a.mt = '202605' AND b.mt = '202605'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "6108f88198dc300fba8d157275683c8a0906adcde0701952bbdf19daddc572eb",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dws_device_industry_pref_mi\n  columns: did, industry_pref, mt, visit_cnt\n- model dws_szlm_open_category_did_mi\n  columns: category, did, mt, update_time\n- relationship dws_device_industry_pref_mi_dws_szlm_open_category_did_mi: dws_device_industry_pref_mi.did = dws_szlm_open_category_did_mi.did\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dws_device_industry_pref_mi 业务信息\n  说明: [设备行业偏好汇总表] 汇总表，以设备（did）为粒度，记录该设备访问次数最高的行业偏好及对应访问次数，用于刻画设备持有者的行业兴趣画像。 粒度: did,一个did一行代表设备对某行业的偏好情况\n  中文名: 设备行业偏好汇总表\n  主题: 设备\n  子主题: 设备标签\n  粒度: did,一个did一行代表设备对某行业的偏好情况\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: FJT9H8EF42K7U9FFG | NUTYDJPC03SFK6JZO | CVI12BC16DDD1Q8CD; 主键: 是\n  列 industry_pref; 类型: VARCHAR; 说明: 行业偏好; 样本值: 医疗 | 教育 | 教育\n  列 mt; 类型: DATE; 说明: 月份分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 分区: 是\n  列 visit_cnt; 类型: BIGINT; 说明: 访问次数(整数)(可聚合); 样本值: 15 | 49 | 8\n- model dws_szlm_open_category_did_mi 业务信息\n  说明: [设备app类别偏好月汇总表] 汇总表，基于近三个月类别打开行为沉淀 did 维度的类别偏好；粒度 did（mt+did+category 一行，did 可直接与其它表关联）。核心场景: 设备兴趣偏好、画像标签与 IP 段偏好分析；涉及“APP 类别偏好”且需要按 did 与其它表求交集/关联时一律用本表，不要用 ads_category_open_3m（该表 did 在二进制 did_id_list 中，无法直接 join）。本表是\"打开行为偏好\"不是\"安装\"，判断\"安装了某类 App\"请用 dwd_device_app_all 关联 dim_app_id_info 的 category/sec_category 模糊匹配\n  中文名: 设备app类别偏好月汇总表\n  主题: 设备\n  子主题: 设备统计\n  粒度: did，一行数据代表一个设备的偏好分类\n  核心场景: 主要用于沉淀设备维度的 APP 类别偏好结果。该表基于近 3 个月设备 APP 打开行为统计结果，结合设备标识映射关系，将原始偏好结果中的设备 ID 清单转换为标准 did 维度数据，并输出每个设备在统计月份内对应的偏好 APP 类别，该表主要服务于设备行为画像、设备兴趣偏好标签加工、IP 段设备偏好分析等业务场景\n  列 category; 类型: VARCHAR; 说明: 类别; 样本值: 婚恋交友类app | 网络直播类app | 安全管理类app; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: Q43IJK2ONNLXL4C3R | QAQH13IS22MVIOGUR | Q341K6:0KAD:4YD9:TQ000; 主键: 是\n  列 mt; 类型: DATE; 说明: 时间分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 主键: 是; 分区: 是\n  列 update_time; 类型: VARCHAR; 说明: 更新时间; 样本值: 2026-06-04 15:09:48 | 2026-06-04 15:09:48 | 2026-06-04 15:09:48\n\n问题: 查询2026年5月同时有APP类别偏好与行业偏好的设备数（两表交集）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT a.did) FROM dws_szlm_open_category_did_mi a JOIN dws_device_industry_pref_mi b ON a.did = b.did WHERE a.mt = '202605' AND b.mt = '202605'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT a.did) FROM dws_szlm_open_category_did_mi a JOIN dws_device_industry_pref_mi b ON a.did = b.did WHERE a.mt = '202605' AND b.mt = '202605'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dws_device_industry_pref_mi",
+      "dws_szlm_open_category_did_mi"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

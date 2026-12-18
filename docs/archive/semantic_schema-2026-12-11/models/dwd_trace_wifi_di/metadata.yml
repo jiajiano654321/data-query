@@ -1,0 +1,279 @@
+name: dwd_trace_wifi_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_trace_wifi_di
+cached: false
+columns:
+- name: deviceifa
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - UTU0GU:0KAC:BUQ9:7Q000
+    - 08S038494R0PJTTJ1
+    - RXUK64G312Y05JS3S
+- name: lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度(地域:坐标点(纬度))(字符串(坐标))
+    sample_values:
+    - '34.18635056000001'
+    - '31.22255153191489'
+    - '31.257630940000002'
+- name: lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))(字符串(坐标))
+    sample_values:
+    - '113.59893527999992'
+    - '121.47362610638297'
+    - '121.32138028000004'
+- name: crawl_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 抓取时间
+    sample_values:
+    - '2025-08-07 12:55:00'
+    - '2025-08-07 16:01:00'
+    - '2025-08-07 16:02:00'
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址(地域:未明确)
+    sample_values:
+    - 39.163.218.121
+    - 103.6.221.86
+    - 116.235.22.77
+- name: type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 连接类型
+    enum_values: mobile；ethernet3；ethernet；p2p；networkfactory；vice_wifi；extwifi；wifi_slave；bluetooth
+      tethering；ethernethp；2wifi
+    sample_values:
+    - wifi
+    - mobile
+    db_distinct_values:
+    - wifi
+    - ''
+    - mobile
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: appname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用程序名称
+    sample_values:
+    - Blued
+    - 墨迹天气
+    - 小猿AI
+- name: sm_scenes
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险标签
+- name: ssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi名称
+    sample_values:
+    - CMCC-666
+    - GMobileM
+    - LianJia
+- name: bssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi MAC地址(地域:未明确)
+    sample_values:
+    - a2:31:db:bf:33:14
+    - e4:37:9f:50:84:4c
+    - 94:14:57:84:4d:d8
+- name: networktype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络类型
+    enum_values: 2G；3G；4G；5G；LTE；WIFI
+    sample_values:
+    - '13'
+    - '1'
+    - '0'
+    db_distinct_values:
+    - null
+    - '0'
+    - '13'
+    - WIFI
+    - '20'
+    - '18'
+    - '2'
+    - '1'
+    - '10'
+    - '3'
+    db_distinct_source: aw_hive采样5000行
+- name: distance_flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 距离标识
+    sample_values:
+    - '0'
+- name: aoi_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 区域ID(地域:AOI区域)(整数)
+    sample_values:
+    - '0'
+    - '23'
+    - '234'
+- name: aoi_id_list
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: aoiid列表(地域:AOI区域)
+    sample_values:
+    - '0'
+    - 23,35
+    - 125,73
+- name: szzc_poi_geo_type
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: szzcid(地域:POI点位)(整数)
+    sample_values:
+    - '0'
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家(地域:国家级)
+    sample_values:
+    - 中国
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份(地域:省级)
+    sample_values:
+    - 河南省
+    - 上海市
+    - 陕西省
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+    sample_values:
+    - 许昌市
+    - 上海市
+    - 西安市
+- name: s2_token_12
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: s2 12级地理编码(地域:地理网格)
+    sample_values:
+    - 35d6e31
+    - 35b2707
+    - 35b2689
+- name: s2_token_15
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: s2 15位标识符(地域:地理网格)
+    sample_values:
+    - 35d6e315c
+    - 35b2706dc
+    - 35b2689cc
+- name: s2_token_18
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识(地域:地理网格)
+    sample_values:
+    - 35d6e315a9
+    - 35b2706de5
+    - 35b2689c9f
+- name: source_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据来源类型
+    enum_values: szlmi=ios；szlma=android
+    sample_values:
+    - szlma
+    - szlmi
+    db_distinct_values:
+    - '3'
+    - '2'
+    db_distinct_source: aw_hive采样5000行
+- name: trace_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 轨迹点来源类型
+    enum_values: 2=常规点位；3=wifi辅助定位点
+    sample_values:
+    - '1'
+    db_distinct_values:
+    - szlma
+    - szlmi
+    db_distinct_source: aw_hive采样5000行
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计日期(分区)
+    is_partition: true
+    sample_values:
+    - '20250807'
+properties:
+  description: '[设备WIFI轨迹明细表] 明细表，记录设备通过WiFi连接的轨迹信息及位置数据。 粒度: did 核心场景: 记录设备通过WiFi连接产生的轨迹信息及位置数据，用于WiFi定位辅助和设备WiFi行为分析'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 每日增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: deviceifa+crawl_time'
+  unique_key_inferred: true
+  sub_topic: 设备轨迹
+  cn_name: 设备WIFI轨迹明细表
+  description_raw: 明细表，记录设备通过WiFi连接的轨迹信息及位置数据。
+  core_scene: 记录设备通过WiFi连接产生的轨迹信息及位置数据，用于WiFi定位辅助和设备WiFi行为分析
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_trace_wifi_di

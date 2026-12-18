@@ -1,0 +1,164 @@
+{
+  "case_id": "E2-105",
+  "config": "C",
+  "context_models": [
+    "ads_category_open_3m",
+    "ads_did_job_type",
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_statis_install_app_mi",
+    "ads_szlm_statis_install_app_yi",
+    "ads_szlm_statis_install_category_mf",
+    "ads_szlm_statis_install_category_mi",
+    "ads_szlm_statis_install_category_price_yi",
+    "ads_szlm_statis_install_category_province_price_yi",
+    "ads_szlm_statis_install_category_province_yi",
+    "ads_szlm_statis_install_category_yi",
+    "ads_szlm_statis_only_install_app_yi",
+    "dim_app_id_info",
+    "dwd_android_dai_installed_hi",
+    "dwd_android_dna_info_hi",
+    "dwd_device_app_all",
+    "dwd_device_install_di_all_kudu",
+    "dws_did_install_app_mi",
+    "dws_szlm_open_category_did_mi"
+  ],
+  "expected_physical_sql": "SELECT COUNT(DISTINCT a.did) FROM aw_hive.final_szlm.dws_did_install_app_mi a\nINNER JOIN aw_hive.final_szlm.dws_did_install_app_mi b ON a.did = b.did\nWHERE a.mt = '202608' AND b.mt = '202609';",
+  "final_ok": false,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dws_did_install_app_mi"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年8月与2026年9月都安装过APP的设备数（两月交集）",
+  "rounds": [
+    {
+      "compile": {
+        "error": "unsupported_syntax",
+        "hints": {
+          "aliases": [
+            "a",
+            "b"
+          ],
+          "model": "dws_did_install_app_mi",
+          "supported": [
+            "单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)"
+          ]
+        },
+        "message": "同一 model 在同一作用域出现多个别名(self-join)",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "400bd9aea3a736c5266f17daef5a17e3a43ea9cd88b6cfe8ab3ba5a1d6508e08",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dws_did_install_app_mi\n  columns: app_name, did, mt\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dws_did_install_app_mi 业务信息\n  说明: [设备APP安装或更新月度汇总表] 汇总表，记录设备每月安装或更新的应用信息。 粒度: did app_name 核心场景: 按设备和应用名称聚合每月安装更新的应用，用于月度应用安装趋势分析\n  中文名: 设备APP安装或更新月度汇总表\n  主题: APP\n  子主题: APP统计\n  粒度: did app_name\n  核心场景: 按设备和应用名称聚合每月安装更新的应用，用于月度应用安装趋势分析\n  列 app_name; 类型: VARCHAR; 说明: 应用名称; 样本值: 蛋花免费小说 | 蛋花免费小说 | 蛋花免费小说; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 唯一设备标识; 样本值: 0011PT:0KAE:C2CQ:NO000 | 0011PT:0KAE:DNWJ:RU000 | 002G2RCLBA5HKOW11; 主键: 是\n  列 mt; 类型: DATE; 说明: 分区字段(分区); 样本值: 202508 | 202508 | 202508; 分区: 是\n\n问题: 查询2026年8月与2026年9月都安装过APP的设备数（两月交集）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT a.did) FROM dws_did_install_app_mi a JOIN dws_did_install_app_mi b WHERE a.mt = '202608' AND b.mt = '202609'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT a.did) FROM dws_did_install_app_mi a JOIN dws_did_install_app_mi b WHERE a.mt = '202608' AND b.mt = '202609'"
+    },
+    {
+      "compile": {
+        "error": "unsupported_syntax",
+        "hints": {
+          "aliases": [
+            "a",
+            "b"
+          ],
+          "model": "dws_did_install_app_mi",
+          "supported": [
+            "单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)"
+          ]
+        },
+        "message": "同一 model 在同一作用域出现多个别名(self-join)",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": "{\n  \"error\": \"unsupported_syntax\",\n  \"hints\": {\n    \"aliases\": [\n      \"a\",\n      \"b\"\n    ],\n    \"model\": \"dws_did_install_app_mi\",\n    \"supported\": [\n      \"单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)\"\n    ]\n  },\n  \"message\": \"同一 model 在同一作用域出现多个别名(self-join)\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- model dws_did_install_app_mi\n  columns: app_name, did, mt",
+      "llm": {
+        "config": "C",
+        "key": "104a01368bb8cf8482ddd40e9d8aa20d938de84c9cb706819b46f697dfaac47e",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请修复这条 SQL。\n\n{\n  \"error\": \"unsupported_syntax\",\n  \"hints\": {\n    \"aliases\": [\n      \"a\",\n      \"b\"\n    ],\n    \"model\": \"dws_did_install_app_mi\",\n    \"supported\": [\n      \"单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)\"\n    ]\n  },\n  \"message\": \"同一 model 在同一作用域出现多个别名(self-join)\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- model dws_did_install_app_mi\n  columns: app_name, did, mt\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dws_did_install_app_mi\n  columns: app_name, did, mt\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dws_did_install_app_mi 业务信息\n  说明: [设备APP安装或更新月度汇总表] 汇总表，记录设备每月安装或更新的应用信息。 粒度: did app_name 核心场景: 按设备和应用名称聚合每月安装更新的应用，用于月度应用安装趋势分析\n  中文名: 设备APP安装或更新月度汇总表\n  主题: APP\n  子主题: APP统计\n  粒度: did app_name\n  核心场景: 按设备和应用名称聚合每月安装更新的应用，用于月度应用安装趋势分析\n  列 app_name; 类型: VARCHAR; 说明: 应用名称; 样本值: 蛋花免费小说 | 蛋花免费小说 | 蛋花免费小说; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 唯一设备标识; 样本值: 0011PT:0KAE:C2CQ:NO000 | 0011PT:0KAE:DNWJ:RU000 | 002G2RCLBA5HKOW11; 主键: 是\n  列 mt; 类型: DATE; 说明: 分区字段(分区); 样本值: 202508 | 202508 | 202508; 分区: 是\n\n问题: 查询2026年8月与2026年9月都安装过APP的设备数（两月交集）\n\n上一轮 SQL:\nSELECT COUNT(DISTINCT a.did) FROM dws_did_install_app_mi a JOIN dws_did_install_app_mi b WHERE a.mt = '202608' AND b.mt = '202609'\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT a.did) FROM dws_did_install_app_mi AS a INNER JOIN dws_did_install_app_mi AS b ON a.did = b.did WHERE a.mt = '202608' AND b.mt = '202609'",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT COUNT(DISTINCT a.did) FROM dws_did_install_app_mi AS a INNER JOIN dws_did_install_app_mi AS b ON a.did = b.did WHERE a.mt = '202608' AND b.mt = '202609'"
+    },
+    {
+      "compile": {
+        "error": "table_not_found",
+        "hints": {
+          "available": [
+            "b"
+          ],
+          "missing": "a"
+        },
+        "message": "列限定名 a 无法解析",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": "{\n  \"error\": \"unsupported_syntax\",\n  \"hints\": {\n    \"aliases\": [\n      \"a\",\n      \"b\"\n    ],\n    \"model\": \"dws_did_install_app_mi\",\n    \"supported\": [\n      \"单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)\"\n    ]\n  },\n  \"message\": \"同一 model 在同一作用域出现多个别名(self-join)\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- model dws_did_install_app_mi\n  columns: app_name, did, mt",
+      "llm": {
+        "config": "C",
+        "key": "c957873c1c6257f5f6fdb7531e67cdd9a38567e43cb8550dc5fb8021abe1c5fc",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请修复这条 SQL。\n\n{\n  \"error\": \"unsupported_syntax\",\n  \"hints\": {\n    \"aliases\": [\n      \"a\",\n      \"b\"\n    ],\n    \"model\": \"dws_did_install_app_mi\",\n    \"supported\": [\n      \"单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)\"\n    ]\n  },\n  \"message\": \"同一 model 在同一作用域出现多个别名(self-join)\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- model dws_did_install_app_mi\n  columns: app_name, did, mt\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dws_did_install_app_mi\n  columns: app_name, did, mt\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dws_did_install_app_mi 业务信息\n  说明: [设备APP安装或更新月度汇总表] 汇总表，记录设备每月安装或更新的应用信息。 粒度: did app_name 核心场景: 按设备和应用名称聚合每月安装更新的应用，用于月度应用安装趋势分析\n  中文名: 设备APP安装或更新月度汇总表\n  主题: APP\n  子主题: APP统计\n  粒度: did app_name\n  核心场景: 按设备和应用名称聚合每月安装更新的应用，用于月度应用安装趋势分析\n  列 app_name; 类型: VARCHAR; 说明: 应用名称; 样本值: 蛋花免费小说 | 蛋花免费小说 | 蛋花免费小说; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 唯一设备标识; 样本值: 0011PT:0KAE:C2CQ:NO000 | 0011PT:0KAE:DNWJ:RU000 | 002G2RCLBA5HKOW11; 主键: 是\n  列 mt; 类型: DATE; 说明: 分区字段(分区); 样本值: 202508 | 202508 | 202508; 分区: 是\n\n问题: 查询2026年8月与2026年9月都安装过APP的设备数（两月交集）\n\n上一轮 SQL:\nSELECT COUNT(DISTINCT a.did) FROM dws_did_install_app_mi AS a INNER JOIN dws_did_install_app_mi AS b ON a.did = b.did WHERE a.mt = '202608' AND b.mt = '202609'\n\n这是第 3 轮。只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT a.did) FROM dws_did_install_app_mi AS a WHERE a.mt = '202608' AND EXISTS (SELECT 1 FROM dws_did_install_app_mi AS b WHERE b.did = a.did AND b.mt = '202609')",
+        "role": "repair",
+        "round": 3
+      },
+      "round": 3,
+      "sql": "SELECT COUNT(DISTINCT a.did) FROM dws_did_install_app_mi AS a WHERE a.mt = '202608' AND EXISTS (SELECT 1 FROM dws_did_install_app_mi AS b WHERE b.did = a.did AND b.mt = '202609')"
+    },
+    {
+      "compile": {
+        "error": "table_not_found",
+        "hints": {
+          "available": [
+            "a"
+          ],
+          "missing": "b"
+        },
+        "message": "列限定名 b 无法解析",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": "{\n  \"error\": \"table_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"b\"\n    ],\n    \"missing\": \"a\"\n  },\n  \"message\": \"列限定名 a 无法解析\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- missing: a\n- available: b",
+      "llm": {
+        "config": "C",
+        "key": "9e14c69bfa33c8495727ec4d2d9e5eef8284114bcf4c9054e87fe10cd5cdb765",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。请修复这条 SQL。\n\n{\n  \"error\": \"table_not_found\",\n  \"hints\": {\n    \"available\": [\n      \"b\"\n    ],\n    \"missing\": \"a\"\n  },\n  \"message\": \"列限定名 a 无法解析\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- missing: a\n- available: b\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dws_did_install_app_mi\n  columns: app_name, did, mt\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dws_did_install_app_mi 业务信息\n  说明: [设备APP安装或更新月度汇总表] 汇总表，记录设备每月安装或更新的应用信息。 粒度: did app_name 核心场景: 按设备和应用名称聚合每月安装更新的应用，用于月度应用安装趋势分析\n  中文名: 设备APP安装或更新月度汇总表\n  主题: APP\n  子主题: APP统计\n  粒度: did app_name\n  核心场景: 按设备和应用名称聚合每月安装更新的应用，用于月度应用安装趋势分析\n  列 app_name; 类型: VARCHAR; 说明: 应用名称; 样本值: 蛋花免费小说 | 蛋花免费小说 | 蛋花免费小说; 主键: 是\n  列 did; 类型: VARCHAR; 说明: 唯一设备标识; 样本值: 0011PT:0KAE:C2CQ:NO000 | 0011PT:0KAE:DNWJ:RU000 | 002G2RCLBA5HKOW11; 主键: 是\n  列 mt; 类型: DATE; 说明: 分区字段(分区); 样本值: 202508 | 202508 | 202508; 分区: 是\n\n问题: 查询2026年8月与2026年9月都安装过APP的设备数（两月交集）\n\n上一轮 SQL:\nSELECT COUNT(DISTINCT a.did) FROM dws_did_install_app_mi AS a WHERE a.mt = '202608' AND EXISTS (SELECT 1 FROM dws_did_install_app_mi AS b WHERE b.did = a.did AND b.mt = '202609')\n\n这是第 4 轮。只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT b.did) FROM dws_did_install_app_mi AS b WHERE b.mt = '202609' AND EXISTS (SELECT 1 FROM dws_did_install_app_mi AS a WHERE a.did = b.did AND a.mt = '202608')",
+        "role": "repair",
+        "round": 4
+      },
+      "round": 4,
+      "sql": "SELECT COUNT(DISTINCT b.did) FROM dws_did_install_app_mi AS b WHERE b.mt = '202609' AND EXISTS (SELECT 1 FROM dws_did_install_app_mi AS a WHERE a.did = b.did AND a.mt = '202608')"
+    }
+  ],
+  "rounds_used": 4,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "max_rounds",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dws_did_install_app_mi"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

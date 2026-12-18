@@ -1,0 +1,63 @@
+name: dim_did_info_di
+base_object: dim_did_info_di
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+- name: google_ads_id_sum
+  expression: SUM(google_ads_id)
+  type: BIGINT
+- name: google_ads_id_avg
+  expression: AVG(google_ads_id)
+  type: DOUBLE
+dimensions:
+- name: device_vendor
+  expression: device_vendor
+  type: VARCHAR
+- name: device_model
+  expression: device_model
+  type: VARCHAR
+- name: device_manufacturer
+  expression: device_manufacturer
+  type: VARCHAR
+- name: os
+  expression: os
+  type: VARCHAR
+- name: idfa
+  expression: idfa
+  type: VARCHAR
+- name: mac
+  expression: mac
+  type: VARCHAR
+- name: oaid
+  expression: oaid
+  type: VARCHAR
+- name: imei1
+  expression: imei1
+  type: VARCHAR
+- name: imei2
+  expression: imei2
+  type: VARCHAR
+- name: imsi1
+  expression: imsi1
+  type: VARCHAR
+- name: imsi2
+  expression: imsi2
+  type: VARCHAR
+- name: os_version
+  expression: os_version
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: DATE
+properties:
+  description: '[每日出现设备基础维表] 配套 cube'
+  auto_generated: true

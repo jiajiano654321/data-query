@@ -1,0 +1,46 @@
+name: ads_szlm_ip_block_category_mi
+base_object: ads_szlm_ip_block_category_mi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: num_ip3_sum
+  expression: SUM(num_ip3)
+  type: BIGINT
+- name: num_ip3_avg
+  expression: AVG(num_ip3)
+  type: DOUBLE
+- name: minip_sum
+  expression: SUM(minip)
+  type: BIGINT
+- name: minip_avg
+  expression: AVG(minip)
+  type: DOUBLE
+- name: maxip_sum
+  expression: SUM(maxip)
+  type: BIGINT
+- name: maxip_avg
+  expression: AVG(maxip)
+  type: DOUBLE
+- name: did_cnt_sum
+  expression: SUM(did_cnt)
+  type: BIGINT
+- name: did_cnt_avg
+  expression: AVG(did_cnt)
+  type: DOUBLE
+dimensions:
+- name: category
+  expression: category
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: mt
+  expression: mt
+  type: DATE
+properties:
+  description: '[IP段类别偏好设备统计表] 配套 cube'
+  auto_generated: true

@@ -1,0 +1,291 @@
+name: dwd_trace_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_trace_di
+cached: false
+columns:
+- name: deviceifa
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - UVVH0O3XUXHBOA25V
+    - UVVH0O3XUXHBOA25V
+    - UVVH0O3XUXHBOA25V
+- name: lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度坐标(地域:坐标点(纬度))(字符串(坐标))
+    sample_values:
+    - '-22.3712005615234'
+    - '-22.3712005615234'
+    - '-22.3712024688721'
+- name: lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))(字符串(坐标))
+    sample_values:
+    - '-43.4039497375488'
+    - '-43.4039115905762'
+    - '-43.4038963317871'
+- name: crawl_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 抓取时间
+    sample_values:
+    - '2026-01-01 12:14:39'
+    - '2026-01-01 08:07:39'
+    - '2026-01-01 04:26:11'
+- name: ip
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址(地域:未明确)
+    sample_values:
+    - 2804:32b0:4102:7250:ad3e:1687:cbdc:4447
+    - 2804:32b0:4102:7250:970c:c51d:769a:7e55
+    - 2804:32b0:4102:7250:e213:990e:77e3:5065
+- name: type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络类型（wifi/mobile/ethernet 等），非定位方式；本表即 GPS 轨迹表，不存在 gps 值，不要用 type='gps' 过滤
+    enum_values: wifi；mobile；ethernet；vpn；bluetooth tethering；extwifi
+    sample_values:
+    - wifi
+    - mobile
+    - vpn
+    db_distinct_values:
+    - wifi
+    - mobile
+    - ''
+    - null
+    - ethernet
+    db_distinct_source: aw_hive采样5000行
+- name: appname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: app名称
+    sample_values:
+    - Veeka
+    - 果果世界
+    - 全民WiFi连
+- name: sm_scenes
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险标签
+    sample_values:
+    - MAT12_MAT23_MAT1_MAT8
+    - MAT4
+    - MAT22_MAT19_MAT5
+- name: ssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi名称
+    sample_values:
+    - Fernanda_5G
+    - Fernanda_5G
+    - Fernanda_5G
+- name: bssid
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WiFi MAC地址(地域:未明确)
+    sample_values:
+    - 48:05:e2:9f:d5:e4
+    - 48:05:e2:9f:d5:e4
+    - 48:05:e2:9f:d5:e4
+- name: networktype
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 网络类型（取值混合：WIFI/2G-5G/NR/LTE 与 Android 数字编码，约 74% 为字符串 'None'）
+    enum_values: WIFI；2G；3G；4G；5G；NR；LTE；EDGE；UNKNOWN；数字编码
+    sample_values:
+    - WIFI
+    - '20'
+    - '18'
+    db_distinct_values:
+    - null
+    - '13'
+    - '0'
+    - 4G
+    - LTE
+    - NR
+    - WIFI
+    - '20'
+    - 3G
+    - 5G
+    - EDGE
+    - '2'
+    - '10'
+    - None
+    db_distinct_source: aw_hive采样5000行
+- name: distance_flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 距离标识（实测当前全为 0，业务含义待确认）
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: aoi_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 区域ID(地域:AOI区域)(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: aoi_id_list
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 关联AOI区域列表(地域:AOI区域)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: szzc_poi_geo_type
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: szzcid(地域:POI点位)(整数)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家(地域:国家级)
+    sample_values:
+    - 巴西
+    - 巴西
+    - 巴西
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份信息(地域:省级)
+    sample_values:
+    - 里约热内卢
+    - 里约热内卢
+    - 里约热内卢
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市信息(地域:市级)
+    sample_values:
+    - Paty do Alferes
+    - Paty do Alferes
+    - Paty do Alferes
+- name: s2_token_12
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: S2 12级网格编码(地域:地理网格)
+    sample_values:
+    - 00991bf
+    - 00991bf
+    - 00991bf
+- name: s2_token_15
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: S2 15级网格编码(地域:地理网格)
+    sample_values:
+    - 00991be0c
+    - 00991be0c
+    - 00991be0c
+- name: s2_token_18
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: S2 18级网格编码(地域:地理网格)
+    sample_values:
+    - 00991be0f1
+    - 00991be0f1
+    - 00991be0f1
+- name: source_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据来源类型：szlma/szlmi/szlmh（采集来源系统标识）
+    sample_values:
+    - szlma
+    - szlma
+    - szlma
+- name: trace_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 轨迹类型标记：1=gps 定位（实测当前全为 1）
+    enum_values: 1： gps定位
+    sample_values:
+    - '1'
+    db_distinct_values:
+    - null
+    db_distinct_source: aw_hive采样5000行
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据日期(分区)
+    is_partition: true
+    sample_values:
+    - '20260101'
+    - '20260101'
+    - '20260101'
+properties:
+  description: '[设备GPS轨迹明细表] 明细表，记录设备抓取到的纯 GPS 点位（不含 wifi/IP 反推点）及关联位置属性。粒度: deviceifa 点位（同一设备一天多条，无 did 字段；deviceifa 与 did 属同一标识体系，单日交集 99.99%，可直接与其它表 did 关联）。核心场景: 本表已停止更新，且与 dwd_device_history_track_di 加 type=gps 的数据等价；纯 GPS/GPS 轨迹类问题统一改用 dwd_device_history_track_di 加 type=gps，仅当题目明确需要 deviceifa 或 GPS 抓取点原始属性（网络类型、WiFi/BSSID）时才用本表'
+  layer: dwd
+  topic: 设备
+  granularity: deviceifa
+  update_freq: 每日增量
+  granularity_note: 一行为一个 GPS 抓取点位（同一设备一天多条）
+  unique_key_note: '元数据登记: deviceifa+crawl_time'
+  unique_key_inferred: true
+  sub_topic: 设备轨迹
+  cn_name: 设备GPS轨迹明细表
+  description_raw: 明细表，记录设备GPS轨迹信息及关联位置属性数据。
+  core_scene: 记录纯 GPS 抓取点位的经纬度、网络、WiFi、AOI、S2 网格等属性；本表已停止更新，与 dwd_device_history_track_di 加 type=gps 等价，纯 GPS/到访/围栏/点位类问题统一用 dwd_device_history_track_di（纯 GPS 加 type=gps，全量或未说明不加 type），不要用本表
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_trace_di

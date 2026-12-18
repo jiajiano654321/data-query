@@ -1,0 +1,22 @@
+name: dws_did_install_app_mi
+base_object: dws_did_install_app_mi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+- name: app_name
+  expression: app_name
+  type: VARCHAR
+time_dimensions:
+- name: mt
+  expression: mt
+  type: DATE
+properties:
+  description: '[设备安装APP月度明细宽表] 配套 cube'
+  auto_generated: true

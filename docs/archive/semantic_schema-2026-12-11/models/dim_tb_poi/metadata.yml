@@ -1,0 +1,232 @@
+name: dim_tb_poi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dim_tb_poi
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID
+    sample_values:
+    - d7a7fd2e-1e9b-3619-8df2-239b21a88027
+    - 682e768c-9455-33c4-aa50-6af4fae0b126
+    - 60e60cdd-5e2d-35f2-8dd9-93142c2467fa
+  is_primary_key: true
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份(地域:省级)
+    sample_values:
+    - 湖北省
+    - 湖北省
+    - 湖北省
+- name: pcode
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份编码(地域:省级)(整数)
+    sample_values:
+    - '420000'
+    - '420000'
+    - '420000'
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+    sample_values:
+    - 荆州市
+    - 荆州市
+    - 荆州市
+- name: citycode
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市编码(地域:市级)(整数)
+    sample_values:
+    - '716'
+    - '716'
+    - '716'
+- name: district
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 区县名称(地域:区县级)
+    sample_values:
+    - 监利市
+    - 荆州区
+    - 松滋市
+- name: adcode
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行政区划代码(地域:未明确)(整数)
+    sample_values:
+    - '421088'
+    - '421003'
+    - '421087'
+- name: name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: POI名称(地域:POI点位)
+    sample_values:
+    - 钱多多烟酒商行(天銮明珠城店)
+    - 湘百老食品(金城花苑店)
+    - 精妆联华(朱河店)
+- name: address
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 详细地址(地域:未明确)
+    sample_values:
+    - 天銮明珠城
+    - 金城花苑
+    - 朱河镇发展大道30号(老妈旁)
+- name: location
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: POI地理位置坐标(地域:POI点位)
+    sample_values:
+    - 113.119869,29.726311
+    - 113.124422,29.725502
+    - 113.119789,29.725226
+- name: tel
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 联系电话
+    sample_values:
+    - '[]'
+    - 177****1588
+    - 166****2796
+- name: business_area
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 商圈区域(地域:未明确)
+    sample_values:
+    - '[]'
+    - 城南
+    - 荆州中路
+- name: first_poi_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 一级POI分类(地域:POI点位)
+    sample_values:
+    - 购物服务
+- name: second_poi_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 二级POI类型(地域:POI点位)
+    sample_values:
+    - 专卖店
+    - 购物相关场所
+    - 个人用品/化妆品店
+- name: third_poi_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 三级POI类型(地域:POI点位)
+    sample_values:
+    - 烟酒专卖店
+    - 购物相关场所
+    - 其它个人用品店
+- name: typecode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: POI类型编码(地域:POI点位)
+    sample_values:
+    - '61210'
+    - '60000'
+    - '61400'
+- name: timestamp
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间
+    sample_values:
+    - '2024-06-07 03:43:00'
+    - '2024-08-12 17:15:00'
+    - '2024-07-15 07:14:00'
+- name: gd_lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高德地图经度(地域:坐标点(经度))(双精度小数)
+    sample_values:
+    - '113.119869'
+    - '113.124422'
+    - '113.119789'
+- name: gd_lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高德地图经度(地域:坐标点(纬度))(双精度小数)
+    sample_values:
+    - '29.726311'
+    - '29.725502'
+    - '29.725226'
+- name: wgs_lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS84坐标纬度(地域:坐标点(纬度))(双精度小数)
+    sample_values:
+    - '29.72871509305823'
+    - '29.72791058752042'
+    - '29.72763020902307'
+- name: wgs_lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS坐标经度(地域:坐标点(经度))(双精度小数)
+    sample_values:
+    - '113.1138637569435'
+    - '113.1184207594858'
+    - '113.1137837917017'
+primary_key: id
+properties:
+  description: '[淘宝POI基础信息维表] 维表，存储淘宝POI的名称、地址、坐标及分类信息。 粒度: id 核心场景: 存储淘宝POI的名称、地址、坐标和分类信息，用于商业POI定位和商圈分析'
+  layer: dim
+  topic: 区域/点位
+  granularity: id
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 id
+  unique_key_note: '元数据登记: id'
+  sub_topic: 区域基础信息
+  cn_name: 淘宝POI基础信息维表
+  description_raw: 维表，存储淘宝POI的名称、地址、坐标及分类信息。
+  core_scene: 存储淘宝POI的名称、地址、坐标和分类信息，用于商业POI定位和商圈分析
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dim_tb_poi

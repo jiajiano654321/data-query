@@ -1,0 +1,113 @@
+name: ads_szlm_ip_block_category_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_szlm_ip_block_category_mi
+cached: false
+columns:
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 时间分区(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '202605'
+    - '202605'
+    - '202605'
+- name: num_ip3
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: /24 IP地址整数值(地域:未明确)(整数)(可聚合)
+    sample_values:
+    - '2045444352'
+    - '611415808'
+    - '1881573120'
+  is_primary_key: true
+- name: minip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP段起始值(整数)
+    sample_values:
+    - '2045444352'
+    - '611415808'
+    - '1881573120'
+  is_primary_key: true
+- name: maxip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP段结束值(整数)
+    sample_values:
+    - '2045444607'
+    - '611416063'
+    - '1881573375'
+  is_primary_key: true
+- name: category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 偏好app类别
+    sample_values:
+    - 微博博客类app
+    - 性能优化类app
+    - 汽车养护类app
+  is_primary_key: true
+- name: did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备数(整数)(可聚合)
+    sample_values:
+    - '1'
+    - '1'
+    - '1'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据更新时间戳
+    sample_values:
+    - '2026-06-06 11:18:28'
+    - '2026-06-06 11:18:28'
+    - '2026-06-06 11:18:28'
+properties:
+  description: '[IP段类别偏好设备统计表] 汇总表，按IP段和类别统计设备规模，将IP段设备集合与did类别偏好结果关联，形成面向IP段类别画像/标签应用的统计结果。
+    粒度: minip
+
+    maxip
+
+    一个IP段对应其内的设备应用类别偏好分布数量 核心场景: 主要用于按月统计 /24IP段下不同 APP 类别偏好的设备规模。该表通过关联IP段设备集合表与设备APP类别偏好结果表，统计每个IP段在不同应用内容类别下的去重设备数量，用于识别该IP段覆盖设备群体的兴趣偏好分布。该表主要服务于IP段画像、IP
+    标签加工、人群兴趣分析和数据服务输出等场景，可支撑判断某个IP段下设备群体更偏好哪些APP类别，为后续IP圈选、区域人群洞察及画像标签应用提供统计依据。'
+  layer: dws
+  topic: IP
+  granularity: 'minip
+
+    maxip
+
+    一个IP段对应其内的设备应用类别偏好分布数量'
+  update_freq: 每月增量
+  granularity_note: '一行为一个 minip
+
+    maxip
+
+    一个IP段对应其内的设备应用类别偏好分布数量'
+  unique_key_note: '元数据登记: num_ip3+minip+maxip+category'
+  sub_topic: IP统计
+  cn_name: IP段类别偏好设备统计表
+  description_raw: 汇总表，按IP段和类别统计设备规模，将IP段设备集合与did类别偏好结果关联，形成面向IP段类别画像/标签应用的统计结果。
+  core_scene: 主要用于按月统计 /24IP段下不同 APP 类别偏好的设备规模。该表通过关联IP段设备集合表与设备APP类别偏好结果表，统计每个IP段在不同应用内容类别下的去重设备数量，用于识别该IP段覆盖设备群体的兴趣偏好分布。该表主要服务于IP段画像、IP
+    标签加工、人群兴趣分析和数据服务输出等场景，可支撑判断某个IP段下设备群体更偏好哪些APP类别，为后续IP圈选、区域人群洞察及画像标签应用提供统计依据。
+  update_period: 每月
+  update_mode: 增量
+  standard_name: dws_szlm_ip_block_category_mi
+  full_name: aw_hive.final_szlm.ads_szlm_ip_block_category_mi

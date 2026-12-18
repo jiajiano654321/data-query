@@ -1,0 +1,38 @@
+name: dim_osm_poi_info
+base_object: dim_osm_poi_info
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: id_cnt
+  expression: COUNT(DISTINCT id)
+  type: BIGINT
+  properties:
+    description: id 去重数
+- name: lat_sum
+  expression: SUM(lat)
+  type: DOUBLE
+- name: lat_avg
+  expression: AVG(lat)
+  type: DOUBLE
+- name: lon_sum
+  expression: SUM(lon)
+  type: DOUBLE
+- name: lon_avg
+  expression: AVG(lon)
+  type: DOUBLE
+dimensions:
+- name: name
+  expression: name
+  type: VARCHAR
+- name: first_poi_type
+  expression: first_poi_type
+  type: VARCHAR
+- name: second_poi_type
+  expression: second_poi_type
+  type: VARCHAR
+properties:
+  description: '[OSM POI基础信息维表] 配套 cube'
+  auto_generated: true

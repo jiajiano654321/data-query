@@ -1,0 +1,30 @@
+name: ads_szlm_statis_vendor_yi
+base_object: ads_szlm_statis_vendor_yi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: device_vendor_cnt
+  expression: COUNT(DISTINCT device_vendor)
+  type: BIGINT
+  properties:
+    description: device_vendor 去重数
+- name: did_cnt_sum
+  expression: SUM(did_cnt)
+  type: BIGINT
+- name: did_cnt_avg
+  expression: AVG(did_cnt)
+  type: DOUBLE
+dimensions:
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+time_dimensions:
+- name: year
+  expression: year
+  type: BIGINT
+properties:
+  description: '[设备厂商维度设备年度统计表] 配套 cube'
+  auto_generated: true

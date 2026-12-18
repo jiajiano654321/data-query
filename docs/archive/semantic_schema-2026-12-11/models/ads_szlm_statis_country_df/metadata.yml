@@ -1,0 +1,196 @@
+name: ads_szlm_statis_country_df
+table_reference:
+  catalog: ''
+  schema: ''
+  table: ads_szlm_statis_country_df
+cached: false
+columns:
+- name: all_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 总数量(整数)(可聚合)
+    sample_values:
+    - 葡萄牙
+    - 法国
+    - 荷兰
+- name: all_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 总设备量(整数)(可聚合)
+    sample_values:
+    - '20146156'
+    - '306123157'
+    - '61843957'
+- name: android_daa_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安卓daa表的数据总量(整数)(可聚合)
+    sample_values:
+    - '15156866'
+    - '118731841'
+    - '42847224'
+- name: android_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安卓设备数量(整数)(可聚合)
+    sample_values:
+    - '3368386'
+    - '26700979'
+    - '12252757'
+- name: android_dna_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 安卓dna表的数据总量(整数)(可聚合)
+    sample_values:
+    - '1535963'
+    - '156683234'
+    - '6511717'
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家名称(地域:国家级)
+    sample_values:
+    - '84941'
+    - '4007103'
+    - '232259'
+  is_primary_key: true
+- name: idfa_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在IDFA设备数(整数)(可聚合)
+    sample_values:
+    - '12572586'
+    - '158053438'
+    - '43117075'
+- name: ios_daa_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: ios daa表的数据总量(整数)(可聚合)
+    sample_values:
+    - '11674'
+    - '163134'
+    - '26578'
+- name: ios_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: iOS设备数量统计(整数)(可聚合)
+    sample_values:
+    - '2026-01-02 17:57:19'
+    - '2026-01-02 17:57:19'
+    - '2026-01-02 17:57:19'
+- name: ios_dna_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: ios dna表的数据总量(整数)(可聚合)
+    sample_values:
+    - '2966'
+    - '17735'
+    - '5929'
+- name: oaid_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在OAID的设备数(整数)(可聚合)
+    sample_values:
+    - '4261'
+    - '100711'
+    - '7517'
+- name: trace_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 轨迹数量(整数)(可聚合)
+    sample_values:
+    - '10573'
+    - '153247'
+    - '23323'
+- name: trace_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 存在轨迹的设备数量(整数)(可聚合)
+    sample_values:
+    - '7036'
+    - '57427'
+    - '17672'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+    sample_values:
+    - '4475'
+    - '104113'
+    - '8362'
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计日期(分区)
+    is_partition: true
+    sample_values:
+    - '20260101'
+    - '20260102'
+    - '20260103'
+  is_primary_key: true
+- name: google_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 谷歌框架设备数(可聚合)
+    sample_values:
+    - '136'
+    - '14624'
+    - '149515'
+- name: oaid_idfa_google_did_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: oaid或idfa或谷歌框架设备数(可聚合)
+    sample_values:
+    - '149'
+    - '24687'
+    - '284515'
+properties:
+  description: '[国家维度日全量统计表] 统计表，国家粒度的szlm相关指标统计全量统计表 粒度: country 核心场景: 按国家维度聚合统计设备数量、活跃数、轨迹量及各平台数据量，用于监控全球设备覆盖和活跃趋势'
+  layer: ads
+  topic: 区域/点位
+  granularity: country
+  update_freq: 每日全量
+  granularity_note: 一行为一个 country
+  unique_key_note: '元数据登记: country+dt'
+  sub_topic: 区域统计
+  cn_name: 国家维度日全量统计表
+  description_raw: 统计表，国家粒度的szlm相关指标统计全量统计表
+  core_scene: 按国家维度聚合统计设备数量、活跃数、轨迹量及各平台数据量，用于监控全球设备覆盖和活跃趋势
+  update_period: 每日
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.ads_szlm_statis_country_df
+  column_note: '2026-11-13 按真实DDL补列: 该列在库中存在但原模型漏抽取: google_did_cnt,oaid_idfa_google_did_cnt'

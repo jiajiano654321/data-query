@@ -1,0 +1,90 @@
+{
+  "case_id": "E2-80",
+  "config": "C",
+  "context_models": [
+    "aiwen_geoip_street_multi_all_sorted",
+    "dwd_aoi_info",
+    "dwd_device_history_track_di",
+    "dwd_device_risk_level_di",
+    "dwd_ip_decay_score_di",
+    "dwd_ip_device_base_score_di",
+    "dwd_ip_device_risk_level_di",
+    "dwd_ip_risk_base_di",
+    "dwd_ip_risk_base_di_real",
+    "dwd_ip_risk_device_score_di",
+    "dwd_ip_risk_score_di",
+    "dwd_risk_ip_geo_all_v3",
+    "dwd_szlm_all_did_di",
+    "dwd_szlm_did_ip_di",
+    "dwd_szlm_trace_did_di",
+    "dwd_trace_di",
+    "dwd_trace_wifi_di",
+    "ip_proxy_unique",
+    "ip_vpn_unique",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT country, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_risk_ip_geo_all_v3\nWHERE dt = '20261022'\nGROUP BY country ORDER BY cnt DESC LIMIT 20;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_risk_ip_geo_all_v3"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月22日风险IP归属地 country 分布 top20",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_risk_ip_geo_all_v3",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_risk_ip_geo_all_v3"
+          }
+        ],
+        "model_sql": "SELECT country, COUNT(*) AS cnt FROM dwd_risk_ip_geo_all_v3 WHERE dt = '20261022' GROUP BY country ORDER BY cnt DESC LIMIT 20",
+        "ok": true,
+        "physical_sql": "SELECT country, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_risk_ip_geo_all_v3 WHERE dt = '20261022' GROUP BY country ORDER BY cnt DESC LIMIT 20",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "64913638ebbd3e8041aa7efc1bd4a9db011ff82bcf5c69f4e03a9c986b190518",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_risk_ip_geo_all_v3\n  columns: areacode, bd_lat, bd_lon, city, continent, country, device_tags, district, dt, get_time, id, ip, isp, maxip, minip, owner, province, proxy, proxy_type, radius, risk_level, risk_tags, scene, wgs_lat, wgs_lon\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_risk_ip_geo_all_v3 业务信息\n  说明: 明细表，存储 IP 段风险情报与地理位置：IP 段边界、代理/风险标签、风险等级、洲省市地理与运营商信息。 粒度: id（一个 IP 段） 核心场景: 按 dt 分区统计国家/省份/运营商维度的 IP 段分布，用于 IP 风险研判与地理归属分析\n  中文名: IP风险地理信息明细表\n  主题: 网络\n  子主题: IP风险地理\n  粒度: id（一个 IP 段）\n  主键: id\n  列 areacode; 类型: VARCHAR; 说明: 国家地区编码; 样本值: IN | CN | TH; 库内取值: IN | CN | TH | AU | JP | KR | US | FR | ES | GB | IE | DE | ZA | SE | LT | FI | IT | IL | RU | PT | SA | DK | IR | SG | BR | CA | NO | HR | AE | CH | QA | NL | BE | TR | EE | GR | HU | PL | SY | LV\n  列 bd_lat; 类型: VARCHAR; 说明: 百度纬度; 样本值: 13.083703 | 12.977788 | 19.009442\n  列 bd_lon; 类型: VARCHAR; 说明: 百度经度; 样本值: 80.275151 | 77.607407 | 72.851072\n  列 city; 类型: VARCHAR; 说明: 城市; 样本值: Chennai | Bengaluru | Mumbai\n  列 continent; 类型: VARCHAR; 说明: 洲; 样本值: 亚洲 | 大洋洲 | 北美洲; 库内取值: 亚洲 | 大洋洲 | 北美洲 | 欧洲 | 非洲 | 南美洲\n  列 country; 类型: VARCHAR; 说明: 国家; 样本值: 印度 | 中国 | 泰国; 库内取值: 印度 | 中国 | 泰国 | 澳大利亚 | 日本 | 韩国 | 美国 | 法国 | 西班牙 | 英国 | 爱尔兰 | 德国 | 南非 | 瑞典 | 立陶宛 | 芬兰 | 意大利 | 以色列 | 俄罗斯 | 葡萄牙 | 沙特阿拉伯 | 丹麦 | 伊朗 | 新加坡 | 巴西 | 加拿大 | 挪威 | 克罗地亚 | 阿联酋 | 瑞士 | 卡塔尔 | 荷兰 | 比利时 | 土耳其 | 爱沙尼亚 | 希腊 | 匈牙利 | 波兰 | 叙利亚 | 拉脱维亚\n  列 device_tags; 类型: VARCHAR; 说明: 设备风险标签,|分隔(空=无风险)（最新分区20261108全为空）\n  列 district; 类型: VARCHAR; 说明: 区县（最新分区20261108全为空）\n  列 dt; 类型: VARCHAR; 说明: 日期分区; 样本值: 20261108\n  列 get_time; 类型: VARCHAR; 说明: 风险情报时间(=last_seen, 格式yyyy-MM-dd HH:mm:ss); 样本值: 2026-11-08 00:00:00\n  列 id; 类型: BIGINT; 说明: 自增id(1..N，每行代表一个IP段); 样本值: 59196807 | 59196808 | 59196809; 主键: 是\n  列 ip; 类型: VARCHAR; 说明: 本段IP(IP点分十进制形式); 样本值: 1.7.43.226 | 1.7.43.90 | 1.7.43.46\n  列 isp; 类型: VARCHAR; 说明: 运营商名称; 样本值: Sify Limited | 腾讯 | TOT Public Company Limited\n  列 maxip; 类型: VARCHAR; 说明: 段结束IP(IP=转整数形式); 样本值: 17247203 | 17247067 | 17247059\n  列 minip; 类型: VARCHAR; 说明: 段起始IP(IP=转整数形式); 样本值: 17247202 | 17247066 | 17247022\n  列 owner; 类型: VARCHAR; 说明: 网络所有者; 样本值: Sify Limited | 腾讯 | TOT Mobile Co LTD\n  列 province; 类型: VARCHAR; 说明: 省份; 样本值: Tamil Nadu | Karnataka | Maharashtra\n  列 proxy; 类型: VARCHAR; 说明: 代理属性(机房/家宽/ISP专线;VPN等)（最新分区20261108全为空）\n  列 proxy_type; 类型: VARCHAR; 说明: 代理细分类型（最新分区20261108全为空）\n  列 radius; 类型: VARCHAR; 说明: 定位半径(米); 样本值:  | 87.3469 | 80.5158\n  列 risk_level; 类型: VARCHAR; 说明: IP风险等级:高/中/低(IP风险引擎判定); 样本值: 低; 库内取值: 低\n  列 risk_tags; 类型: VARCHAR; 说明: IP风险标签,多个用|分隔; 样本值: IDC\n  列 scene; 类型: VARCHAR; 说明: 场景(数据中心/企业专线等); 样本值: 数据中心 | 已分配-未路由 | 企业专线; 库内取值: 数据中心 | 已分配-未路由 | 企业专线\n  列 wgs_lat; 类型: VARCHAR; 说明: WGS84纬度; 样本值: 13.083703 | 12.977788 | 19.009442\n  列 wgs_lon; 类型: VARCHAR; 说明: WGS84经度; 样本值: 80.275151 | 77.607407 | 72.851072\n\n问题: 查询2026年10月22日风险IP归属地 country 分布 top20\n\n只输出一条 SELECT。\n",
+        "response": "SELECT country, COUNT(*) AS cnt FROM dwd_risk_ip_geo_all_v3 WHERE dt = '20261022' GROUP BY country ORDER BY cnt DESC LIMIT 20",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT country, COUNT(*) AS cnt FROM dwd_risk_ip_geo_all_v3 WHERE dt = '20261022' GROUP BY country ORDER BY cnt DESC LIMIT 20"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_risk_ip_geo_all_v3"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

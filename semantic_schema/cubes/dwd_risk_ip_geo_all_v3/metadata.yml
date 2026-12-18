@@ -1,0 +1,90 @@
+name: dwd_risk_ip_geo_all_v3
+base_object: dwd_risk_ip_geo_all_v3
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: id_cnt
+  expression: COUNT(DISTINCT id)
+  type: BIGINT
+  properties:
+    description: id 去重数
+dimensions:
+- name: ip
+  expression: ip
+  type: VARCHAR
+- name: minip
+  expression: minip
+  type: VARCHAR
+- name: maxip
+  expression: maxip
+  type: VARCHAR
+- name: proxy
+  expression: proxy
+  type: VARCHAR
+- name: proxy_type
+  expression: proxy_type
+  type: VARCHAR
+- name: risk_tags
+  expression: risk_tags
+  type: VARCHAR
+- name: device_tags
+  expression: device_tags
+  type: VARCHAR
+- name: get_time
+  expression: get_time
+  type: VARCHAR
+- name: risk_level
+  expression: risk_level
+  type: VARCHAR
+- name: continent
+  expression: continent
+  type: VARCHAR
+- name: areacode
+  expression: areacode
+  type: VARCHAR
+- name: country
+  expression: country
+  type: VARCHAR
+- name: province
+  expression: province
+  type: VARCHAR
+- name: city
+  expression: city
+  type: VARCHAR
+- name: district
+  expression: district
+  type: VARCHAR
+- name: bd_lon
+  expression: bd_lon
+  type: VARCHAR
+- name: bd_lat
+  expression: bd_lat
+  type: VARCHAR
+- name: wgs_lon
+  expression: wgs_lon
+  type: VARCHAR
+- name: wgs_lat
+  expression: wgs_lat
+  type: VARCHAR
+- name: radius
+  expression: radius
+  type: VARCHAR
+- name: isp
+  expression: isp
+  type: VARCHAR
+- name: owner
+  expression: owner
+  type: VARCHAR
+- name: scene
+  expression: scene
+  type: VARCHAR
+time_dimensions:
+- name: dt
+  expression: dt
+  type: VARCHAR
+properties:
+  description: '[IP风险地理信息明细表] 配套 cube'
+  auto_generated: true

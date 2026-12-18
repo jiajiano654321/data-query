@@ -1,0 +1,54 @@
+name: dim_brand_model_wi
+base_object: dim_brand_model_wi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+dimensions:
+- name: brand
+  expression: brand
+  type: VARCHAR
+- name: model
+  expression: model
+  type: VARCHAR
+- name: model_market_name
+  expression: model_market_name
+  type: VARCHAR
+- name: release_time
+  expression: release_time
+  type: VARCHAR
+- name: length
+  expression: length
+  type: VARCHAR
+- name: width
+  expression: width
+  type: VARCHAR
+- name: height
+  expression: height
+  type: VARCHAR
+- name: weight
+  expression: weight
+  type: VARCHAR
+- name: os
+  expression: os
+  type: VARCHAR
+- name: cpu
+  expression: cpu
+  type: VARCHAR
+- name: internal
+  expression: internal
+  type: VARCHAR
+- name: wlan
+  expression: wlan
+  type: VARCHAR
+- name: bluetooth
+  expression: bluetooth
+  type: VARCHAR
+- name: price
+  expression: price
+  type: VARCHAR
+properties:
+  description: '[设备品牌型号价格维表] 配套 cube'
+  auto_generated: true

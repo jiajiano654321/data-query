@@ -1,0 +1,71 @@
+name: dwd_high_school_device_clusters
+base_object: dwd_high_school_device_clusters
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: did_cnt
+  expression: COUNT(DISTINCT did)
+  type: BIGINT
+  properties:
+    description: did 去重数
+- name: lat_sum
+  expression: SUM(lat)
+  type: DOUBLE
+- name: lat_avg
+  expression: AVG(lat)
+  type: DOUBLE
+- name: lon_sum
+  expression: SUM(lon)
+  type: DOUBLE
+- name: lon_avg
+  expression: AVG(lon)
+  type: DOUBLE
+- name: days_cnt_sum
+  expression: SUM(days_cnt)
+  type: BIGINT
+- name: days_cnt_avg
+  expression: AVG(days_cnt)
+  type: DOUBLE
+- name: trace_cnt_sum
+  expression: SUM(trace_cnt)
+  type: BIGINT
+- name: trace_cnt_avg
+  expression: AVG(trace_cnt)
+  type: DOUBLE
+- name: type_sum
+  expression: SUM(type)
+  type: BIGINT
+- name: type_avg
+  expression: AVG(type)
+  type: DOUBLE
+- name: school_id_sum
+  expression: SUM(school_id)
+  type: BIGINT
+- name: school_id_avg
+  expression: AVG(school_id)
+  type: DOUBLE
+dimensions:
+- name: cell_18
+  expression: cell_18
+  type: VARCHAR
+- name: in_school
+  expression: in_school
+  type: BOOLEAN
+- name: province
+  expression: province
+  type: VARCHAR
+- name: city
+  expression: city
+  type: VARCHAR
+- name: first_trace_time
+  expression: first_trace_time
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+properties:
+  description: '[高校设备聚集点明细表] 配套 cube'
+  auto_generated: true

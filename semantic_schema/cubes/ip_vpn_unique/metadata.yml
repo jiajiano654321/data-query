@@ -1,0 +1,77 @@
+name: ip_vpn_unique
+base_object: ip_vpn_unique
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: id_cnt
+  expression: COUNT(DISTINCT id)
+  type: BIGINT
+  properties:
+    description: id 去重数
+- name: port_sum
+  expression: SUM(port)
+  type: BIGINT
+- name: port_avg
+  expression: AVG(port)
+  type: DOUBLE
+dimensions:
+- name: ip_port
+  expression: ip_port
+  type: VARCHAR
+- name: host
+  expression: host
+  type: VARCHAR
+- name: ip
+  expression: ip
+  type: VARCHAR
+- name: protocol
+  expression: protocol
+  type: VARCHAR
+- name: lastupdatetime
+  expression: lastupdatetime
+  type: VARCHAR
+- name: country
+  expression: country
+  type: VARCHAR
+- name: country_name
+  expression: country_name
+  type: VARCHAR
+- name: region
+  expression: region
+  type: VARCHAR
+- name: city
+  expression: city
+  type: VARCHAR
+- name: domain
+  expression: domain
+  type: VARCHAR
+- name: server
+  expression: server
+  type: VARCHAR
+- name: icp
+  expression: icp
+  type: VARCHAR
+- name: title
+  expression: title
+  type: VARCHAR
+- name: cert_subject_org
+  expression: cert_subject_org
+  type: VARCHAR
+- name: product
+  expression: product
+  type: VARCHAR
+- name: product_category
+  expression: product_category
+  type: VARCHAR
+- name: create_time
+  expression: create_time
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+properties:
+  description: '[VPN基础信息维表] 配套 cube'
+  auto_generated: true

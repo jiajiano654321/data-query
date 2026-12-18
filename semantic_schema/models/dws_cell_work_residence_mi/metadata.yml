@@ -1,0 +1,76 @@
+name: dws_cell_work_residence_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dws_cell_work_residence_mi
+cached: false
+columns:
+- name: cell_18
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: S2 18级网格编码(地域:地理网格)
+    sample_values:
+    - 002376370f
+    - 0097004771
+    - 0097040dc3
+  is_primary_key: true
+- name: work_device_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 工作地设备数(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: residence_device_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 居住地设备数(整数)(可聚合)
+    sample_values:
+    - '0'
+    - '0'
+    - '0'
+- name: floating_device_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 流动设备数(整数)(可聚合)
+    sample_values:
+    - '1'
+    - '1'
+    - '1'
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 月份分区(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '202605'
+    - '202605'
+    - '202605'
+primary_key: cell_18
+properties:
+  description: '[网格职住设备数汇总表] 以 18 级 S2 网格编码为粒度，每个网格在单个月份分区（mt）内唯一，故以 cell_18 作为业务主键；mt
+    为分区字段，跨月全局唯一需结合 mt 粒度: cell_18，一行数据代表一个区域内的统计指标'
+  layer: dws
+  topic: 区域/点位
+  granularity: cell_18，一行数据代表一个区域内的统计指标
+  update_freq: 每月增量
+  granularity_note: 一行为一个 cell_18，一行数据代表一个区域内的统计指标
+  unique_key_note: '元数据登记: cell_18'
+  sub_topic: 区域统计
+  cn_name: 网格职住设备数汇总表
+  description_raw: 以 18 级 S2 网格编码为粒度，每个网格在单个月份分区（mt）内唯一，故以 cell_18 作为业务主键；mt 为分区字段，跨月全局唯一需结合
+    mt
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dws_cell_work_residence_mi

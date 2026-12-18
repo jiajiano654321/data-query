@@ -1,0 +1,75 @@
+name: dim_cell_info
+base_object: dim_cell_info
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: channel_number_sum
+  expression: SUM(channel_number)
+  type: BIGINT
+- name: channel_number_avg
+  expression: AVG(channel_number)
+  type: DOUBLE
+- name: ci_sum
+  expression: SUM(ci)
+  type: BIGINT
+- name: ci_avg
+  expression: AVG(ci)
+  type: DOUBLE
+- name: lac_sum
+  expression: SUM(lac)
+  type: BIGINT
+- name: lac_avg
+  expression: AVG(lac)
+  type: DOUBLE
+- name: lat_sum
+  expression: SUM(lat)
+  type: DOUBLE
+- name: lat_avg
+  expression: AVG(lat)
+  type: DOUBLE
+- name: lon_sum
+  expression: SUM(lon)
+  type: DOUBLE
+- name: lon_avg
+  expression: AVG(lon)
+  type: DOUBLE
+- name: nci_sum
+  expression: SUM(nci)
+  type: BIGINT
+- name: nci_avg
+  expression: AVG(nci)
+  type: DOUBLE
+- name: pci_sum
+  expression: SUM(pci)
+  type: BIGINT
+- name: pci_avg
+  expression: AVG(pci)
+  type: DOUBLE
+- name: radius_sum
+  expression: SUM(radius)
+  type: BIGINT
+- name: radius_avg
+  expression: AVG(radius)
+  type: DOUBLE
+dimensions:
+- name: mcc
+  expression: mcc
+  type: VARCHAR
+- name: mnc
+  expression: mnc
+  type: VARCHAR
+- name: network_type
+  expression: network_type
+  type: VARCHAR
+- name: tac
+  expression: tac
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+properties:
+  description: '[基站基础信息维表] 配套 cube'
+  auto_generated: true

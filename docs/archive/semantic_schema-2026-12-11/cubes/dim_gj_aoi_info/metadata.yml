@@ -1,0 +1,44 @@
+name: dim_gj_aoi_info
+base_object: dim_gj_aoi_info
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: id_sum
+  expression: SUM(id)
+  type: BIGINT
+- name: id_avg
+  expression: AVG(id)
+  type: DOUBLE
+- name: name_cnt
+  expression: COUNT(DISTINCT name)
+  type: BIGINT
+  properties:
+    description: name 去重数
+- name: lat_sum
+  expression: SUM(lat)
+  type: DOUBLE
+- name: lat_avg
+  expression: AVG(lat)
+  type: DOUBLE
+- name: lon_sum
+  expression: SUM(lon)
+  type: DOUBLE
+- name: lon_avg
+  expression: AVG(lon)
+  type: DOUBLE
+dimensions:
+- name: industry
+  expression: industry
+  type: VARCHAR
+- name: classname
+  expression: classname
+  type: VARCHAR
+- name: wgs_bounds
+  expression: wgs_bounds
+  type: VARCHAR
+properties:
+  description: '[轨迹AOI基础信息维表] 配套 cube'
+  auto_generated: true

@@ -1,0 +1,188 @@
+{
+  "case_id": "S2-09",
+  "config": "A",
+  "context_models": [
+    "dim_aoi_work_type",
+    "dim_gj_aoi_info",
+    "dwd_aoi_info",
+    "dwd_aoi_info_tag2",
+    "dwd_device_history_track_di",
+    "dwd_high_school_aoi",
+    "dwd_high_school_aoi_staging",
+    "dwd_ipv6_report_di",
+    "dwd_szlm_all_did_di",
+    "dws_device_work_residence_mi",
+    "gd_aoi_info",
+    "gw_osm_aoi_info_kudu"
+  ],
+  "expected_physical_sql": "SELECT classname, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' GROUP BY classname ORDER BY cnt DESC",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [
+            "COUNT(*)"
+          ],
+          "golden": [
+            "COUNT(*)"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "filters": {
+          "extra": [],
+          "final": [
+            "country = '印度'"
+          ],
+          "golden": [
+            "country = '印度'"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "group_by": {
+          "extra": [],
+          "final": [
+            "classname"
+          ],
+          "golden": [
+            "classname"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dwd_aoi_info"
+          ],
+          "golden": [
+            "dwd_aoi_info"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": true,
+      "score": 4
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        0,
+        1,
+        2,
+        3,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "collateral_tokens": 2,
+      "error_anchor": {
+        "positions": [
+          0,
+          1,
+          2,
+          3,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "source": "hints.missing",
+        "terms": [
+          "class_name"
+        ]
+      },
+      "golden_similarity": 0.909091,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          0,
+          4
+        ],
+        [
+          15,
+          20
+        ]
+      ],
+      "sequence_similarity": 0.8,
+      "similarity": 0.8,
+      "threshold": 0.759091
+    },
+    "t2": {
+      "invariant_count": 20,
+      "missing_tokens": [
+        "by",
+        "cnt",
+        "desc",
+        "order"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_aoi_info"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "印度 AOI 的 classname 分布",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_aoi_info",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_aoi_info"
+          }
+        ],
+        "model_sql": "SELECT classname, COUNT(*) AS cnt FROM dwd_aoi_info WHERE country = '印度' GROUP BY classname",
+        "ok": true,
+        "physical_sql": "SELECT classname, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' GROUP BY classname",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "b71767b6474c56cbcc9de1fb89c343f651a98a9d437f4076ec2b4621e9d29469",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dim_aoi_work_type\n  columns: aoi_classname, work_type\n- model dim_gj_aoi_info\n  columns: classname, id, industry, lat, lon, name, wgs_bounds\n- model dwd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n- model dwd_aoi_info_tag2\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n- model dwd_device_history_track_di\n  columns: accuracy, aoi_id, city, country, did, dt, ip, ip_accuracy, lat, lon, province, ts, type\n- model dwd_high_school_aoi\n  columns: address, city, description, district, gao_round, gaode_lon_lat, gaode_tag, main_tag, name, parent_id, province, school_type, second_tag, status, tags, town, uid, update_time, wgs84_lon_lat, wgs_round\n- model dwd_high_school_aoi_staging\n  columns: address, city, description, district, dt, gao_round, gaode_lon_lat, gaode_tag, main_tag, name, parent_id, province, school_type, second_tag, status, tags, town, uid, update_time, wgs84_lon_lat, wgs_round\n- model dwd_ipv6_report_di\n  columns: did, dt, ipv6, manufacturer_dna\n- model dwd_szlm_all_did_di\n  columns: country, did, dt, province\n- model dws_device_work_residence_mi\n  columns: active_days, active_span_days, aoi_address, aoi_classname, aoi_confidence, aoi_id, aoi_industry, aoi_lat, aoi_lon, aoi_match_distance_m, aoi_match_type, aoi_name, aoi_types, aoi_variety, category_score, center_lat, center_lon, cluster_id, confidence, dense_lat, dense_lon, did, ip_list, label, match_source, mt, poi_boost, poi_confidence, poi_id, poi_lat, poi_lon, poi_match_distance_m, poi_name, poi_type_1, poi_type_2, poi_type_3, point_count, precision_layer, proximity_score, radius_m, s2id, temporal_confidence, temporal_score, update_time, work_scene\n- model gd_aoi_info\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industry, latitude, longitude, mianji, name, new_xiu_flag, province, sensitive_flag, source, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n- model gw_osm_aoi_info_kudu\n  columns: adcode, add_time, address, avg_distance, bounds, bounds_new, branch, businessid, circle_r, city, classname, country, del_flag, description, district, editor, flag, flag_1, gd_id, gd_variety, gd_vname, id, industrial_id, industry, latitude, longitude, mianji, name, name_cn, name_en, new_xiu_flag, osm_id, province, sensitive_flag, source, update_time, variety, wgs_bounds, wgs_lat, wgs_lon, xiu_flag\n- relationship dwd_aoi_info_dwd_device_history_track_di: dwd_aoi_info.id = dwd_device_history_track_di.aoi_id\n\n问题: 印度 AOI 的 classname 分布\n\n只输出一条 SELECT。\n",
+        "response": "SELECT classname, COUNT(*) AS cnt FROM dwd_aoi_info WHERE country = '印度' GROUP BY classname",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT classname, COUNT(*) AS cnt FROM dwd_aoi_info WHERE country = '印度' GROUP BY classname"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-10-vd-names-r2",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

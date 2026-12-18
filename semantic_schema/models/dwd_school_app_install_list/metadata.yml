@@ -1,0 +1,97 @@
+name: dwd_school_app_install_list
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_school_app_install_list
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - 710CG2KGZ6O7GV5G8
+    - 3LMO1QDJIHOIPNE14
+    - RV9M83DXKC38YQA4S
+  is_primary_key: true
+- name: app_pkg
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP包名
+    sample_values:
+    - QFGM.BDIX.Xeaq
+    - com.network.xf754067357
+    - com.sina.weibo
+- name: app_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用名称
+    sample_values:
+    - 微博
+    - 闲鱼-神奇的闲鱼
+    - 汽水音乐
+- name: first_install_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 首次安装时间
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+    sample_values:
+    - '1'
+- name: app_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP分类类型
+    sample_values:
+    - 新闻资讯
+    - 时尚购物
+    - 影音视听
+- name: app_sub_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP子类型
+    sample_values:
+    - 交友类APP
+    - VPN软件
+    - 时尚购物
+- name: school_type
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 学校类型
+    sample_values:
+    - 山西中医药大学
+    - 中北大学_new
+primary_key: did
+properties:
+  description: '[高校设备APP安装明细表] 明细表，记录高校设备安装的APP信息及分类。 粒度: did 核心场景: 记录高校设备安装的应用名称、分类和安装时间，用于校园设备应用生态分析'
+  layer: dwd
+  topic: 设备
+  granularity: did
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 did
+  unique_key_note: '元数据登记: did'
+  sub_topic: 设备行为
+  cn_name: 高校设备APP安装明细表
+  description_raw: 明细表，记录高校设备安装的APP信息及分类。
+  core_scene: 记录高校设备安装的应用名称、分类和安装时间，用于校园设备应用生态分析
+  update_period: 不定期
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_school_app_install_list

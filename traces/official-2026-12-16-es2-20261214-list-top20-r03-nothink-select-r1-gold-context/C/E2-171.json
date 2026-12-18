@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-171",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_cell18_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_country_df",
+    "ads_szlm_statis_country_mi",
+    "ads_szlm_statis_df",
+    "ads_szlm_statis_mi",
+    "ads_szlm_statis_model_mi_v2",
+    "ads_szlm_statis_school_scene_yi",
+    "ads_szlm_statis_vendor_mi_v2",
+    "dim_did_info_parquet",
+    "dwd_ip_device_base_score_di",
+    "dwd_ip_risk_score_di",
+    "dwd_szlm_did_ip_di",
+    "dwd_szlm_statis_category_scene_di",
+    "dwd_szlm_statis_di",
+    "dwd_szlm_statis_scene_di",
+    "ods_android_daa_1h",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT scene, SUM(all_did_cnt) AS did_cnt, SUM(ip_cnt) AS ip_total\nFROM aw_hive.final_szlm.dwd_szlm_statis_scene_di\nWHERE dt BETWEEN '20261023' AND '20261029'\nGROUP BY scene ORDER BY did_cnt DESC LIMIT 20;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_szlm_statis_scene_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月23日至2026年10月29日各场景（scene）设备数 top20",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_szlm_statis_scene_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_szlm_statis_scene_di"
+          }
+        ],
+        "model_sql": "SELECT scene, all_did_cnt FROM dwd_szlm_statis_scene_di WHERE dt BETWEEN '20261023' AND '20261029' ORDER BY all_did_cnt DESC LIMIT 20",
+        "ok": true,
+        "physical_sql": "SELECT scene, all_did_cnt FROM aw_hive.final_szlm.dwd_szlm_statis_scene_di WHERE dt BETWEEN '20261023' AND '20261029' ORDER BY all_did_cnt DESC LIMIT 20",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "4a30df9be03c0db4e42aeea10a9d2aaf2a34db7c8cef3bc4a6ce6105979ffba5",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_szlm_statis_scene_di\n  columns: all_did_cnt, dt, ip_cnt, scene, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_szlm_statis_scene_di 业务信息\n  说明: [场景设备及IP统计明细表] 明细表，记录不同场景下的设备数量及IP统计信息 粒度: scene 核心场景: 按场景维度统计设备数量和IP数量，用于不同网络场景的设备分布分析\n  中文名: 场景设备及IP统计明细表\n  主题: 区域/点位\n  子主题: 区域统计\n  粒度: scene\n  核心场景: 按场景维度统计设备数量和IP数量，用于不同网络场景的设备分布分析\n  主键: scene\n  列 all_did_cnt; 类型: BIGINT; 说明: 总设备数(整数)(可聚合); 样本值: 28636 | 12334 | 2973769\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260326 | 20260220 | 20260418; 分区: 是\n  列 ip_cnt; 类型: BIGINT; 说明: IP数量(整数)(可聚合); 样本值: 3658 | 12303 | 159969\n  列 scene; 类型: VARCHAR; 说明: 场景类型; 样本值: 基础设施 | 保留IP | 专用出口; 主键: 是\n  列 update_time; 类型: VARCHAR; 说明: 更新时间; 样本值: 2026-03-27 11:42:00 | 2026-02-21 09:00:00 | 2026-04-19 12:51:00\n\n问题: 查询2026年10月23日至2026年10月29日各场景（scene）设备数 top20\n\n只输出一条 SELECT。\n",
+        "response": "SELECT scene, all_did_cnt FROM dwd_szlm_statis_scene_di WHERE dt BETWEEN '20261023' AND '20261029' ORDER BY all_did_cnt DESC LIMIT 20",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT scene, all_did_cnt FROM dwd_szlm_statis_scene_di WHERE dt BETWEEN '20261023' AND '20261029' ORDER BY all_did_cnt DESC LIMIT 20"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_szlm_statis_scene_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

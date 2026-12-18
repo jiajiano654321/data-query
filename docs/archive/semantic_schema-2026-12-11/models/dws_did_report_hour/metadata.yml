@@ -1,0 +1,66 @@
+name: dws_did_report_hour
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dws_did_report_hour
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+    sample_values:
+    - LTR0SM82OW1XPRILM
+    - CXX68B22D661FW8QD
+    - 9Y0D2C34IZR5BBTUA
+- name: device_activity_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备活跃次数(整数)(可聚合)
+    sample_values:
+    - '4'
+    - '15'
+    - '6'
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 统计日期(分区)
+    is_partition: true
+    sample_values:
+    - '20260101'
+    - '20260103'
+    - '20260103'
+- name: hour
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 小时
+    is_partition: true
+    sample_values:
+    - '15'
+    - '16'
+    - '17'
+properties:
+  description: '[设备小时上报汇总表] 汇总表，记录每小时设备上报数量及活跃情况 粒度: dt、hour 核心场景: 按设备和小时维度聚合上报次数，用于设备分时活跃分析'
+  layer: dws
+  topic: 设备
+  granularity: dt、hour
+  update_freq: 每小时增量
+  granularity_note: 一行为一个 dt、hour
+  unique_key_note: '元数据登记: did+dt+hour'
+  unique_key_inferred: true
+  sub_topic: 设备行为
+  cn_name: 设备小时上报汇总表
+  description_raw: 汇总表，记录每小时设备上报数量及活跃情况
+  core_scene: 按设备和小时维度聚合上报次数，用于设备分时活跃分析
+  update_period: 每小时
+  update_mode: 增量
+  standard_name: dws_did_report_hour
+  full_name: aw_hive.final_szlm.dws_did_report_hour

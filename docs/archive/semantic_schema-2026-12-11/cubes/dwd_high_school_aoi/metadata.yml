@@ -1,0 +1,86 @@
+name: dwd_high_school_aoi
+base_object: dwd_high_school_aoi
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: uid_cnt
+  expression: COUNT(DISTINCT uid)
+  type: BIGINT
+  properties:
+    description: uid 去重数
+- name: parent_id_sum
+  expression: SUM(parent_id)
+  type: BIGINT
+- name: parent_id_avg
+  expression: AVG(parent_id)
+  type: DOUBLE
+- name: wgs84_lon_lat_sum
+  expression: SUM(wgs84_lon_lat)
+  type: DOUBLE
+- name: wgs84_lon_lat_avg
+  expression: AVG(wgs84_lon_lat)
+  type: DOUBLE
+- name: gaode_lon_lat_sum
+  expression: SUM(gaode_lon_lat)
+  type: DOUBLE
+- name: gaode_lon_lat_avg
+  expression: AVG(gaode_lon_lat)
+  type: DOUBLE
+- name: status_sum
+  expression: SUM(status)
+  type: BIGINT
+- name: status_avg
+  expression: AVG(status)
+  type: DOUBLE
+dimensions:
+- name: name
+  expression: name
+  type: VARCHAR
+- name: province
+  expression: province
+  type: VARCHAR
+- name: city
+  expression: city
+  type: VARCHAR
+- name: district
+  expression: district
+  type: VARCHAR
+- name: town
+  expression: town
+  type: VARCHAR
+- name: address
+  expression: address
+  type: VARCHAR
+- name: tags
+  expression: tags
+  type: VARCHAR
+- name: main_tag
+  expression: main_tag
+  type: VARCHAR
+- name: second_tag
+  expression: second_tag
+  type: VARCHAR
+- name: gaode_tag
+  expression: gaode_tag
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+- name: wgs_round
+  expression: wgs_round
+  type: VARCHAR
+- name: gao_round
+  expression: gao_round
+  type: VARCHAR
+- name: school_type
+  expression: school_type
+  type: VARCHAR
+- name: description
+  expression: description
+  type: VARCHAR
+properties:
+  description: '[高校AOI边界明细表] 配套 cube'
+  auto_generated: true

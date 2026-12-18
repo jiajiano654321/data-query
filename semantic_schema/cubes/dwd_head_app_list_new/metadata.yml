@@ -1,0 +1,60 @@
+name: dwd_head_app_list_new
+base_object: dwd_head_app_list_new
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: id_cnt
+  expression: COUNT(DISTINCT id)
+  type: BIGINT
+  properties:
+    description: id 去重数
+- name: install_users_sum
+  expression: SUM(install_users)
+  type: BIGINT
+- name: install_users_avg
+  expression: AVG(install_users)
+  type: DOUBLE
+dimensions:
+- name: p_apk
+  expression: p_apk
+  type: VARCHAR
+- name: p_name
+  expression: p_name
+  type: VARCHAR
+- name: install_ratio
+  expression: install_ratio
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+- name: show_name
+  expression: show_name
+  type: VARCHAR
+- name: category
+  expression: category
+  type: VARCHAR
+- name: sec_category
+  expression: sec_category
+  type: VARCHAR
+- name: developer
+  expression: developer
+  type: VARCHAR
+- name: country
+  expression: country
+  type: VARCHAR
+- name: flag
+  expression: flag
+  type: VARCHAR
+- name: category_update_time
+  expression: category_update_time
+  type: VARCHAR
+time_dimensions:
+- name: day
+  expression: day
+  type: DATE
+properties:
+  description: '[APP基础分类映射信息表] 配套 cube'
+  auto_generated: true

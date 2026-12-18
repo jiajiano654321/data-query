@@ -1,0 +1,425 @@
+name: dwd_aoi_info_tag2
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_aoi_info_tag2
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '1082228'
+    - '1082233'
+    - '1082234'
+  is_primary_key: true
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 所属国家(地域:国家级)
+    sample_values:
+    - 美国
+    - 中国
+    - 英国
+- name: province
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 省份(地域:省级)
+    sample_values:
+    - Texas
+    - 云南省
+    - Kentucky
+- name: city
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 城市名称(地域:市级)
+    sample_values:
+    - Garland
+    - 昆明市
+    - Florence
+- name: district
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行政区划-区县(地域:区县级)
+    sample_values:
+    - 五华区
+    - 呈贡区
+    - 红塔区
+- name: adcode
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行政区划代码(地域:未明确)
+    sample_values:
+    - '530102'
+    - '530114'
+    - '530402'
+- name: businessid
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 未知字段(整数)
+    sample_values:
+    - '-108'
+    - '0'
+    - '-107'
+- name: name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: AOI名称(地域:AOI区域)
+    sample_values:
+    - Florence Parsons Pre-K
+    - 五华区童稚幼儿园
+    - Florence Plaza
+- name: name_en
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 英文名称
+    sample_values:
+    - Florence Parsons Pre-K
+    - Florence Plaza
+    - Florence Plaza Shopping Center
+- name: name_cn
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 中文名称
+    sample_values:
+    - 弗洛伦斯·帕森斯学前班
+    - 佛罗伦萨广场
+    - 佛罗伦萨广场购物中心
+- name: variety
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 未知字段
+    sample_values:
+    - '1599'
+    - '1600'
+    - '1082'
+- name: classname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分类名称
+    sample_values:
+    - 教育
+    - 学前教育
+    - 超级市场零售
+- name: gd_variety
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高德分类代码
+    sample_values:
+    - '141204'
+    - '141203'
+    - '141202'
+- name: gd_vname
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高德分类名称
+    sample_values:
+    - 科教文化服务
+    - 政府机构及社会团体
+    - 汽车服务
+- name: latitude
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 纬度坐标(地域:坐标点(纬度))
+    sample_values:
+    - '32.93545'
+    - '25.07466'
+    - '38.990558'
+- name: longitude
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 经度(地域:坐标点(经度))
+    sample_values:
+    - '-96.66008'
+    - '102.715965'
+    - '-84.65421'
+- name: wgs_lat
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS84坐标纬度(地域:坐标点(纬度))
+    sample_values:
+    - '32.93545'
+    - '25.071375'
+    - '38.990558'
+- name: wgs_lon
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: WGS坐标经度(地域:坐标点(经度))
+    sample_values:
+    - '-96.66008'
+    - '102.708106'
+    - '-84.65421'
+- name: branch
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 坐标点集合(地域:未明确)
+    sample_values:
+    - '[[102.715965,25.074660]]'
+    - '[[102.848142,24.966973]]'
+    - '[[102.532597,24.382131]]'
+- name: address
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 地址信息(地域:未明确)
+    sample_values:
+    - 下马村龙泉路51号
+    - 林溪路87号信息产业基地
+    - 春和街道
+- name: wgs_bounds
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 地理边界坐标信息(地域:未明确)
+    sample_values:
+    - '[[[32.934927, -96.661077], [32.934837, -96.660514], [32.934754, -96.659941],
+      [32.934745, -96.659254], [32.934758, -96.659127], [32.936063, -96.659101], [32.936101,
+      -96.660142], [32.936135, -96.661076], [32.934927, -96.661077]]]'
+    - '[[[25.071537, 102.707988], [25.071482, 102.708263], [25.071221, 102.708216],
+      [25.071255, 102.707961], [25.071537, 102.707988]]]'
+    - '[[[38.990777, -84.655813], [38.990319, -84.655566], [38.990044, -84.655641],
+      [38.989743, -84.655116], [38.989293, -84.653185], [38.98996, -84.652455], [38.990602,
+      -84.652509], [38.991636, -84.654215], [38.992137, -84.654923], [38.991178, -84.655727],
+      [38.990777, -84.655813]]]'
+- name: bounds
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 地理边界坐标集合(地域:未明确)
+    sample_values:
+    - '[[[32.934927, -96.661077], [32.934837, -96.660514], [32.934754, -96.659941],
+      [32.934745, -96.659254], [32.934758, -96.659127], [32.936063, -96.659101], [32.936101,
+      -96.660142], [32.936135, -96.661076], [32.934927, -96.661077]]]'
+    - '[[[25.074821, 102.715848], [25.074768, 102.716122], [25.074507, 102.716075],
+      [25.074538, 102.71582], [25.074821, 102.715848]]]'
+    - '[[[38.990777, -84.655813], [38.990319, -84.655566], [38.990044, -84.655641],
+      [38.989743, -84.655116], [38.989293, -84.653185], [38.98996, -84.652455], [38.990602,
+      -84.652509], [38.991636, -84.654215], [38.992137, -84.654923], [38.991178, -84.655727],
+      [38.990777, -84.655813]]]'
+- name: description
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 描述信息
+    sample_values:
+    - '{"amenity": "school", "operator": "Garland Independent School District"}'
+    - '{"summary":"","time":"","telephone":"0871-65163663;0871-65118072","promotion":[]}'
+    - '{"landuse": "retail"}'
+- name: gd_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高德ID
+    sample_values:
+    - B03670W38B
+    - B03670VSBI
+    - B036D0MJL9
+- name: flag
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 状态标识(整数)
+    sample_values:
+    - '1'
+- name: mianji
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 面积（平方米）(双精度小数)
+    sample_values:
+    - '825.19'
+    - '2915.98'
+    - '13140'
+- name: avg_distance
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 平均距离(双精度小数)
+- name: del_flag
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 删除标记(整数)
+    sample_values:
+    - '0'
+- name: circle_r
+  type: DOUBLE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 圆形半径（千米）(双精度小数)
+    sample_values:
+    - '0.119'
+    - '0.023474'
+    - '0.1752'
+- name: add_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 添加时间
+    sample_values:
+    - '32:48.0'
+    - '1723443723'
+- name: xiu_flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义
+- name: new_xiu_flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义
+- name: editor
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 画边界人员
+- name: bounds_new
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义
+- name: flag_1
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 临时字段，没有实际业务含义
+    sample_values:
+    - '890'
+- name: sensitive_flag
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 敏感标识(整数)
+    enum_values: 缺失枚举值
+    sample_values:
+    - '6'
+    - '1'
+    db_distinct_values:
+    - '6'
+    - '1'
+    db_distinct_source: aw_hive采样5000行
+- name: source
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据来源标识
+    enum_values: 缺失枚举值
+    sample_values:
+    - osm_polygon_20220520_us_20230103_done
+    - gd-bd-sd
+    db_distinct_values:
+    - osm_polygon_20220520_us_20230103_done
+    - gd-bd-sd
+    - osm_polygon_20240906_haiti_and_domrep
+    - osm_polygon_20240906_austria
+    db_distinct_source: aw_hive采样5000行
+- name: industrial_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行业ID，对应industry_proj_dic_poi_types 行业表id  ，直接用 industry 字段就行(地域:POI点位)(整数)
+    sample_values:
+    - '-100000'
+- name: industry
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 行业分类
+    sample_values:
+    - 教育
+    - 企业
+    - 政府
+- name: osm_id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: OSM唯一标识ID(整数)
+    sample_values:
+    - '495927911'
+    - '-100000'
+    - '702708477'
+- name: update_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间
+primary_key: id
+properties:
+  description: '[小面积AOI地理信息明细表] 明细表，存储面积小于1平方千米的AOI地理信息及属性数据，该表与gd_aoi_info表区分与该表的数据量大，且范围更精细。
+    粒度: id 核心场景: 存储面积小于1平方千米的AOI地理信息及属性数据，用于精细化地理围栏和微观场景分析'
+  layer: dwd
+  topic: 区域/点位
+  granularity: id
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 id
+  unique_key_note: '元数据登记: id'
+  sub_topic: 区域基础信息
+  cn_name: 小面积AOI地理信息明细表
+  description_raw: 明细表，存储面积小于1平方千米的AOI地理信息及属性数据，该表与gd_aoi_info表区分与该表的数据量大，且范围更精细。
+  core_scene: 存储面积小于1平方千米的AOI地理信息及属性数据，用于精细化地理围栏和微观场景分析
+  update_period: 不定期
+  update_mode: 增量
+  standard_name: dim_small_area_aoi_info
+  full_name: aw_hive.final_szlm.dwd_aoi_info_tag2

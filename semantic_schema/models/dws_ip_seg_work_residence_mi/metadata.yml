@@ -1,0 +1,103 @@
+name: dws_ip_seg_work_residence_mi
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dws_ip_seg_work_residence_mi
+cached: false
+columns:
+- name: minip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP段起始值(整数)
+    sample_values:
+    - '16893184'
+    - '16917760'
+    - '17089536'
+  is_primary_key: true
+- name: maxip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP段结束值(整数)
+    sample_values:
+    - '16893439'
+    - '16918015'
+    - '17089791'
+  is_primary_key: true
+- name: work_device_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 工作地设备数(整数)(可聚合)
+    sample_values:
+    - '1'
+    - '0'
+    - '1'
+- name: residence_device_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 居住地设备数(整数)(可聚合)
+    sample_values:
+    - '1'
+    - '0'
+    - '0'
+- name: floating_device_cnt
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 流动设备数(整数)(可聚合)
+    sample_values:
+    - '16'
+    - '1'
+    - '154'
+- name: mt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 分区字段(分区)(地域:未明确)
+    is_partition: true
+    sample_values:
+    - '202605'
+    - '202605'
+    - '202605'
+properties:
+  description: '[IP段职住设备数汇总表] 以 C 段 IP（minip ~ maxip，bigint 数值形式）为粒度，统计该 IP 段内被识别为工作地、居住地、流动三类性质的设备数量，用于网络维度的职住与流量分析。
+
+
+    上游表：dws_device_work_residence_mi（提供职住/流动标签）、dwd_device_history_track_di（提供轨迹点的IP归属）
+    粒度: minip
+
+    maxip
+
+    一个IP段对应其内的设备职住地数量'
+  layer: dws
+  topic: IP
+  granularity: 'minip
+
+    maxip
+
+    一个IP段对应其内的设备职住地数量'
+  update_freq: 每月增量
+  granularity_note: '一行为一个 minip
+
+    maxip
+
+    一个IP段对应其内的设备职住地数量'
+  unique_key_note: '元数据登记: minip+maxip'
+  sub_topic: IP统计
+  cn_name: IP段职住设备数汇总表
+  description_raw: '以 C 段 IP（minip ~ maxip，bigint 数值形式）为粒度，统计该 IP 段内被识别为工作地、居住地、流动三类性质的设备数量，用于网络维度的职住与流量分析。
+
+
+    上游表：dws_device_work_residence_mi（提供职住/流动标签）、dwd_device_history_track_di（提供轨迹点的IP归属）'
+  update_period: 每月
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dws_ip_seg_work_residence_mi

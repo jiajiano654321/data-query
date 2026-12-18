@@ -1,0 +1,132 @@
+name: dwd_app_category
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_app_category
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 主键ID(整数)
+    sample_values:
+    - '61080'
+    - '30633'
+    - '35999'
+  is_primary_key: true
+- name: pkg
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用包名
+    sample_values:
+    - Plk.vehviiKnz.hwVkmKIJeB
+    - Xin.nyffh.tschsts99aa
+    - adkar.douaa.muslim
+- name: name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用名称
+    sample_values:
+    - 华夏社区
+    - 狼友圈
+    - اذكار الصباح والمساء‎
+- name: show_name
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用展示名称
+    sample_values:
+    - اذكار الصباح والمساء
+    - 'Win Real Money Games: Playoff'
+    - Quin
+- name: category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 应用分类名称
+    sample_values:
+    - 实用工具
+    - 聊天社交
+    - 学习教育
+- name: sec_category
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 二级分类
+    sample_values:
+    - 交友类APP
+    - VPN软件
+    - 品牌电商类app
+- name: developer
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 开发者名称
+    sample_values:
+    - 深圳市爱思软件技术有限公司
+    - 深圳投时科技有限公司
+    - 北京饼干科技有限公司
+- name: country
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 国家(地域:国家级)
+    sample_values:
+    - China
+    - Morocco
+    - United Arab Emirates
+- name: flag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 状态标识
+    enum_values: 缺失枚举值
+    sample_values:
+    - '4'
+    - '2'
+    - '1'
+    db_distinct_values:
+    - ''
+    - '4'
+    - '3'
+    - null
+    - '5'
+    - '1'
+    - '2'
+- name: update_time
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新时间(日期)
+    sample_values:
+    - '2025-12-15 00:00:00'
+    - '2026-03-31 00:00:00'
+primary_key: id
+properties:
+  description: '[APP分类明细表] 明细表，记录应用包名、名称及分类信息。 粒度: id 核心场景: 记录应用包名、名称和分类信息，用于APP分类数据清洗和标准化'
+  layer: dwd
+  topic: APP
+  granularity: id
+  update_freq: 不定期全量
+  granularity_note: 一行为一个 id
+  unique_key_note: '元数据登记: id'
+  sub_topic: APP基础信息
+  cn_name: APP分类明细表
+  description_raw: 明细表，记录应用包名、名称及分类信息。
+  core_scene: 记录应用包名、名称和分类信息，用于APP分类数据清洗和标准化
+  update_period: 不定期
+  update_mode: 全量
+  full_name: aw_hive.final_szlm.dwd_app_category

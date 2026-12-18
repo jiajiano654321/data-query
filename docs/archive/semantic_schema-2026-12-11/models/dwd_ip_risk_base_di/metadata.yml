@@ -1,0 +1,109 @@
+name: dwd_ip_risk_base_di
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_ip_risk_base_di
+cached: false
+columns:
+- name: minip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址最小值(地域:未明确)(整数)
+    sample_values:
+    - '16816200'
+    - '16816408'
+    - '16835371'
+  is_primary_key: true
+- name: maxip
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP地址最大值(地域:未明确)(整数)
+    sample_values:
+    - '16816200'
+    - '16816408'
+    - '16835371'
+  is_primary_key: true
+- name: risk_tag
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 风险标签
+    sample_values:
+    - Proxy
+    - IDC
+    - Sec_Dial
+- name: get_time
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 获取时间
+    sample_values:
+    - '2026-03-20 20:53:00'
+    - '2026-04-09 18:08:00'
+    - '2026-04-21 13:33:00'
+- name: risk_score
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: IP风险评分(整数)(可聚合)
+    sample_values:
+    - '80'
+    - '90'
+    - '60'
+- name: scene
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 场景类型
+    sample_values:
+    - 家庭宽带
+    - 数据中心
+    - 移动网络
+- name: source
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 数据来源（old为1.0）
+    enum_values: old:1.0 new:2.0
+    sample_values:
+    - new
+    - old
+    db_distinct_values:
+    - new
+    - old
+    db_distinct_source: aw_hive采样5000行
+- name: dt
+  type: DATE
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 日期标识(分区)
+    is_partition: true
+    sample_values:
+    - '20260423'
+    - '20260423'
+    - '20260423'
+properties:
+  description: '[IP风险基础评分明细表] IP 段级风险标签库，一行一个 IP 段（minip~maxip），记录该段的标签、评分与场景｜本表不是设备/IP 汇总表；IP 与设备名单取基础评分用 dwd_ip_device_base_score_di，最终风险评分用 dwd_ip_risk_device_score_di'
+  layer: dwd
+  topic: IP
+  granularity: minip~maxip
+  update_freq: 每日增量
+  granularity_note: 一行为一个 IP 段（minip~maxip）
+  unique_key_note: '元数据登记: minip+maxip'
+  sub_topic: IP画像
+  cn_name: IP风险基础评分明细表
+  description_raw: 明细表，记录IP风险标签、评分及场景信息。
+  core_scene: 记录 IP 段的风险标签、评分和场景信息，用于 IP 库构建与离线画像；按设备 IP 的评分请用 dwd_ip_risk_device_score_di
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_ip_risk_base_di

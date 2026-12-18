@@ -1,0 +1,195 @@
+{
+  "case_id": "S2-15",
+  "config": "B",
+  "context_models": [
+    "ads_category_open_3m",
+    "ads_did_job_type",
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_statis_category_did_hour_mi",
+    "ads_szlm_statis_install_category_mf",
+    "ads_szlm_statis_install_category_mi",
+    "ads_szlm_statis_install_category_province_price_yi",
+    "ads_szlm_statis_install_category_province_yi",
+    "dwd_industr_label",
+    "dws_device_industry_pref_mi",
+    "dws_szlm_open_category_did_mi"
+  ],
+  "expected_physical_sql": "SELECT COUNT(DISTINCT a.did) FROM aw_hive.final_szlm.dws_szlm_open_category_did_mi AS a INNER JOIN aw_hive.final_szlm.dws_device_industry_pref_mi AS b ON a.did = b.did WHERE a.mt = '202605' AND b.mt = '202605'",
+  "final_ok": true,
+  "grade": {
+    "key_elements": {
+      "elements": {
+        "aggregates": {
+          "extra": [],
+          "final": [
+            "COUNT(DISTINCT did)"
+          ],
+          "golden": [
+            "COUNT(DISTINCT did)"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "filters": {
+          "extra": [],
+          "final": [
+            "mt = '202605'",
+            "mt = '202605'"
+          ],
+          "golden": [
+            "mt = '202605'",
+            "mt = '202605'"
+          ],
+          "missing": [],
+          "pass": true
+        },
+        "group_by": {
+          "extra": [],
+          "final": [],
+          "golden": [],
+          "missing": [],
+          "pass": true
+        },
+        "tables": {
+          "extra": [],
+          "final": [
+            "dws_device_industry_pref_mi",
+            "dws_szlm_open_category_did_mi"
+          ],
+          "golden": [
+            "dws_device_industry_pref_mi",
+            "dws_szlm_open_category_did_mi"
+          ],
+          "missing": [],
+          "pass": true
+        }
+      },
+      "parse_ok": true,
+      "pass": true,
+      "score": 4
+    },
+    "schema": 3,
+    "t1": {
+      "at_error": true,
+      "changed_positions": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "collateral_tokens": 9,
+      "error_anchor": {
+        "positions": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "source": "hints.column",
+        "terms": [
+          "mt"
+        ]
+      },
+      "golden_similarity": 0.96,
+      "no_rewrite": true,
+      "pass": true,
+      "repair_zone": [
+        [
+          16,
+          21
+        ]
+      ],
+      "sequence_similarity": 0.844444,
+      "similarity": 0.844444,
+      "threshold": 0.81
+    },
+    "t2": {
+      "invariant_count": 24,
+      "missing_tokens": [
+        "=",
+        "a.did",
+        "b.did",
+        "inner",
+        "on"
+      ],
+      "pass": false
+    },
+    "t4": {
+      "pass": true
+    },
+    "targeted_ok": false
+  },
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dws_device_industry_pref_mi",
+    "dws_szlm_open_category_did_mi"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年5月同时有APP类别偏好与行业偏好的设备数（两表交集）",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dws_szlm_open_category_did_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dws_szlm_open_category_did_mi AS a"
+          },
+          {
+            "from": "dws_device_industry_pref_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dws_device_industry_pref_mi AS b"
+          },
+          {
+            "from": "JOIN dws_device_industry_pref_mi",
+            "kind": "relationship",
+            "to": "a.did = b.did"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT a.did) FROM dws_szlm_open_category_did_mi a JOIN dws_device_industry_pref_mi b WHERE a.mt = '202605' AND b.mt = '202605'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT a.did) FROM aw_hive.final_szlm.dws_szlm_open_category_did_mi AS a JOIN aw_hive.final_szlm.dws_device_industry_pref_mi AS b ON a.did = b.did WHERE a.mt = '202605' AND b.mt = '202605'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "b6bcd761515c0b34f9a3c01000d7a47907e9677b200806310b45c308b16525fc",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model ads_category_open_3m\n  columns: category, did_id_list, dt, end_dt, score, start_dt\n- model ads_did_job_type\n  columns: blue_a_cnt, blue_match_apps, blue_s_cnt, confidence, courier_a_cnt, courier_match_apps, courier_s_cnt, did, driver_a_cnt, driver_match_apps, driver_s_cnt, farm_a_cnt, farm_match_apps, farm_s_cnt, finance_app_cnt, free_a_cnt, free_match_apps, free_s_cnt, game_app_cnt, has_blue_place, has_edu_place, has_family_place, has_office_place, has_office_scene, has_office_wifi_conn, has_recent_blue, has_recent_courier, has_recent_driver, has_recent_farm, has_recent_free, has_recent_office, has_recent_rider, has_recent_stu, has_school_scene, has_stu_wifi_conn, has_work_place, job_type, life_app_cnt, office_a_cnt, office_category_app_cnt, office_match_apps, office_s_cnt, office_wifi_surround_cnt, only_home_network, rider_a_cnt, rider_match_apps, rider_s_cnt, scene_list, social_app_cnt, stu_a_cnt, stu_match_apps, stu_s_cnt, stu_wifi_surround_cnt, total_app_cnt, update_time, wifi_conn_list, wifi_surround_list, work_place_list\n- model ads_szlm_cell18_category_did_mi\n  columns: category, cell_18, did_cnt, mt, update_time\n- model ads_szlm_ip_block_category_mi\n  columns: category, did_cnt, maxip, minip, mt, num_ip3, update_time\n- model ads_szlm_statis_category_did_hour_mi\n  columns: avg_did_cnt, category, day_type, hour_time, mt, update_time\n- model ads_szlm_statis_install_category_mf\n  columns: app_category, app_cnt, avg_did_app_cnt, did_cnt, mt, update_time\n- model ads_szlm_statis_install_category_mi\n  columns: all_did_cnt, app_category, app_cnt, avg_app_cnt, mt, update_time\n- model ads_szlm_statis_install_category_province_price_yi\n  columns: all_did_cnt, category, price, province, update_time, year\n- model ads_szlm_statis_install_category_province_yi\n  columns: all_did_cnt, category, province, update_time, year\n- model dwd_industr_label\n  columns: aoiid, cnt, demand_industry, did, dt\n- model dws_device_industry_pref_mi\n  columns: did, industry_pref, mt, visit_cnt\n- model dws_szlm_open_category_did_mi\n  columns: category, did, mt, update_time\n- relationship dws_device_industry_pref_mi_dws_szlm_open_category_did_mi: dws_device_industry_pref_mi.did = dws_szlm_open_category_did_mi.did\n\n问题: 查询2026年5月同时有APP类别偏好与行业偏好的设备数（两表交集）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT a.did) FROM dws_szlm_open_category_did_mi a JOIN dws_device_industry_pref_mi b WHERE a.mt = '202605' AND b.mt = '202605'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT a.did) FROM dws_szlm_open_category_did_mi a JOIN dws_device_industry_pref_mi b WHERE a.mt = '202605' AND b.mt = '202605'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-10-vd-names-r1",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

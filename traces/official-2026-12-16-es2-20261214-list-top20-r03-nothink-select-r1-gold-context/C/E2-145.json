@@ -1,0 +1,89 @@
+{
+  "case_id": "E2-145",
+  "config": "C",
+  "context_models": [
+    "ads_category_open_3m",
+    "ads_szlm_cell18_category_did_mi",
+    "ads_szlm_ip_block_mi",
+    "ads_szlm_statis_did_type_mi",
+    "ads_szlm_statis_install_category_mf",
+    "ads_szlm_statis_model_mi_v2",
+    "ads_szlm_statis_province_yi",
+    "ads_szlm_statis_vendor_mi_v2",
+    "ads_szlm_statis_yi",
+    "dwd_device_history_track_di",
+    "dwd_industr_label",
+    "dwd_industry_label",
+    "dwd_ios_daa_bhv_hi",
+    "dwd_ios_dna_info_hi",
+    "dwd_szlm_all_did_di",
+    "dwd_szlm_did_hour_di",
+    "dwd_szlm_statis_scene_di",
+    "dws_device_industry_pref_mi",
+    "dws_did_aoi_type_mi",
+    "ods_android_daa_1h"
+  ],
+  "expected_physical_sql": "SELECT top_industry, COUNT(DISTINCT did) AS dev_cnt FROM (\n  SELECT did, industry_pref AS top_industry,\n         ROW_NUMBER() OVER (PARTITION BY did ORDER BY visit_cnt DESC) AS rk\n  FROM aw_hive.final_szlm.dws_device_industry_pref_mi WHERE mt = '202605'\n) t WHERE rk = 1 GROUP BY top_industry ORDER BY dev_cnt DESC LIMIT 20;",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dws_device_industry_pref_mi"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年5月每设备到访量第一的行业（ROW_NUMBER）及其设备数分布",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dws_device_industry_pref_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dws_device_industry_pref_mi"
+          }
+        ],
+        "model_sql": "SELECT industry_pref, COUNT(DISTINCT did) AS device_cnt FROM dws_device_industry_pref_mi WHERE mt = '202605' GROUP BY industry_pref ORDER BY device_cnt DESC",
+        "ok": true,
+        "physical_sql": "SELECT industry_pref, COUNT(DISTINCT did) AS device_cnt FROM aw_hive.final_szlm.dws_device_industry_pref_mi WHERE mt = '202605' GROUP BY industry_pref ORDER BY device_cnt DESC",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "ac63b08e1b4a55c289cfcf9b75668c1a9dc87dcf3e5eeca8bb8930bd54b99220",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dws_device_industry_pref_mi\n  columns: did, industry_pref, mt, visit_cnt\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dws_device_industry_pref_mi 业务信息\n  说明: [设备行业偏好汇总表] 汇总表，以设备（did）为粒度，记录该设备访问次数最高的行业偏好及对应访问次数，用于刻画设备持有者的行业兴趣画像。 粒度: did,一个did一行代表设备对某行业的偏好情况\n  中文名: 设备行业偏好汇总表\n  主题: 设备\n  子主题: 设备标签\n  粒度: did,一个did一行代表设备对某行业的偏好情况\n  主键: did\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: FJT9H8EF42K7U9FFG | NUTYDJPC03SFK6JZO | CVI12BC16DDD1Q8CD; 主键: 是\n  列 industry_pref; 类型: VARCHAR; 说明: 行业偏好; 样本值: 医疗 | 教育 | 教育\n  列 mt; 类型: DATE; 说明: 月份分区(分区)(地域:未明确); 样本值: 202605 | 202605 | 202605; 分区: 是\n  列 visit_cnt; 类型: BIGINT; 说明: 访问次数(整数)(可聚合); 样本值: 15 | 49 | 8\n\n问题: 查询2026年5月每设备到访量第一的行业（ROW_NUMBER）及其设备数分布\n\n只输出一条 SELECT。\n",
+        "response": "SELECT industry_pref, COUNT(DISTINCT did) AS device_cnt FROM dws_device_industry_pref_mi WHERE mt = '202605' GROUP BY industry_pref ORDER BY device_cnt DESC",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT industry_pref, COUNT(DISTINCT did) AS device_cnt FROM dws_device_industry_pref_mi WHERE mt = '202605' GROUP BY industry_pref ORDER BY device_cnt DESC"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dws_device_industry_pref_mi"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

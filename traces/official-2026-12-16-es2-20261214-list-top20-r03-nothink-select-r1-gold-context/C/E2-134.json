@@ -1,0 +1,96 @@
+{
+  "case_id": "E2-134",
+  "config": "C",
+  "context_models": [
+    "ads_szlm_ip_block_category_mi",
+    "ads_szlm_ip_block_mi",
+    "dim_device_risk_level",
+    "dwd_device_app_all",
+    "dwd_device_history_track_di",
+    "dwd_device_risk_level_di",
+    "dwd_ip_decay_score_di",
+    "dwd_ip_device_base_score_di",
+    "dwd_ip_device_risk_level_di",
+    "dwd_ip_risk_base_di",
+    "dwd_ip_risk_base_di_real",
+    "dwd_ip_risk_device_score_di",
+    "dwd_ip_risk_score_di",
+    "dwd_risk_ip_geo_all_v3",
+    "dwd_szlm_did_ip_di",
+    "dws_szlm_did_ip_block_mi",
+    "global_ip_scene_sorted",
+    "ods_android_daa_1h",
+    "szlm_ip_risk_done_sorted_location",
+    "szlm_ip_risk_done_sorted_location_real"
+  ],
+  "expected_physical_sql": "SELECT COUNT(DISTINCT a.ip) FROM aw_hive.final_szlm.dwd_ip_device_base_score_di a\nINNER JOIN aw_hive.final_szlm.dwd_ip_risk_device_score_di b ON a.ip = b.ip\nWHERE a.dt = '20261029' AND b.dt = '20261029';",
+  "final_ok": true,
+  "model": "Qwen3-32B-GPTQ-Int4",
+  "models": [
+    "dwd_ip_device_base_score_di",
+    "dwd_ip_risk_device_score_di"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 4
+  },
+  "question": "查询2026年10月29日同时出现在基础评分表与设备风险评分表中的IP数（交集）",
+  "rounds": [
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dwd_ip_device_base_score_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_ip_device_base_score_di AS a"
+          },
+          {
+            "from": "dwd_ip_risk_device_score_di",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dwd_ip_risk_device_score_di AS b"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT a.ip)\nFROM dwd_ip_device_base_score_di a\nJOIN dwd_ip_risk_device_score_di b\nON a.ip = b.ip\nWHERE a.dt = '20261029' AND b.dt = '20261029'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT a.ip) FROM aw_hive.final_szlm.dwd_ip_device_base_score_di AS a JOIN aw_hive.final_szlm.dwd_ip_risk_device_score_di AS b ON a.ip = b.ip WHERE a.dt = '20261029' AND b.dt = '20261029'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "8a62a103d56c715bce984880943fe9acbbaa98b9ac24df49c44919a19319295d",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_ip_device_base_score_di\n  columns: device_cnt, device_scale_score, dt, ip, ip_num, l1_count, l2_count, l3_count, risk_device_cnt, risk_device_ratio, risk_score, risk_score_ratio, risk_severity_score, risk_tag_summary, risk_tags, scene, total_risk_score\n- model dwd_ip_risk_device_score_di\n  columns: bog, cap_type, device_risk_score, device_summary, dt, ip, risk_tag_summary, risk_tags\n- relationship dwd_ip_device_base_score_di_dwd_ip_risk_device_score_di: dwd_ip_device_base_score_di.ip = dwd_ip_risk_device_score_di.ip\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_ip_device_base_score_di 业务信息\n  说明: [IP设备基础评分明细表] 明细表，按 IP 汇总关联设备的数量、风险等级分布与基础评分（一行一个 IP）｜IP 与设备名单做交集、取基础评分用本表；最终风险评分结果用 dwd_ip_risk_device_score_di；IP 段级标签库用 dwd_ip_risk_base_di\n  中文名: IP设备风险评分明细表\n  主题: IP\n  子主题: IP画像\n  粒度: ip\n  核心场景: 按IP维度聚合关联设备的数量、风险等级分布和综合风险评分，用于IP级别风险画像构建\n  主键: ip\n  列 device_cnt; 类型: BIGINT; 说明: 设备数量(整数)(可聚合); 样本值: 1 | 2 | 5\n  列 device_scale_score; 类型: BIGINT; 说明: 设备规模分(整数)(可聚合); 样本值: 0 | 10 | 22\n  列 dt; 类型: DATE; 说明: 数据日期(分区); 样本值: 20260416 | 20260415 | 20260510; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: IP地址(地域:未明确); 样本值: 1.0.151.175 | 1.0.155.254 | 1.0.172.25; 主键: 是\n  列 ip_num; 类型: BIGINT; 说明: IP地址数量(地域:未明确)(整数)(可聚合); 样本值: 16816047 | 16817150 | 16821273\n  列 l1_count; 类型: BIGINT; 说明: L1风险设备数量(整数)(可聚合); 样本值: 0 | 1 | 2\n  列 l2_count; 类型: BIGINT; 说明: L2风险设备数量(整数)(可聚合); 样本值: 0 | 1 | 2\n  列 l3_count; 类型: BIGINT; 说明: L3风险等级设备数量(整数)(可聚合); 样本值: 0 | 1 | 2\n  列 risk_device_cnt; 类型: BIGINT; 说明: 风险设备数量(整数)(可聚合); 样本值: 0 | 1 | 2\n  列 risk_device_ratio; 类型: DOUBLE; 说明: 风险设备占比(双精度小数)(可聚合); 样本值: 0 | 0.5 | 1\n  列 risk_score; 类型: BIGINT; 说明: IP风险评分(整数)(可聚合); 样本值: 0 | 5 | 23\n  列 risk_score_ratio; 类型: DOUBLE; 说明: 风险得分比例(双精度小数)(可聚合); 样本值: 2.5 | 4 | 1\n  列 risk_severity_score; 类型: BIGINT; 说明: 风险严重程度分(整数)(可聚合); 样本值: 0 | 13 | 15\n  列 risk_tag_summary; 类型: VARCHAR; 说明: 风险标签汇总; 样本值: 其他风险 | 纂改硬件 | 调试/开发者\n  列 risk_tags; 类型: VARCHAR; 说明: 风险标签及占比; 样本值: VPN:50.00% | 设备安装改码软件:50.00%,无sim卡:50.00% | 设备安装改码软件:100.00%\n  列 scene; 类型: VARCHAR; 说明: 场景类型; 样本值: 家庭宽带 | 移动网络 | 数据中心\n  列 total_risk_score; 类型: BIGINT; 说明: 总风险评分(整数)(可聚合); 样本值: 0 | 2 | 5\n- model dwd_ip_risk_device_score_di 业务信息\n  说明: [IP设备风险评分结果明细表] 明细表，一行一个 IP，记录设备的最终风险评分与标签｜要最终风险评分/评级用本表；设备基础评分（关联设备数、等级分布）用 dwd_ip_device_base_score_di；IP 段级标签库用 dwd_ip_risk_base_di\n  中文名: IP设备风险评分结果明细表\n  主题: IP\n  子主题: IP画像\n  粒度: ip\n  核心场景: 按IP维度汇总设备风险评分和标签信息，用于IP风险评级最终结果输出\n  主键: ip\n  列 bog; 类型: BIGINT; 说明: 是否封顶(整数); 样本值: 1 | 0; 枚举值: 0：不封顶 1：封顶; 库内取值: 0 | 1\n  列 cap_type; 类型: VARCHAR; 说明: 设备风险封顶类型; 样本值: H | C | B\n  列 device_risk_score; 类型: DOUBLE; 说明: 设备风险评分(双精度小数)(可聚合); 样本值: 10 | 10.11 | 10.08\n  列 device_summary; 类型: VARCHAR; 说明: 设备风险等级汇总信息; 样本值: 4台/0黑(L3:0,L2:0,L1:0) | 4台/1黑(L3:0,L2:0,L1:1) | 5台/1黑(L3:0,L2:0,L1:1)\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20260416 | 20260417 | 20260418; 分区: 是\n  列 ip; 类型: VARCHAR; 说明: IP地址(地域:未明确); 样本值: 1.0.211.220 | 1.1.251.19 | 1.10.219.4; 主键: 是\n  列 risk_tag_summary; 类型: VARCHAR; 说明: 风险标签汇总; 样本值: 设备异常聚集 | 其他风险 | 纂改硬件\n  列 risk_tags; 类型: VARCHAR; 说明: 风险标签详情; 样本值: 无sim卡:25.00% | 无sim卡:20.00% | 设备安装改码软件:25.00%,VPN:25.00%,模拟点击脚本:25.00%\n\n问题: 查询2026年10月29日同时出现在基础评分表与设备风险评分表中的IP数（交集）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT a.ip)\nFROM dwd_ip_device_base_score_di a\nJOIN dwd_ip_risk_device_score_di b\nON a.ip = b.ip\nWHERE a.dt = '20261029' AND b.dt = '20261029'",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT a.ip)\nFROM dwd_ip_device_base_score_di a\nJOIN dwd_ip_risk_device_score_di b\nON a.ip = b.ip\nWHERE a.dt = '20261029' AND b.dt = '20261029'"
+    }
+  ],
+  "rounds_used": 1,
+  "run_id": "official-2026-12-16-es2-20261214-list-top20-r03-nothink-select-r1-gold-context",
+  "stop_reason": "ok",
+  "table_selection": {
+    "call_status": {
+      "generate": "ok",
+      "select": "skipped_gold_context"
+    },
+    "llm": null,
+    "models": [
+      "dwd_ip_device_base_score_di",
+      "dwd_ip_risk_device_score_di"
+    ],
+    "status": "skipped_gold_context"
+  },
+  "temperature": 0.0
+}

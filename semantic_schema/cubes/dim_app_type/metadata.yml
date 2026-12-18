@@ -1,0 +1,20 @@
+name: dim_app_type
+base_object: dim_app_type
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: app_name_cnt
+  expression: COUNT(DISTINCT app_name)
+  type: BIGINT
+  properties:
+    description: app_name 去重数
+dimensions:
+- name: app_type
+  expression: app_type
+  type: VARCHAR
+properties:
+  description: '[高校APP分类信息维表] 配套 cube'
+  auto_generated: true

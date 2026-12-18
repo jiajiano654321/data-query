@@ -1,0 +1,56 @@
+name: dwd_device_app_all
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_device_app_all
+cached: false
+columns:
+- name: did
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 设备唯一标识
+- name: id
+  type: INT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP标识id（关联 dim_app_id_info.id）
+- name: first_install_time
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 首次安装时间戳
+- name: last_install_time
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 最近安装时间戳
+- name: app_version
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: APP 版本号
+- name: update_dt
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 更新日期分区；查「设备装了哪些 APP」属当前状态，默认不加分区过滤（多次上报需对 did 去重），仅题目明确指定日期时才按分区过滤
+properties:
+  description: '[设备全量APP安装明细表] 明细表，记录设备的 APP 安装明细，含首次/最近安装时间与版本。 粒度: did+id（一台设备一个 APP） 核心场景: 按 id 或包名筛选安装了目标 APP 的设备集合，用于装机量统计与设备-APP 关联；某 App/关键词名单的安装设备名单用本表（关联 dim_app_id_info 按 p_apk 匹配），导出名单输出 DISTINCT did 原样（未要求 OAID-MD5 时不要 MD5）'
+  core_scene: '常见问法: 安装了社交类/中国/指定名称APP的设备集合与去重设备数、某APP的安装设备名单、与轨迹或点位围栏结果求交集的APP设备; 通过id关联dim_app_id_info取包名与分类; 查设备装了哪些APP属当前状态, 默认不加分区过滤' 
+  layer: dwd
+  topic: APP
+  sub_topic: APP安装明细
+  cn_name: 设备全量APP安装明细表
+  granularity: did+id（一台设备一个 APP）
+  granularity_note: 一行为一个 did+id（一台设备一个 APP）
+  unique_key_note: '复合键: （元数据登记）；Wren 不支持复合主键，列级 is_primary_key 标注'
+  update_period: 每日
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_device_app_all

@@ -1,0 +1,89 @@
+{
+  "case_id": "S2-15",
+  "config": "C",
+  "expected_physical_sql": "SELECT COUNT(DISTINCT a.did) FROM aw_hive.final_szlm.dws_szlm_open_category_did_mi AS a INNER JOIN aw_hive.final_szlm.dws_device_industry_pref_mi AS b ON a.did = b.did WHERE a.mt = '202605' AND b.mt = '202605'",
+  "final_ok": true,
+  "model": "scripted-no-llm",
+  "models": [
+    "dws_device_industry_pref_mi",
+    "dws_szlm_open_category_did_mi"
+  ],
+  "options": {
+    "dialect": "hive",
+    "emit": "catalog",
+    "max_expansion_depth": 10,
+    "max_rounds": 3
+  },
+  "question": "查询2026年5月同时有APP类别偏好与行业偏好的设备数（两表交集）",
+  "rounds": [
+    {
+      "compile": {
+        "error": "ambiguous_column",
+        "hints": {
+          "candidates": [
+            "a.mt",
+            "b.mt"
+          ],
+          "column": "mt",
+          "suggestion": "请加表别名限定"
+        },
+        "message": "列 mt 有多个来源",
+        "ok": false,
+        "phase": "validation"
+      },
+      "feedback": null,
+      "llm": {
+        "config": null,
+        "key": "16e079154c0f3c55e524c032ae6b6917f8331a905d38aaf1e8b4749dbae822f8",
+        "prompt": "你是一个 NL→SQL 生成器。请只输出一条 Hive SELECT 语句,不要解释、不要用 Markdown 代码块包裹、不要输出多条语句。\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;JOIN 可以不写 ON,由语义层关系补全。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dws_device_industry_pref_mi\n  columns: did, industry_pref, mt, visit_cnt\n- model dws_szlm_open_category_did_mi\n  columns: category, did, mt, update_time\n- relationship dws_device_industry_pref_mi_dws_szlm_open_category_did_mi: dws_device_industry_pref_mi.did = dws_szlm_open_category_did_mi.did\n\n问题: 查询2026年5月同时有APP类别偏好与行业偏好的设备数（两表交集）\n\n只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT a.did) FROM dws_szlm_open_category_did_mi a\nINNER JOIN dws_device_industry_pref_mi b ON a.did = b.did\nWHERE mt = '202605' AND b.mt = '202605';",
+        "role": "generate",
+        "round": 1
+      },
+      "round": 1,
+      "sql": "SELECT COUNT(DISTINCT a.did) FROM dws_szlm_open_category_did_mi a\nINNER JOIN dws_device_industry_pref_mi b ON a.did = b.did\nWHERE mt = '202605' AND b.mt = '202605'"
+    },
+    {
+      "compile": {
+        "dialect": "hive",
+        "emit": "catalog",
+        "expansions": [
+          {
+            "from": "dws_szlm_open_category_did_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dws_szlm_open_category_did_mi AS a"
+          },
+          {
+            "from": "dws_device_industry_pref_mi",
+            "kind": "table",
+            "to": "aw_hive.final_szlm.dws_device_industry_pref_mi AS b"
+          }
+        ],
+        "model_sql": "SELECT COUNT(DISTINCT a.did) FROM dws_szlm_open_category_did_mi a\nINNER JOIN dws_device_industry_pref_mi b ON a.did = b.did\nWHERE a.mt = '202605' AND b.mt = '202605'",
+        "ok": true,
+        "physical_sql": "SELECT COUNT(DISTINCT a.did) FROM aw_hive.final_szlm.dws_szlm_open_category_did_mi AS a INNER JOIN aw_hive.final_szlm.dws_device_industry_pref_mi AS b ON a.did = b.did WHERE a.mt = '202605' AND b.mt = '202605'",
+        "warnings": [
+          {
+            "code": "unverified_physical_columns",
+            "message": "物理列清单来自语义层元数据,未经真实数据库抽样验证"
+          }
+        ]
+      },
+      "feedback": "{\n  \"error\": \"ambiguous_column\",\n  \"hints\": {\n    \"candidates\": [\n      \"a.mt\",\n      \"b.mt\"\n    ],\n    \"column\": \"mt\",\n    \"suggestion\": \"请加表别名限定\"\n  },\n  \"message\": \"列 mt 有多个来源\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- candidates: a.mt, b.mt",
+      "llm": {
+        "config": "C",
+        "key": "899995769988abdfd24fa899653070440e4a33cd28078393bb4a8d1935fa6e33",
+        "prompt": "你上一轮写的模型 SQL 编译失败了。下面是编译器返回的结构化错误 JSON,以及按 hints 定位到的相关语义对象清单。请只修改被指出的位置,保持其余部分不变。\n\n{\n  \"error\": \"ambiguous_column\",\n  \"hints\": {\n    \"candidates\": [\n      \"a.mt\",\n      \"b.mt\"\n    ],\n    \"column\": \"mt\",\n    \"suggestion\": \"请加表别名限定\"\n  },\n  \"message\": \"列 mt 有多个来源\",\n  \"ok\": false,\n  \"phase\": \"validation\"\n}\n\n与错误相关的语义对象(仅用于定位;SQL 中表名/列名必须来自清单):\n- candidates: a.mt, b.mt\n\n规则:\n- SQL 里的表名必须写语义名,列名必须来自下面的清单。\n- 只允许单条 SELECT;不要解释、不要用 Markdown 代码块包裹。\n- 保留原问题的查询意图。\n\n可用语义对象:\n可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dws_device_industry_pref_mi\n  columns: did, industry_pref, mt, visit_cnt\n- model dws_szlm_open_category_did_mi\n  columns: category, did, mt, update_time\n- relationship dws_device_industry_pref_mi_dws_szlm_open_category_did_mi: dws_device_industry_pref_mi.did = dws_szlm_open_category_did_mi.did\n\n问题: 查询2026年5月同时有APP类别偏好与行业偏好的设备数（两表交集）\n\n上一轮 SQL:\nSELECT COUNT(DISTINCT a.did) FROM dws_szlm_open_category_did_mi a\nINNER JOIN dws_device_industry_pref_mi b ON a.did = b.did\nWHERE mt = '202605' AND b.mt = '202605'\n\n这是第 2 轮。只输出一条 SELECT。\n",
+        "response": "SELECT COUNT(DISTINCT a.did) FROM dws_szlm_open_category_did_mi a\nINNER JOIN dws_device_industry_pref_mi b ON a.did = b.did\nWHERE a.mt = '202605' AND b.mt = '202605';",
+        "role": "repair",
+        "round": 2
+      },
+      "round": 2,
+      "sql": "SELECT COUNT(DISTINCT a.did) FROM dws_szlm_open_category_did_mi a\nINNER JOIN dws_device_industry_pref_mi b ON a.did = b.did\nWHERE a.mt = '202605' AND b.mt = '202605'"
+    }
+  ],
+  "rounds_used": 2,
+  "run_id": "dryrun-scripted-2026-12-07",
+  "stop_reason": "ok",
+  "temperature": 0.0
+}

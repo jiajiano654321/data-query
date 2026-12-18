@@ -1,0 +1,63 @@
+name: dim_did_oaid_info_kudu
+base_object: dim_did_oaid_info_kudu
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: google_ads_id_sum
+  expression: SUM(google_ads_id)
+  type: BIGINT
+- name: google_ads_id_avg
+  expression: AVG(google_ads_id)
+  type: DOUBLE
+- name: id_sum
+  expression: SUM(id)
+  type: BIGINT
+- name: id_avg
+  expression: AVG(id)
+  type: DOUBLE
+dimensions:
+- name: did
+  expression: did
+  type: VARCHAR
+- name: oaid_idfa
+  expression: oaid_idfa
+  type: VARCHAR
+- name: device_vendor
+  expression: device_vendor
+  type: VARCHAR
+- name: device_model
+  expression: device_model
+  type: VARCHAR
+- name: device_manufacturer
+  expression: device_manufacturer
+  type: VARCHAR
+- name: os
+  expression: os
+  type: VARCHAR
+- name: os_version
+  expression: os_version
+  type: VARCHAR
+- name: mac
+  expression: mac
+  type: VARCHAR
+- name: imei1
+  expression: imei1
+  type: VARCHAR
+- name: imei2
+  expression: imei2
+  type: VARCHAR
+- name: imsi1
+  expression: imsi1
+  type: VARCHAR
+- name: imsi2
+  expression: imsi2
+  type: VARCHAR
+- name: update_time
+  expression: update_time
+  type: VARCHAR
+properties:
+  description: '[设备标识映射维表] 配套 cube'
+  auto_generated: true

@@ -1,0 +1,26 @@
+name: dim_device_risk_level
+base_object: dim_device_risk_level
+measures:
+- name: row_cnt
+  expression: COUNT(*)
+  type: BIGINT
+  properties:
+    description: 总行数
+- name: scene_cnt
+  expression: COUNT(DISTINCT scene)
+  type: BIGINT
+  properties:
+    description: scene 去重数
+- name: score_sum
+  expression: SUM(score)
+  type: BIGINT
+- name: score_avg
+  expression: AVG(score)
+  type: DOUBLE
+dimensions:
+- name: risk_level
+  expression: risk_level
+  type: VARCHAR
+properties:
+  description: '[IP风险等级分数映射维表] 配套 cube'
+  auto_generated: true

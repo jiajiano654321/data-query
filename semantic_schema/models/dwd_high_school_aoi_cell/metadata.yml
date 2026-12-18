@@ -1,0 +1,45 @@
+name: dwd_high_school_aoi_cell
+table_reference:
+  catalog: ''
+  schema: ''
+  table: dwd_high_school_aoi_cell
+cached: false
+columns:
+- name: id
+  type: BIGINT
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高校id
+    sample_values:
+    - 1d939b7f393211f1bb7c5e24c33c7db5
+    - addef08b4bd5409280923dce5afea1d3
+    - 9d1e15ea3eab4e2194f53ecb9b62ac68
+  is_primary_key: true
+- name: cellid_15
+  type: VARCHAR
+  is_calculated: false
+  not_null: false
+  properties:
+    description: 高校边界cell15值(地域:地理网格)
+    sample_values:
+    - 369f405e4
+    - 369f405dc
+    - 369f4060c
+primary_key: id
+properties:
+  description: '[高校AOI网格映射明细表] 明细表，记录高校AOI与网格ID的映射关系 粒度: school_id 核心场景: 记录高校AOI与S2
+    15级网格的映射关系，用于校园地理围栏和网格化空间分析'
+  layer: dwd
+  topic: 区域/点位
+  granularity: school_id
+  update_freq: 不定期增量
+  granularity_note: 一行为一个 school_id
+  unique_key_note: '元数据登记: id'
+  sub_topic: 区域基础信息
+  cn_name: 高校AOI网格映射明细表
+  description_raw: 明细表，记录高校AOI与网格ID的映射关系
+  core_scene: 记录高校AOI与S2 15级网格的映射关系，用于校园地理围栏和网格化空间分析
+  update_period: 不定期
+  update_mode: 增量
+  full_name: aw_hive.final_szlm.dwd_high_school_aoi_cell

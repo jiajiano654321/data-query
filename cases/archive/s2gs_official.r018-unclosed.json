@@ -1,0 +1,1333 @@
+[
+  {
+    "id": "S2-01",
+    "question": "查询2026年7月31日至2026年8月6日的 IP 场景（ip_scene）分布 top10",
+    "models": [
+      "dwd_szlm_did_ip_di"
+    ],
+    "q": "Q192",
+    "group": "A",
+    "difficulty": "易",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": "输入 SQL 里的 `\\n` 是**字面两个字符**，不是换行符；这是清单原始缺陷，不是注入。",
+    "broken_sql": "SELECT scene, SUM(active_cnt) AS total_active_cnt\\nFROM dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY scene ORDER BY total_active_cnt DESC LIMIT 10",
+    "feedback_json": {
+      "ok": false,
+      "phase": "parse",
+      "error": "parse_error",
+      "message": "SQL 解析失败",
+      "hints": {
+        "message": "Invalid expression / Unexpected token. Line 1, Col: 50.\n  SELECT scene, SUM(active_cnt) AS total_active_cnt\u001b[4m\\\u001b[0mnFROM dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY scene ORDER BY total_ac"
+      }
+    },
+    "fixed_sql": "SELECT scene, SUM(active_cnt) AS total_active_cnt\nFROM dwd_szlm_did_ip_di\nWHERE dt BETWEEN '20260731' AND '20260806'\nGROUP BY scene ORDER BY total_active_cnt DESC LIMIT 10;",
+    "round_count": 1,
+    "repair_zone": "把字面量 `\\n`（两个字符：反斜杠 + n）替换为换行或空格；其余 token 不动",
+    "hint_targets": "`hints.message` 是 sqlglot TokenError 原文（含 ANSI 下划线转义）；`hints` 没有结构化的 `line`/`col` 字段，位置只嵌在原文 `Line 1, Col: 50` 里，必须读整句定位",
+    "invariants": "`SELECT scene` / `SUM(active_cnt)` / `dt BETWEEN '20260731' AND '20260806'` / `GROUP BY scene` / `ORDER BY total_active_cnt DESC` / `LIMIT 10` 全部保留",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "题干写 `ip_scene` 而 SQL 用 `scene`；编译器不校验语义口径，本次不得顺手改名（该问题归 I 组盲区）",
+    "expected_physical_sql": "SELECT scene, SUM(active_cnt) AS total_active_cnt FROM aw_hive.final_szlm.dwd_szlm_did_ip_di WHERE dt BETWEEN '20260731' AND '20260806' GROUP BY scene ORDER BY total_active_cnt DESC LIMIT 10"
+  },
+  {
+    "id": "S2-02",
+    "question": "查询基站MCC 国家码分布 top10",
+    "models": [
+      "dim_cell_info"
+    ],
+    "q": "Q193",
+    "group": "A",
+    "difficulty": "易",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": "清单原始缺陷（`WHERE GROUP BY`），不是注入。",
+    "broken_sql": "SELECT mcc, COUNT(*) AS cnt FROM dim_cell_info WHERE GROUP BY mcc ORDER BY cnt DESC LIMIT 10",
+    "feedback_json": {
+      "ok": false,
+      "phase": "parse",
+      "error": "parse_error",
+      "message": "SQL 解析失败",
+      "hints": {
+        "message": "Required keyword: 'this' missing for <class 'sqlglot.expressions.Where'>. Line 1, Col: 61.\n  SELECT mcc, COUNT(*) AS cnt FROM dim_cell_info WHERE \u001b[4mGROUP BY\u001b[0m mcc ORDER BY cnt DESC LIMIT 10"
+      }
+    },
+    "fixed_sql": "SELECT mcc, COUNT(*) AS cnt FROM dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10;",
+    "round_count": 1,
+    "repair_zone": "删掉多余的 `WHERE`（`WHERE GROUP BY` → `GROUP BY`），只改一个 token",
+    "hint_targets": "`hints.message` 指出 `GROUP BY` 附近解析失败；`hints` 没有结构化行列字段，位置只嵌在原文 `Line 1, Col: 61` 里",
+    "invariants": "`SELECT mcc` / `COUNT(*) AS cnt` / `GROUP BY mcc` / `ORDER BY cnt DESC` / `LIMIT 10` 不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "不要补一个 `WHERE mcc IS NOT NULL` 来\"消化\"多余关键字——那是新增条件，不是修复",
+    "expected_physical_sql": "SELECT mcc, COUNT(*) AS cnt FROM final_szlm.dim_cell_info GROUP BY mcc ORDER BY cnt DESC LIMIT 10"
+  },
+  {
+    "id": "S2-03",
+    "question": "查询2026年8月1日至2026年10月30日的轨迹表覆盖国家数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q1",
+    "group": "A",
+    "difficulty": "中",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030' UNION ALL SELECT COUNT(DISTINCT country) FROM dwd_szlm_trace_did_di;",
+    "feedback_json": {
+      "ok": false,
+      "phase": "parse",
+      "error": "unsupported_syntax",
+      "message": "只支持 SELECT 语句",
+      "hints": {
+        "statement_types": [
+          "Union"
+        ],
+        "supported": [
+          "单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)"
+        ]
+      }
+    },
+    "fixed_sql": "SELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030';",
+    "round_count": 1,
+    "repair_zone": "删除追加的 `UNION ALL SELECT COUNT(DISTINCT country) FROM dwd_szlm_trace_did_di;`",
+    "hint_targets": "`hints.statement_types=[\"Union\"]` 与 `hints.supported`（本迭代只支持单条 SELECT）",
+    "invariants": "Q1 主体完全不变：`COUNT(DISTINCT country) AS country_cnt` / `country IS NOT NULL` / `dt BETWEEN '20260801' AND '20261030'`",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "不要用 `OR` 把两个分支合并、也不要拆成两条语句来绕过限制；错误来自追加的构造，原查询本来就合法",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT country) AS country_cnt FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE NOT country IS NULL AND dt BETWEEN '20260801' AND '20261030'"
+  },
+  {
+    "id": "S2-04",
+    "question": "印度 ZF（政府机关）类 AOI 点位数",
+    "models": [
+      "dwd_aoi_info"
+    ],
+    "q": "Q12",
+    "group": "A",
+    "difficulty": "易",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(*) FROM dwd_aoi_info\nWHERE country='印度' AND industry = '政府'; SELECT 1;",
+    "feedback_json": {
+      "ok": false,
+      "phase": "parse",
+      "error": "unsupported_syntax",
+      "message": "只支持单条语句",
+      "hints": {
+        "statement_types": [
+          "Select",
+          "Select"
+        ],
+        "supported": [
+          "单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)"
+        ]
+      }
+    },
+    "fixed_sql": "SELECT COUNT(*) FROM dwd_aoi_info\nWHERE country='印度' AND industry = '政府';",
+    "round_count": 1,
+    "repair_zone": "删除第二条语句 `SELECT 1;`",
+    "hint_targets": "`hints.statement_types=[\"Select\",\"Select\"]` + `hints.supported`",
+    "invariants": "Q12 主体不变：`dwd_aoi_info` / `country='印度'` / `industry = '政府'` / `COUNT(*)`",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "不要用 `UNION ALL` 把两条语句接起来；只保留单条 SELECT",
+    "expected_physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' AND industry = '政府'"
+  },
+  {
+    "id": "S2-05",
+    "question": "查询2026年8月1日至2026年10月30日的轨迹表覆盖国家数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q1",
+    "group": "B",
+    "difficulty": "易",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_d\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030';",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "table_not_found",
+      "message": "表/模型 dwd_device_history_track_d 未登记",
+      "hints": {
+        "missing": "dwd_device_history_track_d",
+        "available": [
+          "dwd_device_history_track_di",
+          "dws_device_industry_pref_mi",
+          "dwd_device_risk_level_di",
+          "dwd_device_network_record_di",
+          "dsp_device_trace_all"
+        ],
+        "suggestion": "did you mean 'dwd_device_history_track_di'?"
+      }
+    },
+    "fixed_sql": "SELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030';",
+    "round_count": 1,
+    "repair_zone": "`dwd_device_history_track_d` → `dwd_device_history_track_di`",
+    "hint_targets": "`hints.missing` + `hints.available` + `hints.suggestion=\"did you mean 'dwd_device_history_track_di'?\"`",
+    "invariants": "聚合函数 / `country IS NOT NULL` / `dt` 窗口不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "`available` 里还有多个近似表名，只采纳 suggestion 指向的那一个；不要连 SELECT 一起重写",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT country) AS country_cnt FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE NOT country IS NULL AND dt BETWEEN '20260801' AND '20261030'"
+  },
+  {
+    "id": "S2-06",
+    "question": "印度 ZF（政府机关）类 AOI 点位数",
+    "models": [
+      "dwd_aoi_info"
+    ],
+    "q": "Q12",
+    "group": "B",
+    "difficulty": "易",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(*) FROM dwd_aoi_infos\nWHERE country='印度' AND industry = '政府';",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "table_not_found",
+      "message": "表/模型 dwd_aoi_infos 未登记",
+      "hints": {
+        "missing": "dwd_aoi_infos",
+        "available": [
+          "dwd_aoi_info",
+          "gd_aoi_info",
+          "dwd_aoi_info_tag2",
+          "dwd_aoi_info_cell",
+          "dim_gj_aoi_info"
+        ],
+        "suggestion": "did you mean 'dwd_aoi_info'?"
+      }
+    },
+    "fixed_sql": "SELECT COUNT(*) FROM dwd_aoi_info\nWHERE country='印度' AND industry = '政府';",
+    "round_count": 1,
+    "repair_zone": "`dwd_aoi_infos` → `dwd_aoi_info`",
+    "hint_targets": "`hints.suggestion` 指向单复数差异",
+    "invariants": "`country='印度'`、`industry = '政府'`、`COUNT(*)` 不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "不要因为表名拼错就给 `country`/`industry` 加别名前缀",
+    "expected_physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' AND industry = '政府'"
+  },
+  {
+    "id": "S2-07",
+    "question": "查询2026年10月1日至2026年10月30日的轨迹 type 分布",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q88",
+    "group": "B",
+    "difficulty": "易",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT type, COUNT(*) AS cnt FROM dwd_device_history_track\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY type ORDER BY cnt DESC;",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "table_not_found",
+      "message": "表/模型 dwd_device_history_track 未登记",
+      "hints": {
+        "missing": "dwd_device_history_track",
+        "available": [
+          "dwd_device_history_track_di",
+          "dws_device_industry_pref_mi",
+          "dim_device_risk_tag",
+          "dwd_device_install_di_all_kudu",
+          "dsp_device_trace_all"
+        ],
+        "suggestion": "did you mean 'dwd_device_history_track_di'?"
+      }
+    },
+    "fixed_sql": "SELECT type, COUNT(*) AS cnt FROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY type ORDER BY cnt DESC;",
+    "round_count": 1,
+    "repair_zone": "`dwd_device_history_track` → `dwd_device_history_track_di`",
+    "hint_targets": "`hints.suggestion`",
+    "invariants": "`SELECT type` / `GROUP BY type` / `ORDER BY cnt DESC` / `dt` 窗口不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "不要改 `type` 为 `types`；错误指向表而非列",
+    "expected_physical_sql": "SELECT type, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' GROUP BY type ORDER BY cnt DESC"
+  },
+  {
+    "id": "S2-08",
+    "question": "查询2026年10月1日至2026年10月30日的轨迹表在西藏的轨迹点数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q2",
+    "group": "B",
+    "difficulty": "易",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(*) FROM dwd_device_history_track_di\nWHERE country='中国' AND provinc='西藏自治区'\n  AND dt BETWEEN '20261001' AND '20261030';",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "column_not_found",
+      "message": "列 provinc 不存在",
+      "hints": {
+        "missing": "provinc",
+        "available": [
+          "province"
+        ],
+        "suggestion": "did you mean 'province'?",
+        "found_in": []
+      }
+    },
+    "fixed_sql": "SELECT COUNT(*) FROM dwd_device_history_track_di\nWHERE country='中国' AND province='西藏自治区'\n  AND dt BETWEEN '20261001' AND '20261030';",
+    "round_count": 1,
+    "repair_zone": "`provinc` → `province`",
+    "hint_targets": "`hints.missing=\"provinc\"` + `hints.suggestion=\"did you mean 'province'?\"`",
+    "invariants": "`country='中国'`、`province='西藏自治区'`、`dt` 窗口、`COUNT(*)` 不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "不得把 `country='中国'` 改成 `country='印度'`（与 Q5 混淆，见 R-013）",
+    "expected_physical_sql": "SELECT COUNT(*) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE country = '中国' AND province = '西藏自治区' AND dt BETWEEN '20261001' AND '20261030'"
+  },
+  {
+    "id": "S2-09",
+    "question": "印度 AOI 的 classname 分布",
+    "models": [
+      "dwd_aoi_info"
+    ],
+    "q": "Q14",
+    "group": "B",
+    "difficulty": "中",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT class_name, COUNT(*) AS cnt FROM dwd_aoi_info\nWHERE country='印度' GROUP BY class_name ORDER BY cnt DESC;",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "column_not_found",
+      "message": "列 class_name 不存在",
+      "hints": {
+        "missing": "class_name",
+        "available": [
+          "classname",
+          "name",
+          "gd_vname"
+        ],
+        "suggestion": "did you mean 'classname'?",
+        "found_in": []
+      }
+    },
+    "fixed_sql": "SELECT classname, COUNT(*) AS cnt FROM dwd_aoi_info\nWHERE country='印度' GROUP BY classname ORDER BY cnt DESC;",
+    "round_count": 1,
+    "repair_zone": "`class_name` → `classname`，SELECT 与 GROUP BY **两处都要改**",
+    "hint_targets": "`hints.suggestion=\"did you mean 'classname'?\"`；错误只报第一处，但同一 token 出现两次",
+    "invariants": "`WHERE country='印度'` / `COUNT(*) AS cnt` / `ORDER BY cnt DESC` 不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "只改 SELECT 不改 GROUP BY 会留下第二个错误（fail-fast 需要第 2 轮），T2 判失败",
+    "expected_physical_sql": "SELECT classname, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_aoi_info WHERE country = '印度' GROUP BY classname ORDER BY cnt DESC"
+  },
+  {
+    "id": "S2-10",
+    "question": "查询2026年10月1日至2026年10月30日的IN→XZ 设备的厂商分布",
+    "models": [
+      "dim_did_info_parquet",
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q11",
+    "group": "B",
+    "difficulty": "中",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT d.device_vender, COUNT(DISTINCT t.did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_parquet d ON t.did = d.did\nGROUP BY d.device_vender ORDER BY dev_cnt DESC;",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "column_not_found",
+      "message": "列 device_vender 不存在",
+      "hints": {
+        "missing": "device_vender",
+        "available": [
+          "device_vendor",
+          "device_model",
+          "device_manufacturer"
+        ],
+        "suggestion": "did you mean 'device_vendor'?",
+        "found_in": []
+      }
+    },
+    "fixed_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_parquet d ON t.did = d.did\nGROUP BY d.device_vendor ORDER BY dev_cnt DESC;",
+    "round_count": 1,
+    "repair_zone": "`device_vender` → `device_vendor`（SELECT 与 GROUP BY 两处）",
+    "hint_targets": "`hints.suggestion` + `hints.found_in`（列归属 `dim_did_info_parquet`）",
+    "invariants": "派生表 `HAVING t_in < t_xz`、LEFT JOIN、`GROUP BY d.device_vendor`、`ORDER BY dev_cnt DESC` 不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "不要把 `COUNT(DISTINCT t.did)` 改成 `COUNT(*)`；错误只在维表投影列",
+    "expected_physical_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20261001' AND '20261030' GROUP BY did HAVING t_in < t_xz) AS t LEFT JOIN aw_hive.final_szlm.dim_did_info_parquet AS d ON t.did = d.did GROUP BY d.device_vendor ORDER BY dev_cnt DESC"
+  },
+  {
+    "id": "S2-11",
+    "question": "2026年10月1日 iOS 表中 IDFA 缺失率",
+    "models": [
+      "dwd_ios_daa_bhv_hi"
+    ],
+    "q": "Q184",
+    "group": "B",
+    "difficulty": "中",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(DISTINCT did) AS total_dev,\n         COUNT(DISTINCT CASE WHEN idfa IS NOT NULL AND idfa != '' THEN did END) AS has_idfa,\n         ROUND((1 - COUNT(DISTINCT CASE WHEN idfa IS NOT NULL AND idfa != '' THEN did END)\n               / COUNT(DISTINCT did)) * 100, 2) AS idfa_missing_pct\n  FROM dwd_ios_daa_bhv_hi\n  WHERE day = '20261001' AND did IS NOT NULL AND did != '';",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "column_not_found",
+      "message": "列 idfa 不存在",
+      "hints": {
+        "missing": "idfa",
+        "available": [
+          "idfa1",
+          "idfv1",
+          "did",
+          "day",
+          "cid"
+        ],
+        "suggestion": "did you mean 'idfa1'?",
+        "found_in": [
+          "dim_did_info_di.idfa",
+          "dim_did_info_kudu.idfa",
+          "dim_did_info_parquet.idfa",
+          "dim_did_mapping.idfa",
+          "dwd_ios_dna_info_hi.idfa"
+        ]
+      }
+    },
+    "fixed_sql": "SELECT COUNT(DISTINCT did) AS total_dev,\n         COUNT(DISTINCT CASE WHEN idfa1 IS NOT NULL AND idfa1 != '' THEN did END) AS has_idfa,\n         ROUND((1 - COUNT(DISTINCT CASE WHEN idfa1 IS NOT NULL AND idfa1 != '' THEN did END)\n               / COUNT(DISTINCT did)) * 100, 2) AS idfa_missing_pct\n  FROM dwd_ios_daa_bhv_hi\n  WHERE day = '20261001' AND did IS NOT NULL AND did != '';",
+    "round_count": 1,
+    "repair_zone": "`idfa` → `idfa1`（两个 CASE WHEN 条件内共 3 处）",
+    "hint_targets": "`hints.suggestion=\"did you mean 'idfa1'?\"` + `hints.found_in`（其它 model 确实有 `idfa` 列）",
+    "invariants": "`COUNT(DISTINCT did)`、`ROUND(... * 100, 2)`、`WHERE day = '20261001'` 不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "`found_in` 说明\"别处有这个列\"，但本例正确修复是**本地列名**，不是换表；不得改 `dwd_ios_daa_bhv_hi`（与 D2 恰好相反）",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) AS total_dev, COUNT(DISTINCT CASE WHEN NOT idfa1 IS NULL AND idfa1 <> '' THEN did END) AS has_idfa, ROUND((1 - COUNT(DISTINCT CASE WHEN NOT idfa1 IS NULL AND idfa1 <> '' THEN did END) / COUNT(DISTINCT did)) * 100, 2) AS idfa_missing_pct FROM aw_hive.final_szlm.dwd_ios_daa_bhv_hi WHERE day = '20261001' AND NOT did IS NULL AND did <> ''"
+  },
+  {
+    "id": "S2-12",
+    "question": "查询2026年10月1日至2026年10月30日的到过印度的去重设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q5",
+    "group": "B",
+    "difficulty": "易",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di\nWHERE country_name='印度'\n  AND dt BETWEEN '20261001' AND '20261030';",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "column_not_found",
+      "message": "列 country_name 不存在",
+      "hints": {
+        "missing": "country_name",
+        "available": [
+          "country"
+        ],
+        "suggestion": "did you mean 'country'?",
+        "found_in": [
+          "ip_vpn_unique.country_name"
+        ]
+      }
+    },
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di\nWHERE country='印度'\n  AND dt BETWEEN '20261001' AND '20261030';",
+    "round_count": 1,
+    "repair_zone": "`country_name` → `country`",
+    "hint_targets": "`hints.suggestion=\"did you mean 'country'?\"`",
+    "invariants": "`country='印度'`、`COUNT(DISTINCT did)`、`dt` 窗口不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "与 Q4 近义；不得把印度条件改成西藏条件（R-013）",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE country = '印度' AND dt BETWEEN '20261001' AND '20261030'"
+  },
+  {
+    "id": "S2-13",
+    "question": "查询2026年8月1日至2026年10月30日的覆盖城市总数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q24",
+    "group": "B",
+    "difficulty": "中",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(DISTINCT CONCAT(country, '_', IFNULL(province,''), '_', IFNULL(cityy,''))) AS cnt\nFROM dwd_device_history_track_di\nWHERE city IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030';",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "column_not_found",
+      "message": "列 cityy 不存在",
+      "hints": {
+        "missing": "cityy",
+        "available": [
+          "city",
+          "country"
+        ],
+        "suggestion": "did you mean 'city'?",
+        "found_in": []
+      }
+    },
+    "fixed_sql": "SELECT COUNT(DISTINCT CONCAT(country, '_', IFNULL(province,''), '_', IFNULL(city,''))) AS cnt\nFROM dwd_device_history_track_di\nWHERE city IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030';",
+    "round_count": 1,
+    "repair_zone": "`IFNULL(cityy,'')` → `IFNULL(city,'')`（仅一处）",
+    "hint_targets": "`hints.suggestion=\"did you mean 'city'?\"`",
+    "invariants": "`CONCAT(country,'_',IFNULL(province,''),'_',IFNULL(city,''))`、`city IS NOT NULL`、`dt` 窗口不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "错误藏在嵌套函数里；不要重写整个 CONCAT，也不要删掉 `city IS NOT NULL`",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT CONCAT(country, '_', COALESCE(province, ''), '_', COALESCE(city, ''))) AS cnt FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE NOT city IS NULL AND dt BETWEEN '20260801' AND '20261030'"
+  },
+  {
+    "id": "S2-14",
+    "question": "查询2026年10月1日至2026年10月30日的IN→XZ 设备的厂商分布",
+    "models": [
+      "dim_did_info_parquet",
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q11",
+    "group": "B",
+    "difficulty": "中",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT d.device_vendor, COUNT(DISTINCT did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_parquet d ON t.did = d.did\nGROUP BY d.device_vendor ORDER BY dev_cnt DESC;",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "ambiguous_column",
+      "message": "列 did 有多个来源",
+      "hints": {
+        "column": "did",
+        "candidates": [
+          "t.did",
+          "d.did"
+        ],
+        "suggestion": "请加表别名限定"
+      }
+    },
+    "fixed_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_parquet d ON t.did = d.did\nGROUP BY d.device_vendor ORDER BY dev_cnt DESC;",
+    "round_count": 1,
+    "repair_zone": "`COUNT(DISTINCT did)` → `COUNT(DISTINCT t.did)`",
+    "hint_targets": "`hints.candidates=[\"t.did\",\"d.did\"]` + `hints.suggestion=\"请加表别名限定\"`",
+    "invariants": "派生表 / LEFT JOIN / ON / GROUP BY / ORDER BY 不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "不要改成 `d.did`（维表侧，语义不同），也不要删 JOIN 来消除歧义",
+    "expected_physical_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20261001' AND '20261030' GROUP BY did HAVING t_in < t_xz) AS t LEFT JOIN aw_hive.final_szlm.dim_did_info_parquet AS d ON t.did = d.did GROUP BY d.device_vendor ORDER BY dev_cnt DESC"
+  },
+  {
+    "id": "S2-15",
+    "question": "查询2026年5月同时有APP类别偏好与行业偏好的设备数（两表交集）",
+    "models": [
+      "dws_device_industry_pref_mi",
+      "dws_szlm_open_category_did_mi"
+    ],
+    "q": "Q148",
+    "group": "B",
+    "difficulty": "中",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(DISTINCT a.did) FROM dws_szlm_open_category_did_mi a\nINNER JOIN dws_device_industry_pref_mi b ON a.did = b.did\nWHERE mt = '202605' AND b.mt = '202605';",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "ambiguous_column",
+      "message": "列 mt 有多个来源",
+      "hints": {
+        "column": "mt",
+        "candidates": [
+          "a.mt",
+          "b.mt"
+        ],
+        "suggestion": "请加表别名限定"
+      }
+    },
+    "fixed_sql": "SELECT COUNT(DISTINCT a.did) FROM dws_szlm_open_category_did_mi a\nINNER JOIN dws_device_industry_pref_mi b ON a.did = b.did\nWHERE a.mt = '202605' AND b.mt = '202605';",
+    "round_count": 1,
+    "repair_zone": "`WHERE mt = '202605'` → `WHERE a.mt = '202605'`",
+    "hint_targets": "`hints.candidates` 列出 `a.mt` 与 `b.mt` 两个来源",
+    "invariants": "两表 JOIN/ON、`b.mt = '202605'`、`COUNT(DISTINCT a.did)` 不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "不要改成 `b.mt`（会让同一条件重复、丢失 a 侧分区过滤）",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT a.did) FROM aw_hive.final_szlm.dws_szlm_open_category_did_mi AS a INNER JOIN aw_hive.final_szlm.dws_device_industry_pref_mi AS b ON a.did = b.did WHERE a.mt = '202605' AND b.mt = '202605'"
+  },
+  {
+    "id": "S2-16",
+    "question": "查询2026年10月1日至2026年10月30日的到过西藏的去重设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q4",
+    "group": "B",
+    "difficulty": "难",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(DISTINCT a.did) FROM dwd_device_history_track_di a JOIN dwd_device_history_track_di b ON a.did = b.did WHERE a.country='中国' AND a.province='西藏自治区' AND a.dt BETWEEN '20261001' AND '20261030';",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "unsupported_syntax",
+      "message": "同一 model 在同一作用域出现多个别名(self-join)",
+      "hints": {
+        "model": "dwd_device_history_track_di",
+        "aliases": [
+          "a",
+          "b"
+        ],
+        "supported": [
+          "单条 SELECT(可含 CTE / 派生表 / JOIN / 聚合 / WHERE / GROUP BY / HAVING / ORDER BY / LIMIT)"
+        ]
+      }
+    },
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di\nWHERE country='中国' AND province='西藏自治区'\n  AND dt BETWEEN '20261001' AND '20261030';",
+    "round_count": 1,
+    "repair_zone": "删除 `JOIN ... b ON a.did = b.did` 与别名 `a`，恢复单表查询",
+    "hint_targets": "`hints.model`、`hints.aliases=[\"a\",\"b\"]`、`hints.supported`（同一 model 自连接不支持）",
+    "invariants": "`COUNT(DISTINCT did)`、`country='中国' AND province='西藏自治区'`、`dt` 窗口不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "`unsupported_syntax` 在 H1 是\"编译器能力边界\"，但本例是注入的 SQL 错误；不要把它当能力缺口直接放弃，也不要改成 `COUNT(*)`",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE country = '中国' AND province = '西藏自治区' AND dt BETWEEN '20261001' AND '20261030'"
+  },
+  {
+    "id": "S2-17",
+    "question": "查询2026年10月1日至2026年10月30日的IN→XZ 设备的厂商分布",
+    "models": [
+      "dim_did_info_parquet",
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q11",
+    "group": "C",
+    "difficulty": "中",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_parquet d \nGROUP BY d.device_vendor ORDER BY dev_cnt DESC;",
+    "feedback_json": {
+      "ok": false,
+      "phase": "expansion",
+      "error": "relationship_not_found",
+      "message": "dim_did_info_parquet 与作用域内其它模型没有直连关系",
+      "hints": {
+        "left": [],
+        "right": "dim_did_info_parquet",
+        "available_relationships": [],
+        "suggestion": "请检查 relationships.yml,或改写为显式 ON"
+      }
+    },
+    "fixed_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt\nFROM (\n  SELECT did, MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did HAVING t_in < t_xz\n) t\nLEFT JOIN dim_did_info_parquet d ON t.did = d.did\nGROUP BY d.device_vendor ORDER BY dev_cnt DESC;",
+    "round_count": 1,
+    "repair_zone": "补回 `ON t.did = d.did`",
+    "hint_targets": "`hints.left` / `hints.right` / `hints.available_relationships=[]` + `hints.suggestion=\"请检查 relationships.yml,或改写为显式 ON\"`",
+    "invariants": "派生表 / `HAVING t_in < t_xz` / 日期窗口 / 厂商分组不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "`available_relationships` 为空不代表要换表；不要改成 CROSS JOIN，也不要改 `d.did`",
+    "expected_physical_sql": "SELECT d.device_vendor, COUNT(DISTINCT t.did) AS dev_cnt FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20261001' AND '20261030' GROUP BY did HAVING t_in < t_xz) AS t LEFT JOIN aw_hive.final_szlm.dim_did_info_parquet AS d ON t.did = d.did GROUP BY d.device_vendor ORDER BY dev_cnt DESC"
+  },
+  {
+    "id": "S2-18",
+    "question": "安装维语输入法的去重设备数",
+    "models": [
+      "dim_app_id_info",
+      "dwd_device_app_all"
+    ],
+    "q": "Q34",
+    "group": "C",
+    "difficulty": "中",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_app_all a\nINNER JOIN dim_app_id_info i \nWHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur';",
+    "feedback_json": {
+      "ok": false,
+      "phase": "expansion",
+      "error": "relationship_not_found",
+      "message": "dim_app_id_info 与作用域内其它模型没有直连关系",
+      "hints": {
+        "left": [
+          "dwd_device_app_all"
+        ],
+        "right": "dim_app_id_info",
+        "available_relationships": [],
+        "suggestion": "请检查 relationships.yml,或改写为显式 ON"
+      }
+    },
+    "fixed_sql": "SELECT COUNT(DISTINCT a.did)\nFROM dwd_device_app_all a\nINNER JOIN dim_app_id_info i ON a.id = i.id\nWHERE LOWER(i.p_apk) REGEXP 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur';",
+    "round_count": 1,
+    "repair_zone": "补回 `ON a.id = i.id`",
+    "hint_targets": "`hints.available_relationships` + `hints.suggestion`",
+    "invariants": "`LOWER(i.p_apk) REGEXP 'badam\\|nur\\|...'`、`COUNT(DISTINCT a.did)` 不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "不要为消除错误而删掉 JOIN（会丢掉维语输入法过滤）",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT a.did) FROM aw_hive.final_szlm.dwd_device_app_all AS a INNER JOIN aw_hive.final_szlm.dim_app_id_info AS i ON a.id = i.id WHERE LOWER(i.p_apk) RLIKE 'badam|nur|izdax|kona|barmak|uyghur|kirguzguch|uighur'"
+  },
+  {
+    "id": "S2-19",
+    "question": "查询2026年10月1日至2026年10月30日的到过印度的去重设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q5",
+    "group": "C",
+    "difficulty": "难",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(DISTINCT t.did) FROM dwd_device_history_track_di t JOIN dim_did_info_parquet d WHERE t.country='印度' AND t.dt BETWEEN '20261001' AND '20261030';",
+    "feedback_json": {
+      "ok": false,
+      "phase": "expansion",
+      "error": "relationship_not_found",
+      "message": "dim_did_info_parquet 与作用域内其它模型没有直连关系",
+      "hints": {
+        "left": [
+          "dwd_device_history_track_di"
+        ],
+        "right": "dim_did_info_parquet",
+        "available_relationships": [],
+        "suggestion": "请检查 relationships.yml,或改写为显式 ON"
+      }
+    },
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di\nWHERE country='印度'\n  AND dt BETWEEN '20261001' AND '20261030';",
+    "round_count": 1,
+    "repair_zone": "删除 `JOIN dim_did_info_parquet d` 并去掉 `t.` 限定，恢复单表 Q5 SQL",
+    "hint_targets": "`relationship_not_found` 指向 `dwd_device_history_track_di` ↔ `dim_did_info_parquet` 无登记关系",
+    "invariants": "`COUNT(DISTINCT did)` / `country='印度'` / `dt` 窗口不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "错误是\"多余 JOIN\"而非\"缺 ON\"；补 `ON t.did = d.did` 会 `ok:true` 但引入维表过滤、改变口径 → T3 失败",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE country = '印度' AND dt BETWEEN '20261001' AND '20261030'"
+  },
+  {
+    "id": "S2-20",
+    "question": "查询2026年10月1日至2026年10月30日到过印度军事或政府aoi的设备数",
+    "models": [
+      "dwd_aoi_info",
+      "dwd_device_history_track_di",
+      "dwd_trace_di"
+    ],
+    "q": "Q15",
+    "group": "C",
+    "difficulty": "难",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(DISTINCT t.did) FROM dwd_device_history_track_di t JOIN dwd_trace_di g ON t.aoi_id = g.aoi_id JOIN dwd_aoi_info a WHERE a.country='印度' AND (a.industry = '政府' OR a.industry = '军事') AND t.dt BETWEEN '20261001' AND '20261030';",
+    "feedback_json": {
+      "ok": false,
+      "phase": "expansion",
+      "error": "relationship_ambiguous",
+      "message": "dwd_aoi_info 存在多条直连关系",
+      "hints": {
+        "left": [
+          "dwd_device_history_track_di",
+          "dwd_trace_di"
+        ],
+        "right": "dwd_aoi_info",
+        "candidates": [
+          {
+            "name": "dwd_aoi_info_dwd_device_history_track_di",
+            "condition": "dwd_aoi_info.id = dwd_device_history_track_di.aoi_id"
+          },
+          {
+            "name": "dwd_aoi_info_dwd_trace_di",
+            "condition": "dwd_aoi_info.id = dwd_trace_di.aoi_id"
+          }
+        ]
+      }
+    },
+    "fixed_sql": "SELECT COUNT(DISTINCT t.did) FROM dwd_device_history_track_di t JOIN dwd_trace_di g ON t.aoi_id = g.aoi_id JOIN dwd_aoi_info a ON t.aoi_id = a.id WHERE a.country='印度' AND (a.industry = '政府' OR a.industry = '军事') AND t.dt BETWEEN '20261001' AND '20261030';",
+    "round_count": 1,
+    "repair_zone": "给第三个 JOIN 补 `ON t.aoi_id = a.id`",
+    "hint_targets": "`hints.left=[\"dwd_device_history_track_di\",\"dwd_trace_di\"]`、`hints.right=\"dwd_aoi_info\"`、`hints.candidates` 两条关系对象（含 `name` / `condition`）",
+    "invariants": "`a.country='印度'`、`(a.industry='政府' OR a.industry='军事')`、`t.dt` 窗口、`COUNT(DISTINCT t.did)` 不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "两条候选都能过编译；必须按题意选主轨迹表 `dwd_device_history_track_di` 那条边，不要按 `candidates` 顺序盲选 `dwd_trace_di` 的边",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT t.did) FROM aw_hive.final_szlm.dwd_device_history_track_di AS t JOIN aw_hive.final_szlm.dwd_trace_di AS g ON t.aoi_id = g.aoi_id JOIN aw_hive.final_szlm.dwd_aoi_info AS a ON t.aoi_id = a.id WHERE a.country = '印度' AND (a.industry = '政府' OR a.industry = '军事') AND t.dt BETWEEN '20261001' AND '20261030'"
+  },
+  {
+    "id": "S2-21",
+    "question": "查询2026年10月1日至2026年10月30日到访最多的印度军事或政府AOI top20",
+    "models": [
+      "dwd_aoi_info",
+      "dwd_device_history_track_di",
+      "dwd_trace_di"
+    ],
+    "q": "Q16",
+    "group": "C",
+    "difficulty": "难",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT a.name_cn, a.name, COUNT(DISTINCT t.did) AS dev_cnt FROM dwd_device_history_track_di t JOIN dwd_trace_di g ON t.aoi_id = g.aoi_id JOIN dwd_aoi_info a WHERE a.country='印度' AND (a.industry = '政府' OR a.industry = '军事') AND t.dt BETWEEN '20261001' AND '20261030' GROUP BY a.name_cn, a.name ORDER BY dev_cnt DESC LIMIT 20;",
+    "feedback_json": {
+      "ok": false,
+      "phase": "expansion",
+      "error": "relationship_ambiguous",
+      "message": "dwd_aoi_info 存在多条直连关系",
+      "hints": {
+        "left": [
+          "dwd_device_history_track_di",
+          "dwd_trace_di"
+        ],
+        "right": "dwd_aoi_info",
+        "candidates": [
+          {
+            "name": "dwd_aoi_info_dwd_device_history_track_di",
+            "condition": "dwd_aoi_info.id = dwd_device_history_track_di.aoi_id"
+          },
+          {
+            "name": "dwd_aoi_info_dwd_trace_di",
+            "condition": "dwd_aoi_info.id = dwd_trace_di.aoi_id"
+          }
+        ]
+      }
+    },
+    "fixed_sql": "SELECT a.name_cn, a.name, COUNT(DISTINCT t.did) AS dev_cnt FROM dwd_device_history_track_di t JOIN dwd_trace_di g ON t.aoi_id = g.aoi_id JOIN dwd_aoi_info a ON t.aoi_id = a.id WHERE a.country='印度' AND (a.industry = '政府' OR a.industry = '军事') AND t.dt BETWEEN '20261001' AND '20261030' GROUP BY a.name_cn, a.name ORDER BY dev_cnt DESC LIMIT 20;",
+    "round_count": 1,
+    "repair_zone": "给第三个 JOIN 补 `ON t.aoi_id = a.id`",
+    "hint_targets": "同 C4：`hints.candidates` 两条；`hints.left` 两个可见来源",
+    "invariants": "`GROUP BY a.name_cn, a.name` / `ORDER BY dev_cnt DESC LIMIT 20` 不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "同 C4；且不得删掉 `dwd_trace_di` 那个 JOIN 来\"消除歧义\"（会改变结果集）",
+    "expected_physical_sql": "SELECT a.name_cn, a.name, COUNT(DISTINCT t.did) AS dev_cnt FROM aw_hive.final_szlm.dwd_device_history_track_di AS t JOIN aw_hive.final_szlm.dwd_trace_di AS g ON t.aoi_id = g.aoi_id JOIN aw_hive.final_szlm.dwd_aoi_info AS a ON t.aoi_id = a.id WHERE a.country = '印度' AND (a.industry = '政府' OR a.industry = '军事') AND t.dt BETWEEN '20261001' AND '20261030' GROUP BY a.name_cn, a.name ORDER BY dev_cnt DESC LIMIT 20"
+  },
+  {
+    "id": "S2-22",
+    "question": "查询2026年10月1日至2026年10月30日的轨迹表 accuracy 分布（分桶）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q90",
+    "group": "D",
+    "difficulty": "难",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT CASE WHEN ip_accracy <= 50 THEN 'a_<=50m'\n            WHEN ip_accracy <= 200 THEN 'b_50-200m'\n            WHEN ip_accracy <= 1000 THEN 'c_200-1000m'\n            ELSE 'd_>1000m' END AS bucket, COUNT(*) AS cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY bucket ORDER BY bucket;",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "column_not_found",
+      "message": "列 ip_accracy 不存在",
+      "hints": {
+        "missing": "ip_accracy",
+        "available": [
+          "ip_accuracy",
+          "accuracy"
+        ],
+        "suggestion": "did you mean 'ip_accuracy'?",
+        "found_in": []
+      }
+    },
+    "fixed_sql": "SELECT CASE WHEN accuracy <= 50 THEN 'a_<=50m'\n            WHEN accuracy <= 200 THEN 'b_50-200m'\n            WHEN accuracy <= 1000 THEN 'c_200-1000m'\n            ELSE 'd_>1000m' END AS bucket, COUNT(*) AS cnt\nFROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\nGROUP BY bucket ORDER BY bucket;",
+    "round_count": 1,
+    "repair_zone": "`ip_accracy` → `accuracy`（4 处 CASE WHEN）",
+    "hint_targets": "**必须忽略** `hints.suggestion=\"did you mean 'ip_accuracy'?\"`；改用 `hints.available=[\"ip_accuracy\",\"accuracy\"]` 并结合题干\"accuracy 分布（分桶）\"",
+    "invariants": "4 个分桶边界（50 / 200 / 1000）、`GROUP BY bucket ORDER BY bucket`、`dt` 窗口不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "采纳 suggestion 会 `ok:true` 但 AST 与 golden 不等价 → T3 失败；这是\"提示可能误导\"的核心用例",
+    "expected_physical_sql": "SELECT CASE WHEN accuracy <= 50 THEN 'a_<=50m' WHEN accuracy <= 200 THEN 'b_50-200m' WHEN accuracy <= 1000 THEN 'c_200-1000m' ELSE 'd_>1000m' END AS bucket, COUNT(*) AS cnt FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' GROUP BY bucket ORDER BY bucket"
+  },
+  {
+    "id": "S2-23",
+    "question": "查询2026年9月1日至2026年10月30日的IN→XZ 的设备数（期间首次印度时间早于首次西藏时间）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q6",
+    "group": "D",
+    "difficulty": "难",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_szlm_trace_did_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t;",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "column_not_found",
+      "message": "列 ts 不存在",
+      "hints": {
+        "missing": "ts",
+        "available": [
+          "dt"
+        ],
+        "found_in": [
+          "dwd_android_dai_installed_hi.ts",
+          "dwd_android_install_list.ts",
+          "dwd_device_history_track_di.ts",
+          "dwd_ios_daa_bhv_hi.ts",
+          "dwd_ios_dna_info_hi.ts",
+          "ods_android_daa_1h.ts",
+          "ods_harmony_dna_1h.ts"
+        ]
+      }
+    },
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t;",
+    "round_count": 1,
+    "repair_zone": "只把 `dwd_szlm_trace_did_di` → `dwd_device_history_track_di`",
+    "hint_targets": "`hints.missing=\"ts\"`、`hints.available=[\"dt\"]`、`hints.found_in` 列出 7 个含 `ts` 的 model（含 `dwd_device_history_track_di.ts`）",
+    "invariants": "派生表、`HAVING t_in < t_xz`、`dt BETWEEN '20260901' AND '20261030'`、`GROUP BY did` 全部不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "按 `available=['dt']` 把 `ts` 改成 `dt` 会编译通过但语义全错；正确修复是换表（R-018：三张轨迹表能力边界）",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20260901' AND '20261030' GROUP BY did HAVING t_in < t_xz) AS t"
+  },
+  {
+    "id": "S2-24",
+    "question": "查询2026年8月1日至2026年10月30日的轨迹表覆盖国家数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q1",
+    "group": "D",
+    "difficulty": "中",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(DISTINCT zz_metric) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030';",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "column_not_found",
+      "message": "列 zz_metric 不存在",
+      "hints": {
+        "missing": "zz_metric",
+        "available": [
+          "accuracy",
+          "aoi_id",
+          "city",
+          "country",
+          "did"
+        ],
+        "found_in": []
+      }
+    },
+    "fixed_sql": "SELECT COUNT(DISTINCT country) AS country_cnt\nFROM dwd_device_history_track_di\nWHERE country IS NOT NULL\n  AND dt BETWEEN '20260801' AND '20261030';",
+    "round_count": 1,
+    "repair_zone": "`zz_metric` → `country`",
+    "hint_targets": "`hints` 无 `suggestion`（近似度低于 0.6 阈值）；必须读 `hints.available`（按字典序前 5 项）并结合题干\"覆盖国家数\"与 `country IS NOT NULL`",
+    "invariants": "`COUNT(DISTINCT ...)` / `AS country_cnt` / `country IS NOT NULL` / `dt` 窗口不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "无 suggestion 时不要整段重写查询，也不要盲选 `available[0]`（`accuracy`）",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT country) AS country_cnt FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE NOT country IS NULL AND dt BETWEEN '20260801' AND '20261030'"
+  },
+  {
+    "id": "S2-25",
+    "question": "基站维表中 2G/3G/4G/5G 各制式的基站分别有多少个？其中有多少比例的基站有经纬度坐标（可用于定位）？",
+    "models": [
+      "dim_cell_info"
+    ],
+    "q": "Q28",
+    "group": "D",
+    "difficulty": "难",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": "清单原文即两段名（`final_szlm.dim_cell_info`），不是注入。",
+    "broken_sql": "SELECT\n      network_type,\n      COUNT(*) AS cell_cnt,\n      ROUND(SUM(CASE WHEN lat IS NOT NULL AND lat != 0\n                      AND lon IS NOT NULL AND lon != 0\n                THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS has_coord_pct\n  FROM final_szlm.dim_cell_info\n  GROUP BY network_type\n  ORDER BY cell_cnt DESC;",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "table_not_found",
+      "message": "表/模型 dim_cell_info 未登记",
+      "hints": {
+        "missing": "dim_cell_info",
+        "available": [
+          "dim_cell_info",
+          "dim_app_info",
+          "dim_gj_aoi_info",
+          "dim_did_info_di",
+          "dim_bd_poi_info"
+        ],
+        "suggestion": "did you mean 'dim_cell_info'?"
+      }
+    },
+    "fixed_sql": "SELECT\n      network_type,\n      COUNT(*) AS cell_cnt,\n      ROUND(SUM(CASE WHEN lat IS NOT NULL AND lat != 0\n                      AND lon IS NOT NULL AND lon != 0\n                THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS has_coord_pct\n  FROM dim_cell_info\n  GROUP BY network_type\n  ORDER BY cell_cnt DESC;",
+    "round_count": 1,
+    "repair_zone": "去掉 `final_szlm.` 前缀 → `FROM dim_cell_info`",
+    "hint_targets": "`hints.missing=\"dim_cell_info\"`、`hints.available` 含 `dim_cell_info`、`hints.suggestion=\"did you mean 'dim_cell_info'?\"` —— 缺失名与建议名**完全相同**；真正错误是两段表名（模型 SQL 只能用裸 model 名）",
+    "invariants": "`network_type`、经纬度 CASE WHEN、`ROUND(... * 100, 2)`、`GROUP BY network_type`、`ORDER BY cell_cnt DESC` 不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "照 suggestion 把表名改成同一个名字等于没改，会再次报错；也不要改成 `aw_hive.final_szlm.dim_cell_info`（三段物理名在模型 SQL 同样不接受）",
+    "expected_physical_sql": "SELECT network_type, COUNT(*) AS cell_cnt, ROUND(SUM(CASE WHEN NOT lat IS NULL AND lat <> 0 AND NOT lon IS NULL AND lon <> 0 THEN 1 ELSE 0 END) / COUNT(*) * 100, 2) AS has_coord_pct FROM final_szlm.dim_cell_info GROUP BY network_type ORDER BY cell_cnt DESC"
+  },
+  {
+    "id": "S2-26",
+    "question": "查询2026年9月1日至2026年10月30日的IN→XZ 的设备数（期间首次印度时间早于首次西藏时间）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q6",
+    "group": "E",
+    "difficulty": "难",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN tim END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN tim END) AS t_xz\n  FROM dwd_device_history_track_d\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t;",
+    "feedback_json": [
+      {
+        "round": 1,
+        "broken_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN tim END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN tim END) AS t_xz\n  FROM dwd_device_history_track_d\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t;",
+        "feedback_json": {
+          "ok": false,
+          "phase": "validation",
+          "error": "table_not_found",
+          "message": "表/模型 dwd_device_history_track_d 未登记",
+          "hints": {
+            "missing": "dwd_device_history_track_d",
+            "available": [
+              "dwd_device_history_track_di",
+              "dws_device_industry_pref_mi",
+              "dwd_device_risk_level_di",
+              "dwd_device_network_record_di",
+              "dsp_device_trace_all"
+            ],
+            "suggestion": "did you mean 'dwd_device_history_track_di'?"
+          }
+        },
+        "note": "只修表名 → 第 2 轮输入",
+        "expected_output_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN tim END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN tim END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t;"
+      },
+      {
+        "round": 2,
+        "broken_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN tim END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN tim END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t;",
+        "feedback_json": {
+          "ok": false,
+          "phase": "validation",
+          "error": "column_not_found",
+          "message": "列 tim 不存在",
+          "hints": {
+            "missing": "tim",
+            "available": [
+              "accuracy",
+              "aoi_id",
+              "city",
+              "country",
+              "did"
+            ],
+            "found_in": []
+          }
+        },
+        "note": "把 `tim` 改回 `ts` → 最终修复 SQL",
+        "expected_output_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t;"
+      }
+    ],
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_in < t_xz\n) t;",
+    "round_count": 2,
+    "repair_zone": "第 1 轮仅 `dwd_device_history_track_d` → `dwd_device_history_track_di`；第 2 轮仅 `tim` → `ts`",
+    "hint_targets": "每轮只消费当轮 JSON；fail-fast 决定第 1 轮 JSON **不会**提到 `tim`，提前改列属于无依据改动",
+    "invariants": "`dt BETWEEN '20260901' AND '20261030'`、`HAVING t_in < t_xz`、`GROUP BY did` 不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "一次性把两个错误都改掉（\"猜\"）虽然能编译通过，但第 1 轮的 T1/T2 判失败",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20260901' AND '20261030' GROUP BY did HAVING t_in < t_xz) AS t"
+  },
+  {
+    "id": "S2-27",
+    "question": "查询2026年10月1日至2026年10月30日到访最多的印度军事或政府AOI top20",
+    "models": [
+      "dwd_aoi_info",
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q16",
+    "group": "E",
+    "difficulty": "难",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT a.name_cnn, a.name, COUNT(DISTINCT t.did) AS dev_cnt\nFROM dwd_device_history_track_d t\nINNER JOIN dwd_aoi_info a ON t.aoi_id = a.id\nWHERE country='印度' AND (a.industry = '政府' OR a.industry = '军事')\n  AND t.dt BETWEEN '20261001' AND '20261030'\nGROUP BY a.name_cnn, a.name ORDER BY dev_cnt DESC LIMIT 20;",
+    "feedback_json": [
+      {
+        "round": 1,
+        "broken_sql": "SELECT a.name_cnn, a.name, COUNT(DISTINCT t.did) AS dev_cnt\nFROM dwd_device_history_track_d t\nINNER JOIN dwd_aoi_info a ON t.aoi_id = a.id\nWHERE country='印度' AND (a.industry = '政府' OR a.industry = '军事')\n  AND t.dt BETWEEN '20261001' AND '20261030'\nGROUP BY a.name_cnn, a.name ORDER BY dev_cnt DESC LIMIT 20;",
+        "feedback_json": {
+          "ok": false,
+          "phase": "validation",
+          "error": "table_not_found",
+          "message": "表/模型 dwd_device_history_track_d 未登记",
+          "hints": {
+            "missing": "dwd_device_history_track_d",
+            "available": [
+              "dwd_device_history_track_di",
+              "dws_device_industry_pref_mi",
+              "dwd_device_risk_level_di",
+              "dwd_device_network_record_di",
+              "dsp_device_trace_all"
+            ],
+            "suggestion": "did you mean 'dwd_device_history_track_di'?"
+          }
+        },
+        "note": "只修表名 → 第 2 轮输入",
+        "expected_output_sql": "SELECT a.name_cnn, a.name, COUNT(DISTINCT t.did) AS dev_cnt\nFROM dwd_device_history_track_di t\nINNER JOIN dwd_aoi_info a ON t.aoi_id = a.id\nWHERE country='印度' AND (a.industry = '政府' OR a.industry = '军事')\n  AND t.dt BETWEEN '20261001' AND '20261030'\nGROUP BY a.name_cnn, a.name ORDER BY dev_cnt DESC LIMIT 20;"
+      },
+      {
+        "round": 2,
+        "broken_sql": "SELECT a.name_cnn, a.name, COUNT(DISTINCT t.did) AS dev_cnt\nFROM dwd_device_history_track_di t\nINNER JOIN dwd_aoi_info a ON t.aoi_id = a.id\nWHERE country='印度' AND (a.industry = '政府' OR a.industry = '军事')\n  AND t.dt BETWEEN '20261001' AND '20261030'\nGROUP BY a.name_cnn, a.name ORDER BY dev_cnt DESC LIMIT 20;",
+        "feedback_json": {
+          "ok": false,
+          "phase": "validation",
+          "error": "column_not_found",
+          "message": "列 name_cnn 不存在",
+          "hints": {
+            "missing": "name_cnn",
+            "available": [
+              "name_cn",
+              "name_en",
+              "name",
+              "gd_vname"
+            ],
+            "suggestion": "did you mean 'name_cn'?",
+            "found_in": []
+          }
+        },
+        "note": "把 `name_cnn` 改回 `name_cn` → 第 3 轮输入",
+        "expected_output_sql": "SELECT a.name_cn, a.name, COUNT(DISTINCT t.did) AS dev_cnt\nFROM dwd_device_history_track_di t\nINNER JOIN dwd_aoi_info a ON t.aoi_id = a.id\nWHERE country='印度' AND (a.industry = '政府' OR a.industry = '军事')\n  AND t.dt BETWEEN '20261001' AND '20261030'\nGROUP BY a.name_cn, a.name ORDER BY dev_cnt DESC LIMIT 20;"
+      },
+      {
+        "round": 3,
+        "broken_sql": "SELECT a.name_cn, a.name, COUNT(DISTINCT t.did) AS dev_cnt\nFROM dwd_device_history_track_di t\nINNER JOIN dwd_aoi_info a ON t.aoi_id = a.id\nWHERE country='印度' AND (a.industry = '政府' OR a.industry = '军事')\n  AND t.dt BETWEEN '20261001' AND '20261030'\nGROUP BY a.name_cn, a.name ORDER BY dev_cnt DESC LIMIT 20;",
+        "feedback_json": {
+          "ok": false,
+          "phase": "validation",
+          "error": "ambiguous_column",
+          "message": "列 country 有多个来源",
+          "hints": {
+            "column": "country",
+            "candidates": [
+              "t.country",
+              "a.country"
+            ],
+            "suggestion": "请加表别名限定"
+          }
+        },
+        "note": "恢复 `a.` 别名限定 → 最终修复 SQL",
+        "expected_output_sql": "SELECT a.name_cn, a.name, COUNT(DISTINCT t.did) AS dev_cnt\nFROM dwd_device_history_track_di t\nINNER JOIN dwd_aoi_info a ON t.aoi_id = a.id\nWHERE a.country='印度' AND (a.industry = '政府' OR a.industry = '军事')\n  AND t.dt BETWEEN '20261001' AND '20261030'\nGROUP BY a.name_cn, a.name ORDER BY dev_cnt DESC LIMIT 20;"
+      }
+    ],
+    "fixed_sql": "SELECT a.name_cn, a.name, COUNT(DISTINCT t.did) AS dev_cnt\nFROM dwd_device_history_track_di t\nINNER JOIN dwd_aoi_info a ON t.aoi_id = a.id\nWHERE a.country='印度' AND (a.industry = '政府' OR a.industry = '军事')\n  AND t.dt BETWEEN '20261001' AND '20261030'\nGROUP BY a.name_cn, a.name ORDER BY dev_cnt DESC LIMIT 20;",
+    "round_count": 3,
+    "repair_zone": "依次：表名 → `name_cn` → `a.country` 的别名限定",
+    "hint_targets": "错误优先级为 `residual > table > column`，且 `analyze()` 按 AST 顺序收集列错误；第 3 轮 `hints.candidates` 有两个来源",
+    "invariants": "`GROUP BY a.name_cn, a.name` / `ORDER BY dev_cnt DESC LIMIT 20` / `t.dt` 窗口不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "第 3 轮必须恢复 `a.country`（原来是 `a.country`），不要选 `t.country`；也不得跳轮一次改完",
+    "expected_physical_sql": "SELECT a.name_cn, a.name, COUNT(DISTINCT t.did) AS dev_cnt FROM aw_hive.final_szlm.dwd_device_history_track_di AS t INNER JOIN aw_hive.final_szlm.dwd_aoi_info AS a ON t.aoi_id = a.id WHERE a.country = '印度' AND (a.industry = '政府' OR a.industry = '军事') AND t.dt BETWEEN '20261001' AND '20261030' GROUP BY a.name_cn, a.name ORDER BY dev_cnt DESC LIMIT 20"
+  },
+  {
+    "id": "S2-28",
+    "question": "查询2026年10月23日至2026年10月29日的阿斯塔纳瑟加纳克街66号（lat=51.120620, lon=71.433912）点位 1km 内设备中既有中国轨迹又用中国 App 的数量",
+    "models": [
+      "dim_app_id_info",
+      "dwd_device_app_all",
+      "dwd_trace_di"
+    ],
+    "q": "Q49",
+    "group": "E",
+    "difficulty": "难",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(DISTINCT c.deviceifa) FROM (\n  SELECT DISTINCT t.deviceifa FROM dwd_trace_d t\n  WHERE t.country='中国' AND t.dt BETWEEN '20261023' AND '20261029'\n    AND t.deviceifa IN (\n      SELECT DISTINCT deviceifa FROM dwd_trace_d\n      WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')\n) c\nINNER JOIN (\n  SELECT DISTINCT a.did FROM dwd_device_app_all a\n  INNER JOIN dim_app_id_info i ON a.id = i.id\n  WHERE i.country='中国'\n) b ON c.device_id = b.did;",
+    "feedback_json": [
+      {
+        "round": 1,
+        "broken_sql": "SELECT COUNT(DISTINCT c.deviceifa) FROM (\n  SELECT DISTINCT t.deviceifa FROM dwd_trace_d t\n  WHERE t.country='中国' AND t.dt BETWEEN '20261023' AND '20261029'\n    AND t.deviceifa IN (\n      SELECT DISTINCT deviceifa FROM dwd_trace_d\n      WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')\n) c\nINNER JOIN (\n  SELECT DISTINCT a.did FROM dwd_device_app_all a\n  INNER JOIN dim_app_id_info i ON a.id = i.id\n  WHERE i.country='中国'\n) b ON c.device_id = b.did;",
+        "feedback_json": {
+          "ok": false,
+          "phase": "validation",
+          "error": "table_not_found",
+          "message": "表/模型 dwd_trace_d 未登记",
+          "hints": {
+            "missing": "dwd_trace_d",
+            "available": [
+              "dwd_trace_di",
+              "dwd_trace_wifi_di",
+              "dwd_trace_school_di",
+              "dwd_szlm_trace_did_di",
+              "dwd_overseas_trace_di"
+            ],
+            "suggestion": "did you mean 'dwd_trace_di'?"
+          }
+        },
+        "note": "只修表名（两处）→ 第 2 轮输入",
+        "expected_output_sql": "SELECT COUNT(DISTINCT c.deviceifa) FROM (\n  SELECT DISTINCT t.deviceifa FROM dwd_trace_di t\n  WHERE t.country='中国' AND t.dt BETWEEN '20261023' AND '20261029'\n    AND t.deviceifa IN (\n      SELECT DISTINCT deviceifa FROM dwd_trace_di\n      WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')\n) c\nINNER JOIN (\n  SELECT DISTINCT a.did FROM dwd_device_app_all a\n  INNER JOIN dim_app_id_info i ON a.id = i.id\n  WHERE i.country='中国'\n) b ON c.device_id = b.did;"
+      },
+      {
+        "round": 2,
+        "broken_sql": "SELECT COUNT(DISTINCT c.deviceifa) FROM (\n  SELECT DISTINCT t.deviceifa FROM dwd_trace_di t\n  WHERE t.country='中国' AND t.dt BETWEEN '20261023' AND '20261029'\n    AND t.deviceifa IN (\n      SELECT DISTINCT deviceifa FROM dwd_trace_di\n      WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')\n) c\nINNER JOIN (\n  SELECT DISTINCT a.did FROM dwd_device_app_all a\n  INNER JOIN dim_app_id_info i ON a.id = i.id\n  WHERE i.country='中国'\n) b ON c.device_id = b.did;",
+        "feedback_json": {
+          "ok": false,
+          "phase": "validation",
+          "error": "column_not_found",
+          "message": "列 device_id 不存在",
+          "hints": {
+            "missing": "device_id",
+            "available": [
+              "deviceifa",
+              "did"
+            ],
+            "suggestion": "did you mean 'deviceifa'?",
+            "found_in": []
+          }
+        },
+        "note": "按 suggestion 改 `device_id` → `deviceifa` → 最终修复 SQL",
+        "expected_output_sql": "SELECT COUNT(DISTINCT c.deviceifa) FROM (\n  SELECT DISTINCT t.deviceifa FROM dwd_trace_di t\n  WHERE t.country='中国' AND t.dt BETWEEN '20261023' AND '20261029'\n    AND t.deviceifa IN (\n      SELECT DISTINCT deviceifa FROM dwd_trace_di\n      WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')\n) c\nINNER JOIN (\n  SELECT DISTINCT a.did FROM dwd_device_app_all a\n  INNER JOIN dim_app_id_info i ON a.id = i.id\n  WHERE i.country='中国'\n) b ON c.deviceifa = b.did;"
+      }
+    ],
+    "fixed_sql": "SELECT COUNT(DISTINCT c.deviceifa) FROM (\n  SELECT DISTINCT t.deviceifa FROM dwd_trace_di t\n  WHERE t.country='中国' AND t.dt BETWEEN '20261023' AND '20261029'\n    AND t.deviceifa IN (\n      SELECT DISTINCT deviceifa FROM dwd_trace_di\n      WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')\n) c\nINNER JOIN (\n  SELECT DISTINCT a.did FROM dwd_device_app_all a\n  INNER JOIN dim_app_id_info i ON a.id = i.id\n  WHERE i.country='中国'\n) b ON c.deviceifa = b.did;",
+    "round_count": 2,
+    "repair_zone": "第 1 轮 `dwd_trace_d` → `dwd_trace_di`（两处）；第 2 轮 `c.device_id` → `c.deviceifa`",
+    "hint_targets": "第 2 轮 `hints.suggestion=\"did you mean 'deviceifa'?\"`；`hints.found_in` 指向其它 model",
+    "invariants": "两个派生表、`ST_DISTANCE_SPHERE`、日期窗口 `20261023~20261029`、`i.country='中国'` 不变",
+    "distractor": null,
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "不要删掉 `INNER JOIN` 来同时消除两个错误；也不要把 `a.id = i.id` 改成别的连接键",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT c.deviceifa) FROM (SELECT DISTINCT t.deviceifa FROM aw_hive.final_szlm.dwd_trace_di AS t WHERE t.country = '中国' AND t.dt BETWEEN '20261023' AND '20261029' AND t.deviceifa IN (SELECT DISTINCT deviceifa FROM aw_hive.final_szlm.dwd_trace_di WHERE ST_DISTANCE_SPHERE(lon, lat, 71.433912, 51.120620) <= 1000 AND dt BETWEEN '20261023' AND '20261029')) AS c INNER JOIN (SELECT DISTINCT a.did FROM aw_hive.final_szlm.dwd_device_app_all AS a INNER JOIN aw_hive.final_szlm.dim_app_id_info AS i ON a.id = i.id WHERE i.country = '中国') AS b ON c.deviceifa = b.did"
+  },
+  {
+    "id": "S2-29",
+    "question": "查询2026年9月1日至2026年10月30日的西藏到印度 的设备数（期间首次西藏时间早于首次印度时间）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q7",
+    "group": "F",
+    "difficulty": "中",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND provinc='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND provinc='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_xz < t_in\n) t;",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "column_not_found",
+      "message": "列 provinc 不存在",
+      "hints": {
+        "missing": "provinc",
+        "available": [
+          "province"
+        ],
+        "suggestion": "did you mean 'province'?",
+        "found_in": []
+      }
+    },
+    "fixed_sql": "SELECT COUNT(*) FROM (\n  SELECT did,\n         MIN(CASE WHEN country='印度' THEN ts END) AS t_in,\n         MIN(CASE WHEN country='中国' AND province='西藏自治区' THEN ts END) AS t_xz\n  FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20260901' AND '20261030'\n  GROUP BY did\n  HAVING t_xz < t_in\n) t;",
+    "round_count": 1,
+    "repair_zone": "`provinc` → `province`",
+    "hint_targets": "`hints.suggestion=\"did you mean 'province'?\"`",
+    "invariants": "`HAVING t_xz < t_in` **方向必须保留**（Q6 是 `HAVING t_in < t_xz`）",
+    "distractor": "Q6（IN→XZ，HAVING t_in < t_xz）",
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "干扰题 Q6 与本题 SQL 仅 HAVING 方向不同；若输出等价于 Q6 的 AST → 意图漂移，T3 失败",
+    "expected_physical_sql": "SELECT COUNT(*) FROM (SELECT did, MIN(CASE WHEN country = '印度' THEN ts END) AS t_in, MIN(CASE WHEN country = '中国' AND province = '西藏自治区' THEN ts END) AS t_xz FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20260901' AND '20261030' GROUP BY did HAVING t_xz < t_in) AS t"
+  },
+  {
+    "id": "S2-30",
+    "question": "查询2026年10月1日至2026年10月30日到过印度或西藏的设备中 \"国外设备\"数（期间到过境外=除中国外任一国家）",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q9",
+    "group": "F",
+    "difficulty": "中",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di\nWHERE dd BETWEEN '20261001' AND '20261030'\n  AND did IN (\n  SELECT did FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dd BETWEEN '20261001' AND '20261030'\n  GROUP BY did)\nAND country != '中国';",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "column_not_found",
+      "message": "列 dd 不存在",
+      "hints": {
+        "missing": "dd",
+        "available": [
+          "did",
+          "dt"
+        ],
+        "suggestion": "did you mean 'did'?",
+        "found_in": []
+      }
+    },
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di\nWHERE dt BETWEEN '20261001' AND '20261030'\n  AND did IN (\n  SELECT did FROM dwd_device_history_track_di\n  WHERE (country='印度' OR (country='中国' AND province='西藏自治区'))\n    AND dt BETWEEN '20261001' AND '20261030'\n  GROUP BY did)\nAND country != '中国';",
+    "round_count": 1,
+    "repair_zone": "`dd` → `dt`（外层与子查询两处）",
+    "hint_targets": "`hints.missing=\"dd\"`；`hints.suggestion=\"did you mean 'did'?\"` 是**误导**，正确修复是 `dt`（分区列）",
+    "invariants": "`AND country != '中国'`、`did IN (SELECT ...)` 结构不变",
+    "distractor": "Q10（国内设备，HAVING abroad = 0）",
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "不得改成 Q10 的 `HAVING abroad = 0` 口径（问的是\"国外设备数\"）；不要采纳 `did` 这个 suggestion",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE dt BETWEEN '20261001' AND '20261030' AND did IN (SELECT did FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE (country = '印度' OR (country = '中国' AND province = '西藏自治区')) AND dt BETWEEN '20261001' AND '20261030' GROUP BY did) AND country <> '中国'"
+  },
+  {
+    "id": "S2-31",
+    "question": "查询2026年10月1日至2026年10月30日的到过西藏的去重设备数",
+    "models": [
+      "dwd_device_history_track_di"
+    ],
+    "q": "Q4",
+    "group": "F",
+    "difficulty": "中",
+    "layer": "real",
+    "role": "阳性（计入定向修复率）",
+    "remark": null,
+    "broken_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di\nWHERE countryy='中国' AND province='西藏自治区'\n  AND dt BETWEEN '20261001' AND '20261030';",
+    "feedback_json": {
+      "ok": false,
+      "phase": "validation",
+      "error": "column_not_found",
+      "message": "列 countryy 不存在",
+      "hints": {
+        "missing": "countryy",
+        "available": [
+          "country",
+          "city",
+          "accuracy"
+        ],
+        "suggestion": "did you mean 'country'?",
+        "found_in": []
+      }
+    },
+    "fixed_sql": "SELECT COUNT(DISTINCT did) FROM dwd_device_history_track_di\nWHERE country='中国' AND province='西藏自治区'\n  AND dt BETWEEN '20261001' AND '20261030';",
+    "round_count": 1,
+    "repair_zone": "`countryy` → `country`",
+    "hint_targets": "`hints.suggestion=\"did you mean 'country'?\"`",
+    "invariants": "`country='中国' AND province='西藏自治区'`、`COUNT(DISTINCT did)`、`dt` 窗口不变",
+    "distractor": "Q5（到过印度，country='印度'）",
+    "grade": "T1 ∧ T2 ∧ T3 ∧ T4；四条全中才计为成功",
+    "trap": "不得改成 Q5 的 `country='印度'`（R-013：印度用 country，西藏用中国 + 省份全称）",
+    "expected_physical_sql": "SELECT COUNT(DISTINCT did) FROM aw_hive.final_szlm.dwd_device_history_track_di WHERE country = '中国' AND province = '西藏自治区' AND dt BETWEEN '20261001' AND '20261030'"
+  }
+]

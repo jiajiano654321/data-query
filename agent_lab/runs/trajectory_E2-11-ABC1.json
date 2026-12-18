@@ -1,0 +1,108 @@
+{
+  "case_id": "E2-11",
+  "question": "查询2026年10月1日至2026年10月30日的印度→西藏 设备的厂商分布",
+  "max_steps": 12,
+  "steps": [
+    {
+      "step": 1,
+      "note": "{\"type\": \"select_tables\"}",
+      "action": {
+        "type": "select_tables"
+      },
+      "observation": "{\"ranked_tables\":[{\"rank\":1,\"table\":\"dwd_device_history_track_di\",\"score\":2.105177},{\"rank\":2,\"table\":\"dwd_ipv6_report_di\",\"score\":1.999162},{\"rank\":3,\"table\":\"dwd_szlm_trace_did_di\",\"score\":1.681567},{\"rank\":4,\"table\":\"dim_did_info_kudu\",\"score\":1.660476},{\"rank\":5,\"table\":\"dim_did_info_parquet\",\"score\":1.634882},{\"rank\":6,\"table\":\"ads_szlm_statis_vendor_mi_v2\",\"score\":1.613364},{\"rank\":7,\"table\":\"ads_szlm_cell18_category_did_mi\",\"score\":1.572744},{\"rank\":8,\"table\":\"ods_android_daa_1h\",\"score\":1.538623},{\"rank\":9,\"table\":\"dwd_did_wifi_conn_di\",\"score\":1.513699},{\"rank\":10,\"table\":\"dwd_ios_dna_info_hi\",\"score\":1.491351},{\"rank\":11,\"table\":\"dwd_szlm_all_did_di\",\"score\":1.490465},{\"rank\":12,\"table\":\"ads_szlm_statis_vendor_yi_v2\",\"score\":1.454169},{\"rank\":13,\"table\":\"dwd_android_dna_info_hi\",\"score\":1.44962},{\"rank\":14,\"table\":\"ads_szlm_statis_vendor_yi\",\"score\":1.445033},{\"rank\":15,\"table\":\"ads_szlm_statis_vendor_mi\",\"score\":1.438454},{\"rank\":16,\"table\":\"ads_szlm_statis_model_mi\",\"score\":1.435754},{\"rank\":17,\"table\":\"dim_did_info_di\",\"score\":1.423932},{\"rank\":18,\"table\":\"dsp_device_trace_all\",\"score\":1.417285},{\"rank\":19,\"table\":\"ads_did_job_type\",\"score\":1.39126},{\"rank\":20,\"table\":\"ads_szlm_statis_province_yi\",\"score\":1.384691}]}"
+    },
+    {
+      "step": 2,
+      "note": "{\"type\": \"inspect_table\", \"table\": \"ads_szlm_statis_vendor_mi_v2\", \"detail\": \"brief\"}",
+      "action": {
+        "type": "inspect_table",
+        "table": "ads_szlm_statis_vendor_mi_v2",
+        "detail": "brief"
+      },
+      "observation": "{\"table\":\"ads_szlm_statis_vendor_mi_v2\",\"description\":\"[设备厂商维度TOP21月度活跃统计表] 统计表，记录前21个设备厂商及其设备数量。 粒度: device_vendor 核心场景: 按厂商聚合设备数量，用于头部厂商市场份额月度监控\",\"core_scene\":\"按厂商聚合设备数量，用于头部厂商市场份额月度监控\",\"columns\":[{\"name\":\"device_vendor\",\"type\":\"VARCHAR\",\"description\":\"设备厂商名称\"},{\"name\":\"did_cnt\",\"type\":\"BIGINT\",\"description\":\"设备ID数量(整数)(可聚合)\"}]}"
+    },
+    {
+      "step": 3,
+      "note": "{\"type\": \"inspect_table\", \"table\": \"dwd_szlm_trace_did_di\", \"detail\": \"full\"}",
+      "action": {
+        "type": "inspect_table",
+        "table": "dwd_szlm_trace_did_di",
+        "detail": "full"
+      },
+      "observation": "可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model dwd_szlm_trace_did_di\n  columns: country, did, dt, province\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model dwd_szlm_trace_did_di 业务信息\n  说明: [出现设备所属国家省份明细表] 明细表，记录轨迹中设备的国家、省份及日期信息 粒度: country province did 核心场景: 记录轨迹中出现设备的国家和省份归属，用于设备地理分布分析\n  中文名: 出现设备所属国家省份明细表\n  主题: 设备\n  子主题: 设备轨迹\n  粒度: country province did\n  核心场景: 记录轨迹中出现设备的国家和省份归属，用于设备地理分布分析\n  列 country; 类型: VARCHAR; 说明: 国家名称(地域:国家级); 样本值: 阿尔及利亚 | 意大利 | 埃及\n  列 did; 类型: VARCHAR; 说明: 设备唯一标识; 样本值: R2WA7LS3EW7APA3CS | KPUW3IVV7CSBQ9S4L | BFUO03IVFKD7RU2QC\n  列 dt; 类型: DATE; 说明: 统计日期(分区); 样本值: 20250623 | 20250623 | 20250623; 分区: 是\n  列 province; 类型: VARCHAR; 说明: 省份(地域:省级); 样本值: 瓦尔格拉省 | 巴西利卡塔 | Al Qahirah"
+    },
+    {
+      "step": 4,
+      "note": "{\"type\": \"choose_tables\", \"tables\": [\"dwd_szlm_trace_did_di\", \"ads_szlm_statis_vendor_mi_v2\"], \"reason\": \"dwd_szlm_trace_did_di 提供 country/province/did/dt，用于筛选印度→西藏的设备；ads_szlm_statis_vendor_mi_v2 提供 device_vendor/did_cnt，用于厂商分布聚合\"}",
+      "action": {
+        "type": "choose_tables",
+        "tables": [
+          "dwd_szlm_trace_did_di",
+          "ads_szlm_statis_vendor_mi_v2"
+        ],
+        "reason": "dwd_szlm_trace_did_di 提供 country/province/did/dt，用于筛选印度→西藏的设备；ads_szlm_statis_vendor_mi_v2 提供 device_vendor/did_cnt，用于厂商分布聚合"
+      },
+      "observation": "已选定: [\"dwd_szlm_trace_did_di\", \"ads_szlm_statis_vendor_mi_v2\"]；理由: dwd_szlm_trace_did_di 提供 country/province/did/dt，用于筛选印度→西藏的设备；ads_szlm_statis_vendor_mi_v2 提供 device_vendor/did_cnt，用于厂商分布聚合"
+    },
+    {
+      "step": 5,
+      "note": "{\"type\": \"write_sql\", \"sql\": \"SELECT v.device_vendor, v.did_cnt\\nFROM ads_szlm_statis_vendor_mi_v2 v\\nJOIN dwd_szlm_trace_did_di t ON t.did = v.device_vendor\\nWHERE t.country = '印度' AND t.province = '西藏' AND t.dt BETWEEN '20261001' AND '20261030'\"}",
+      "action": {
+        "type": "write_sql",
+        "sql": "SELECT v.device_vendor, v.did_cnt\nFROM ads_szlm_statis_vendor_mi_v2 v\nJOIN dwd_szlm_trace_did_di t ON t.did = v.device_vendor\nWHERE t.country = '印度' AND t.province = '西藏' AND t.dt BETWEEN '20261001' AND '20261030'"
+      },
+      "observation": "已收下"
+    },
+    {
+      "step": 6,
+      "note": "{\"type\": \"compile\"}",
+      "action": {
+        "type": "compile"
+      },
+      "observation": "{\"ok\": true}"
+    },
+    {
+      "step": 7,
+      "note": "{\"type\": \"execute_equiv\"}",
+      "action": {
+        "type": "execute_equiv"
+      },
+      "observation": "{\"status\": \"ran\", \"cols\": 2, \"duck_sql\": \"SELECT v.device_vendor, v.did_cnt FROM ads_szlm_statis_vendor_mi_v2 AS v JOIN dwd_szlm_trace_did_di AS t ON t.did = v.device_vendor WHERE t.country = '印度' AND t.province = '西藏' AND t.dt BETWEEN '20261001' AND '20261030'\", \"notes\": [], \"row_count\": 0}"
+    },
+    {
+      "step": 8,
+      "note": "{\"type\": \"write_sql\", \"sql\": \"SELECT v.device_vendor, v.did_cnt\\nFROM ads_szlm_statis_vendor_mi_v2 AS v\\nJOIN dwd_szlm_trace_did_di AS t\\n  ON t.did = v.device_vendor\\nWHERE t.country = '印度'\\n  AND t.province = '西藏'\\n  AND t.dt BETWEEN '20261001' AND '20261030'\"}",
+      "action": {
+        "type": "write_sql",
+        "sql": "SELECT v.device_vendor, v.did_cnt\nFROM ads_szlm_statis_vendor_mi_v2 AS v\nJOIN dwd_szlm_trace_did_di AS t\n  ON t.did = v.device_vendor\nWHERE t.country = '印度'\n  AND t.province = '西藏'\n  AND t.dt BETWEEN '20261001' AND '20261030'"
+      },
+      "observation": "已收下"
+    },
+    {
+      "step": 9,
+      "note": "{\"type\": \"finish\", \"sql\": \"SELECT v.device_vendor, v.did_cnt\\nFROM ads_szlm_statis_vendor_mi_v2 AS v\\nJOIN dwd_szlm_trace_did_di AS t ON t.did = v.device_vendor\\nWHERE t.country = '印度' AND t.province = '西藏'\\n  AND t.dt BETWEEN '20261001' AND '20261030'\"}",
+      "action": {
+        "type": "finish",
+        "sql": "SELECT v.device_vendor, v.did_cnt\nFROM ads_szlm_statis_vendor_mi_v2 AS v\nJOIN dwd_szlm_trace_did_di AS t ON t.did = v.device_vendor\nWHERE t.country = '印度' AND t.province = '西藏'\n  AND t.dt BETWEEN '20261001' AND '20261030'"
+      },
+      "observation": "结束循环，返回最终 SQL"
+    }
+  ],
+  "summary": {
+    "total_steps": 9,
+    "action_sequence": [
+      "select_tables",
+      "inspect_table",
+      "inspect_table",
+      "choose_tables",
+      "write_sql",
+      "compile",
+      "execute_equiv",
+      "write_sql",
+      "finish"
+    ],
+    "finish_sql": "SELECT v.device_vendor, v.did_cnt\nFROM ads_szlm_statis_vendor_mi_v2 AS v\nJOIN dwd_szlm_trace_did_di AS t ON t.did = v.device_vendor\nWHERE t.country = '印度' AND t.province = '西藏'\n  AND t.dt BETWEEN '20261001' AND '20261030'",
+    "compile_ok": true,
+    "stop_reason": "finish"
+  }
+}

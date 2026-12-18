@@ -1,0 +1,82 @@
+{
+  "case_id": "E2-11",
+  "question": "查询2026年10月1日至2026年10月30日的印度→西藏 设备的厂商分布",
+  "max_steps": 12,
+  "steps": [
+    {
+      "step": 1,
+      "note": "{\"type\": \"select_tables\"}",
+      "action": {
+        "type": "select_tables"
+      },
+      "observation": "候选表名清单: [\"ads_did_job_type\", \"ads_szlm_cell18_category_did_mi\", \"ads_szlm_statis_model_mi\", \"ads_szlm_statis_province_yi\", \"ads_szlm_statis_vendor_mi\", \"ads_szlm_statis_vendor_mi_v2\", \"ads_szlm_statis_vendor_yi\", \"ads_szlm_statis_vendor_yi_v2\", \"dim_did_info_di\", \"dim_did_info_kudu\", \"dim_did_info_parquet\", \"dsp_device_trace_all\", \"dwd_android_dna_info_hi\", \"dwd_did_wifi_conn_di\", \"dwd_ios_dna_info_hi\", \"dwd_ipv6_report_di\", \"dwd_szlm_all_did_di\", \"dwd_szlm_trace_did_di\", \"dws_szlm_did_ip_block_mi\", \"ods_android_daa_1h\"]"
+    },
+    {
+      "step": 2,
+      "note": "{\"type\": \"inspect_table\", \"table\": \"ads_szlm_statis_vendor_mi\"}",
+      "action": {
+        "type": "inspect_table",
+        "table": "ads_szlm_statis_vendor_mi"
+      },
+      "observation": "可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model ads_szlm_statis_vendor_mi\n  columns: device_manufacturer, device_vendor, did_cnt, mt, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model ads_szlm_statis_vendor_mi 业务信息\n  说明: [设备品牌厂商维度月度统计表] 统计表，记录各设备品牌每月的设备数量及更新时间。 粒度: device_manufacturer device_vendor 核心场景: 按厂商聚合设备数量，用于设备品牌月度市场份额分析\n  中文名: 设备品牌厂商维度月度统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: device_manufacturer device_vendor\n  核心场景: 按厂商聚合设备数量，用于设备品牌月度市场份额分析\n  列 device_manufacturer; 类型: VARCHAR; 说明: 设备品牌名称; 样本值: HVAHW | M8 | SHanHai\n  列 device_vendor; 类型: VARCHAR; 说明: 设备品牌; 样本值: HVAHW | hsec | SHanHai\n  列 did_cnt; 类型: BIGINT; 说明: 设备数量(整数)(可聚合); 样本值: 1177 | 765 | 745\n  列 mt; 类型: DATE; 说明: 月份标识(分区); 样本值: 202510 | 202510 | 202510; 分区: 是\n  列 update_time; 类型: VARCHAR; 说明: 数据更新时间; 样本值: 2025-11-04 15:20:00 | 2025-11-04 15:20:00 | 2025-11-04 15:20:00"
+    },
+    {
+      "step": 3,
+      "note": "{\"type\": \"inspect_table\", \"table\": \"ads_szlm_statis_vendor_mi\"}",
+      "action": {
+        "type": "inspect_table",
+        "table": "ads_szlm_statis_vendor_mi"
+      },
+      "observation": "可用语义对象(SQL 里表名必须写语义名,列名必须来自下面的清单):\n- model ads_szlm_statis_vendor_mi\n  columns: device_manufacturer, device_vendor, did_cnt, mt, update_time\n\n业务信息(说明 / 样本值 / 枚举值 / 主键标记 / 业务规则):\n- model ads_szlm_statis_vendor_mi 业务信息\n  说明: [设备品牌厂商维度月度统计表] 统计表，记录各设备品牌每月的设备数量及更新时间。 粒度: device_manufacturer device_vendor 核心场景: 按厂商聚合设备数量，用于设备品牌月度市场份额分析\n  中文名: 设备品牌厂商维度月度统计表\n  主题: 设备\n  子主题: 设备统计\n  粒度: device_manufacturer device_vendor\n  核心场景: 按厂商聚合设备数量，用于设备品牌月度市场份额分析\n  列 device_manufacturer; 类型: VARCHAR; 说明: 设备品牌名称; 样本值: HVAHW | M8 | SHanHai\n  列 device_vendor; 类型: VARCHAR; 说明: 设备品牌; 样本值: HVAHW | hsec | SHanHai\n  列 did_cnt; 类型: BIGINT; 说明: 设备数量(整数)(可聚合); 样本值: 1177 | 765 | 745\n  列 mt; 类型: DATE; 说明: 月份标识(分区); 样本值: 202510 | 202510 | 202510; 分区: 是\n  列 update_time; 类型: VARCHAR; 说明: 数据更新时间; 样本值: 2025-11-04 15:20:00 | 2025-11-04 15:20:00 | 2025-11-04 15:20:00"
+    },
+    {
+      "step": 4,
+      "note": "{\"type\": \"write_sql\", \"sql\": \"SELECT device_vendor, SUM(did_cnt) AS did_cnt\\nFROM ads_szlm_statis_vendor_mi\\nWHERE mt = '202610'\\nGROUP BY device_vendor\\nORDER BY did_cnt DESC\"}",
+      "action": {
+        "type": "write_sql",
+        "sql": "SELECT device_vendor, SUM(did_cnt) AS did_cnt\nFROM ads_szlm_statis_vendor_mi\nWHERE mt = '202610'\nGROUP BY device_vendor\nORDER BY did_cnt DESC"
+      },
+      "observation": "已收下"
+    },
+    {
+      "step": 5,
+      "note": "{\"type\": \"compile\"}",
+      "action": {
+        "type": "compile"
+      },
+      "observation": "{\"ok\": true}"
+    },
+    {
+      "step": 6,
+      "note": "{\"type\": \"execute_equiv\"}",
+      "action": {
+        "type": "execute_equiv"
+      },
+      "observation": "{\"status\": \"ran\", \"cols\": 2, \"duck_sql\": \"SELECT device_vendor, SUM(did_cnt) AS did_cnt FROM ads_szlm_statis_vendor_mi WHERE mt = '202610' GROUP BY device_vendor ORDER BY did_cnt DESC\", \"notes\": [], \"row_count\": 0}"
+    },
+    {
+      "step": 7,
+      "note": "{\"type\": \"finish\", \"sql\": \"SELECT device_vendor, SUM(did_cnt) AS did_cnt\\nFROM ads_szlm_statis_vendor_mi\\nWHERE mt = '202610'\\nGROUP BY device_vendor\\nORDER BY did_cnt DESC\"}",
+      "action": {
+        "type": "finish",
+        "sql": "SELECT device_vendor, SUM(did_cnt) AS did_cnt\nFROM ads_szlm_statis_vendor_mi\nWHERE mt = '202610'\nGROUP BY device_vendor\nORDER BY did_cnt DESC"
+      },
+      "observation": "结束循环，返回最终 SQL"
+    }
+  ],
+  "summary": {
+    "total_steps": 7,
+    "action_sequence": [
+      "select_tables",
+      "inspect_table",
+      "inspect_table",
+      "write_sql",
+      "compile",
+      "execute_equiv",
+      "finish"
+    ],
+    "finish_sql": "SELECT device_vendor, SUM(did_cnt) AS did_cnt\nFROM ads_szlm_statis_vendor_mi\nWHERE mt = '202610'\nGROUP BY device_vendor\nORDER BY did_cnt DESC",
+    "compile_ok": true,
+    "stop_reason": "finish"
+  }
+}
